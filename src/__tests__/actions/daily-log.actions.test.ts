@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { mockRequireAuth, mockHasWriteAccess, mockRateLimit, mockTx, mockPrisma } = vi.hoisted(() => {
+const { mockRequireAuth, mockHasWriteAccess, mockRateLimit, mockSyncRateLimit, mockTx, mockPrisma } = vi.hoisted(() => {
   const tx = {
     userDailyLog: {
       upsert: vi.fn(),
@@ -32,6 +32,10 @@ const { mockRequireAuth, mockHasWriteAccess, mockRateLimit, mockTx, mockPrisma }
   };
 
   const prisma = {
+    user: {
+      findUnique: vi.fn(),
+      update: vi.fn(),
+    },
     userDailyLog: tx.userDailyLog,
     userExtraWorkoutLog: tx.userExtraWorkoutLog,
     userBodyMetricLog: {
@@ -49,6 +53,7 @@ const { mockRequireAuth, mockHasWriteAccess, mockRateLimit, mockTx, mockPrisma }
     mockRequireAuth: vi.fn(),
     mockHasWriteAccess: vi.fn(),
     mockRateLimit: vi.fn(),
+    mockSyncRateLimit: vi.fn(),
     mockTx: tx,
     mockPrisma: prisma,
   };
@@ -60,7 +65,7 @@ vi.mock("@/wellness/security/guards", () => ({
 }));
 vi.mock("@/wellness/security/rate-limit", () => ({
   checkDistributedRateLimit: mockRateLimit,
-  checkRateLimit: mockRateLimit,
+  checkRateLimit: mockSyncRateLimit,
 }));
 vi.mock("@/wellness/db", () => ({
   prisma: mockPrisma,
@@ -72,11 +77,13 @@ vi.mock("@/wellness/services/tracking-entitlement", () => ({
 import {
   addExtraWorkoutService,
   deleteExtraWorkoutService,
+  getUserPreferencesService,
   logSelfBodyMetricService,
   saveDailyMealService,
   saveDailySleepService,
   saveDailyStepsService,
   saveDailyWaterService,
+  saveUserPreferencesService,
 } from "@/wellness/services/daily-log";
 
 function makeDailyLogRow(overrides: Record<string, unknown> = {}) {
@@ -112,6 +119,7 @@ describe("Daily Biomarker CRUD & Multi-Plan Sync Service", () => {
     mockRequireAuth.mockResolvedValue({ userId: "user_1", role: "USER" });
     mockHasWriteAccess.mockResolvedValue({ allowed: true, hasActiveCohort: false });
     mockRateLimit.mockResolvedValue({ allowed: true, remaining: 14, resetMs: 60000 });
+    mockSyncRateLimit.mockReturnValue({ allowed: true, remaining: 29, resetMs: 60000 });
     mockPrisma.userBodyMetricLog.findFirst.mockResolvedValue(null);
     mockTx.programEnrollment.findMany.mockResolvedValue([]);
     mockPrisma.$transaction.mockImplementation(async (cb: (client: typeof mockTx) => unknown) =>
@@ -336,5 +344,69 @@ describe("Daily Biomarker CRUD & Multi-Plan Sync Service", () => {
       })
     );
     expect(mockPrisma.userBodyMetricLog.create).not.toHaveBeenCalled();
+  });
+
+  it("allows H-1 backfill for water & steps and blocks H-2 historical dates", async () => {
+    // Current mocked system date is 2026-11-25 WIB -> H-1 is 2026-11-24, H-2 is 2026-11-23
+    mockTx.userDailyLog.upsert.mockResolvedValueOnce(makeDailyLogRow({ waterMl: 1250 }));
+    const h1Water = await saveDailyWaterService({ logDate: "2026-11-24", waterMl: 1250 });
+    expect(h1Water.success).toBe(true);
+    expect(h1Water.data?.dailyLog.waterMl).toBe(1250);
+
+    mockTx.userDailyLog.upsert.mockResolvedValueOnce(
+      makeDailyLogRow({ stepsCount: 6400, stepsBurnedKcal: 256 })
+    );
+    const h1Steps = await saveDailyStepsService({ logDate: "2026-11-24", stepsCount: 6400 });
+    expect(h1Steps.success).toBe(true);
+    expect(h1Steps.data?.dailyLog.stepsCount).toBe(6400);
+
+    const h2Water = await saveDailyWaterService({ logDate: "2026-11-23", waterMl: 1000 });
+    expect(h2Water.success).toBe(false);
+
+    const h2Steps = await saveDailyStepsService({ logDate: "2026-11-23", stepsCount: 5000 });
+    expect(h2Steps.success).toBe(false);
+  });
+
+  it("persists and validates custom water vessels alongside default vessel preferences", async () => {
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      preferencesJson: { waterVessels: { glass: 250, bottle: 500 } },
+    });
+    mockPrisma.user.update.mockResolvedValueOnce({ id: "user_1" });
+
+    const saveRes = await saveUserPreferencesService({
+      customWaterVessels: [
+        { id: "cv-1", name: "Tumbler 750 ml", ml: 750, icon: "tumbler" },
+        { id: "cv-2", name: "Botol Gym", ml: 1000, icon: "bottle" },
+      ],
+    });
+    expect(saveRes.success).toBe(true);
+    expect(mockPrisma.user.update).toHaveBeenCalledWith({
+      where: { id: "user_1" },
+      data: {
+        preferencesJson: {
+          waterVessels: { glass: 250, bottle: 500 },
+          customWaterVessels: [
+            { id: "cv-1", name: "Tumbler 750 ml", ml: 750, icon: "tumbler" },
+            { id: "cv-2", name: "Botol Gym", ml: 1000, icon: "bottle" },
+          ],
+        },
+      },
+    });
+
+    const invalidRes = await saveUserPreferencesService({
+      customWaterVessels: [{ id: "cv-bad", name: "Too Small", ml: 10, icon: "glass" }],
+    });
+    expect(invalidRes.success).toBe(false);
+
+    mockPrisma.user.findUnique.mockResolvedValueOnce({
+      preferencesJson: {
+        waterVessels: { glass: 250, bottle: 500 },
+        customWaterVessels: [{ id: "cv-1", name: "Tumbler 750 ml", ml: 750, icon: "tumbler" }],
+      },
+    });
+    const getRes = await getUserPreferencesService();
+    expect(getRes.success).toBe(true);
+    expect(getRes.data?.customWaterVessels).toHaveLength(1);
+    expect(getRes.data?.customWaterVessels?.[0]?.ml).toBe(750);
   });
 });

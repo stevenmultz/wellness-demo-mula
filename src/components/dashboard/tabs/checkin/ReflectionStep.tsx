@@ -202,7 +202,19 @@ export function LockedTaskSummaryView({
         style={{ paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))" }}
       >
         <div className="space-y-6">
-          <StepHeader eyebrow={`Day ${day.dayNumber} · History Record`} title={taskTitle} />
+          <StepHeader
+            eyebrow={
+              day.id.startsWith("standalone-") && day.unlockDate
+                ? `${new Intl.DateTimeFormat("en-GB", {
+                    day: "numeric",
+                    month: "short",
+                    year: "numeric",
+                    timeZone: "Asia/Jakarta",
+                  }).format(new Date(day.unlockDate))} · History Record`
+                : `Day ${day.dayNumber} · History Record`
+            }
+            title={taskTitle}
+          />
 
           {!isTaskDone && isPast ? (
             <div className="py-10 px-5 rounded-2xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-center space-y-2">
@@ -481,7 +493,11 @@ export function LockedTaskSummaryView({
             className="py-1.5 text-xs sm:text-sm font-semibold text-zinc-950 dark:text-white hover:opacity-75 inline-flex items-center gap-1.5 active:scale-95 transition"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Program Dashboard</span>
+            <span>
+              {day.id.startsWith("standalone-")
+                ? "Back to Home"
+                : "Back to Program Dashboard"}
+            </span>
           </button>
         </div>
       </div>

@@ -514,7 +514,9 @@ export function TaskForm({
       const existingWater =
         waterMl > 0
           ? waterMl
-          : progress?.waterMl ?? extractWaterMl(progress?.mealNotes);
+          : progress?.waterMl !== undefined
+            ? progress.waterMl
+            : extractWaterMl(progress?.mealNotes);
 
       if (evalPlate.totalPortions > 0) {
         const standardizedEntries = evalPlate.slots.map((s) => ({

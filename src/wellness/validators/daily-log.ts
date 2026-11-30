@@ -27,15 +27,23 @@ export const UpsertDailyWaterSchema = z.object({
   programDayId: z.string().trim().min(1).max(128).optional().nullable(),
 });
 
+export const CustomWaterVesselSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  name: z.string().trim().min(1).max(40),
+  ml: z.number().int().min(30).max(5000),
+  icon: z.enum(["glass", "bottle", "tumbler"]).default("tumbler"),
+});
+
 export const UpsertUserVesselPreferencesSchema = z.object({
   waterVessels: z
     .object({
-      glass: z.number().int().min(30).max(5000),
-      mug: z.number().int().min(30).max(5000),
-      bottle: z.number().int().min(30).max(5000),
-      tumbler: z.number().int().min(30).max(5000),
+      glass: z.number().int().min(30).max(5000).optional(),
+      mug: z.number().int().min(30).max(5000).optional(),
+      bottle: z.number().int().min(30).max(5000).optional(),
+      tumbler: z.number().int().min(30).max(5000).optional(),
     })
     .optional(),
+  customWaterVessels: z.array(CustomWaterVesselSchema).max(12).optional(),
 });
 
 export const UpsertDailyStepsSchema = z.object({

@@ -169,7 +169,10 @@ export function GrowthAnalyticsView({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      setCache((prev) => (Object.keys(prev).length === 0 ? prev : {}));
+      return;
+    }
     if (cache[range]) return;
     let active = true;
     setLoading(true);

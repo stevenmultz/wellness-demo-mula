@@ -1453,13 +1453,21 @@ export async function getDailyLogsByRangeService(
   };
 }
 
+export interface CustomWaterVesselDTO {
+  id: string;
+  name: string;
+  ml: number;
+  icon: "glass" | "bottle" | "tumbler";
+}
+
 export interface UserVesselPreferencesDTO {
   waterVessels?: {
-    glass: number;
-    mug: number;
-    bottle: number;
-    tumbler: number;
+    glass?: number;
+    mug?: number;
+    bottle?: number;
+    tumbler?: number;
   };
+  customWaterVessels?: CustomWaterVesselDTO[];
 }
 
 export async function getUserPreferencesService(): Promise<
@@ -1510,7 +1518,19 @@ export async function saveUserPreferencesService(
 
   const merged = {
     ...prevObj,
-    ...(parsed.data.waterVessels ? { waterVessels: parsed.data.waterVessels } : {}),
+    ...(parsed.data.waterVessels
+      ? {
+          waterVessels: {
+            ...(prevObj.waterVessels && typeof prevObj.waterVessels === "object"
+              ? (prevObj.waterVessels as Record<string, unknown>)
+              : {}),
+            ...parsed.data.waterVessels,
+          },
+        }
+      : {}),
+    ...(parsed.data.customWaterVessels !== undefined
+      ? { customWaterVessels: parsed.data.customWaterVessels }
+      : {}),
   };
 
   await prisma.user.update({

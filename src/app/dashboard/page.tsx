@@ -512,7 +512,7 @@ async function DashboardContent() {
               (gLog?.sleepFeeling ? `Sleep Feeling: ${gLog.sleepFeeling}` : null);
             const legacyNutr = extractNutritionFromMealNotes(progRecord?.mealNotes);
             const effectiveWaterMl =
-              gLog && gLog.waterMl > 0 ? gLog.waterMl : legacyNutr.waterMl;
+              gLog != null ? gLog.waterMl : legacyNutr.waterMl;
             const effectiveStepsCount = gLog?.stepsCount ?? 0;
             const effectiveStepsBurned =
               gLog?.stepsBurnedKcal ?? computeStepsBurnedKcal(effectiveStepsCount);

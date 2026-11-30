@@ -4,10 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   ChevronDown,
-  Coffee,
   GlassWater,
   Minus,
-  Pencil,
   Plus,
   RotateCcw,
   Search,
@@ -18,13 +16,13 @@ import {
   wellnessGetUserPreferences,
   wellnessSaveUserPreferences,
 } from "@/wellness/actions/daily-log";
+import type { CustomWaterVesselDTO } from "@/wellness/services/daily-log";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import {
   COOKING_STYLES,
   FOOD_CATALOG,
   FOOD_CATEGORIES,
   MEAL_SLOTS,
-  URINE_COLOR_OPTIONS,
   evaluateStandardizedPlate,
   type CookingStyleId,
   type FoodCategoryId,
@@ -1080,41 +1078,31 @@ function TumblerIcon({ className }: { className?: string }) {
 const DEFAULT_WATER_VESSELS = [
   {
     id: "glass",
-    name: "Glass",
+    nameEn: "Glass",
+    nameId: "Gelas",
     defaultMl: 250,
     Icon: GlassWater,
   },
   {
-    id: "mug",
-    name: "Cup / Mug",
-    defaultMl: 350,
-    Icon: Coffee,
-  },
-  {
     id: "bottle",
-    name: "Bottle",
+    nameEn: "Bottle",
+    nameId: "Botol",
     defaultMl: 500,
     Icon: BottleIcon,
-  },
-  {
-    id: "tumbler",
-    name: "Tumbler",
-    defaultMl: 750,
-    Icon: TumblerIcon,
   },
 ] as const;
 
 type VesselId = (typeof DEFAULT_WATER_VESSELS)[number]["id"];
 type VesselSizesMap = Record<VesselId, number>;
+type CustomVesselIconType = CustomWaterVesselDTO["icon"];
 
 const WATER_VESSELS_STORAGE_KEY = "zera:water-vessels:v1";
+const CUSTOM_WATER_VESSELS_STORAGE_KEY = "zera:custom-water-vessels:v1";
 
 function loadVesselSizes(): VesselSizesMap {
   const defaults: VesselSizesMap = {
     glass: 250,
-    mug: 350,
     bottle: 500,
-    tumbler: 750,
   };
   if (typeof window === "undefined") return defaults;
   try {
@@ -1133,330 +1121,460 @@ function loadVesselSizes(): VesselSizesMap {
   }
 }
 
-function saveVesselSizes(sizes: VesselSizesMap) {
+function loadCustomWaterVessels(): CustomWaterVesselDTO[] {
+  if (typeof window === "undefined") return [];
   try {
-    window.localStorage.setItem(WATER_VESSELS_STORAGE_KEY, JSON.stringify(sizes));
+    const raw = window.localStorage.getItem(CUSTOM_WATER_VESSELS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const valid: CustomWaterVesselDTO[] = [];
+    for (const item of parsed) {
+      if (!item || typeof item !== "object") continue;
+      const obj = item as Record<string, unknown>;
+      const id = typeof obj.id === "string" ? obj.id.trim().slice(0, 64) : "";
+      const name = typeof obj.name === "string" ? obj.name.trim().slice(0, 40) : "";
+      const ml = Number(obj.ml);
+      const icon: CustomVesselIconType =
+        obj.icon === "glass" || obj.icon === "bottle" || obj.icon === "tumbler"
+          ? obj.icon
+          : "tumbler";
+      if (id && name && Number.isFinite(ml) && ml >= 30 && ml <= 5000) {
+        valid.push({ id, name, ml: Math.round(ml), icon });
+      }
+      if (valid.length >= 12) break;
+    }
+    return valid;
+  } catch {
+    return [];
+  }
+}
+
+function saveCustomWaterVessels(items: CustomWaterVesselDTO[]) {
+  try {
+    window.localStorage.setItem(CUSTOM_WATER_VESSELS_STORAGE_KEY, JSON.stringify(items));
   } catch {
     /* ignore storage quota errors */
   }
 }
 
+function getVesselIconComponent(icon: CustomVesselIconType) {
+  if (icon === "glass") return GlassWater;
+  if (icon === "bottle") return BottleIcon;
+  return TumblerIcon;
+}
+
 export function WaterStepView({
   waterMl,
   onChangeWaterMl,
-  urineColor = null,
-  onChangeUrineColor,
+  urineColor: _urineColor = null,
+  onChangeUrineColor: _onChangeUrineColor,
 }: {
   waterMl: number;
   onChangeWaterMl: (next: number) => void;
   urineColor?: string | null;
   onChangeUrineColor?: (next: string | null) => void;
 }) {
+  void _urineColor;
+  void _onChangeUrineColor;
+
   const { locale } = useLocale();
   const isId = locale === "id";
   const TARGET_ML = WATER_TARGET_ML;
-  const pct = Math.min(100, Math.round((Math.max(0, waterMl) / TARGET_ML) * 100));
-  const [directInput, setDirectInput] = useState(() => (waterMl > 0 ? String(waterMl) : ""));
+  const safeWaterMl = Math.max(0, waterMl || 0);
+  const pct = Math.min(100, Math.round((safeWaterMl / TARGET_ML) * 100));
+
   const [vesselSizes, setVesselSizes] = useState<VesselSizesMap>(() => ({
     glass: 250,
-    mug: 350,
     bottle: 500,
-    tumbler: 750,
   }));
-  const [editingSizes, setEditingSizes] = useState(false);
+  const [customVessels, setCustomVessels] = useState<CustomWaterVesselDTO[]>([]);
+  const [addingCustom, setAddingCustom] = useState(false);
+  const [customIcon, setCustomIcon] = useState<CustomVesselIconType>("tumbler");
+  const [customMlInput, setCustomMlInput] = useState("750");
+  const [customNameInput, setCustomNameInput] = useState("");
+  const [customError, setCustomError] = useState<string | null>(null);
 
   useEffect(() => {
     setVesselSizes(loadVesselSizes());
+    setCustomVessels(loadCustomWaterVessels());
     let cancelled = false;
     void wellnessGetUserPreferences().then((res) => {
-      if (cancelled || !res.success || !res.data?.waterVessels) return;
+      if (cancelled || !res.success || !res.data) return;
       const dbVessels = res.data.waterVessels;
-      setVesselSizes((prev) => {
-        const merged: VesselSizesMap = {
+      if (dbVessels) {
+        setVesselSizes((prev) => ({
           glass: dbVessels.glass || prev.glass,
-          mug: dbVessels.mug || prev.mug,
           bottle: dbVessels.bottle || prev.bottle,
-          tumbler: dbVessels.tumbler || prev.tumbler,
-        };
-        saveVesselSizes(merged);
-        return merged;
-      });
+        }));
+      }
+      if (Array.isArray(res.data.customWaterVessels)) {
+        setCustomVessels(res.data.customWaterVessels);
+        saveCustomWaterVessels(res.data.customWaterVessels);
+      }
     });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  useEffect(() => {
-    setDirectInput(waterMl > 0 ? String(waterMl) : "");
-  }, [waterMl]);
-
   const addAmount = (delta: number) => {
-    const next = Math.max(0, Math.min(15000, (waterMl || 0) + delta));
+    const next = Math.max(0, Math.min(15000, safeWaterMl + delta));
     onChangeWaterMl(next);
   };
 
   const handleReset = () => {
     onChangeWaterMl(0);
-    setDirectInput("");
   };
 
-  const handleDirectInputChange = (raw: string) => {
-    setDirectInput(raw);
-    if (raw.trim() === "") {
-      onChangeWaterMl(0);
+  const handleCreateCustomVessel = () => {
+    const parsedMl = parseInt(customMlInput.trim(), 10);
+    if (Number.isNaN(parsedMl) || parsedMl < 30 || parsedMl > 5000) {
+      setCustomError(
+        isId
+          ? "Masukkan ukuran antara 30 hingga 5.000 ml."
+          : "Enter a size between 30 and 5,000 ml."
+      );
       return;
     }
-    const val = parseInt(raw, 10);
-    if (!Number.isNaN(val) && val >= 0) {
-      onChangeWaterMl(Math.min(15000, val));
-    }
+    const defaultTypeLabel =
+      customIcon === "glass"
+        ? isId
+          ? "Gelas"
+          : "Glass"
+        : customIcon === "bottle"
+          ? isId
+            ? "Botol"
+            : "Bottle"
+          : "Tumbler";
+    const resolvedName =
+      customNameInput.trim().slice(0, 40) || `${defaultTypeLabel} ${parsedMl} ml`;
+    const newVessel: CustomWaterVesselDTO = {
+      id: `cv-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      name: resolvedName,
+      ml: Math.round(parsedMl),
+      icon: customIcon,
+    };
+
+    const nextList = [...customVessels, newVessel].slice(0, 12);
+    setCustomVessels(nextList);
+    saveCustomWaterVessels(nextList);
+    void wellnessSaveUserPreferences({ customWaterVessels: nextList });
+
+    setAddingCustom(false);
+    setCustomNameInput("");
+    setCustomMlInput("750");
+    setCustomError(null);
   };
 
-  const handleUpdateVesselSize = (id: VesselId, raw: string) => {
-    const val = parseInt(raw, 10);
-    if (Number.isNaN(val)) return;
-    const clamped = Math.max(30, Math.min(5000, val));
-    setVesselSizes((prev) => {
-      const next = { ...prev, [id]: clamped };
-      saveVesselSizes(next);
-      void wellnessSaveUserPreferences({ waterVessels: next });
-      return next;
-    });
+  const handleDeleteCustomVessel = (id: string) => {
+    const nextList = customVessels.filter((v) => v.id !== id);
+    setCustomVessels(nextList);
+    saveCustomWaterVessels(nextList);
+    void wellnessSaveUserPreferences({ customWaterVessels: nextList });
   };
+
+  const totalVesselCount = DEFAULT_WATER_VESSELS.length + customVessels.length;
+  const plusSpansFullRow = totalVesselCount % 2 === 0;
 
   return (
     <div className="space-y-6 min-w-0">
       <StepHeader
-        title="How much water did you drink today?"
-        subtitle="Enter your total directly or tap your own glass, mug, bottle, or tumbler below."
+        title={
+          isId
+            ? "Berapa banyak air yang Anda minum hari ini?"
+            : "How much water did you drink today?"
+        }
+        subtitle={
+          isId
+            ? "Tambahkan dari gelas, botol, atau ukuran custom tumbler Anda di bawah."
+            : "Add your intake using a glass, bottle, or your own custom tumbler size below."
+        }
       />
 
-      {/* Direct Input & Progress Card */}
+      {/* Top Section: Total Water Consumed Today */}
       <div className="p-5 rounded-2xl bg-white/85 dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 space-y-4">
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="water-direct-ml-input"
-              className="text-xs font-medium text-zinc-500 dark:text-zinc-400"
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            {isId ? "Total Air Dikonsumsi Hari Ini" : "Total Water Consumed Today"}
+          </span>
+          {safeWaterMl > 0 && (
+            <button
+              type="button"
+              onClick={handleReset}
+              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer"
             >
-              Total Water Intake (ml)
-            </label>
-            {waterMl > 0 && (
-              <button
-                type="button"
-                onClick={handleReset}
-                className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer"
-              >
-                <RotateCcw className="w-3 h-3" />
-                <span>Reset</span>
-              </button>
-            )}
-          </div>
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
 
-          <div className="relative">
-            <input
-              id="water-direct-ml-input"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={15000}
-              step={50}
-              placeholder="e.g. 2000"
-              value={directInput}
-              onChange={(e) => handleDirectInputChange(e.target.value)}
-              className="w-full h-13 px-4 pr-14 rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#18181b] text-xl font-geometric font-semibold tabular-nums text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white transition"
-            />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold text-zinc-400 pointer-events-none">
+        <div className="flex items-baseline justify-between gap-3 flex-wrap">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-3xl sm:text-4xl font-geometric font-semibold tabular-nums tracking-tight text-zinc-950 dark:text-white leading-none">
+              {safeWaterMl.toLocaleString()}
+            </span>
+            <span className="text-sm font-mono font-semibold text-zinc-500 dark:text-zinc-400">
               ml
             </span>
           </div>
+
+          <span className="text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums">
+            {(safeWaterMl / 1000).toFixed(2).replace(/\.?0+$/, (m) => (m === ".00" ? ".0" : m))} L /{" "}
+            {(TARGET_ML / 1000).toFixed(1)} L ({pct}%)
+          </span>
         </div>
 
-        <div className="space-y-2">
-          <div className="flex items-baseline justify-between gap-2 text-xs">
-            <span className="text-zinc-500 dark:text-zinc-400 font-medium">
-              {(waterMl / 1000).toFixed(2).replace(/\.?0+$/, (m) => (m === ".00" ? ".0" : m))} L of{" "}
-              {(TARGET_ML / 1000).toFixed(1)} L daily goal
-            </span>
-            <span className="font-mono font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums">
-              {pct}%
-            </span>
-          </div>
-
-          <div className="w-full h-2 rounded-full bg-zinc-200/80 dark:bg-white/10 overflow-hidden">
-            <div
-              className="h-full rounded-full bg-zinc-950 dark:bg-white transition-all duration-300"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
+        <div className="w-full h-2 rounded-full bg-zinc-200/80 dark:bg-white/10 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-zinc-950 dark:bg-white transition-all duration-300"
+            style={{ width: `${pct}%` }}
+          />
         </div>
       </div>
 
-      {/* 4 Customizable Vessel Tap Cards */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            {editingSizes ? "Set your vessel sizes (ml)" : "Quick Add by Vessel"}
-          </span>
-          <button
-            type="button"
-            onClick={() => setEditingSizes((prev) => !prev)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-200/75 dark:bg-white/10 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-300/70 dark:hover:bg-white/15 transition active:scale-95 cursor-pointer"
-          >
-            {editingSizes ? (
-              <>
-                <Check className="w-3 h-3" />
-                <span>Done</span>
-              </>
-            ) : (
-              <>
-                <Pencil className="w-3 h-3" />
-                <span>Customize Sizes</span>
-              </>
-            )}
-          </button>
-        </div>
-
+      {/* Bottom Section: Glass, Bottle & + Custom Vessel Sizes */}
+      <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           {DEFAULT_WATER_VESSELS.map((c) => {
             const ContainerIcon = c.Icon;
-            const customMl = vesselSizes[c.id] || c.defaultMl;
-
-            if (editingSizes) {
-              return (
-                <div
-                  key={c.id}
-                  className="p-4 rounded-2xl border border-zinc-300 dark:border-white/25 bg-white dark:bg-[#141414] space-y-2.5"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-lg bg-zinc-100 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">
-                      <ContainerIcon className="w-4 h-4" />
-                    </span>
-                    <span className="text-xs font-semibold text-zinc-950 dark:text-white truncate">
-                      {c.name}
-                    </span>
-                  </div>
-                  <div className="relative">
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min={30}
-                      max={5000}
-                      step={25}
-                      aria-label={`${c.name} size in ml`}
-                      defaultValue={customMl}
-                      onBlur={(e) => handleUpdateVesselSize(c.id, e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          (e.currentTarget as HTMLInputElement).blur();
-                        }
-                      }}
-                      className="w-full h-9 px-3 pr-9 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.05] text-xs font-mono font-semibold text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
-                    />
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-zinc-400 pointer-events-none">
-                      ml
-                    </span>
-                  </div>
-                </div>
-              );
-            }
+            const vesselMl = vesselSizes[c.id] || c.defaultMl;
+            const displayName = isId ? c.nameId : c.nameEn;
 
             return (
-              <button
+              <div
                 key={c.id}
-                type="button"
-                onClick={() => addAmount(customMl)}
-                className="group relative p-4 rounded-2xl border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] hover:border-zinc-400 dark:hover:border-white/30 text-left transition active:scale-95 cursor-pointer shadow-2xs flex flex-col justify-between min-h-[104px]"
+                className="p-4 rounded-2xl border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] shadow-2xs flex flex-col justify-between gap-3"
               >
-                <div className="flex items-center justify-between w-full">
-                  <span className="w-10 h-10 rounded-xl bg-zinc-100 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                    <ContainerIcon className="w-5 h-5" />
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">
+                    <ContainerIcon className="w-4.5 h-4.5" />
                   </span>
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 tabular-nums">
+                    {vesselMl} ml
+                  </span>
+                </div>
 
-                  <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-zinc-100 dark:bg-white/10 text-zinc-800 dark:text-zinc-200">
-                    +{customMl} ml
+                <div>
+                  <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-tight truncate">
+                    {displayName}
                   </span>
                 </div>
 
-                <div className="pt-3">
-                  <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-tight">
-                    {c.name}
-                  </span>
-                  <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 leading-normal mt-0.5">
-                    Tap to add {customMl} ml
-                  </span>
+                <div className="grid grid-cols-2 gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    disabled={safeWaterMl <= 0}
+                    onClick={() => addAmount(-vesselMl)}
+                    aria-label={`Subtract ${vesselMl} ml (${displayName})`}
+                    className="h-9 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition active:scale-95 cursor-pointer"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safeWaterMl >= 15000}
+                    onClick={() => addAmount(vesselMl)}
+                    aria-label={`Add ${vesselMl} ml (${displayName})`}
+                    className="h-9 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition active:scale-95 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
                 </div>
-              </button>
+              </div>
             );
           })}
-        </div>
-      </div>
 
-      {/* Optional 1-Tap Urine Hydration Check */}
-      {onChangeUrineColor && (
-        <div className="space-y-2.5 pt-1">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              {isId
-                ? "Cek Hidrasi Warna Urin (Opsional)"
-                : "Hydration Check · Urine Color (Optional)"}
-            </span>
-            {urineColor && (
+          {customVessels.map((cv) => {
+            const CustomIcon = getVesselIconComponent(cv.icon);
+            return (
+              <div
+                key={cv.id}
+                className="relative p-4 rounded-2xl border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] shadow-2xs flex flex-col justify-between gap-3"
+              >
+                <div className="flex items-center justify-between gap-1.5">
+                  <span className="w-9 h-9 rounded-xl bg-zinc-100 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">
+                    <CustomIcon className="w-4.5 h-4.5" />
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 tabular-nums">
+                      {cv.ml} ml
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteCustomVessel(cv.id)}
+                      aria-label={`Remove ${cv.name}`}
+                      className="w-6 h-6 rounded-full text-zinc-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-zinc-100 dark:hover:bg-white/10 flex items-center justify-center transition cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-tight truncate">
+                    {cv.name}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 pt-0.5">
+                  <button
+                    type="button"
+                    disabled={safeWaterMl <= 0}
+                    onClick={() => addAmount(-cv.ml)}
+                    aria-label={`Subtract ${cv.ml} ml (${cv.name})`}
+                    className="h-9 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.05] text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition active:scale-95 cursor-pointer"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={safeWaterMl >= 15000}
+                    onClick={() => addAmount(cv.ml)}
+                    aria-label={`Add ${cv.ml} ml (${cv.name})`}
+                    className="h-9 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none flex items-center justify-center transition active:scale-95 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+
+          {customVessels.length < 12 && !addingCustom && (
+            <button
+              type="button"
+              onClick={() => {
+                setAddingCustom(true);
+                setCustomError(null);
+              }}
+              className={`${
+                plusSpansFullRow ? "col-span-2 py-3.5" : "col-span-1 p-4"
+              } rounded-2xl border border-dashed border-zinc-300 dark:border-white/20 bg-white/60 dark:bg-white/[0.03] hover:border-zinc-950 dark:hover:border-white hover:bg-white dark:hover:bg-white/[0.06] text-zinc-700 dark:text-zinc-300 flex items-center justify-center gap-2 transition active:scale-98 cursor-pointer`}
+            >
+              <span className="w-7 h-7 rounded-full bg-zinc-200/80 dark:bg-white/10 text-zinc-950 dark:text-white flex items-center justify-center shrink-0">
+                <Plus className="w-4 h-4" />
+              </span>
+              <span className="text-xs font-semibold">
+                {isId ? "Tambah Ukuran Custom" : "Add Custom Size"}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {/* Inline Custom Vessel Creator */}
+        {addingCustom && (
+          <div className="p-4 rounded-2xl border border-zinc-300 dark:border-white/20 bg-white dark:bg-[#141414] space-y-3.5 animate-in fade-in duration-150">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-zinc-950 dark:text-white">
+                {isId
+                  ? "Tambah Ukuran Tumbler / Botol / Gelas"
+                  : "Add Custom Tumbler / Bottle / Glass"}
+              </span>
               <button
                 type="button"
-                onClick={() => onChangeUrineColor(null)}
-                className="text-[11px] font-medium text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition cursor-pointer"
+                onClick={() => {
+                  setAddingCustom(false);
+                  setCustomError(null);
+                }}
+                aria-label="Cancel custom vessel"
+                className="w-7 h-7 rounded-full text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 flex items-center justify-center cursor-pointer"
               >
-                {isId ? "Hapus" : "Clear"}
+                <X className="w-4 h-4" />
               </button>
-            )}
-          </div>
+            </div>
 
-          <div className="grid grid-cols-3 gap-2.5">
-            {URINE_COLOR_OPTIONS.map((opt) => {
-              const active = urineColor === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => onChangeUrineColor(active ? null : opt.id)}
-                  className={`p-3 rounded-2xl border text-left transition active:scale-95 cursor-pointer flex flex-col justify-between gap-2 ${
-                    active
-                      ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                      : "border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] hover:border-zinc-300 dark:hover:border-white/25"
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="w-4 h-4 rounded-full border border-black/15 shrink-0"
-                    style={{ backgroundColor: opt.swatchHex }}
-                  />
-                  <div className="min-w-0">
-                    <span
-                      className={`block text-xs font-semibold truncate ${
-                        active ? "text-white dark:text-zinc-950" : "text-zinc-950 dark:text-white"
-                      }`}
-                    >
-                      {isId ? opt.labelId : opt.labelEn}
-                    </span>
-                    <span
-                      className={`block text-[10px] truncate mt-0.5 ${
-                        active
-                          ? "text-white/75 dark:text-zinc-950/75"
-                          : "text-zinc-500 dark:text-zinc-400"
-                      }`}
-                    >
-                      {isId ? opt.hintId : opt.hintEn}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { id: "tumbler", labelEn: "Tumbler", labelId: "Tumbler", Icon: TumblerIcon },
+                  { id: "bottle", labelEn: "Bottle", labelId: "Botol", Icon: BottleIcon },
+                  { id: "glass", labelEn: "Glass", labelId: "Gelas", Icon: GlassWater },
+                ] as const
+              ).map((opt) => {
+                const active = customIcon === opt.id;
+                const OptIcon = opt.Icon;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setCustomIcon(opt.id)}
+                    className={`h-9 px-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                      active
+                        ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
+                        : "border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.04] text-zinc-700 dark:text-zinc-300"
+                    }`}
+                  >
+                    <OptIcon className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">{isId ? opt.labelId : opt.labelEn}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="relative">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={30}
+                  max={5000}
+                  step={25}
+                  value={customMlInput}
+                  onChange={(e) => {
+                    setCustomMlInput(e.target.value);
+                    setCustomError(null);
+                  }}
+                  placeholder={isId ? "Ukuran (mis. 750)" : "Size (e.g. 750)"}
+                  className="w-full h-10 px-3.5 pr-10 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-[#18181b] text-sm font-mono font-semibold tabular-nums text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
+                />
+                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-zinc-400 pointer-events-none">
+                  ml
+                </span>
+              </div>
+
+              <input
+                type="text"
+                maxLength={40}
+                value={customNameInput}
+                onChange={(e) => setCustomNameInput(e.target.value)}
+                placeholder={
+                  isId ? "Nama wadah (opsional)" : "Label (optional, e.g. My Tumbler)"
+                }
+                className="w-full h-10 px-3.5 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-[#18181b] text-xs font-medium text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white"
+              />
+            </div>
+
+            {customError && (
+              <p className="text-[11px] font-medium text-red-600 dark:text-red-400">
+                {customError}
+              </p>
+            )}
+
+            <div className="flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setAddingCustom(false);
+                  setCustomError(null);
+                }}
+                className="h-9 px-3.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition cursor-pointer"
+              >
+                {isId ? "Batal" : "Cancel"}
+              </button>
+              <button
+                type="button"
+                onClick={handleCreateCustomVessel}
+                className="h-9 px-4 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 hover:opacity-90 active:scale-95 transition cursor-pointer"
+              >
+                <Check className="w-3.5 h-3.5" />
+                <span>{isId ? "Simpan Ukuran" : "Save Size"}</span>
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

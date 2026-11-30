@@ -515,7 +515,9 @@ function TrainingWidget({
     sortedDays.find((d) => d.dayNumber === selectedDayNum) || null;
 
   const todayDayNum =
-    currentDayNumber && currentDayNumber > 0 ? currentDayNumber : 1;
+    typeof currentDayNumber === "number" && Number.isFinite(currentDayNumber)
+      ? currentDayNumber
+      : 1;
 
   // 7 columns: Sun to Sat strictly aligned to WIB (UTC+7)
   const dayHeaders = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -999,7 +1001,9 @@ function MacrosWidget({
   currentDayNumber?: number;
 }) {
   const todayDayNum =
-    currentDayNumber && currentDayNumber > 0 ? currentDayNumber : 1;
+    typeof currentDayNumber === "number" && Number.isFinite(currentDayNumber)
+      ? currentDayNumber
+      : 1;
 
   const getDayMacros = (d: PlanDay | undefined) => {
     const p = d?.userProgress;
@@ -1254,7 +1258,9 @@ function CaloriesWidget({
   const BOWL_COUNT = 5;
 
   const todayDayNum =
-    currentDayNumber && currentDayNumber > 0 ? currentDayNumber : 1;
+    typeof currentDayNumber === "number" && Number.isFinite(currentDayNumber)
+      ? currentDayNumber
+      : 1;
 
   const getDayCalSummary = (d: PlanDay | undefined) => {
     const p = d?.userProgress;
@@ -1434,7 +1440,9 @@ function HydrationWidget({
   const BOTTLE_COUNT = Math.round(WATER_TARGET_ML / WATER_BOTTLE_ML);
 
   const todayDayNum =
-    currentDayNumber && currentDayNumber > 0 ? currentDayNumber : 1;
+    typeof currentDayNumber === "number" && Number.isFinite(currentDayNumber)
+      ? currentDayNumber
+      : 1;
 
   const getWaterMl = (d: PlanDay | undefined) => {
     if (!d?.userProgress) return 0;
@@ -1506,7 +1514,9 @@ function DailyStepsMetricWidget({
   currentDayNumber?: number;
 }) {
   const todayDayNum =
-    currentDayNumber && currentDayNumber > 0 ? currentDayNumber : 1;
+    typeof currentDayNumber === "number" && Number.isFinite(currentDayNumber)
+      ? currentDayNumber
+      : 1;
   const elapsedDays = days.filter((d) => d.dayNumber <= todayDayNum);
   const todayDay = elapsedDays.find((d) => d.dayNumber === todayDayNum);
   const todaySteps = todayDay?.userProgress?.stepsCount ?? 0;
@@ -1553,7 +1563,9 @@ function MoreTrainingMetricWidget({
   currentDayNumber?: number;
 }) {
   const todayDayNum =
-    currentDayNumber && currentDayNumber > 0 ? currentDayNumber : 1;
+    typeof currentDayNumber === "number" && Number.isFinite(currentDayNumber)
+      ? currentDayNumber
+      : 1;
   const elapsedDays = days.filter((d) => d.dayNumber <= todayDayNum);
 
   let totalSessions = 0;

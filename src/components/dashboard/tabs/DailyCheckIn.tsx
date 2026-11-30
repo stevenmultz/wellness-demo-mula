@@ -9,7 +9,6 @@ import {
   Dumbbell,
   Loader2,
   MessageCircle,
-  RotateCcw,
   Trash2,
   Users,
 } from "lucide-react";
@@ -1101,86 +1100,68 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   <div className="space-y-6 min-w-0">
                     <div className="space-y-1.5">
                       <h2 className="text-xl sm:text-2xl font-geometric font-normal tracking-tight text-zinc-950 dark:text-white leading-snug">
-                        How many steps did you take today?
+                        {isId
+                          ? "Berapa langkah Anda hari ini?"
+                          : "How many steps did you take today?"}
                       </h2>
                       <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                        Check your step count in Apple Health, Google Fit, or your smartwatch and enter today&apos;s total below.
+                        {isId
+                          ? "Masukkan jumlah langkah Anda atau sesuaikan dengan tombol -100 dan +100."
+                          : "Enter your step count or adjust using the -100 and +100 buttons."}
                       </p>
                     </div>
 
                     {(() => {
-                      const TARGET_STEPS = 10000;
                       const safeVal = Math.max(0, parsedDraftSteps);
-                      const stepsPct = Math.min(100, Math.round((safeVal / TARGET_STEPS) * 100));
-                      const draftBurnedKcal = Math.round(safeVal * 0.04);
                       const isReadOnly = selectedLocked && !isAnytime;
 
+                      const adjustStepsBy = (delta: number) => {
+                        if (isReadOnly) return;
+                        const next = Math.max(0, Math.min(100000, safeVal + delta));
+                        setStepsInput(String(next));
+                        setStepsError(null);
+                      };
+
                       return (
-                        <div className="p-5 rounded-2xl bg-white/85 dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 space-y-4">
-                          <div className="space-y-1.5">
-                            <div className="flex items-center justify-between gap-2">
-                              <label
-                                htmlFor="direct-steps-count-input"
-                                className="text-xs font-medium text-zinc-500 dark:text-zinc-400"
-                              >
-                                Total Steps Today
-                              </label>
-                              {!isReadOnly && safeVal > 0 && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setStepsInput("");
-                                    setStepsError(null);
-                                  }}
-                                  className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer"
-                                >
-                                  <RotateCcw className="w-3 h-3" />
-                                  <span>Reset</span>
-                                </button>
-                              )}
-                            </div>
+                        <div className="p-5 rounded-2xl bg-white/85 dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10">
+                          <div className="flex items-center gap-2.5">
+                            <button
+                              type="button"
+                              disabled={isReadOnly || safeVal <= 0}
+                              onClick={() => adjustStepsBy(-100)}
+                              aria-label="Subtract 100 steps"
+                              className="h-14 px-4 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.05] text-sm font-mono font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
+                            >
+                              -100
+                            </button>
 
-                            <div className="relative">
-                              <input
-                                id="direct-steps-count-input"
-                                type="number"
-                                inputMode="numeric"
-                                min={0}
-                                max={100000}
-                                disabled={isReadOnly}
-                                autoFocus={!isReadOnly}
-                                placeholder="e.g. 7500"
-                                value={stepsInput}
-                                onChange={(e) => {
-                                  setStepsInput(e.target.value);
-                                  setStepsError(null);
-                                }}
-                                className="w-full h-14 px-4 pr-20 rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#18181b] text-2xl font-geometric font-semibold tabular-nums text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white disabled:opacity-60 transition"
-                              />
-                              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold text-zinc-400 pointer-events-none">
-                                steps
-                              </span>
-                            </div>
-                          </div>
+                            <input
+                              id="direct-steps-count-input"
+                              type="number"
+                              inputMode="numeric"
+                              min={0}
+                              max={100000}
+                              aria-label={isId ? "Jumlah langkah" : "Step count"}
+                              disabled={isReadOnly}
+                              autoFocus={!isReadOnly}
+                              placeholder="0"
+                              value={stepsInput}
+                              onChange={(e) => {
+                                setStepsInput(e.target.value);
+                                setStepsError(null);
+                              }}
+                              className="flex-1 min-w-0 h-14 px-3 rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#18181b] text-center text-2xl font-geometric font-semibold tabular-nums text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white disabled:opacity-60 transition"
+                            />
 
-                          <div className="space-y-2">
-                            <div className="flex items-baseline justify-between gap-2 text-xs">
-                              <span className="text-zinc-500 dark:text-zinc-400 font-medium">
-                                {safeVal.toLocaleString()} / {TARGET_STEPS.toLocaleString()} daily goal
-                              </span>
-                              <span className="font-mono font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums">
-                                {draftBurnedKcal > 0
-                                  ? `-${draftBurnedKcal} kcal (${stepsPct}%)`
-                                  : `${stepsPct}%`}
-                              </span>
-                            </div>
-
-                            <div className="w-full h-2 rounded-full bg-zinc-200/80 dark:bg-white/10 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-zinc-950 dark:bg-white transition-all duration-300"
-                                style={{ width: `${stepsPct}%` }}
-                              />
-                            </div>
+                            <button
+                              type="button"
+                              disabled={isReadOnly || safeVal >= 100000}
+                              onClick={() => adjustStepsBy(100)}
+                              aria-label="Add 100 steps"
+                              className="h-14 px-4 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-sm font-mono font-semibold hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
+                            >
+                              +100
+                            </button>
                           </div>
                         </div>
                       );

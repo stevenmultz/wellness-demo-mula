@@ -676,7 +676,7 @@ export function DashboardClient({
     const trainingByDate = new Map<string, { scheduled: number; completed: number }>();
     for (const prog of myEnrolledPrograms) {
       for (const rawDay of prog.days || []) {
-        const d = prog.id === currentProgram?.id ? overlayDay(rawDay) : rawDay;
+        const d = overlayDay(rawDay);
         if (d.dayType !== "TRAINING_DAY") continue;
         const dk =
           d.wibDateKey ||
@@ -900,7 +900,7 @@ export function DashboardClient({
     const fullProg = programById.get(e.programId);
     const days = fullProg?.days || [];
     const totalDays = days.length || e.dayCount || 0;
-    const completedDays = days.filter((d) => !!d.userProgress?.isCompleted).length;
+    const completedDays = days.filter((d) => !!overlayDay(d).userProgress?.isCompleted).length;
     const locType = e.locationType || fullProg?.locationType;
     const liveIdx = findCurrentProgramDayIndex(days);
     const liveDay = liveIdx >= 0 ? days[liveIdx] : null;
@@ -915,7 +915,7 @@ export function DashboardClient({
     const isUpcoming =
       !isCompleted && isCohortUpcoming(e.startDate || fullProg?.startDate, locType);
     const resolvedLiveDay =
-      liveDay && e.programId === currentProgram?.id ? overlayDay(liveDay) : liveDay;
+      liveDay ? overlayDay(liveDay) : null;
     const liveEval =
       !isCompleted && !isUpcoming && resolvedLiveDay
         ? evaluateDayTaskState(resolvedLiveDay)
