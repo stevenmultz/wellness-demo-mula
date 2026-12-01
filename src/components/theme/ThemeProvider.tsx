@@ -26,6 +26,26 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   const syncThemeMeta = (next: Theme) => {
+    const activePreset = document.documentElement.dataset.stylePreset;
+    if (next === "light" && activePreset && activePreset !== "monochrome") {
+      const presetColors: Record<string, string> = {
+        "nitro-heatmap": "#f4ece5",
+        "army-champagne": "#efeade",
+        "rosso-carbon": "#121015",
+        "cobalt-kingfisher": "#e3ecfa",
+        "petronas-silver": "#121c22",
+        "madrid-imperial": "#faf4e4",
+        "blaugrana-velvet": "#141329",
+      };
+      const presetColor = presetColors[activePreset];
+      if (presetColor) {
+        document.documentElement.style.backgroundColor = presetColor;
+        document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
+          el.setAttribute("content", presetColor);
+        });
+        return;
+      }
+    }
     const color = next === "dark" ? "#0e0e0e" : "#f6f6f4";
     document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
       el.setAttribute("content", color);

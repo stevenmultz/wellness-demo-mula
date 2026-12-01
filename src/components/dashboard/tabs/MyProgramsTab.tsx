@@ -1,22 +1,19 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight, Check, Compass } from "lucide-react";
+import { useMemo, useState } from "react";
+import { ArrowUpRight, Check, Compass, History } from "lucide-react";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import {
   BrandWordmark,
   EmptyState,
   FloatingHeader,
   HeaderProfileButton,
+  formatDateWib,
   type HeaderProfileMenuActions,
 } from "./shared";
-import {
-  FillDumbbellIcon,
-  FillHeartIcon,
-  FillLockIcon,
-  FillUsersIcon,
-} from "./sharedFillIcons";
 import type { MyPlanIndexItem } from "./my-plan/myPlanUtils";
+
+type ProgramStatusTab = "all" | "active" | "upcoming" | "history";
 
 export function MyProgramsTab({
   headerVisible,
@@ -41,29 +38,52 @@ export function MyProgramsTab({
   onOpenProfile?: () => void;
   profileMenuActions?: HeaderProfileMenuActions;
 }) {
+  void onOpenProgramTask;
   const { locale, t } = useLocale();
   const isId = locale === "id";
 
-  const [typeFilter, setTypeFilter] = useState<"all" | "online" | "hybrid">("all");
-  const [statusFilter, setStatusFilter] = useState<"all" | "todo" | "done" | "completed">("all");
+  const [statusTab, setStatusTab] = useState<ProgramStatusTab>("all");
+  const [formatFilter, setFormatFilter] = useState<"all" | "online" | "hybrid">("all");
 
-  const filteredPrograms = enrolledPrograms.filter((prog) => {
-    if (typeFilter !== "all") {
-      const loc = (prog.locationType || "ONLINE").toUpperCase();
-      if (typeFilter === "online" && loc !== "ONLINE") return false;
-      if (typeFilter === "hybrid" && loc !== "HYBRID" && loc !== "ONSITE") return false;
+  const counts = useMemo(() => {
+    let active = 0;
+    let upcoming = 0;
+    let history = 0;
+    for (const p of enrolledPrograms) {
+      if (p.isCompleted) history += 1;
+      else if (p.isUpcoming) upcoming += 1;
+      else active += 1;
     }
+    return {
+      all: enrolledPrograms.length,
+      active,
+      upcoming,
+      history,
+    };
+  }, [enrolledPrograms]);
 
-    const isEnded = Boolean(prog.isCompleted);
-    const hasPending = !isEnded && !prog.isUpcoming && (prog.pendingTasksCount ?? 0) > 0;
-    const isDoneToday =
-      !isEnded && !prog.isUpcoming && !hasPending && (prog.currentDayNumber || 0) > 0;
+  const filteredPrograms = useMemo(() => {
+    return enrolledPrograms.filter((prog) => {
+      if (formatFilter !== "all") {
+        const loc = (prog.locationType || "ONLINE").toUpperCase();
+        if (formatFilter === "online" && loc !== "ONLINE") return false;
+        if (formatFilter === "hybrid" && loc !== "HYBRID" && loc !== "ONSITE") return false;
+      }
 
-    if (statusFilter === "completed") return isEnded;
-    if (statusFilter === "todo") return !isEnded && !isDoneToday;
-    if (statusFilter === "done") return isDoneToday;
-    return true;
-  });
+      const isEnded = Boolean(prog.isCompleted);
+      if (statusTab === "history") return isEnded;
+      if (statusTab === "upcoming") return !isEnded && Boolean(prog.isUpcoming);
+      if (statusTab === "active") return !isEnded && !prog.isUpcoming;
+      return true;
+    });
+  }, [enrolledPrograms, formatFilter, statusTab]);
+
+  const statusChips: Array<{ key: ProgramStatusTab; label: string; count: number }> = [
+    { key: "all", label: isId ? "Semua" : "All", count: counts.all },
+    { key: "active", label: isId ? "Aktif" : "Active", count: counts.active },
+    { key: "upcoming", label: isId ? "Segera" : "Upcoming", count: counts.upcoming },
+    { key: "history", label: isId ? "History" : "History", count: counts.history },
+  ];
 
   return (
     <>
@@ -78,103 +98,78 @@ export function MyProgramsTab({
         />
       </FloatingHeader>
 
-      <div className="w-full flex-1 flex flex-col space-y-4 sm:space-y-5 pb-16 pt-1">
-        {/* Page Heading + Explore Shortcut */}
-        <div className="flex items-center justify-between gap-3">
-          <div className="space-y-0.5 min-w-0">
-            <h1 className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white leading-tight">
-              My Program
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {isId
-                ? "Kelola jadwal latihan, progres hari aktif, dan tugas dari program Anda."
-                : "Manage your enrolled cohorts, daily sessions, and coach checkpoints."}
-            </p>
-          </div>
-
+      <div className="w-full flex-1 flex flex-col space-y-5 pb-16 pt-1">
+        {/* Explore-Style Full-Width Heading + Explore Shortcut */}
+        <section className="space-y-3.5">
           <button
             type="button"
             onClick={onExplore}
-            aria-label={isId ? "Jelajahi program baru" : "Explore new programs"}
-            title={isId ? "Jelajahi program baru" : "Explore new programs"}
-            className="shrink-0 h-9 px-3.5 rounded-full bg-white dark:bg-[#141414] border border-zinc-200/90 dark:border-white/10 hover:border-zinc-400 text-xs font-geometric font-semibold text-zinc-900 dark:text-white inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+            className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
           >
-            <span>{isId ? "Explore" : "Explore"}</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <h1 className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white leading-tight">
+              My Program
+            </h1>
+            <span className="shrink-0 h-8 px-3 rounded-full bg-white hover:bg-zinc-100 border border-zinc-200/80 text-xs font-geometric font-semibold text-zinc-900 inline-flex items-center gap-1 transition">
+              <span>Explore</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </span>
           </button>
-        </div>
 
-        {/* Filters */}
-        {enrolledPrograms.length > 0 && (
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div
-              role="tablist"
-              aria-label="Filter programs by mode"
-              className="inline-flex items-center gap-1 rounded-xl p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10"
-            >
-              {(
-                [
-                  { key: "all", label: isId ? "Semua" : "All" },
-                  { key: "online", label: "Online" },
-                  { key: "hybrid", label: "Hybrid" },
-                ] as const
-              ).map(({ key, label }) => {
-                const active = typeFilter === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setTypeFilter(key)}
-                    className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer ${
-                      active
-                        ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
-                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
+          {/* Explore-Style Horizontal Filter Chips (Including History / Past Programs) */}
+          <div
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0"
+            style={{ scrollbarWidth: "none" }}
+          >
+            {statusChips.map((chip) => {
+              const active = statusTab === chip.key;
+              return (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={() => setStatusTab(chip.key)}
+                  className={`h-10 px-4 shrink-0 rounded-xl inline-flex items-center gap-1.5 text-xs sm:text-sm font-geometric font-semibold whitespace-nowrap active:scale-[0.98] transition cursor-pointer ${
+                    active
+                      ? "bg-zinc-950 text-white shadow-xs"
+                      : "bg-white hover:bg-zinc-100 text-zinc-950 border border-zinc-200/80"
+                  }`}
+                >
+                  {chip.key === "history" && <History className="w-3.5 h-3.5 shrink-0" />}
+                  <span>{chip.label}</span>
+                  {chip.count > 0 && (
+                    <span
+                      className={`text-[11px] font-mono tabular-nums ${
+                        active ? "opacity-80" : "text-zinc-500"
+                      }`}
+                    >
+                      {chip.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
 
-            <div
-              role="tablist"
-              aria-label="Filter programs by status"
-              className="inline-flex items-center gap-1 rounded-xl p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10 overflow-x-auto no-scrollbar"
-            >
-              {(
-                [
-                  { key: "all", label: isId ? "Semua" : "All" },
-                  { key: "todo", label: isId ? "Belum" : "To Do" },
-                  { key: "done", label: isId ? "Hari Ini Selesai" : "Done Today" },
-                  { key: "completed", label: isId ? "Tamat" : "Completed" },
-                ] as const
-              ).map(({ key, label }) => {
-                const active = statusFilter === key;
-                return (
-                  <button
-                    key={key}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setStatusFilter(key)}
-                    className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold whitespace-nowrap transition active:scale-[0.98] cursor-pointer ${
-                      active
-                        ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
-                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
+            {(["online", "hybrid"] as const).map((fmt) => {
+              const active = formatFilter === fmt;
+              const label = fmt === "online" ? "Online" : "Hybrid";
+              return (
+                <button
+                  key={fmt}
+                  type="button"
+                  onClick={() => setFormatFilter((prev) => (prev === fmt ? "all" : fmt))}
+                  className={`h-10 px-3.5 shrink-0 rounded-xl inline-flex items-center text-xs sm:text-sm font-geometric font-semibold whitespace-nowrap active:scale-[0.98] transition cursor-pointer ${
+                    active
+                      ? "bg-zinc-950 text-white shadow-xs"
+                      : "bg-white hover:bg-zinc-100 text-zinc-950 border border-zinc-200/80"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
-        )}
+        </section>
 
-        {/* Enrolled Programs List */}
+        {/* Explore-Style Program Banner Cards */}
         {enrolledPrograms.length === 0 ? (
           <EmptyState
             title={t.myPlan.emptyAllTitle}
@@ -191,38 +186,30 @@ export function MyProgramsTab({
             }
           />
         ) : filteredPrograms.length === 0 ? (
-          <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
-            {isId
-              ? "Tidak ada program yang sesuai filter."
-              : "No programs match the selected filter."}
+          <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-8 text-center space-y-2">
+            <p className="text-sm font-geometric font-medium text-zinc-900 dark:text-white">
+              {statusTab === "history"
+                ? isId
+                  ? "Belum ada riwayat program yang selesai"
+                  : "No past program history yet"
+                : isId
+                  ? "Tidak ada program pada kategori ini"
+                  : "No programs in this filter"}
+            </p>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              {statusTab === "history"
+                ? isId
+                  ? "Program yang telah Anda selesaikan di masa lalu akan tersimpan di sini."
+                  : "Every program cohort you complete will appear here in your history."
+                : isId
+                  ? "Coba pilih filter lain atau jelajahi program baru di Explore."
+                  : "Try switching filters or browse new cohorts in Explore."}
+            </p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {filteredPrograms.map((prog) => {
               const isEnded = Boolean(prog.isCompleted);
-              const dayType = (prog.todayDayType || "").toUpperCase();
-              const isRest = dayType === "REST_DAY";
-              const isConnect =
-                dayType !== "TRAINING_DAY" && dayType !== "REST_DAY" && Boolean(dayType);
-              const dayTypeLabel = isEnded
-                ? isId
-                  ? "Program Selesai"
-                  : "Completed"
-                : prog.isUpcoming
-                  ? isId
-                    ? "Segera Dimulai"
-                    : "Upcoming"
-                  : isRest
-                    ? isId
-                      ? "Hari Istirahat"
-                      : "Rest Day"
-                    : isConnect
-                      ? isId
-                        ? "Hari Pertemuan"
-                        : "Connect Day"
-                      : isId
-                        ? "Hari Latihan"
-                        : "Training Day";
               const locLabel =
                 (prog.locationType || "ONLINE").toUpperCase() === "HYBRID"
                   ? "Hybrid"
@@ -230,154 +217,108 @@ export function MyProgramsTab({
                     ? "Onsite"
                     : "Online";
               const orgLabel = prog.organizationName || prog.coachName || "Community";
-              const metaLine = [orgLabel, prog.category || null, locLabel]
-                .filter(Boolean)
-                .join(" · ");
-              const isCoreDone = isEnded || Boolean(prog.todayCoreTaskDone);
-              const isCorePending = !isEnded && !prog.isUpcoming && !isCoreDone;
-              const TaskFillIcon = prog.isUpcoming
-                ? FillLockIcon
-                : isRest
-                  ? FillHeartIcon
-                  : isConnect
-                    ? FillUsersIcon
-                    : FillDumbbellIcon;
-              const taskWidgetTitle = isEnded
+              const totalDays = Math.max(
+                prog.totalDays || prog.dayCount || 1,
+                prog.currentDayNumber || 1
+              );
+              const hasPending = !isEnded && !prog.isUpcoming && (prog.pendingTasksCount ?? 0) > 0;
+              const isDoneToday =
+                !isEnded && !prog.isUpcoming && !hasPending && (prog.currentDayNumber || 0) > 0;
+
+              const statusBadgeText = isEnded
                 ? isId
-                  ? "Ringkasan"
-                  : "Overview"
+                  ? "History · Selesai"
+                  : "History · Completed"
                 : prog.isUpcoming
                   ? isId
-                    ? "Segera"
+                    ? "Segera Dimulai"
                     : "Upcoming"
-                  : isRest
-                    ? "Rest Activity"
-                    : isConnect
-                      ? "Connect"
-                      : "Online Training";
-              const taskWidgetDuration = isEnded
-                ? isId
-                  ? "Selesai"
-                  : "Completed"
+                  : `${isId ? "Hari" : "Day"} ${prog.currentDayNumber || 1}/${totalDays}`;
+
+              const bottomMeta = isEnded
+                ? [
+                    orgLabel,
+                    prog.endDate
+                      ? formatDateWib(prog.endDate, { month: "short", year: "numeric" })
+                      : `${prog.completedDays || totalDays}/${totalDays} ${isId ? "Hari" : "Days"}`,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")
                 : prog.isUpcoming
-                  ? isId
-                    ? "Terkunci"
-                    : "Locked"
-                  : isRest || isConnect
-                    ? "2 min"
-                    : "15 min";
+                  ? [
+                      orgLabel,
+                      prog.startDate
+                        ? `${isId ? "Mulai" : "Starts"} ${formatDateWib(prog.startDate)}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : [
+                      orgLabel,
+                      hasPending
+                        ? isId
+                          ? `${prog.pendingTasksCount} tugas hari ini`
+                          : `${prog.pendingTasksCount} task today`
+                        : isDoneToday
+                          ? isId
+                            ? "Selesai hari ini"
+                            : "Done today"
+                          : `${prog.completedDays}/${totalDays} ${isId ? "Hari" : "Days"}`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ");
 
               return (
-                <div
+                <button
                   key={prog.programId}
-                  className="relative w-full rounded-2xl overflow-hidden bg-zinc-900"
+                  type="button"
+                  onClick={() => onOpenProgram(prog.programId)}
+                  className="group relative w-full h-[176px] sm:h-[192px] rounded-2xl overflow-hidden bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
                 >
-                  <div className="absolute inset-0 pointer-events-none">
-                    {prog.coverImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={prog.coverImage}
-                        alt=""
-                        className="w-full h-full object-cover object-center"
-                      />
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-zinc-700 via-zinc-800 to-zinc-900" />
-                    )}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/10" />
-                  </div>
+                  {prog.coverImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={prog.coverImage}
+                      alt={prog.title}
+                      className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 via-zinc-800 to-zinc-900" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15" />
 
-                  <div className="relative z-10 grid grid-cols-[1fr_118px] sm:grid-cols-[1fr_144px] items-stretch gap-2.5 p-3 sm:p-3.5 min-h-[128px] sm:min-h-[136px]">
-                    {/* Left Side: Program Overview (Opens Program Detail) */}
-                    <button
-                      type="button"
-                      onClick={() => onOpenProgram(prog.programId)}
-                      className="group p-1 sm:p-1.5 flex flex-col justify-between text-left text-white min-w-0 transition active:opacity-85 cursor-pointer"
-                    >
-                      <span className="text-[11px] font-mono font-medium text-white/95 drop-shadow-xs truncate w-full">
-                        {prog.isUpcoming || isEnded
-                          ? dayTypeLabel
-                          : `${isId ? "Hari" : "Day"} ${prog.currentDayNumber || 1}/${Math.max(prog.totalDays || prog.dayCount || 1, prog.currentDayNumber || 1)} · ${dayTypeLabel}`}
+                  {/* Top Badges — Matches Explore Card Aesthetic */}
+                  <div className="absolute top-3 inset-x-3.5 flex items-center justify-between gap-2 z-10">
+                    <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                        {locLabel}
                       </span>
-
-                      <div className="pt-4 w-full min-w-0 space-y-0.5">
-                        <p className="text-sm sm:text-base font-geometric font-semibold text-white drop-shadow-xs leading-snug line-clamp-2 group-hover:opacity-95">
-                          {prog.title}
-                        </p>
-                        <p className="text-[11px] font-sans text-white/85 drop-shadow-xs truncate">
-                          {metaLine}
-                        </p>
-                      </div>
-                    </button>
-
-                    {/* Right Side: Today's Task Pod (#ececea habit style when pending) */}
-                    <button
-                      type="button"
-                      disabled={prog.isUpcoming}
-                      onClick={() =>
-                        isEnded
-                          ? onOpenProgram(prog.programId)
-                          : onOpenProgramTask(prog.programId)
-                      }
-                      aria-label={`${taskWidgetTitle} - ${prog.title}`}
-                      className={`group relative w-full h-full rounded-xl p-3 flex flex-col justify-between text-left transition cursor-pointer disabled:cursor-default ${
-                        prog.isUpcoming
-                          ? "bg-black/45 text-white/65 opacity-80"
-                          : isCoreDone
-                            ? "bg-black/50 hover:bg-black/60 text-white active:scale-[0.98]"
-                            : "bg-[#ececea] dark:bg-zinc-900/90 hover:bg-[#e5e5e2] dark:hover:bg-zinc-800 text-zinc-950 dark:text-white active:scale-[0.98]"
-                      }`}
-                    >
-                      <div className="w-full flex items-center justify-start">
-                        <span className="relative inline-flex items-center justify-center shrink-0">
-                          <TaskFillIcon className="w-5 h-5" />
-                          {isCorePending && (
-                            <span
-                              aria-label="Not completed"
-                              className="semantic-badge-box absolute -top-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)] ring-2 ring-[#ececea] dark:ring-zinc-900"
-                            />
-                          )}
-                          {isCoreDone && !prog.isUpcoming && (
-                            <span
-                              aria-label="Completed"
-                              className="semantic-badge-box absolute -top-1 -right-1.5 w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white ring-2 ring-black/60 flex items-center justify-center"
-                            >
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
-                            </span>
-                          )}
+                      {prog.category && (
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs truncate max-w-[120px]">
+                          {prog.category}
                         </span>
-                      </div>
+                      )}
+                    </div>
 
-                      <div className="pt-2.5 w-full min-w-0 space-y-0.5">
-                        <span
-                          className={`block text-xs font-geometric font-semibold leading-tight truncate w-full ${
-                            prog.isUpcoming
-                              ? "text-white/75"
-                              : isCoreDone
-                                ? "text-white"
-                                : "text-zinc-950 dark:text-white"
-                          }`}
-                        >
-                          {taskWidgetTitle}
-                        </span>
-                        <span
-                          className={`block text-[10px] font-mono leading-normal truncate ${
-                            prog.isUpcoming
-                              ? "text-white/50"
-                              : isCoreDone
-                                ? "text-white/70"
-                                : "text-zinc-500 dark:text-zinc-400"
-                          }`}
-                        >
-                          {isCoreDone && !isEnded
-                            ? isId
-                              ? "Selesai"
-                              : "Done"
-                            : taskWidgetDuration}
-                        </span>
-                      </div>
-                    </button>
+                    <span className="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-black/65 backdrop-blur-md text-white border border-white/20 inline-flex items-center gap-1">
+                      {hasPending && (
+                        <span className="semantic-badge-box w-1.5 h-1.5 rounded-full bg-[var(--semantic-red-dot)]" />
+                      )}
+                      {isDoneToday && <Check className="w-2.5 h-2.5 stroke-[3] text-emerald-400" />}
+                      <span>{statusBadgeText}</span>
+                    </span>
                   </div>
-                </div>
+
+                  {/* Bottom Title + Community/History Meta — Matches Explore Card Aesthetic */}
+                  <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex flex-col justify-end gap-0.5 z-10">
+                    <h3 className="text-sm sm:text-base font-geometric font-semibold text-white leading-snug line-clamp-1">
+                      {prog.title}
+                    </h3>
+                    <span className="text-xs font-mono font-medium text-white/85 truncate">
+                      {bottomMeta}
+                    </span>
+                  </div>
+                </button>
               );
             })}
           </div>

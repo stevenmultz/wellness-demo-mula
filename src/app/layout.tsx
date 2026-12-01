@@ -31,7 +31,6 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f6f6f4",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
@@ -54,7 +53,7 @@ export default async function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content={BRAND.name} />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <link rel="manifest" href="/manifest.json?v=5" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="alternate icon" href="/favicon.ico" sizes="any" />
@@ -102,7 +101,7 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");var sp=localStorage.getItem("zera:visual-style-preset:v2")||"nitro-heatmap";var darkSet={"rosso-carbon":1,"petronas-silver":1,"blaugrana-velvet":1};var tcMap={"nitro-heatmap":"#eaeff6","army-champagne":"#efece3","rosso-carbon":"#0b0c10","cobalt-kingfisher":"#ecf1f9","petronas-silver":"#0d1317","madrid-imperial":"#faf7f0","blaugrana-velvet":"#0d1021","monochrome":"#f6f6f4"};var safeSp=tcMap[sp]?sp:"nitro-heatmap";document.documentElement.setAttribute("data-style-preset",safeSp);document.documentElement.setAttribute("data-style-tone",darkSet[safeSp]?"dark":"light");var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].setAttribute("content",tcMap[safeSp])}}catch(e){}`,
+            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");var sp=localStorage.getItem("zera:visual-style-preset:v2")||"nitro-heatmap";var darkSet={"rosso-carbon":1,"petronas-silver":1,"blaugrana-velvet":1};var tcMap={"nitro-heatmap":"#f4ece5","army-champagne":"#efeade","rosso-carbon":"#121015","cobalt-kingfisher":"#e3ecfa","petronas-silver":"#121c22","madrid-imperial":"#faf4e4","blaugrana-velvet":"#141329","monochrome":"#f6f6f4"};var safeSp=tcMap[sp]?sp:"nitro-heatmap";document.documentElement.setAttribute("data-style-preset",safeSp);document.documentElement.setAttribute("data-style-tone",darkSet[safeSp]?"dark":"light");document.documentElement.style.backgroundColor=tcMap[safeSp];var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].setAttribute("content",tcMap[safeSp])}}catch(e){}`,
           }}
         />
       </head>

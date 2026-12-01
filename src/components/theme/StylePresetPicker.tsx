@@ -42,7 +42,7 @@ export const VISUAL_STYLE_OPTIONS: ReadonlyArray<VisualStyleOption> = [
     tone: "light",
     swatchGradient:
       "linear-gradient(135deg, #FF3D00 0%, #FF7A1F 46%, #D6DEE9 80%, #F7F9FC 100%)",
-    themeColor: "#eaeff6",
+    themeColor: "#f4ece5",
   },
   {
     id: "army-champagne",
@@ -54,7 +54,7 @@ export const VISUAL_STYLE_OPTIONS: ReadonlyArray<VisualStyleOption> = [
     tone: "light",
     swatchGradient:
       "linear-gradient(135deg, #223829 0%, #3E5C47 44%, #C89E4C 76%, #EFECE2 100%)",
-    themeColor: "#efece3",
+    themeColor: "#efeade",
   },
   {
     id: "rosso-carbon",
@@ -66,7 +66,7 @@ export const VISUAL_STYLE_OPTIONS: ReadonlyArray<VisualStyleOption> = [
     tone: "dark",
     swatchGradient:
       "linear-gradient(135deg, #090A0D 0%, #1C1D24 44%, #B80418 74%, #FF281E 100%)",
-    themeColor: "#0b0c10",
+    themeColor: "#121015",
   },
   {
     id: "cobalt-kingfisher",
@@ -78,7 +78,7 @@ export const VISUAL_STYLE_OPTIONS: ReadonlyArray<VisualStyleOption> = [
     tone: "light",
     swatchGradient:
       "linear-gradient(135deg, #0E3B8F 0%, #1F5CE6 46%, #F56A1C 78%, #EDF2FA 100%)",
-    themeColor: "#ecf1f9",
+    themeColor: "#e3ecfa",
   },
   {
     id: "petronas-silver",
@@ -90,7 +90,7 @@ export const VISUAL_STYLE_OPTIONS: ReadonlyArray<VisualStyleOption> = [
     tone: "dark",
     swatchGradient:
       "linear-gradient(135deg, #0C1216 0%, #24313A 42%, #9FB0BE 70%, #00D2BE 100%)",
-    themeColor: "#0d1317",
+    themeColor: "#121c22",
   },
   {
     id: "madrid-imperial",
@@ -102,7 +102,7 @@ export const VISUAL_STYLE_OPTIONS: ReadonlyArray<VisualStyleOption> = [
     tone: "light",
     swatchGradient:
       "linear-gradient(135deg, #FAF8F2 0%, #E7C16A 48%, #C59638 74%, #181F3D 100%)",
-    themeColor: "#faf7f0",
+    themeColor: "#faf4e4",
   },
   {
     id: "blaugrana-velvet",
@@ -114,7 +114,7 @@ export const VISUAL_STYLE_OPTIONS: ReadonlyArray<VisualStyleOption> = [
     tone: "dark",
     swatchGradient:
       "linear-gradient(135deg, #0D1022 0%, #004D98 42%, #A50044 76%, #EDBB00 100%)",
-    themeColor: "#0d1021",
+    themeColor: "#141329",
   },
   {
     id: "monochrome",
@@ -159,6 +159,7 @@ export function applyVisualStyleToDocument(preset: VisualStylePreset) {
     VISUAL_STYLE_OPTIONS.find((o) => o.id === preset) ?? VISUAL_STYLE_OPTIONS[0];
   document.documentElement.dataset.stylePreset = opt.id;
   document.documentElement.dataset.styleTone = opt.tone;
+  document.documentElement.style.backgroundColor = opt.themeColor;
   document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
     el.setAttribute("content", opt.themeColor);
   });

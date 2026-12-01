@@ -120,6 +120,7 @@ const EXPLORE_WOMEN_AND_KIDS_CATEGORIES: ReadonlyArray<{
 export function ExplorePlanTab({
   headerVisible,
   isActive = true,
+  refreshSignal,
   viewMode,
   onChangeViewMode,
   onRegister: _onRegister,
@@ -134,6 +135,7 @@ export function ExplorePlanTab({
 }: {
   headerVisible: boolean;
   isActive?: boolean;
+  refreshSignal?: number;
   viewMode?: ExploreViewMode;
   onChangeViewMode?: (mode: ExploreViewMode) => void;
   onRegister: (programId: string) => void;
@@ -179,6 +181,29 @@ export function ExplorePlanTab({
   const [reloadKey, setReloadKey] = useState(0);
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [refreshing, setRefreshing] = useState(false);
+  const [minSpinActive, setMinSpinActive] = useState(false);
+  const minSpinTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const triggerManualReload = useCallback(() => {
+    setMinSpinActive(true);
+    if (minSpinTimerRef.current) clearTimeout(minSpinTimerRef.current);
+    minSpinTimerRef.current = setTimeout(() => {
+      setMinSpinActive(false);
+    }, 550);
+    setReloadKey((k) => k + 1);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (minSpinTimerRef.current) clearTimeout(minSpinTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (refreshSignal && refreshSignal > 0) {
+      triggerManualReload();
+    }
+  }, [refreshSignal, triggerManualReload]);
 
   useEffect(() => {
     const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
@@ -253,12 +278,14 @@ export function ExplorePlanTab({
   }, [load, reloadKey]);
 
   const handlePullRefresh = useCallback(() => {
-    setReloadKey((k) => k + 1);
-  }, []);
+    triggerManualReload();
+  }, [triggerManualReload]);
+
+  const isRefreshSpinning = (refreshing && state.status === "ready") || minSpinActive;
 
   const { pullDistance } = usePullToRefresh({
     active: isActive,
-    refreshing,
+    refreshing: isRefreshSpinning,
     onRefresh: handlePullRefresh,
   });
 
@@ -614,13 +641,13 @@ export function ExplorePlanTab({
           <div className="relative z-10 w-full flex-1 flex flex-col gap-8 pt-[calc(5.25rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
             <PullToRefreshBanner
               pullDistance={pullDistance}
-              refreshing={refreshing && state.status === "ready"}
+              refreshing={isRefreshSpinning}
             />
 
             {state.status === "error" ? (
               <ErrorState
                 message={state.message}
-                onRetry={() => setReloadKey((k) => k + 1)}
+                onRetry={() => triggerManualReload()}
               />
             ) : (
               <>
@@ -628,25 +655,23 @@ export function ExplorePlanTab({
                 {/* SECTION 1: EXPLORE ALL PROGRAMS + COMPACT SPORTS CATEGORY SWIPE */}
                 {/* =============================================================== */}
                 <section aria-labelledby="explore-all-heading" className="space-y-3.5">
-                  <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => openCatalogWith()}
+                    className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
+                  >
                     <h1
                       id="explore-all-heading"
                       className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 leading-tight"
                     >
                       Explore All Programs
                     </h1>
-                    <button
-                      type="button"
-                      onClick={() => openCatalogWith()}
-                      aria-label={isId ? "Lihat semua program" : "See all programs"}
-                      title={isId ? "Lihat semua program" : "See all programs"}
-                      className="shrink-0 w-8 h-8 rounded-full text-zinc-500 hover:text-zinc-950 inline-flex items-center justify-center active:scale-95 transition cursor-pointer"
-                    >
+                    <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                       <ArrowUpRight className="w-4 h-4" />
-                    </button>
-                  </div>
+                    </span>
+                  </button>
 
-                  {/* Horizontal Swipe: Compact Sports Categories */}
+                  {/* Horizontal Swipe: Compact Sports Categories + More */}
                   <div
                     role={isIntroLoading ? "status" : undefined}
                     aria-label={isIntroLoading ? t.explore.loadingPlans : undefined}
@@ -679,6 +704,19 @@ export function ExplorePlanTab({
                             </span>
                           </button>
                         ))}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCategorySearch("");
+                            setMode("categories");
+                          }}
+                          className="h-10 px-4 shrink-0 snap-start rounded-xl bg-white hover:bg-zinc-100 inline-flex items-center justify-center gap-1 text-center active:scale-[0.98] transition cursor-pointer"
+                        >
+                          <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 whitespace-nowrap">
+                            More
+                          </span>
+                          <ArrowUpRight className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                        </button>
                       </>
                     )}
                   </div>
@@ -688,29 +726,23 @@ export function ExplorePlanTab({
                 {/* SECTION 2: ONLINE PROGRAMS — WIDE BANNER CARDS                  */}
                 {/* =============================================================== */}
                 <section aria-labelledby="explore-online-heading" className="space-y-3.5">
-                  <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openCatalogWith({ filters: { ...EMPTY, format: ["ONLINE"] } })
+                    }
+                    className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
+                  >
                     <h2
                       id="explore-online-heading"
                       className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
                     >
                       Online Programs
                     </h2>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openCatalogWith({ filters: { ...EMPTY, format: ["ONLINE"] } })
-                      }
-                      aria-label={
-                        isId ? "Lihat semua Online Programs" : "See all Online Programs"
-                      }
-                      title={
-                        isId ? "Lihat semua Online Programs" : "See all Online Programs"
-                      }
-                      className="shrink-0 w-8 h-8 rounded-full text-zinc-500 hover:text-zinc-950 inline-flex items-center justify-center active:scale-95 transition cursor-pointer"
-                    >
+                    <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                       <ArrowUpRight className="w-4 h-4" />
-                    </button>
-                  </div>
+                    </span>
+                  </button>
 
                   <div
                     className="flex items-stretch gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 scroll-px-4 sm:scroll-px-0 scroll-smooth"
@@ -779,29 +811,23 @@ export function ExplorePlanTab({
                 {/* SECTION 3: HYBRID PROGRAMS — WIDE BANNER CARDS                  */}
                 {/* =============================================================== */}
                 <section aria-labelledby="explore-hybrid-heading" className="space-y-3.5">
-                  <div className="flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openCatalogWith({ filters: { ...EMPTY, format: ["HYBRID"] } })
+                    }
+                    className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
+                  >
                     <h2
                       id="explore-hybrid-heading"
                       className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
                     >
                       Hybrid Programs
                     </h2>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        openCatalogWith({ filters: { ...EMPTY, format: ["HYBRID"] } })
-                      }
-                      aria-label={
-                        isId ? "Lihat semua Hybrid Programs" : "See all Hybrid Programs"
-                      }
-                      title={
-                        isId ? "Lihat semua Hybrid Programs" : "See all Hybrid Programs"
-                      }
-                      className="shrink-0 w-8 h-8 rounded-full text-zinc-500 hover:text-zinc-950 inline-flex items-center justify-center active:scale-95 transition cursor-pointer"
-                    >
+                    <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                       <ArrowUpRight className="w-4 h-4" />
-                    </button>
-                  </div>
+                    </span>
+                  </button>
 
                   <div
                     className="flex items-stretch gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 scroll-px-4 sm:scroll-px-0 scroll-smooth"
@@ -871,12 +897,23 @@ export function ExplorePlanTab({
                 {/* =============================================================== */}
                 {(isIntroLoading || hybridCities.length > 0) && (
                   <section aria-labelledby="explore-hybrid-cities-heading" className="space-y-3">
-                    <h2
-                      id="explore-hybrid-cities-heading"
-                      className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        openCatalogWith({ filters: { ...EMPTY, format: ["HYBRID"] } })
+                      }
+                      className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
                     >
-                      Hybrid Programs Available In
-                    </h2>
+                      <h2
+                        id="explore-hybrid-cities-heading"
+                        className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
+                      >
+                        Hybrid Programs Available In
+                      </h2>
+                      <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
+                        <ArrowUpRight className="w-4 h-4" />
+                      </span>
+                    </button>
                     <div
                       className="flex items-center gap-2 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 scroll-px-4 sm:scroll-px-0 scroll-smooth"
                       style={{ scrollbarWidth: "none" }}
@@ -915,15 +952,27 @@ export function ExplorePlanTab({
                 )}
 
                 {/* =============================================================== */}
-                {/* SECTION 5: COMMUNITY (LOGO BOXES)                               */}
+                {/* SECTION 5: TOP COMMUNITY (MAX 5, LOGO + COMMUNITY NAME ONLY)    */}
                 {/* =============================================================== */}
                 <section aria-labelledby="explore-community-heading" className="space-y-3.5">
-                  <h2
-                    id="explore-community-heading"
-                    className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCommunitySearch("");
+                      setMode("communities");
+                    }}
+                    className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
                   >
-                    Community
-                  </h2>
+                    <h2
+                      id="explore-community-heading"
+                      className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
+                    >
+                      Top Community
+                    </h2>
+                    <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
+                      <ArrowUpRight className="w-4 h-4" />
+                    </span>
+                  </button>
 
                   <div
                     className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 scroll-px-4 sm:scroll-px-0 scroll-smooth"
@@ -931,44 +980,38 @@ export function ExplorePlanTab({
                   >
                     {isIntroLoading ? (
                       <>
-                        {Array.from({ length: 6 }).map((_, idx) => (
+                        {Array.from({ length: 5 }).map((_, idx) => (
                           <div
                             key={idx}
                             aria-hidden="true"
-                            className="w-[52px] h-[52px] sm:w-[60px] sm:h-[60px] shrink-0 snap-start rounded-xl skeleton-block"
+                            className="w-[160px] h-12 shrink-0 snap-start rounded-xl skeleton-block"
                           />
                         ))}
                       </>
                     ) : (
                       <>
-                        {availableCommunities.slice(0, 8).map((comm) => (
+                        {availableCommunities.slice(0, 5).map((comm) => (
                           <button
                             key={comm.name}
                             type="button"
                             onClick={() => openCatalogWith({ community: comm.name })}
-                            aria-label={comm.name}
-                            title={comm.name}
-                            style={
-                              comm.logo
-                                ? {
-                                    backgroundImage: `url("${comm.logo.replace(/"/g, '\\"')}")`,
-                                    backgroundSize: "cover",
-                                    backgroundPosition: "center",
-                                    backgroundRepeat: "no-repeat",
-                                  }
-                                : undefined
-                            }
-                            className={`relative w-[52px] h-[52px] sm:w-[60px] sm:h-[60px] shrink-0 snap-start rounded-xl overflow-hidden flex items-center justify-center active:scale-[0.97] transition cursor-pointer ${
-                              comm.logo
-                                ? "bg-zinc-200"
-                                : "bg-zinc-900 text-white hover:bg-zinc-800"
-                            }`}
+                            className="h-12 px-3 shrink-0 snap-start rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200/80 inline-flex items-center gap-2.5 active:scale-[0.98] transition cursor-pointer"
                           >
-                            {!comm.logo && (
-                              <span className="text-sm font-geometric font-bold tracking-wider">
+                            {comm.logo ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={comm.logo}
+                                alt={comm.name}
+                                className="w-7 h-7 rounded-lg object-cover shrink-0 bg-zinc-200"
+                              />
+                            ) : (
+                              <span className="w-7 h-7 rounded-lg bg-zinc-900 text-white text-[10px] font-geometric font-bold tracking-wider flex items-center justify-center shrink-0">
                                 {communityMonogram(comm.name)}
                               </span>
                             )}
+                            <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 whitespace-nowrap">
+                              {comm.name}
+                            </span>
                           </button>
                         ))}
                       </>
@@ -977,39 +1020,10 @@ export function ExplorePlanTab({
                 </section>
 
                 {/* =============================================================== */}
-                {/* SECTION 6: FOR WOMEN & KIDS — 2-COLUMN CURATED CATEGORIES       */}
+                {/* SECTION 6: CURATED WIDGETS — 1 COLUMN ONLY, NO SECTION HEADING  */}
                 {/* =============================================================== */}
-                <section
-                  aria-labelledby="explore-women-kids-heading"
-                  className="space-y-3.5"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <h2
-                      id="explore-women-kids-heading"
-                      className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
-                    >
-                      {isId ? "For Women & Kids" : "For Women & Kids"}
-                    </h2>
-                    <button
-                      type="button"
-                      onClick={() => openCatalogWith()}
-                      aria-label={
-                        isId
-                          ? "Lihat semua program For Women & Kids"
-                          : "See all For Women & Kids programs"
-                      }
-                      title={
-                        isId
-                          ? "Lihat semua program For Women & Kids"
-                          : "See all For Women & Kids programs"
-                      }
-                      className="shrink-0 w-8 h-8 rounded-full text-zinc-500 hover:text-zinc-950 inline-flex items-center justify-center active:scale-95 transition cursor-pointer"
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                    </button>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
+                <section aria-label="Curated Programs" className="space-y-3">
+                  <div className="grid grid-cols-1 gap-3">
                     {isIntroLoading ? (
                       <>
                         {Array.from({ length: 4 }).map((_, idx) => (
@@ -1044,13 +1058,13 @@ export function ExplorePlanTab({
                             }
                             openCatalogWith();
                           }}
-                          className="group relative w-full h-[152px] sm:h-[178px] rounded-2xl overflow-hidden bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
+                          className="group relative w-full h-[156px] sm:h-[184px] rounded-2xl overflow-hidden bg-zinc-900 text-left block active:scale-[0.99] transition cursor-pointer"
                         >
                           <Image
                             src={item.image}
                             alt={isId ? item.titleId : item.titleEn}
                             fill
-                            sizes="(max-width: 640px) 50vw, 480px"
+                            sizes="(max-width: 640px) 100vw, 680px"
                             className="object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />

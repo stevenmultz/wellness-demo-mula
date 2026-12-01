@@ -157,7 +157,13 @@ export function AuraBackground() {
 
   if (preset === "monochrome") {
     return (
-      <div className="fixed inset-0 pointer-events-none z-0 bg-[#f6f6f4] dark:bg-[#0e0e0e] transition-colors duration-500" />
+      <div
+        style={{
+          top: "calc(-1 * env(safe-area-inset-top, 0px))",
+          bottom: "calc(-1 * env(safe-area-inset-bottom, 0px))",
+        }}
+        className="fixed left-0 right-0 min-h-[100lvh] pointer-events-none z-0 bg-[#f6f6f4] dark:bg-[#0e0e0e] transition-colors duration-500"
+      />
     );
   }
 
@@ -166,7 +172,11 @@ export function AuraBackground() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-0 overflow-hidden"
+      style={{
+        top: "calc(-1 * env(safe-area-inset-top, 0px))",
+        bottom: "calc(-1 * env(safe-area-inset-bottom, 0px))",
+      }}
+      className="fixed left-0 right-0 min-h-[100lvh] pointer-events-none z-0 overflow-hidden"
     >
       {/* Layer 1: Smooth Multi-Stop Luxury Sport × Biomimetic Heatmap */}
       <div

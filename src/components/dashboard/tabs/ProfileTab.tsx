@@ -6,9 +6,18 @@ import { BRAND } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { LocaleToggle } from "@/components/common/LocaleToggle";
 import {
-  ArrowRight,
+  Bell,
   Camera,
   ChevronRight,
+  Globe,
+  HeartHandshake,
+  Inbox,
+  Lock,
+  LogOut,
+  Phone,
+  Settings,
+  Share2,
+  Shield,
   User as UserIcon,
 } from "lucide-react";
 import { wellnessUpdateProfile } from "@/wellness/actions/account";
@@ -22,11 +31,6 @@ import {
 } from "./shared";
 import type { UserProfile } from "../types";
 import {
-  DEFAULT_PROFILE_BANNER,
-  loadSavedProfileBanner,
-  PROFILE_BANNER_EVENT,
-} from "../profileBannerStorage";
-import {
   Banner,
   ProfileSectionView,
   type Msg,
@@ -35,17 +39,6 @@ import {
 } from "./profile/ProfileSectionForms";
 
 export type ProfileUser = UserProfile;
-
-function filled(value: unknown) {
-  if (value === null || value === undefined) return false;
-  if (typeof value === "string") return value.trim().length > 0;
-  return true;
-}
-
-function percent(values: unknown[]) {
-  if (!values.length) return 0;
-  return Math.round((values.filter(filled).length / values.length) * 100);
-}
 
 function resizeToAvatar(file: File, size = 384): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -61,7 +54,17 @@ function resizeToAvatar(file: File, size = 384): Promise<string> {
         canvas.height = size;
         const ctx = canvas.getContext("2d");
         if (!ctx) return reject(new Error("Image processing is not supported."));
-        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+        ctx.drawImage(
+          img,
+          (img.width - side) / 2,
+          (img.height - side) / 2,
+          side,
+          side,
+          0,
+          0,
+          size,
+          size
+        );
         resolve(canvas.toDataURL("image/jpeg", 0.85));
       };
       img.src = reader.result as string;
@@ -73,8 +76,10 @@ function resizeToAvatar(file: File, size = 384): Promise<string> {
 export function ProfileTab({
   user,
   headerVisible,
-  viewMode,
-  onChangeViewMode,
+  viewMode: _viewMode,
+  onChangeViewMode: _onChangeViewMode,
+  resetNonce,
+  onSubViewChange,
   targetSection,
   profileMenuActions,
   onLogout,
@@ -84,52 +89,43 @@ export function ProfileTab({
   headerVisible: boolean;
   viewMode?: "intro" | "menu";
   onChangeViewMode?: (next: "intro" | "menu") => void;
+  resetNonce?: number;
+  onSubViewChange?: (active: boolean) => void;
   targetSection?: { view: ProfileView; nonce: number } | null;
   profileMenuActions?: HeaderProfileMenuActions;
   onLogout: () => void;
   onDeleteAccount: () => void;
 }) {
+  void _viewMode;
+  void _onChangeViewMode;
   const router = useRouter();
-  const { t } = useLocale();
-  const [internalMode, setInternalMode] = useState<"intro" | "menu">("intro");
-  const mode = viewMode ?? internalMode;
+  const { locale, t } = useLocale();
+  const isId = locale === "id";
+
   const [view, setView] = useState<ProfileView | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(user.avatarUrl ?? null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [msg, setMsg] = useState<Msg>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const quickAvatarRef = useRef<HTMLInputElement>(null);
+
   useEffect(() => {
-    if (viewMode === "intro") {
+    onSubViewChange?.(Boolean(view));
+  }, [view, onSubViewChange]);
+
+  useEffect(() => {
+    if (resetNonce && resetNonce > 0) {
       setView(null);
       setMsg(null);
     }
-  }, [viewMode]);
+  }, [resetNonce]);
+
   useEffect(() => {
     if (targetSection?.view) {
       setView(targetSection.view);
       setMsg(null);
     }
   }, [targetSection]);
-  const setMode = (next: "intro" | "menu") => {
-    setInternalMode(next);
-    onChangeViewMode?.(next);
-    setView(null);
-    setMsg(null);
-    window.scrollTo({ top: 0 });
-  };
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(user.avatarUrl ?? null);
-  const [bannerUrl, setBannerUrl] = useState<string>(DEFAULT_PROFILE_BANNER);
-  const [avatarBusy, setAvatarBusy] = useState(false);
-
-  useEffect(() => {
-    setBannerUrl(loadSavedProfileBanner(user.id));
-    const onBannerChanged = (ev: Event) => {
-      const detail = (ev as CustomEvent<{ userId?: string; banner?: string }>).detail;
-      if (detail?.userId === user.id && detail.banner) {
-        setBannerUrl(detail.banner);
-      }
-    };
-    window.addEventListener(PROFILE_BANNER_EVENT, onBannerChanged);
-    return () => window.removeEventListener(PROFILE_BANNER_EVENT, onBannerChanged);
-  }, [user.id]);
-  const [msg, setMsg] = useState<Msg>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
 
   const [form, setForm] = useState({
     fullName: user.fullName || "",
@@ -151,25 +147,17 @@ export function ProfileTab({
     confirmPassword: "",
   });
 
-  const personalPct = percent([
-    form.fullName,
-    form.dateOfBirth,
-    form.gender,
-    avatarUrl,
-    user.email,
-    form.phone,
-    form.address,
-    form.emergencyContactName,
-    form.emergencyContactPhone,
-  ]);
-
   const saveProfile = async () => {
     setMsg(null);
     const name = form.fullName.trim();
-    if (name.length < 3) return setMsg({ type: "error", text: "Full name must be at least 3 characters." });
+    if (name.length < 3) {
+      return setMsg({ type: "error", text: "Full name must be at least 3 characters." });
+    }
     if (form.dateOfBirth) {
       const age = calculateAgeFromDob(form.dateOfBirth);
-      if (age < 10 || age > 120) return setMsg({ type: "error", text: "Enter a realistic date of birth." });
+      if (age < 10 || age > 120) {
+        return setMsg({ type: "error", text: "Enter a realistic date of birth." });
+      }
     }
     setSaving(true);
     try {
@@ -235,7 +223,10 @@ export function ProfileTab({
       setMsg({ type: "success", text: "Profile picture removed." });
       router.refresh();
     } catch (err) {
-      setMsg({ type: "error", text: err instanceof Error ? err.message : "Failed to remove picture." });
+      setMsg({
+        type: "error",
+        text: err instanceof Error ? err.message : "Failed to remove picture.",
+      });
     } finally {
       setAvatarBusy(false);
     }
@@ -290,41 +281,38 @@ export function ProfileTab({
     }
   };
 
-  const menu = useMemo(
+  const groups = useMemo(
     () => [
       {
         title: t.profile.groupPersonal,
-        pct: personalPct,
         items: [
-          ["basic", t.profile.basicTitle, t.profile.basicDesc],
-          ["contact", t.profile.contactTitle, t.profile.contactDesc],
-          ["emergency", t.profile.emergencyTitle, t.profile.emergencyDesc],
-        ] as const,
+          { id: "basic" as const, label: t.profile.basicTitle, Icon: UserIcon },
+          { id: "contact" as const, label: t.profile.contactTitle, Icon: Phone },
+          { id: "emergency" as const, label: t.profile.emergencyTitle, Icon: HeartHandshake },
+        ],
       },
       {
         title: t.profile.groupAccount,
-        pct: null,
         items: [
-          ["security", t.profile.securityTitle, t.profile.securityDesc],
-          ["notifications", t.profile.notificationsTitle, t.profile.notificationsDesc],
-          [
-            "inbox_history",
-            "Inbox & Payment History",
-            "Program alerts, reminders & QRIS transaction history",
-          ],
-          ["share_progress", t.profile.shareProgressTitle, t.profile.shareProgressDesc],
-        ] as const,
+          {
+            id: "inbox_history" as const,
+            label: isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History",
+            Icon: Inbox,
+          },
+          { id: "share_progress" as const, label: t.profile.shareProgressTitle, Icon: Share2 },
+          { id: "notifications" as const, label: t.profile.notificationsTitle, Icon: Bell },
+          { id: "security" as const, label: t.profile.securityTitle, Icon: Lock },
+        ],
       },
       {
         title: t.profile.groupData,
-        pct: null,
         items: [
-          ["privacy", t.profile.privacyTitle, t.profile.privacyDesc],
-          ["account", t.profile.accountTitle, t.profile.accountDesc],
-        ] as const,
+          { id: "privacy" as const, label: t.profile.privacyTitle, Icon: Shield },
+          { id: "account" as const, label: t.profile.accountTitle, Icon: Settings },
+        ],
       },
     ],
-    [personalPct, t]
+    [isId, t]
   );
 
   return (
@@ -337,167 +325,107 @@ export function ProfileTab({
               setMsg(null);
             }}
           />
-        ) : mode === "intro" ? (
+        ) : (
           <>
             <BrandWordmark />
             <HeaderProfileButton
               avatarUrl={avatarUrl}
               fullName={form.fullName || user.fullName}
               email={user.email}
-              onClick={() => setMode("menu")}
               menuActions={profileMenuActions}
             />
           </>
-        ) : (
-          <HeaderBackButton
-            onClick={() => setMode("intro")}
-            ariaLabel="Back to Profile overview"
-          />
         )}
       </FloatingHeader>
 
-      {!view && mode === "intro" && (
-        <div className="relative flex-1 flex flex-col">
-          <div
-            style={{ minHeight: "100dvh" }}
-            className="relative z-10 w-full flex-1 flex flex-col justify-center gap-8 pt-[calc(5.25rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]"
-          >
-            <div className="space-y-6 max-w-lg">
-              <div className="space-y-3">
-                <div className="flex items-center gap-2.5">
-                  <span className="w-5 h-px bg-zinc-400" />
-                  <span className="text-[11px] font-mono font-medium uppercase tracking-[0.14em] text-zinc-500">
-                    {t.profile.eyebrow}
-                  </span>
+      {!view ? (
+        <div className="profile-detail-scope max-w-xl w-full mx-auto space-y-5 pt-1 pb-12">
+          <Banner msg={msg} />
+
+          {/* Clean Standard App Profile Header */}
+          <section className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/60 dark:border-white/10 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="relative shrink-0">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden bg-zinc-200 dark:bg-zinc-800 border border-zinc-300/70 dark:border-white/15 flex items-center justify-center">
+                  {avatarUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={avatarUrl}
+                      alt={form.fullName || "Profile"}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <UserIcon className="w-7 h-7 text-zinc-500 dark:text-zinc-400" />
+                  )}
                 </div>
-                <h1 className="text-4xl sm:text-5xl font-geometric font-light tracking-tight text-zinc-950 leading-[1.08]">
-                  {t.profile.title}
-                </h1>
-                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed max-w-sm">
-                  {t.profile.subtitle}
-                </p>
-              </div>
-
-              <div className="w-10 h-px bg-zinc-300" />
-
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setMode("menu")}
-                  className="group px-5 py-3 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 text-xs sm:text-sm font-geometric font-semibold inline-flex items-center gap-2.5 shadow-sm active:scale-95 transition"
-                >
-                  <span>{t.profile.openSettings}</span>
-                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {!view && mode === "menu" && (
-        <div className="profile-detail-scope space-y-6 max-w-2xl w-full mx-auto pt-2 pb-10">
-          {/* Top Profile Image Banner */}
-          <section className="overflow-hidden rounded-3xl bg-zinc-950 border border-zinc-200/80 dark:border-white/10 shadow-sm relative">
-            <div className="relative aspect-[16/8] sm:aspect-[21/9] min-h-[180px] sm:min-h-[210px] w-full flex items-end">
-              {/* Background Cover Image */}
-              <div className="absolute inset-0 z-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={bannerUrl}
-                  alt=""
-                  className="w-full h-full object-cover opacity-55 scale-105 transition-transform duration-700"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/30" />
-              </div>
-
-              {/* Top Badges */}
-              <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-10 pointer-events-none">
-                <span className="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[10px] font-medium tracking-[0.02em] text-white inline-flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                  <span>{t.profile.activeMember}</span>
-                </span>
-                <span className="px-3 py-1 rounded-full bg-black/55 backdrop-blur-md border border-white/20 text-[10px] font-mono text-zinc-300">
-                  {t.profile.joined} {Number.isFinite(new Date(user.createdAt).getFullYear()) ? new Date(user.createdAt).getFullYear() : new Date().getFullYear()}
-                </span>
-              </div>
-
-              {/* Profile Photo & Identity Banner Content */}
-              <div className="relative z-10 p-5 sm:p-6 w-full flex items-end justify-between gap-4">
-                <div className="flex items-center gap-4 min-w-0">
-                  {/* Avatar with Camera Quick Upload */}
-                  <div className="relative group shrink-0">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-zinc-800 border border-white/40 shadow-2xl flex items-center justify-center">
-                      {avatarUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={avatarUrl} alt={form.fullName} className="w-full h-full object-cover" />
-                      ) : (
-                        <UserIcon className="w-8 h-8 text-white/60" />
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setView("basic");
-                        setTimeout(() => fileRef.current?.click(), 150);
-                      }}
-                      title="Update profile picture"
-                      className="absolute -bottom-1.5 -right-1.5 w-7 h-7 rounded-full bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-white/20 shadow-md flex items-center justify-center text-zinc-800 dark:text-zinc-200 hover:scale-105 active:scale-95 transition"
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* Name, email, occupation */}
-                  <div className="min-w-0 text-white drop-shadow-sm space-y-0.5">
-                    <h1 className="text-lg sm:text-xl font-geometric font-medium tracking-tight truncate leading-snug">
-                      {form.fullName || t.profile.memberProfile}
-                    </h1>
-                    <p className="text-xs text-white/80 font-mono truncate">{user.email}</p>
-                    {form.occupation && (
-                      <p className="text-[11px] text-zinc-300 truncate">{form.occupation}</p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Edit Profile Quick Button */}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMsg(null);
-                    setView("basic");
+                <input
+                  ref={quickAvatarRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={(e) => {
+                    void onPickAvatar(e.target.files?.[0]);
+                    e.currentTarget.value = "";
                   }}
-                  className="shrink-0 hidden sm:inline-flex px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/25 text-white text-[11px] font-geometric font-medium tracking-wider uppercase transition active:scale-95"
+                />
+                <button
+                  type="button"
+                  disabled={avatarBusy}
+                  onClick={() => quickAvatarRef.current?.click()}
+                  aria-label="Update profile picture"
+                  title="Update profile picture"
+                  className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-zinc-950 text-white border border-white/80 flex items-center justify-center active:scale-95 transition cursor-pointer disabled:opacity-50"
                 >
-                  {t.profile.editProfile}
+                  <Camera className="w-3 h-3" />
                 </button>
               </div>
+
+              <div className="min-w-0 space-y-0.5">
+                <h1 className="text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white truncate leading-snug">
+                  {form.fullName || t.profile.memberProfile}
+                </h1>
+                <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                  {user.email}
+                </p>
+                {(form.city || form.phone) && (
+                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {[form.city, form.phone].filter(Boolean).join(" · ")}
+                  </p>
+                )}
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMsg(null);
+                setView("basic");
+              }}
+              className="shrink-0 h-8 px-3.5 rounded-full bg-zinc-950 text-white text-xs font-geometric font-semibold active:scale-95 transition cursor-pointer"
+            >
+              {isId ? "Edit" : "Edit"}
+            </button>
           </section>
 
-          {/* Simple Language Switcher with Reload App Confirmation */}
-          <div className="rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 px-4 sm:px-5 py-3 flex items-center justify-between gap-4">
-            <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-              {t.common.languageLabel}
-            </span>
+          {/* Language Row */}
+          <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+              <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                {t.common.languageLabel}
+              </span>
+            </div>
             <LocaleToggle variant="pill" confirmReload className="shrink-0" />
           </div>
 
-          {/* Settings Menus */}
-          {menu.map((group) => (
-            <section key={group.title} className="space-y-2">
-              <div className="px-1 flex items-center justify-between">
-                <h2 className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
-                  {group.title}
-                </h2>
-                {group.pct !== null && (
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-                    {group.pct}{t.profile.completeSuffix}
-                  </span>
-                )}
-              </div>
-              <div className="rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
-                {group.items.map(([id, label, desc]) => (
+          {/* Simple Grouped Settings Lists */}
+          {groups.map((group) => (
+            <section key={group.title} className="space-y-1.5">
+              <h2 className="px-1 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
+                {group.title}
+              </h2>
+              <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
+                {group.items.map(({ id, label, Icon }) => (
                   <button
                     key={id}
                     type="button"
@@ -505,24 +433,32 @@ export function ProfileTab({
                       setMsg(null);
                       setView(id);
                     }}
-                    className="w-full px-4 sm:px-5 py-3.5 sm:py-4 flex items-center justify-between gap-4 text-left hover:bg-zinc-50 dark:hover:bg-white/[0.03] transition group"
+                    className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
                   >
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-geometric font-medium text-zinc-950 dark:text-white group-hover:text-zinc-700 dark:group-hover:text-zinc-200 transition">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Icon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                      <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
                         {label}
-                      </p>
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">{desc}</p>
+                      </span>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-zinc-400 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
                   </button>
                 ))}
               </div>
             </section>
           ))}
-        </div>
-      )}
 
-      {view && (
+          {/* Direct Log Out Button */}
+          <button
+            type="button"
+            onClick={onLogout}
+            className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3.5 flex items-center justify-center gap-2 text-sm font-geometric font-semibold text-[var(--semantic-red)] hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>{isId ? "Keluar Akun" : "Log Out"}</span>
+          </button>
+        </div>
+      ) : (
         <ProfileSectionView
           view={view}
           user={user}

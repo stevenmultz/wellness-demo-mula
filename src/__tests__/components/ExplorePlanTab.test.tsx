@@ -131,9 +131,10 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     expect(screen.queryByText(/Scheduled & Onsite/i)).toBeNull();
     expect(screen.queryByText(/Verified Communities/i)).toBeNull();
 
-    // Sports Category card shows ONLY category name (compact chip)
+    // Sports Category card shows ONLY category name (compact chip) + trailing More button
     const pilatesBtn = await screen.findByRole("button", { name: "Pilates" });
     expect(pilatesBtn.textContent?.trim()).toBe("Pilates");
+    expect(screen.getByRole("button", { name: /^More$/i })).toBeDefined();
 
     // Online card shows ONLY Online + category badges + title + price (no commitment badge, no "Full")
     const onlineHeading = screen.getByRole("heading", { name: "Morning Pilates Reset" });
@@ -158,38 +159,30 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     expect(hybridCard?.textContent).toContain("Padel");
     expect(hybridCard?.textContent).not.toContain("Coach Dimas");
 
-    // Community card uses logo as box background (no overlaid inner img, no visible text)
-    const commBtn = screen.getByRole("button", { name: "ZERA Sanctuary" });
-    expect(commBtn.style.backgroundImage).toContain("/logo-zera.png");
-    expect(commBtn.querySelector("img")).toBeNull();
-    expect(commBtn.textContent?.trim()).toBe("");
+    // Top Community card renders logo + community name only
+    const commBtn = screen.getByRole("button", { name: /ZERA Sanctuary/i });
+    expect(commBtn.querySelector("img")?.getAttribute("src")).toContain("/logo-zera.png");
+    expect(commBtn.textContent?.trim()).toBe("ZERA Sanctuary");
 
     await waitFor(() => {
-      expect(screen.getByText("Explore All Programs")).toBeDefined();
-      expect(screen.getByText("Online Programs")).toBeDefined();
-      expect(screen.getByText("Hybrid Programs")).toBeDefined();
-      expect(screen.getByText("Hybrid Programs Available In")).toBeDefined();
-      expect(screen.getByRole("heading", { name: "Community" })).toBeDefined();
+      // Full-width section buttons span from heading text to ArrowUpRight
+      expect(screen.getByRole("button", { name: /^Explore All Programs$/i })).toBeDefined();
+      expect(screen.getByRole("button", { name: /^Online Programs$/i })).toBeDefined();
+      expect(screen.getByRole("button", { name: /^Hybrid Programs$/i })).toBeDefined();
+      expect(screen.getByRole("button", { name: /^Hybrid Programs Available In$/i })).toBeDefined();
+      expect(screen.getByRole("button", { name: /^Top Community$/i })).toBeDefined();
       expect(screen.queryByText("See all sports category")).toBeNull();
       expect(screen.queryByText("See all community")).toBeNull();
     });
-
-    // Icon-only ArrowUpRight buttons on Explore All Programs, Online Programs, and Hybrid Programs (Community has no arrow)
-    const seeAllAllBtn = screen.getByRole("button", { name: /^See all programs$/i });
-    const seeAllOnlineBtn = screen.getByRole("button", { name: /^See all Online Programs$/i });
-    const seeAllHybridBtn = screen.getByRole("button", { name: /^See all Hybrid Programs$/i });
-    expect(seeAllAllBtn.textContent?.trim()).toBe("");
-    expect(seeAllOnlineBtn.textContent?.trim()).toBe("");
-    expect(seeAllHybridBtn.textContent?.trim()).toBe("");
-    expect(screen.queryByRole("button", { name: /^See all communities$/i })).toBeNull();
 
     // Hybrid available city pill shows only the city name (no icon, no count)
     const cityBtn = screen.getByRole("button", { name: /^Jakarta Selatan$/i });
     expect(cityBtn.textContent?.trim()).toBe("Jakarta Selatan");
 
-    // 2-column For Women & Kids category section at the bottom
-    const womenKidsSection = screen.getByRole("region", { name: /For Women & Kids/i });
-    expect(womenKidsSection.querySelector(".grid-cols-2")).not.toBeNull();
+    // 1-column curated widgets at the bottom with NO "For Women & Kids" heading
+    expect(screen.queryByText("For Women & Kids")).toBeNull();
+    const curatedSection = screen.getByRole("region", { name: /Curated Programs/i });
+    expect(curatedSection.querySelector(".grid-cols-1")).not.toBeNull();
     expect(screen.getByText("Women Summerbody")).toBeDefined();
     expect(screen.getByText("Mom Stretch")).toBeDefined();
     expect(screen.getByText("Gen Alpha Training")).toBeDefined();
@@ -238,8 +231,8 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: /Share Progress/i }));
     expect(onShareProgress).toHaveBeenCalledTimes(1);
 
-    // Open catalog via icon-only arrow on Online Programs
-    fireEvent.click(screen.getByRole("button", { name: /^See all Online Programs$/i }));
+    // Open catalog via full-width Online Programs button
+    fireEvent.click(screen.getByRole("button", { name: /^Online Programs$/i }));
 
     // Header has "Sort by" button instead of "Filters"
     const sortBtn = await screen.findByRole("button", { name: /Sort by/i });

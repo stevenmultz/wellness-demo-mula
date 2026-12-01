@@ -4,7 +4,6 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   AlertTriangle,
-  ArrowDown,
   ArrowLeft,
   Info,
   Loader2,
@@ -295,13 +294,28 @@ export function FloatingHeader({
   transparent?: boolean;
   children: ReactNode;
 }) {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const syncScroll = () => {
+      const next = window.scrollY > 10;
+      setScrolled((prev) => (prev === next ? prev : next));
+    };
+    syncScroll();
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    return () => window.removeEventListener("scroll", syncScroll);
+  }, []);
+
+  const useGlassBackdrop = !transparent && scrolled;
+
   return (
     <header
+      data-scrolled={useGlassBackdrop ? "true" : "false"}
       style={{ paddingTop: "env(safe-area-inset-top)" }}
       className={`fixed top-0 left-0 right-0 z-50 w-full transition-[transform,opacity,background-color] duration-300 border-0 shadow-none ${
-        transparent
-          ? "bg-transparent"
-          : "bg-[#f6f6f4]/95 dark:bg-[#0e0e0e]/95 backdrop-blur-md"
+        useGlassBackdrop
+          ? "bg-[#f6f6f4]/90 dark:bg-[#0e0e0e]/90 backdrop-blur-md"
+          : "bg-transparent"
       } ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
       }`}
@@ -529,39 +543,30 @@ export function PullToRefreshBanner({
   pullDistance: number;
   refreshing: boolean;
 }) {
-  const { locale } = useLocale();
   if (!refreshing && pullDistance < 8) return null;
-  const ready = pullDistance >= 48;
+  const progress = Math.min(1, pullDistance / 48);
 
   return (
     <div
+      role="status"
+      aria-label="Loading"
       style={{
-        height: refreshing ? 36 : Math.min(44, Math.max(28, pullDistance)),
+        height: refreshing ? 40 : Math.min(44, Math.max(24, pullDistance)),
       }}
       className="flex items-center justify-center overflow-hidden transition-all duration-150"
     >
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-zinc-200/70 dark:bg-white/10 text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
-        {refreshing ? (
-          <>
-            <Loader2 className="w-3 h-3 animate-spin" />
-            <span>{locale === "id" ? "Memuat data terbaru..." : "Refreshing latest data..."}</span>
-          </>
-        ) : (
-          <>
-            <ArrowDown
-              className={`w-3 h-3 transition-transform ${ready ? "rotate-180 text-zinc-950 dark:text-white" : ""}`}
-            />
-            <span>
-              {ready
-                ? locale === "id"
-                  ? "Lepaskan untuk muat ulang"
-                  : "Release to refresh"
-                : locale === "id"
-                  ? "Tarik ke bawah untuk muat ulang"
-                  : "Pull down to refresh"}
-            </span>
-          </>
-        )}
+      <div className="w-8 h-8 rounded-full bg-white/85 dark:bg-white/10 border border-zinc-200/80 dark:border-white/15 shadow-xs backdrop-blur-md flex items-center justify-center text-zinc-900 dark:text-white">
+        <Loader2
+          style={
+            refreshing
+              ? undefined
+              : {
+                  transform: `rotate(${Math.round(progress * 270)}deg)`,
+                  opacity: Math.max(0.45, progress),
+                }
+          }
+          className={`w-4 h-4 ${refreshing ? "animate-spin" : "transition-transform duration-75"}`}
+        />
       </div>
     </div>
   );

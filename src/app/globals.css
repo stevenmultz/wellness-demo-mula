@@ -765,9 +765,14 @@ html[data-style-preset]:not([data-style-preset="monochrome"]) svg path.fill-zinc
 }
 
 /* Top Header & Bottom Navigation Dock */
-html[data-style-preset]:not([data-style-preset="monochrome"]) header[class*="bg-[#f6f6f4]"] {
+html[data-style-preset]:not([data-style-preset="monochrome"]) header[data-scrolled="true"] {
   background-color: transparent !important;
   background-image: var(--lux-header-bg) !important;
+}
+
+html[data-style-preset]:not([data-style-preset="monochrome"]) header[data-scrolled="false"] {
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
 html[data-style-preset]:not([data-style-preset="monochrome"]) nav.dashboard-nav-boxed {

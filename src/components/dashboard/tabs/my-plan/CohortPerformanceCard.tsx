@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, BarChart3, Info } from "lucide-react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { ArrowDown, ArrowUp, ChevronRight } from "lucide-react";
 import { extractNutritionFromMealNotes } from "@/wellness/utils/nutrition";
 import { parseWorkoutOptionGroups } from "@/wellness/utils/json";
 import { getWibDayOfWeek } from "@/wellness/utils/timezone";
@@ -27,7 +28,7 @@ import {
   type MetricRating,
 } from "@/wellness/utils/wellness-metrics";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
-import { InfoPopupModal } from "../shared";
+import { HeaderBackButton, getModalPortalRoot } from "../shared";
 import type { BodyMetricPoint } from "../BodyProgressWidget";
 import {
   FillDropletIcon,
@@ -204,6 +205,7 @@ function FlippableMetricCard({
   status,
   infoContent: _infoContent,
   frontClassName = "space-y-3",
+  onClick,
   children,
 }: {
   title: string;
@@ -214,6 +216,7 @@ function FlippableMetricCard({
   status?: MetricRating;
   infoContent?: ReactNode;
   frontClassName?: string;
+  onClick?: () => void;
   children?: ReactNode;
 }) {
   void _infoContent;
@@ -228,7 +231,26 @@ function FlippableMetricCard({
         : "bg-[var(--semantic-red)] text-white";
 
   return (
-    <div className="relative overflow-hidden w-full h-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5">
+    <div
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      className={`relative overflow-hidden w-full h-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 ${
+        onClick
+          ? "cursor-pointer hover:opacity-95 active:scale-[0.99] transition select-none"
+          : ""
+      }`}
+    >
       {badgeLabel && (
         <div
           aria-label={`Status: ${badgeLabel}`}
@@ -261,6 +283,9 @@ function FlippableMetricCard({
                 {periodLabel}
               </span>
             )}
+            {onClick && (
+              <ChevronRight className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0 ml-auto" />
+            )}
           </div>
 
           {valueSlot}
@@ -281,11 +306,13 @@ interface TimestampedWeightPoint {
 function WeightSummaryWidget({
   days,
   bodyMetricLogs = [],
+  onClick,
 }: {
   days: PlanDay[];
   bodyMetricLogs?: BodyMetricPoint[];
   programId?: string;
   currentDayNumber?: number;
+  onClick?: () => void;
 }) {
   const byDayBucket = new Map<string, TimestampedWeightPoint>();
 
@@ -374,6 +401,7 @@ function WeightSummaryWidget({
       icon={<FillScaleIcon />}
       status={weightStatus}
       frontClassName="space-y-0"
+      onClick={onClick}
       valueSlot={
         <MetricValueDisplay
           value={latestWeight > 0 ? latestWeight.toFixed(1) : "—"}
@@ -502,12 +530,14 @@ function TrainingWidget({
   currentDayNumber,
   deltaPct = 0,
   hasData = true,
+  onClick,
 }: {
   days: PlanDay[];
   pct: number;
   currentDayNumber?: number;
   deltaPct?: number;
   hasData?: boolean;
+  onClick?: () => void;
 }) {
   const [selectedDayNum, setSelectedDayNum] = useState<number | null>(null);
   const sortedDays = [...days].sort((a, b) => a.dayNumber - b.dayNumber);
@@ -595,6 +625,7 @@ function TrainingWidget({
       icon={<FillDumbbellIcon />}
       status={trainingStatus}
       frontClassName="space-y-3.5"
+      onClick={onClick}
       valueSlot={
         <MetricValueDisplay
           value={hasData ? String(pct) : "—"}
@@ -676,11 +707,12 @@ function TrainingWidget({
               <button
                 key={d.dayNumber}
                 type="button"
-                onClick={() =>
+                onClick={(e) => {
+                  e.stopPropagation();
                   setSelectedDayNum((prev) =>
                     prev === d.dayNumber ? null : d.dayNumber
-                  )
-                }
+                  );
+                }}
                 aria-label={`Day ${d.dayNumber}`}
                 className={`aspect-square rounded-md sm:rounded-lg flex items-center justify-center transition-all cursor-pointer relative ${
                   isSelected
@@ -710,7 +742,10 @@ function TrainingWidget({
         {selectedDay && (
           <button
             type="button"
-            onClick={() => setSelectedDayNum(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedDayNum(null);
+            }}
             title="Click to dismiss"
             className="w-full rounded-xl bg-white/90 dark:bg-white/[0.08] px-3.5 py-2.5 border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-mono text-zinc-900 dark:text-white animate-in fade-in duration-150 cursor-pointer hover:bg-white dark:hover:bg-white/15 transition mt-1"
           >
@@ -736,10 +771,12 @@ function SleepWidget({
   days,
   deltaMins = 0,
   currentDayNumber,
+  onClick,
 }: {
   days: PlanDay[];
   deltaMins?: number;
   currentDayNumber?: number;
+  onClick?: () => void;
 }) {
   const [selectedDayNum, setSelectedDayNum] = useState<number | null>(null);
 
@@ -823,6 +860,7 @@ function SleepWidget({
       icon={<FillMoonIcon />}
       status={sleepStatus}
       frontClassName="space-y-3.5"
+      onClick={onClick}
       valueSlot={
         validSleeps.length === 0 ? (
           <div className="flex items-end gap-2 flex-wrap">
@@ -928,9 +966,10 @@ function SleepWidget({
                   return (
                     <g
                       key={pt.day}
-                      onClick={() =>
-                        setSelectedDayNum((prev) => (prev === pt.day ? null : pt.day))
-                      }
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedDayNum((prev) => (prev === pt.day ? null : pt.day));
+                      }}
                       className="cursor-pointer"
                     >
                       <circle cx={pt.x} cy={pt.y} r={12} fill="transparent" />
@@ -966,7 +1005,10 @@ function SleepWidget({
         {selectedPoint && (
           <button
             type="button"
-            onClick={() => setSelectedDayNum(null)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedDayNum(null);
+            }}
             title="Click to dismiss"
             className="w-full rounded-xl bg-white/90 dark:bg-white/[0.08] px-3.5 py-2.5 border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-mono text-zinc-900 dark:text-white animate-in fade-in duration-150 cursor-pointer hover:bg-white dark:hover:bg-white/15 transition"
           >
@@ -996,9 +1038,11 @@ function SleepWidget({
 function MacrosWidget({
   days,
   currentDayNumber,
+  onClick,
 }: {
   days: PlanDay[];
   currentDayNumber?: number;
+  onClick?: () => void;
 }) {
   const todayDayNum =
     typeof currentDayNumber === "number" && Number.isFinite(currentDayNumber)
@@ -1064,6 +1108,7 @@ function MacrosWidget({
       periodLabel="/ mo"
       icon={<FillUtensilsIcon />}
       frontClassName="space-y-3"
+      onClick={onClick}
       valueSlot={null}
     >
       {/* Carbs / Protein / Fat Donut Chart (% of daily calories: 4/4/9) */}
@@ -1250,10 +1295,12 @@ function CaloriesWidget({
   days,
   currentDayNumber,
   calorieTarget,
+  onClick,
 }: {
   days: PlanDay[];
   currentDayNumber?: number;
   calorieTarget: ReturnType<typeof computePersonalizedCalorieTarget>;
+  onClick?: () => void;
 }) {
   const BOWL_COUNT = 5;
 
@@ -1323,6 +1370,7 @@ function CaloriesWidget({
       icon={<FillFlameIcon />}
       status={caloriesStatus}
       frontClassName="space-y-3"
+      onClick={onClick}
       valueSlot={
         <MetricValueDisplay
           value={todaySummary.hasFoodLogged ? todayNetKcal.toLocaleString() : "0"}
@@ -1432,9 +1480,11 @@ function MonochromeWaterBottle({
 function HydrationWidget({
   days,
   currentDayNumber,
+  onClick,
 }: {
   days: PlanDay[];
   currentDayNumber?: number;
+  onClick?: () => void;
 }) {
   const BOTTLE_SIZE_ML = WATER_BOTTLE_ML;
   const BOTTLE_COUNT = Math.round(WATER_TARGET_ML / WATER_BOTTLE_ML);
@@ -1477,6 +1527,7 @@ function HydrationWidget({
       icon={<FillDropletIcon />}
       status={waterStatus}
       frontClassName="space-y-3"
+      onClick={onClick}
       valueSlot={
         <MetricValueDisplay
           value={(todayWaterMl / 1000).toFixed(2)}
@@ -1509,9 +1560,11 @@ function HydrationWidget({
 function DailyStepsMetricWidget({
   days,
   currentDayNumber,
+  onClick,
 }: {
   days: PlanDay[];
   currentDayNumber?: number;
+  onClick?: () => void;
 }) {
   const todayDayNum =
     typeof currentDayNumber === "number" && Number.isFinite(currentDayNumber)
@@ -1543,6 +1596,7 @@ function DailyStepsMetricWidget({
       icon={<FillFootprintsIcon />}
       status={stepsStatus}
       frontClassName="space-y-0"
+      onClick={onClick}
       valueSlot={
         <MetricValueDisplay
           value={todaySteps.toLocaleString()}
@@ -1635,7 +1689,23 @@ export function CohortPerformanceCard({
   void onOpenGrowthAnalytics;
   const { locale } = useLocale();
   const isId = locale === "id";
-  const [showMetricsInfo, setShowMetricsInfo] = useState(false);
+  const [selectedMetricDetail, setSelectedMetricDetail] = useState<
+    "weight" | "steps" | "calories" | "water" | "training" | "sleep" | "macros" | null
+  >(null);
+
+  useEffect(() => {
+    if (!selectedMetricDetail || typeof document === "undefined") return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedMetricDetail(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [selectedMetricDetail]);
   const useGlobalMonth = Boolean(globalMonthlyDays && globalMonthlyDays.length > 0);
   const sourceDays = useGlobalMonth ? globalMonthlyDays! : days;
   const sorted = [...sourceDays].sort((a, b) => a.dayNumber - b.dayNumber);
@@ -1853,6 +1923,390 @@ export function CohortPerformanceCard({
 
   const wNoC = COMMITMENT_WEIGHTS_NO_CUSTOM;
   const wWithC = COMMITMENT_WEIGHTS_WITH_CUSTOM;
+  void wNoC;
+  void wWithC;
+  void hasMealData;
+  void mealDelta;
+  void hasCommitmentData;
+  void commitmentDelta;
+  void ProgramCommitmentWidget;
+  void MoreTrainingMetricWidget;
+
+  const renderStatusPill = (r?: MetricRating) => {
+    if (!r) return null;
+    const cls =
+      r === "good"
+        ? "bg-[var(--semantic-green)] text-white"
+        : r === "avg"
+          ? "bg-[var(--semantic-yellow)] text-white"
+          : "bg-[var(--semantic-red)] text-white";
+    return (
+      <span
+        className={`semantic-badge-box px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${cls}`}
+      >
+        {r}
+      </span>
+    );
+  };
+
+  const detailViewData = (() => {
+    if (!selectedMetricDetail) return null;
+
+    const elapsedDesc = [...dailyWidgetDays]
+      .filter((d) => d.dayNumber <= todayDayNum)
+      .sort((a, b) => b.dayNumber - a.dayNumber);
+
+    const dayLabelOf = (d: PlanDay) =>
+      formatMetricDate(d.unlockDate, d.dayNumber, todayDayNum);
+
+    if (selectedMetricDetail === "weight") {
+      const bucket = new Map<string, { recordedMs: number; weightKg: number }>();
+      for (const log of bodyMetricLogs) {
+        if (typeof log.weightKg === "number" && log.weightKg > 20 && log.weightKg < 300) {
+          const ts = new Date(log.recordedAt).getTime();
+          if (!Number.isFinite(ts)) continue;
+          const key = new Date(ts + 7 * 3600 * 1000).toISOString().slice(0, 10);
+          const prev = bucket.get(key);
+          if (!prev || ts >= prev.recordedMs) {
+            bucket.set(key, { recordedMs: ts, weightKg: Number(log.weightKg.toFixed(1)) });
+          }
+        }
+      }
+      for (const d of sorted) {
+        for (const ct of d.customTasks || []) {
+          const vals = ct.submission?.values;
+          if (vals && typeof vals === "object") {
+            const rawW =
+              (vals as Record<string, unknown>).weightKg ??
+              (vals as Record<string, unknown>).weight;
+            const numW = Number(rawW);
+            if (Number.isFinite(numW) && numW > 20 && numW < 300) {
+              const ts = ct.submission?.submittedAt
+                ? new Date(ct.submission.submittedAt).getTime()
+                : d.unlockDate
+                  ? new Date(d.unlockDate).getTime()
+                  : Date.now();
+              if (!Number.isFinite(ts)) continue;
+              const key = new Date(ts + 7 * 3600 * 1000).toISOString().slice(0, 10);
+              const prev = bucket.get(key);
+              if (!prev || ts >= prev.recordedMs) {
+                bucket.set(key, { recordedMs: ts, weightKg: Number(numW.toFixed(1)) });
+              }
+            }
+          }
+        }
+      }
+      const asc = Array.from(bucket.values()).sort((a, b) => a.recordedMs - b.recordedMs);
+      const latest = asc.length > 0 ? asc[asc.length - 1] : null;
+      let weeklyDelta: number | null = null;
+      if (latest && asc.length >= 2) {
+        const ref = asc[0];
+        const weeks = Math.max(1, (latest.recordedMs - ref.recordedMs) / (7 * 86400000));
+        weeklyDelta = Number(((latest.weightKg - ref.weightKg) / weeks).toFixed(2));
+      }
+      const history = [...asc].reverse().map((pt, idx, arr) => {
+        const older = arr[idx + 1];
+        const diff = older ? Number((pt.weightKg - older.weightKg).toFixed(1)) : null;
+        const dtLabel = new Intl.DateTimeFormat("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          timeZone: "Asia/Jakarta",
+        }).format(new Date(pt.recordedMs));
+        return {
+          key: String(pt.recordedMs),
+          dateLabel: dtLabel,
+          valueLabel: `${pt.weightKg.toFixed(1)} kg`,
+          subLabel:
+            diff === null
+              ? isId
+                ? "Catatan awal"
+                : "Initial entry"
+              : `${diff > 0 ? "+" : ""}${diff.toFixed(1)} kg`,
+          rating: undefined as MetricRating | undefined,
+        };
+      });
+      return {
+        title: isId ? "Berat Badan (Weight)" : "Body Weight",
+        icon: <FillScaleIcon />,
+        headline: latest ? `${latest.weightKg.toFixed(1)} kg` : "—",
+        rating: rateWeeklyWeightChangeKg(weeklyDelta, asc.length),
+        formula: isId
+          ? "Menggunakan seluruh catatan berat badan global berdasar tanggal asli. Perubahan dihitung terhadap catatan ~30 hari sebelumnya dan dinormalisasi per minggu."
+          : "Aggregates all body weight entries chronologically. Delta compares against your reference ~30 days prior, normalized per week.",
+        criteria: isId
+          ? "GOOD: perubahan ≤ 1.0 kg/minggu · AVG: 1.1–1.5 kg/minggu · BAD: > 1.5 kg/minggu (minimal 2 catatan)"
+          : "GOOD: ≤ 1.0 kg/week · AVG: 1.1–1.5 kg/week · BAD: > 1.5 kg/week (requires ≥ 2 logs)",
+        history,
+      };
+    }
+
+    if (selectedMetricDetail === "steps") {
+      const focusDay = dailyWidgetDays.find((d) => d.dayNumber === focusDayNum);
+      const curSteps = focusDay?.userProgress?.stepsCount ?? 0;
+      const history = elapsedDesc
+        .filter((d) => (d.userProgress?.stepsCount ?? 0) > 0)
+        .map((d) => {
+          const sc = d.userProgress?.stepsCount ?? 0;
+          const kcal =
+            d.userProgress?.stepsBurnedKcal ?? Math.round(sc * 0.04);
+          return {
+            key: d.id,
+            dateLabel: dayLabelOf(d),
+            valueLabel: `${sc.toLocaleString()} steps`,
+            subLabel: `~${kcal} kcal`,
+            rating: rateStepsCount(sc, true),
+          };
+        });
+      return {
+        title: isId ? "Langkah Harian (Steps)" : "Daily Steps",
+        icon: <FillFootprintsIcon />,
+        headline: `${curSteps.toLocaleString()} steps`,
+        rating: rateStepsCount(curSteps, true),
+        formula: isId
+          ? `Menghitung total langkah kaki harian. Setiap 1.000 langkah membakar sekitar ~40 kcal (0.04 kcal/langkah). Target harian: ${STEPS_TARGET_DAILY.toLocaleString()} langkah.`
+          : `Tracks total daily steps walked. Every 1,000 steps burns ~40 kcal (0.04 kcal/step). Daily target: ${STEPS_TARGET_DAILY.toLocaleString()} steps.`,
+        criteria: `GOOD: ≥ ${STEPS_GOOD_MIN.toLocaleString()} steps · AVG: ${STEPS_AVG_MIN.toLocaleString()}–${(STEPS_GOOD_MIN - 1).toLocaleString()} steps · BAD: < ${STEPS_AVG_MIN.toLocaleString()} steps`,
+        history,
+      };
+    }
+
+    if (selectedMetricDetail === "calories") {
+      const getCal = (d: PlanDay | undefined) => {
+        const p = d?.userProgress;
+        const foodKcal =
+          (p?.caloriesKcal ?? 0) > 0
+            ? p!.caloriesKcal!
+            : extractNutritionFromMealNotes(p?.mealNotes).calories;
+        return computeDailyCaloriesSummary({
+          foodKcal,
+          stepsCount: p?.stepsCount ?? 0,
+          stepsBurnedKcal: p?.stepsBurnedKcal,
+          extraWorkouts: p?.extraWorkouts ?? [],
+        });
+      };
+      const focusSummary = getCal(dailyWidgetDays.find((d) => d.dayNumber === focusDayNum));
+      const effTarget =
+        focusSummary.totalBurnKcal > 0
+          ? buildCalorieTargetBands(
+              calorieTarget.restingTargetKcal,
+              calorieTarget.restingTargetKcal,
+              calorieTarget.isPersonalized
+            )
+          : calorieTarget;
+      const history = elapsedDesc
+        .map((d) => ({ d, s: getCal(d) }))
+        .filter(({ s }) => s.hasFoodLogged || s.totalBurnKcal > 0)
+        .map(({ d, s }) => {
+          const rowTarget =
+            s.totalBurnKcal > 0
+              ? buildCalorieTargetBands(
+                  calorieTarget.restingTargetKcal,
+                  calorieTarget.restingTargetKcal,
+                  calorieTarget.isPersonalized
+                )
+              : calorieTarget;
+          return {
+            key: d.id,
+            dateLabel: dayLabelOf(d),
+            valueLabel: `${s.netKcal.toLocaleString()} kcal`,
+            subLabel: isId
+              ? `Makan ${s.foodKcal.toLocaleString()} · Bakar -${s.totalBurnKcal.toLocaleString()} kcal`
+              : `Food ${s.foodKcal.toLocaleString()} · Burn -${s.totalBurnKcal.toLocaleString()} kcal`,
+            rating: rateNetCalories(s.netKcal, s.hasFoodLogged, rowTarget),
+          };
+        });
+      return {
+        title: isId ? "Kalori Bersih (Net Calories)" : "Net Calories",
+        icon: <FillFlameIcon />,
+        headline: `${focusSummary.hasFoodLogged ? focusSummary.netKcal.toLocaleString() : "0"} kcal`,
+        rating: rateNetCalories(focusSummary.netKcal, focusSummary.hasFoodLogged, effTarget),
+        formula: isId
+          ? `Kalori makanan dikurangi pembakaran Steps (0.04 kcal/step) & olahraga tambahan. Target harian Anda: ${calorieTarget.targetKcal.toLocaleString()} kcal ${calorieTarget.isPersonalized ? "(Mifflin-St Jeor personal)" : "(standar)"}.`
+          : `Food calories minus Steps burn (0.04 kcal/step) & extra workouts. Your daily target: ${calorieTarget.targetKcal.toLocaleString()} kcal ${calorieTarget.isPersonalized ? "(personalized Mifflin-St Jeor)" : "(baseline)"}.`,
+        criteria: `GOOD: ${calorieTarget.goodMinKcal.toLocaleString()}–${calorieTarget.goodMaxKcal.toLocaleString()} kcal · AVG: ${calorieTarget.avgLowMinKcal.toLocaleString()}–${(calorieTarget.goodMinKcal - 1).toLocaleString()} / ${(calorieTarget.goodMaxKcal + 1).toLocaleString()}–${calorieTarget.avgHighMaxKcal.toLocaleString()} kcal`,
+        history,
+      };
+    }
+
+    if (selectedMetricDetail === "water") {
+      const getW = (d: PlanDay | undefined) => {
+        if (!d?.userProgress) return 0;
+        if (d.userProgress.waterMl !== undefined) return d.userProgress.waterMl;
+        return extractNutritionFromMealNotes(d.userProgress.mealNotes).waterMl;
+      };
+      const curMl = getW(dailyWidgetDays.find((d) => d.dayNumber === focusDayNum));
+      const history = elapsedDesc
+        .map((d) => ({ d, ml: getW(d) }))
+        .filter(({ ml }) => ml > 0)
+        .map(({ d, ml }) => ({
+          key: d.id,
+          dateLabel: dayLabelOf(d),
+          valueLabel: `${(ml / 1000).toFixed(2)} L`,
+          subLabel: `${ml.toLocaleString()} ml`,
+          rating: rateWaterMl(ml, true),
+        }));
+      return {
+        title: isId ? "Konsumsi Air (Water Intake)" : "Water Intake",
+        icon: <FillDropletIcon />,
+        headline: `${(curMl / 1000).toFixed(2)} L`,
+        rating: rateWaterMl(curMl, true),
+        formula: isId
+          ? "Total volume air putih yang diminum per hari dari gelas, botol, atau ukuran custom Anda (1 visual botol = 500 ml, target penuh 2.5 L)."
+          : "Total daily water volume logged from glasses, bottles, or your custom vessels (1 visual bottle = 500 ml, full target 2.5 L).",
+        criteria: "GOOD: ≥ 2.0 L (2,000 ml) · AVG: 1.2–1.99 L · BAD: < 1.2 L",
+        history,
+      };
+    }
+
+    if (selectedMetricDetail === "training") {
+      const history = [...sorted]
+        .filter((d) => d.dayNumber <= todayDayNum)
+        .sort((a, b) => b.dayNumber - a.dayNumber)
+        .map((d) => {
+          const st = getTrainingDayStatus(d, todayDayNum);
+          const extraCount = d.userProgress?.extraWorkouts?.length ?? 0;
+          const extraMins = (d.userProgress?.extraWorkouts ?? []).reduce(
+            (acc, w) => acc + w.durationMinutes,
+            0
+          );
+          const valLbl =
+            st === "full"
+              ? isId
+                ? "Selesai"
+                : "Completed"
+              : st === "partial"
+                ? "Partial"
+                : st === "rest"
+                  ? "Rest Day"
+                  : st === "pending"
+                    ? isId
+                      ? "Berjalan"
+                      : "Today"
+                    : "Skipped";
+          return {
+            key: d.id,
+            dateLabel: dayLabelOf(d),
+            valueLabel: valLbl,
+            subLabel:
+              extraCount > 0
+                ? `+${extraCount} extra (${extraMins} min)`
+                : d.dayType === "REST_DAY"
+                  ? isId
+                    ? "Pemulihan terjadwal"
+                    : "Scheduled recovery"
+                  : isId
+                    ? "Sesi program"
+                    : "Program session",
+            rating:
+              st === "full"
+                ? ("good" as const)
+                : st === "partial"
+                  ? ("avg" as const)
+                  : st === "skipped"
+                    ? ("bad" as const)
+                    : undefined,
+          };
+        });
+      return {
+        title: isId ? "Konsistensi Latihan (Training)" : "Training Consistency",
+        icon: <FillDumbbellIcon />,
+        headline: hasTrainingData ? `${trainingPct}%` : "—",
+        rating: ratePercentageScore(trainingPct, hasTrainingData),
+        formula: isId
+          ? "Dihitung dari hari latihan yang diselesaikan dibagi total hari latihan terjadwal dalam 30 hari terakhir (hari Rest & Connect tidak mengurangi persentase)."
+          : "Calculated as completed training sessions divided by scheduled training days over the last 30 days (Rest & Connect days do not penalize your score).",
+        criteria: "GOOD: ≥ 80% · AVG: 50%–79% · BAD: < 50%",
+        history,
+      };
+    }
+
+    if (selectedMetricDetail === "sleep") {
+      const avgMins =
+        validSleeps.length > 0
+          ? Math.round(validSleeps.reduce((a, s) => a + s.mins, 0) / validSleeps.length)
+          : 0;
+      const history = elapsedDesc
+        .map((d) => ({
+          d,
+          mins: calcSleepMins(d.userProgress?.bedtime, d.userProgress?.wakeTime),
+        }))
+        .filter(({ mins }) => mins > 0)
+        .map(({ d, mins }) => ({
+          key: d.id,
+          dateLabel: dayLabelOf(d),
+          valueLabel: formatSleepHours(mins),
+          subLabel: `${d.userProgress?.bedtime || "22:00"} – ${d.userProgress?.wakeTime || "06:30"}`,
+          rating: rateSleepMinutes(mins),
+        }));
+      return {
+        title: isId ? "Rata-Rata Tidur (Sleep Average)" : "Sleep Average",
+        icon: <FillMoonIcon />,
+        headline: avgMins > 0 ? formatSleepHours(avgMins) : "—",
+        rating: rateSleepMinutes(avgMins),
+        formula: isId
+          ? "Rata-rata durasi tidur dari jam tidur (Bedtime) hingga jam bangun (Wake Time) pada malam yang dicatat (rentang valid 1–18 jam)."
+          : "Average sleep duration from Bedtime to Wake Time across all logged nights in the last 30 days (1–18h valid window).",
+        criteria: isId
+          ? "GOOD: 7–9 jam · AVG: 6–6.9 jam atau 9.1–10 jam · BAD: < 6 jam atau > 10 jam"
+          : "GOOD: 7–9 hours · AVG: 6–6.9h or 9.1–10h · BAD: < 6h or > 10h",
+        history,
+      };
+    }
+
+    // macros
+    const getMac = (d: PlanDay) => {
+      const p = d.userProgress;
+      if (!p) return { carbsG: 0, proteinG: 0, fatG: 0 };
+      if ((p.carbsG ?? 0) > 0 || (p.proteinG ?? 0) > 0 || (p.fatG ?? 0) > 0) {
+        return { carbsG: p.carbsG ?? 0, proteinG: p.proteinG ?? 0, fatG: p.fatG ?? 0 };
+      }
+      const leg = extractNutritionFromMealNotes(p.mealNotes);
+      return { carbsG: leg.carbsG, proteinG: leg.proteinG, fatG: leg.fatG };
+    };
+    const macroRows = elapsedDesc
+      .map((d) => ({ d, m: getMac(d) }))
+      .filter(({ m }) => m.carbsG > 0 || m.proteinG > 0 || m.fatG > 0);
+    const avgC =
+      macroRows.length > 0
+        ? Math.round(macroRows.reduce((a, r) => a + r.m.carbsG, 0) / macroRows.length)
+        : 0;
+    const avgP =
+      macroRows.length > 0
+        ? Math.round(macroRows.reduce((a, r) => a + r.m.proteinG, 0) / macroRows.length)
+        : 0;
+    const avgF =
+      macroRows.length > 0
+        ? Math.round(macroRows.reduce((a, r) => a + r.m.fatG, 0) / macroRows.length)
+        : 0;
+    const avgSplit = computeMacroCalorieSplit(avgC, avgP, avgF);
+    const history = macroRows.map(({ d, m }) => {
+      const sp = computeMacroCalorieSplit(m.carbsG, m.proteinG, m.fatG);
+      return {
+        key: d.id,
+        dateLabel: dayLabelOf(d),
+        valueLabel: `C ${sp.carbsPct}% · P ${sp.proteinPct}% · F ${sp.fatPct}%`,
+        subLabel: `Carbs ${m.carbsG}g · Protein ${m.proteinG}g · Fat ${m.fatG}g`,
+        rating: undefined as MetricRating | undefined,
+      };
+    });
+    return {
+      title: isId ? "Komposisi Makro (Macros)" : "Macronutrients Split",
+      icon: <FillUtensilsIcon />,
+      headline:
+        macroRows.length > 0
+          ? `C ${avgSplit.carbsPct}% · P ${avgSplit.proteinPct}% · F ${avgSplit.fatPct}%`
+          : "—",
+      rating: undefined,
+      formula: isId
+        ? "Rata-rata pembagian energi makronutrisi harian selama 30 hari terakhir berdasarkan konversi kalori standar Atwater: Karbohidrat ×4 kcal/g, Protein ×4 kcal/g, dan Lemak ×9 kcal/g."
+        : "30-day average daily macronutrient calorie distribution using standard Atwater energy factors: Carbs ×4 kcal/g, Protein ×4 kcal/g, and Fat ×9 kcal/g.",
+      criteria: isId
+        ? "Panduan seimbang umum: Karbohidrat 45–55% · Protein 25–35% · Lemak 20–30%"
+        : "Balanced reference split: Carbs 45–55% · Protein 25–35% · Fat 20–30%",
+      history,
+    };
+  })();
 
   return (
     <section className="w-full space-y-3 sm:space-y-4">
@@ -1863,8 +2317,13 @@ export function CohortPerformanceCard({
           bodyMetricLogs={bodyMetricLogs}
           programId={programId}
           currentDayNumber={todayDayNum}
+          onClick={() => setSelectedMetricDetail("weight")}
         />
-        <DailyStepsMetricWidget days={dailyWidgetDays} currentDayNumber={focusDayNum} />
+        <DailyStepsMetricWidget
+          days={dailyWidgetDays}
+          currentDayNumber={focusDayNum}
+          onClick={() => setSelectedMetricDetail("steps")}
+        />
       </div>
 
       {/* Row 2 (50/50): Calories (/day) & Water (/day) */}
@@ -1873,8 +2332,13 @@ export function CohortPerformanceCard({
           days={dailyWidgetDays}
           currentDayNumber={focusDayNum}
           calorieTarget={calorieTarget}
+          onClick={() => setSelectedMetricDetail("calories")}
         />
-        <HydrationWidget days={dailyWidgetDays} currentDayNumber={focusDayNum} />
+        <HydrationWidget
+          days={dailyWidgetDays}
+          currentDayNumber={focusDayNum}
+          onClick={() => setSelectedMetricDetail("water")}
+        />
       </div>
 
       {/* Row 3: Training (/mo - Global 30-Day Heatmap Grid, WIB Weekday Aligned) */}
@@ -1884,6 +2348,7 @@ export function CohortPerformanceCard({
         currentDayNumber={todayDayNum}
         deltaPct={trainingDelta}
         hasData={hasTrainingData}
+        onClick={() => setSelectedMetricDetail("training")}
       />
 
       {/* Row 4: Sleep Average (/mo - 30-Day Line Chart + Delta in Minutes) */}
@@ -1891,135 +2356,113 @@ export function CohortPerformanceCard({
         days={sorted}
         deltaMins={sleepDeltaMins}
         currentDayNumber={todayDayNum}
+        onClick={() => setSelectedMetricDetail("sleep")}
       />
 
       {/* Row 5: Macros (/mo - 30-Day Caloric 4/4/9 Carbs / Protein / Fat Donut Chart) */}
       <MacrosWidget
         days={sorted}
         currentDayNumber={todayDayNum}
+        onClick={() => setSelectedMetricDetail("macros")}
       />
 
-      {/* Row 6: Metrics Calculation & GOOD/AVG/BAD Info Widget */}
-      <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 flex items-center justify-between gap-3">
-        <div className="space-y-0.5 min-w-0">
-          <div className="flex items-center gap-1.5 min-w-0">
-            <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">
-              <Info className="w-3.5 h-3.5" />
-            </span>
-            <span className="text-xs font-semibold text-zinc-950 dark:text-white truncate leading-normal py-[1px]">
-              {isId ? "Panduan Kalkulasi Metrics" : "Metrics Calculation Guide"}
-            </span>
-          </div>
-          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed truncate">
-            {isId
-              ? "Lihat rumus setiap widget serta standar kriteria GOOD, AVG, dan BAD."
-              : "See how each metric is calculated and what defines GOOD, AVG, and BAD."}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowMetricsInfo(true)}
-          className="px-3.5 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold shrink-0 hover:opacity-90 active:scale-95 transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
-        >
-          <Info className="w-3.5 h-3.5" />
-          <span>{isId ? "Info Kalkulasi" : "View Info"}</span>
-        </button>
-      </div>
-
-      <InfoPopupModal
-        open={showMetricsInfo}
-        title={isId ? "Kalkulasi & Kriteria Metrics" : "Metrics Formulas & Rating Criteria"}
-        subtitle={
-          isId
-            ? "Penjelasan cara hitung setiap indikator dan status GOOD / AVG / BAD"
-            : "How each widget is calculated and how GOOD / AVG / BAD badges are assigned"
-        }
-        onClose={() => setShowMetricsInfo(false)}
-      >
-        <div className="space-y-3 text-[11px] leading-relaxed text-zinc-600 dark:text-zinc-400">
-          <div className="flex items-center gap-2 pb-1 border-b border-zinc-200/70 dark:border-white/10">
-            <span className="semantic-badge-box px-2 py-0.5 rounded-md bg-[var(--semantic-green)] text-white font-mono text-[10px] font-bold">
-              GOOD
-            </span>
-            <span className="semantic-badge-box px-2 py-0.5 rounded-md bg-[var(--semantic-yellow)] text-white font-mono text-[10px] font-bold">
-              AVG
-            </span>
-            <span className="semantic-badge-box px-2 py-0.5 rounded-md bg-[var(--semantic-red)] text-white font-mono text-[10px] font-bold">
-              BAD
-            </span>
-          </div>
-
-          <ul className="space-y-2.5">
-            <li>
-              <strong className="text-zinc-950 dark:text-white">Weight (/ mo):</strong>{" "}
-              {isId
-                ? "Menggunakan seluruh catatan berat badan global berdasar tanggal asli. Delta membandingkan terhadap catatan terdekat ~30 hari sebelumnya."
-                : "Uses global body weight logs sorted by timestamp. Delta compares to closest log ~30 days prior."}
-              <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                GOOD: ≤ 1.0 kg/mgg · AVG: 1.1–1.5 kg/mgg · BAD: &gt; 1.5 kg/mgg (butuh ≥ 2 log)
+      {/* Dedicated Fullscreen Metric Detail & History Page */}
+      {detailViewData &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={detailViewData.title}
+            onTouchStart={(e) => e.stopPropagation()}
+            onTouchMove={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => e.stopPropagation()}
+            style={{
+              paddingTop: "env(safe-area-inset-top)",
+              paddingBottom: "calc(2rem + env(safe-area-inset-bottom))",
+            }}
+            className="fixed inset-0 z-[100] overflow-y-auto bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 animate-in fade-in duration-150"
+          >
+            <div className="max-w-xl mx-auto px-4 sm:px-6 py-4 space-y-5">
+              <div className="flex items-center justify-between gap-3">
+                <HeaderBackButton onClick={() => setSelectedMetricDetail(null)} />
+                {renderStatusPill(detailViewData.rating)}
               </div>
-            </li>
 
-            <li>
-              <strong className="text-zinc-950 dark:text-white">Calories (Net):</strong>{" "}
-              {isId
-                ? `Kalori makanan dikurangi Steps (0.04 kcal/step) & aktivitas ekstra (kecuali yang ditandai sudah termasuk Steps). Target harian Anda: ${calorieTarget.targetKcal.toLocaleString()} kcal ${calorieTarget.isPersonalized ? "(Mifflin-St Jeor personal)" : "(standar)"}.`
-                : `Food intake minus Steps (0.04 kcal/step) & extra workouts (excluding sessions already counted in Steps). Your daily target: ${calorieTarget.targetKcal.toLocaleString()} kcal ${calorieTarget.isPersonalized ? "(personalized Mifflin-St Jeor)" : "(baseline)"}.`}
-              <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                GOOD: {calorieTarget.goodMinKcal.toLocaleString()}–{calorieTarget.goodMaxKcal.toLocaleString()} kcal · AVG: {calorieTarget.avgLowMinKcal.toLocaleString()}–{(calorieTarget.goodMinKcal - 1).toLocaleString()} / {(calorieTarget.goodMaxKcal + 1).toLocaleString()}–{calorieTarget.avgHighMaxKcal.toLocaleString()}
+              {/* Current Metric Summary */}
+              <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-5 space-y-2 border border-zinc-200/50 dark:border-white/10">
+                <div className="flex items-center gap-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
+                  <span className="text-zinc-900 dark:text-white flex items-center">
+                    {detailViewData.icon}
+                  </span>
+                  <span>{detailViewData.title}</span>
+                </div>
+                <p className="text-3xl sm:text-4xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums">
+                  {detailViewData.headline}
+                </p>
               </div>
-            </li>
 
-            <li>
-              <strong className="text-zinc-950 dark:text-white">Water:</strong>{" "}
-              {isId
-                ? "Total konsumsi air hari ini (1 botol = 500 ml, target 2.5 L). Tersinkron otomatis lintas program."
-                : "Total water logged today (1 bottle = 500 ml, 2.5 L target). Synced across all active plans."}
-              <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                GOOD: ≥ 2.0 L · AVG: 1.2–1.9 L · BAD: &lt; 1.2 L
+              {/* Calculation Info & Rating Thresholds */}
+              <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-5 space-y-3 border border-zinc-200/50 dark:border-white/10">
+                <h3 className="text-xs font-mono uppercase tracking-wider font-semibold text-zinc-900 dark:text-white">
+                  {isId ? "Informasi Perhitungan" : "Calculation & Criteria"}
+                </h3>
+                <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                  {detailViewData.formula}
+                </p>
+                <div className="rounded-xl bg-white/80 dark:bg-white/[0.05] px-3.5 py-2.5 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                  {detailViewData.criteria}
+                </div>
               </div>
-            </li>
 
-            <li>
-              <strong className="text-zinc-950 dark:text-white">Steps (/ day):</strong>{" "}
-              {isId
-                ? `Target langkah harian ${STEPS_TARGET_DAILY.toLocaleString()} langkah (~40 kcal/1.000 langkah).`
-                : `Daily goal ${STEPS_TARGET_DAILY.toLocaleString()} steps (~40 kcal/1,000 steps).`}
-              <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                Steps — GOOD: ≥ {STEPS_GOOD_MIN.toLocaleString()} · AVG: {STEPS_AVG_MIN.toLocaleString()}–{(STEPS_GOOD_MIN - 1).toLocaleString()} · BAD: &lt; {STEPS_AVG_MIN.toLocaleString()}
+              {/* Recorded History List */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between px-1">
+                  <h3 className="text-xs font-mono uppercase tracking-wider font-semibold text-zinc-900 dark:text-white">
+                    {isId ? "Riwayat (History)" : "History"}
+                  </h3>
+                  <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                    {detailViewData.history.length}{" "}
+                    {isId ? "catatan" : detailViewData.history.length === 1 ? "entry" : "entries"}
+                  </span>
+                </div>
+
+                {detailViewData.history.length === 0 ? (
+                  <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+                    {isId
+                      ? "Belum ada riwayat yang tercatat untuk metrik ini."
+                      : "No recorded history yet for this metric."}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {detailViewData.history.map((item) => (
+                      <div
+                        key={item.key}
+                        className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] px-4 py-3 border border-zinc-200/50 dark:border-white/10 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0 space-y-0.5">
+                          <p className="text-xs font-mono font-medium text-zinc-900 dark:text-white">
+                            {item.dateLabel}
+                          </p>
+                          <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                            {item.subLabel}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums">
+                            {item.valueLabel}
+                          </span>
+                          {renderStatusPill(item.rating)}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            </li>
-
-            <li>
-              <strong className="text-zinc-950 dark:text-white">Training (/ mo):</strong>{" "}
-              {isId
-                ? "Gabungan global 30 hari terakhir dari seluruh program aktif Anda. Jika hari itu ada 3 program training dinilai 3/3; jika 1 rest maka 2/2 (hari rest tidak mengurangi skor)."
-                : "Global 30-day aggregation across all your enrolled programs. If 3 programs have training that day it scores out of 3/3; if 1 is Rest it scores out of 2/2."}
-              <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                GOOD: ≥ 80% · AVG: 50%–79% · BAD: &lt; 50%
-              </div>
-            </li>
-
-            <li>
-              <strong className="text-zinc-950 dark:text-white">Sleep Average:</strong>{" "}
-              {isId
-                ? "Rata-rata durasi tidur pada hari yang dicatat (1–18 jam valid). Grafik hanya menyambungkan hari yang tercatat."
-                : "Average duration across logged sleep nights (1–18h valid). Line connects logged nights only."}
-              <div className="font-mono text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">
-                GOOD: 7–9 jam · AVG: 6–7 / 9–10 jam · BAD: &lt; 6 atau &gt; 10 jam
-              </div>
-            </li>
-
-            <li>
-              <strong className="text-zinc-950 dark:text-white">Macros (/ mo):</strong>{" "}
-              {isId
-                ? "Rata-rata pembagian makro harian selama 30 hari terakhir. Donut menampilkan % kalori makro (Karbo ×4, Protein ×4, Lemak ×9)."
-                : "30-day average daily macro split. Donut displays % of total calories (Carbs ×4, Protein ×4, Fat ×9)."}
-            </li>
-          </ul>
-        </div>
-      </InfoPopupModal>
+            </div>
+          </div>,
+          getModalPortalRoot()
+        )}
     </section>
   );
 }

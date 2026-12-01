@@ -44,7 +44,11 @@ import {
 import { ExplorePlanTab, type ExploreViewMode } from "./tabs/ExplorePlanTab";
 import { MyProgramsTab } from "./tabs/MyProgramsTab";
 import { ProfileTab } from "./tabs/ProfileTab";
-import type { HeaderProfileMenuActions } from "./tabs/shared";
+import {
+  PullToRefreshBanner,
+  usePullToRefresh,
+  type HeaderProfileMenuActions,
+} from "./tabs/shared";
 import type { ProfileView } from "./tabs/profile/ProfileSectionForms";
 import { ProgramDetailView } from "./tabs/ProgramDetailView";
 import { DeleteAccountModal } from "./DeleteAccountModal";
@@ -218,7 +222,12 @@ export function DashboardClient({
   const [myProgramsView, setMyProgramsView] = useState<"list" | "detail">("list");
   const [lastMyPlanPage, setLastMyPlanPage] = useState<"intro" | "all" | "ongoing" | "upcoming" | "done">("intro");
   const [exploreView, setExploreView] = useState<ExploreViewMode>("intro");
-  const [profileViewMode, setProfileViewMode] = useState<"intro" | "menu">("intro");
+  const [profileViewMode, setProfileViewMode] = useState<"intro" | "menu">("menu");
+  const [profileSubViewActive, setProfileSubViewActive] = useState(false);
+  const [profileResetNonce, setProfileResetNonce] = useState(0);
+  const [isTabRefreshing, setIsTabRefreshing] = useState(false);
+  const [exploreRefreshSignal, setExploreRefreshSignal] = useState(0);
+  const tabRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [profileTargetSection, setProfileTargetSection] = useState<{
     view: ProfileView;
     nonce: number;
@@ -232,6 +241,34 @@ export function DashboardClient({
   useEffect(() => {
     setVisitedTabs((prev) => (prev[activeTab] ? prev : { ...prev, [activeTab]: true }));
   }, [activeTab]);
+
+  useEffect(() => {
+    return () => {
+      if (tabRefreshTimerRef.current) clearTimeout(tabRefreshTimerRef.current);
+    };
+  }, []);
+
+  const triggerDashboardRefresh = useCallback(
+    (includeExplore = false) => {
+      if (includeExplore) {
+        setExploreRefreshSignal((n) => n + 1);
+      } else {
+        setIsTabRefreshing(true);
+        if (tabRefreshTimerRef.current) clearTimeout(tabRefreshTimerRef.current);
+        tabRefreshTimerRef.current = setTimeout(() => {
+          setIsTabRefreshing(false);
+        }, 650);
+      }
+      router.refresh();
+    },
+    [router]
+  );
+
+  const { pullDistance: dashboardPullDistance } = usePullToRefresh({
+    active: activeTab !== "all_plan",
+    refreshing: isTabRefreshing,
+    onRefresh: () => triggerDashboardRefresh(false),
+  });
 
   // Scroll Hide / Show for Top Header (Scroll down hides, scroll up reveals)
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
@@ -259,7 +296,24 @@ export function DashboardClient({
   const enrolledProgramIds = new Set(myPrograms.map((e) => e.programId));
   const myEnrolledPrograms = useMemo(() => { const ids = new Set(myPrograms.map((e) => e.programId)); return allPrograms.filter((p) => ids.has(p.id)); }, [myPrograms, allPrograms]);
 
-  void enrolledProgramIds; const allActiveEnrollments = useMemo(() => myPrograms.filter((e) => e.status === "ACTIVE"), [myPrograms]);
+  void enrolledProgramIds;
+  const allActiveEnrollments = useMemo(
+    () => myPrograms.filter((e) => e.status === "ACTIVE"),
+    [myPrograms]
+  );
+  const allJoinedEnrollments = useMemo(() => {
+    const seen = new Map<string, EnrollmentItem>();
+    for (const e of myPrograms) {
+      if (e.status !== "ACTIVE" && e.status !== "COMPLETED" && e.status !== "EXPIRED") {
+        continue;
+      }
+      const existing = seen.get(e.programId);
+      if (!existing || (existing.status !== "ACTIVE" && e.status === "ACTIVE")) {
+        seen.set(e.programId, e);
+      }
+    }
+    return Array.from(seen.values());
+  }, [myPrograms]);
   const ongoingOrUpcomingEnrollment = useMemo(() => allActiveEnrollments.find((e) => {
     const fullProg = programById.get(e.programId);
     return !isCohortEnded(
@@ -882,8 +936,8 @@ export function DashboardClient({
 
   const extractStandaloneDateKey = (dayId?: string) =>
     dayId?.startsWith("standalone-") ? dayId.slice("standalone-".length) : todayWibDateKey;
-  const planOptions = allActiveEnrollments.map((e) => ({ programId: e.programId, title: e.title }));
-  const myPlanIndexItems = allActiveEnrollments.map((e) => {
+  const planOptions = allJoinedEnrollments.map((e) => ({ programId: e.programId, title: e.title }));
+  const myPlanIndexItems = allJoinedEnrollments.map((e) => {
     const fullProg = programById.get(e.programId);
     const days = fullProg?.days || [];
     const totalDays = days.length || e.dayCount || 0;
@@ -892,13 +946,15 @@ export function DashboardClient({
     const liveIdx = findCurrentProgramDayIndex(days);
     const liveDay = liveIdx >= 0 ? days[liveIdx] : null;
     const currentDayNumber = liveDay?.dayNumber || 0;
-    const isCompleted = isCohortEnded(
-      e.startDate,
-      e.endDate,
-      e.dayCount,
-      locType,
-      days
-    );
+    const isCompleted =
+      e.status !== "ACTIVE" ||
+      isCohortEnded(
+        e.startDate,
+        e.endDate,
+        e.dayCount,
+        locType,
+        days
+      );
     const isUpcoming =
       !isCompleted && isCohortUpcoming(e.startDate || fullProg?.startDate, locType);
     const resolvedLiveDay =
@@ -945,17 +1001,16 @@ export function DashboardClient({
     };
   });
   const overviewEnrollment =
-    allActiveEnrollments.find((e) => e.programId === selectedProgId) ||
+    allJoinedEnrollments.find((e) => e.programId === selectedProgId) ||
     activeEnrollments[0] ||
     allActiveEnrollments[0] ||
+    allJoinedEnrollments[0] ||
     null;
   const overviewPlan = overviewEnrollment
     ? dailyPlans.find((p) => p.programId === overviewEnrollment.programId) ?? null
     : null;
 
-  const isFullBleedFirstPage =
-    (activeTab === "all_plan" && exploreView === "intro") ||
-    (activeTab === "profile" && profileViewMode === "intro");
+  const isFullBleedFirstPage = activeTab === "all_plan" && exploreView === "intro";
 
   const openProfileFromHeader = () => {
     setActiveTab("profile");
@@ -1067,6 +1122,20 @@ export function DashboardClient({
                   title={label}
                   aria-current={active ? "page" : undefined}
                   onClick={() => {
+                    const alreadyOnIndex =
+                      activeTab === key &&
+                      ((key === "my_plan" && myPlanView === "intro") ||
+                        (key === "all_plan" && exploreView === "intro") ||
+                        (key === "my_programs" && myProgramsView === "list") ||
+                        (key === "profile" && !profileSubViewActive));
+
+                    if (alreadyOnIndex) {
+                      setIsOverHero(true);
+                      window.scrollTo({ top: 0, behavior: "smooth" });
+                      triggerDashboardRefresh(key === "all_plan");
+                      return;
+                    }
+
                     setActiveTab(key);
                     if (key === "my_plan") {
                       setMyPlanView("intro");
@@ -1076,7 +1145,8 @@ export function DashboardClient({
                       setAutoOpenTaskNonce(0);
                       setMyProgramsView("list");
                     } else if (key === "profile") {
-                      setProfileViewMode("intro");
+                      setProfileViewMode("menu");
+                      setProfileResetNonce((n) => n + 1);
                     }
                     setIsOverHero(true);
                     window.scrollTo({ top: 0 });
@@ -1110,6 +1180,13 @@ export function DashboardClient({
         }}
         className="max-w-5xl mx-auto px-4 sm:px-8 flex-1 w-full flex flex-col"
       >
+        {activeTab !== "all_plan" && (
+          <PullToRefreshBanner
+            pullDistance={dashboardPullDistance}
+            refreshing={isTabRefreshing}
+          />
+        )}
+
         {actionNotice && (
           <div
             style={{
@@ -1424,6 +1501,7 @@ export function DashboardClient({
             <ExplorePlanTab
               headerVisible={isHeaderVisible}
               isActive={activeTab === "all_plan"}
+              refreshSignal={exploreRefreshSignal}
               viewMode={exploreView}
               onChangeViewMode={setExploreView}
               registeringId={enrollingId}
@@ -1478,7 +1556,7 @@ export function DashboardClient({
                   window.scrollTo({ top: 0 });
                 }}
               />
-            ) : allActiveEnrollments.length === 0 ? (
+            ) : allJoinedEnrollments.length === 0 ? (
               <MyPlanNoPlanPage
                 onExplore={() => {
                   setExploreView("catalog");
@@ -1524,13 +1602,15 @@ export function DashboardClient({
                         communityLink: overviewEnrollment.communityLink,
                         scientificReferences: currentProgram.scientificReferences || [],
                         totalDays: currentProgram.days.length || currentProgram.durationDays || 0,
-                        isCompleted: isCohortEnded(
-                          overviewEnrollment.startDate,
-                          overviewEnrollment.endDate,
-                          overviewEnrollment.dayCount,
-                          overviewEnrollment.locationType || currentProgram.locationType,
-                          currentProgram.days
-                        ),
+                        isCompleted:
+                          overviewEnrollment.status !== "ACTIVE" ||
+                          isCohortEnded(
+                            overviewEnrollment.startDate,
+                            overviewEnrollment.endDate,
+                            overviewEnrollment.dayCount,
+                            overviewEnrollment.locationType || currentProgram.locationType,
+                            currentProgram.days
+                          ),
                         isUpcoming:
                           !isCohortEnded(
                             overviewEnrollment.startDate,
@@ -1678,6 +1758,8 @@ export function DashboardClient({
               headerVisible={isHeaderVisible}
               viewMode={profileViewMode}
               onChangeViewMode={setProfileViewMode}
+              resetNonce={profileResetNonce}
+              onSubViewChange={setProfileSubViewActive}
               targetSection={profileTargetSection}
               profileMenuActions={profileMenuActions}
               onLogout={handleSignOut}

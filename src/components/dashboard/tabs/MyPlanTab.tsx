@@ -739,7 +739,33 @@ export function MyPlanOverview({
           userAge={userAge}
           isSubscribed={isSubscribed}
           activeProgramsCount={activeEnrolledPrograms.length}
+          totalXp={(() => {
+            const habitSource =
+              globalMonthlyDays && globalMonthlyDays.length > 0 ? globalMonthlyDays : historyDays;
+            let xp = 20;
+            for (const d of habitSource) {
+              const up = d.userProgress;
+              if (!up) continue;
+              if (up.bedtime && up.wakeTime) xp += 15;
+              if ((up.mealCompliance && up.mealCompliance !== "SKIPPED") || up.mealNotes?.trim()) {
+                xp += 15;
+              }
+              if ((up.waterMl ?? 0) > 0) xp += 10;
+              if ((up.stepsCount ?? 0) > 0) xp += 10;
+              if ((up.extraWorkouts?.length ?? 0) > 0) xp += 25;
+            }
+            for (const p of enrolledPrograms) {
+              xp += 60 + (p.completedDays ?? 0) * 25 + (p.isCompleted ? 120 : 0);
+            }
+            return xp;
+          })()}
+          programBadges={enrolledPrograms.map((p) => ({
+            programId: p.programId,
+            title: p.title,
+            completed: p.isCompleted,
+          }))}
           onOpenProfile={onOpenProfile}
+          onOpenPrograms={onOpenMyPrograms || onViewAllPrograms}
         />
       ) : (
         <section className="relative w-full rounded-3xl bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-white/10 min-h-[195px] sm:min-h-[225px] flex flex-col justify-between p-4 sm:p-6 text-white">
@@ -1021,84 +1047,49 @@ export function MyPlanOverview({
                   <EmptyState title={t.myPlan.noTasksToday} description={t.myPlan.noTasksTodayDesc} />
                 )}
 
-                {/* 3. Home Bottom My Program CTA Button -> Navigates to My Program Tab */}
+                {/* 3. Home Bottom My Program CTA Button -> Simple single-row bar */}
                 {isStandalone && (
                   <div className="pt-1">
                     {activeEnrolledPrograms.length > 0 ? (
                       <button
                         type="button"
                         onClick={() => (onOpenMyPrograms || onViewAllPrograms)?.()}
-                        className="group w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] hover:bg-[#e5e5e2] dark:hover:bg-white/[0.07] border border-zinc-200/60 dark:border-white/10 p-4 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
+                        className="w-full h-12 px-4 rounded-2xl bg-[#ececea] dark:bg-white/[0.04] hover:opacity-90 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="relative w-10 h-10 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center shrink-0">
-                            <FillDumbbellIcon className="w-4.5 h-4.5" />
-                            {programTodayPendingTasks > 0 ? (
-                              <span
-                                aria-label="Incomplete program tasks"
-                                className="semantic-badge-box absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)] ring-2 ring-[#ececea] dark:ring-zinc-900"
-                              />
-                            ) : (
-                              programTodayTotalTasks > 0 && (
-                                <span
-                                  aria-label="Completed"
-                                  className="semantic-badge-box absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white ring-2 ring-[#ececea] dark:ring-zinc-900 flex items-center justify-center"
-                                >
-                                  <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                </span>
-                              )
-                            )}
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <FillDumbbellIcon className="w-4 h-4 text-zinc-900 dark:text-white shrink-0" />
+                          <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
+                            {programTodayPendingTasks > 0
+                              ? "You have more tasks"
+                              : "My Program"}
                           </span>
-
-                          <div className="min-w-0 space-y-0.5">
-                            <p className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
-                              {programTodayPendingTasks > 0
-                                ? isId
-                                  ? "You have more tasks"
-                                  : "You have more tasks"
-                                : isId
-                                  ? "Buka My Program"
-                                  : "Open My Program"}
-                            </p>
-                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                              {programTodayPendingTasks > 0
-                                ? isId
-                                  ? `${programTodayPendingTasks} tugas program belum selesai hari ini · Buka My Program`
-                                  : `${programTodayPendingTasks} program ${programTodayPendingTasks === 1 ? "task" : "tasks"} waiting today · Go to My Program`
-                                : isId
-                                  ? `${activeEnrolledPrograms.length} program aktif · Lihat jadwal & progres di My Program`
-                                  : `${activeEnrolledPrograms.length} active ${activeEnrolledPrograms.length === 1 ? "program" : "programs"} · View schedule & progress`}
-                            </p>
-                          </div>
+                          {programTodayPendingTasks > 0 ? (
+                            <span className="semantic-badge-box shrink-0 px-2 py-0.5 rounded-full bg-[var(--semantic-red)] text-white text-[10px] font-mono font-semibold tabular-nums">
+                              {programTodayPendingTasks}
+                            </span>
+                          ) : (
+                            <span className="shrink-0 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                              {activeEnrolledPrograms.length} {isId ? "aktif" : "active"}
+                            </span>
+                          )}
                         </div>
-
-                        <span className="shrink-0 h-8 px-3 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-geometric font-semibold inline-flex items-center gap-1 group-hover:opacity-90 transition">
-                          <span>My Program</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </span>
+                        <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
                       </button>
                     ) : (
                       <button
                         type="button"
                         onClick={onExplore}
-                        className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] hover:bg-[#e5e5e2] dark:hover:bg-white/[0.07] border border-zinc-200/60 dark:border-white/10 p-4 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
+                        className="w-full h-12 px-4 rounded-2xl bg-[#ececea] dark:bg-white/[0.04] hover:opacity-90 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="w-10 h-10 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center shrink-0">
-                            <Compass className="w-4 h-4" />
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <Compass className="w-4 h-4 text-zinc-600 dark:text-zinc-300 shrink-0" />
+                          <span className="text-xs sm:text-sm font-geometric font-medium text-zinc-700 dark:text-zinc-300 truncate">
+                            {isId
+                              ? "Belum ada program aktif · Explore"
+                              : "No active program · Explore"}
                           </span>
-                          <div className="min-w-0 space-y-0.5">
-                            <p className="text-xs sm:text-sm font-semibold text-zinc-950 dark:text-white truncate">
-                              {isId ? "Jelajahi Program Training" : "Explore Training Programs"}
-                            </p>
-                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                              {isId
-                                ? "Belum ada program aktif · Ikuti program coach pilihan"
-                                : "No active programs · Discover guided coach cohorts"}
-                            </p>
-                          </div>
                         </div>
-                        <ArrowRight className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                        <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
                       </button>
                     )}
                   </div>
