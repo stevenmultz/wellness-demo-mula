@@ -498,3 +498,236 @@ body,
     animation: none !important;
   }
 }
+
+/* ========================================================================= */
+/* NITRO ORANGE × SILVER CHROME PALETTE + SMOOTH HEATMAP + TACTILE TEXTURE   */
+/* ========================================================================= */
+html[data-style-preset="nitro-heatmap"],
+html[data-style-preset="chrome-core"],
+html[data-style-preset="thermal-aura"] {
+  --background: #eaeff6;
+  --surface-60: #eaeff6;
+  --surface-30: #dde4ee;
+  --foreground: #12151b;
+  --accent-10: #ff4d00;
+  --muted-foreground: #5b6472;
+  /* Harmonized Nitro-Thermal Semantic Tokens */
+  --semantic-red: #e04410;
+  --semantic-red-border: #c43809;
+  --semantic-red-dot: #ff4d00;
+  --semantic-red-bg: rgba(255, 77, 0, 0.12);
+  --semantic-green: #2d8a68;
+  --semantic-green-border: #237053;
+  --semantic-green-dot: #2d8a68;
+  --semantic-yellow: #d97706;
+  --semantic-yellow-border: #b45309;
+  --semantic-yellow-dot: #d97706;
+}
+
+/* Let AuraBackground's smooth multi-stop heatmap & fine grain texture show through */
+html[data-style-preset="nitro-heatmap"] body,
+html[data-style-preset="chrome-core"] body,
+html[data-style-preset="thermal-aura"] body,
+html[data-style-preset="nitro-heatmap"] .member-dashboard-unboxed,
+html[data-style-preset="chrome-core"] .member-dashboard-unboxed,
+html[data-style-preset="thermal-aura"] .member-dashboard-unboxed {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Seamless Silver Chrome Translucent Top Header & Bottom Navigation Dock */
+html[data-style-preset="nitro-heatmap"] header[class*="bg-[#f6f6f4]"],
+html[data-style-preset="chrome-core"] header[class*="bg-[#f6f6f4]"],
+html[data-style-preset="thermal-aura"] header[class*="bg-[#f6f6f4]"] {
+  background-color: rgba(238, 242, 248, 0.84) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(248, 250, 253, 0.92) 0%,
+    rgba(232, 238, 246, 0.78) 100%
+  ) !important;
+}
+
+html[data-style-preset="nitro-heatmap"] nav.dashboard-nav-boxed,
+html[data-style-preset="chrome-core"] nav.dashboard-nav-boxed,
+html[data-style-preset="thermal-aura"] nav.dashboard-nav-boxed {
+  background-color: rgba(236, 241, 248, 0.9) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(249, 251, 254, 0.94) 0%,
+    rgba(222, 230, 241, 0.92) 100%
+  ) !important;
+  border-top-color: rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 -8px 28px -12px rgba(25, 35, 52, 0.12) !important;
+}
+
+/* Active Bottom Navigation Index Pill */
+html[data-style-preset="nitro-heatmap"] nav.dashboard-nav-boxed button[aria-current="page"],
+html[data-style-preset="thermal-aura"] nav.dashboard-nav-boxed button[aria-current="page"] {
+  background-image: linear-gradient(135deg, #ff3d00 0%, #ff6a00 56%, #ff9436 100%) !important;
+  background-color: #ff4d00 !important;
+  color: #ffffff !important;
+  border-color: rgba(255, 138, 61, 0.65) !important;
+  box-shadow:
+    0 6px 18px -5px rgba(255, 77, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+html[data-style-preset="chrome-core"] nav.dashboard-nav-boxed button[aria-current="page"] {
+  background-image: linear-gradient(145deg, #ffffff 0%, #dfe6f0 52%, #c9d3e2 100%) !important;
+  background-color: #e4eaf2 !important;
+  color: #ff4500 !important;
+  border-color: rgba(255, 255, 255, 0.95) !important;
+  box-shadow:
+    0 4px 14px -4px rgba(24, 34, 50, 0.16),
+    inset 0 1px 0 #ffffff !important;
+}
+
+/* Brushed Silver Chrome Metallic Cards (Habits, Metrics, Program Task Pods & Info Widgets) */
+html[data-style-preset="nitro-heatmap"] .bg-\[\#ececea\],
+html[data-style-preset="chrome-core"] .bg-\[\#ececea\],
+html[data-style-preset="thermal-aura"] .bg-\[\#ececea\] {
+  background-color: rgba(235, 240, 247, 0.78) !important;
+  background-image:
+    radial-gradient(ellipse 90% 75% at 95% 5%, rgba(255, 106, 26, 0.08) 0%, rgba(255, 106, 26, 0) 68%),
+    linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(235, 240, 248, 0.82) 48%,
+      rgba(213, 221, 234, 0.76) 100%
+    ) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 8px 24px -14px rgba(20, 30, 48, 0.12) !important;
+}
+
+html[data-style-preset="chrome-core"] .bg-\[\#ececea\] {
+  background-image:
+    linear-gradient(
+      148deg,
+      rgba(255, 255, 255, 0.95) 0%,
+      rgba(229, 236, 245, 0.88) 46%,
+      rgba(199, 209, 224, 0.82) 100%
+    ) !important;
+}
+
+html[data-style-preset="thermal-aura"] .bg-\[\#ececea\] {
+  background-image:
+    radial-gradient(ellipse 95% 80% at 92% 8%, rgba(255, 98, 20, 0.14) 0%, rgba(255, 98, 20, 0) 72%),
+    linear-gradient(
+      152deg,
+      rgba(255, 255, 255, 0.86) 0%,
+      rgba(241, 238, 242, 0.78) 52%,
+      rgba(222, 228, 238, 0.74) 100%
+    ) !important;
+}
+
+/* Completed Brushed Chrome Habit Tiles */
+html[data-style-preset="nitro-heatmap"] .bg-\[\#e4e4e1\],
+html[data-style-preset="chrome-core"] .bg-\[\#e4e4e1\],
+html[data-style-preset="thermal-aura"] .bg-\[\#e4e4e1\] {
+  background-color: rgba(218, 225, 236, 0.65) !important;
+  background-image: linear-gradient(
+    152deg,
+    rgba(244, 247, 251, 0.72) 0%,
+    rgba(212, 220, 232, 0.65) 100%
+  ) !important;
+}
+
+/* Silver Chrome Segmented Tab Tracks (Tasks | Metrics, Mode/Status Filters) */
+html[data-style-preset="nitro-heatmap"] .bg-zinc-200\/70,
+html[data-style-preset="chrome-core"] .bg-zinc-200\/70,
+html[data-style-preset="thermal-aura"] .bg-zinc-200\/70 {
+  background-color: rgba(206, 215, 228, 0.58) !important;
+  background-image: linear-gradient(
+    180deg,
+    rgba(202, 211, 225, 0.62) 0%,
+    rgba(224, 231, 241, 0.58) 100%
+  ) !important;
+  box-shadow: inset 0 1px 2px rgba(24, 34, 50, 0.08) !important;
+}
+
+html[data-style-preset="nitro-heatmap"] [role="tablist"] button[aria-selected="true"],
+html[data-style-preset="chrome-core"] [role="tablist"] button[aria-selected="true"],
+html[data-style-preset="thermal-aura"] [role="tablist"] button[aria-selected="true"] {
+  background-image: linear-gradient(160deg, #ffffff 0%, #eef2f8 100%) !important;
+  color: #12151b !important;
+  box-shadow:
+    0 3px 10px -3px rgba(20, 30, 48, 0.14),
+    inset 0 1px 0 #ffffff !important;
+}
+
+/* Smooth Nitro Orange Heatmap Primary Surfaces (Active Date Pill, Primary Buttons, Progress Fills) */
+html[data-style-preset="nitro-heatmap"] .bg-zinc-950,
+html[data-style-preset="thermal-aura"] .bg-zinc-950 {
+  background-color: #ff4d00 !important;
+  background-image: linear-gradient(
+    135deg,
+    #ff3b00 0%,
+    #ff6600 52%,
+    #ff9636 100%
+  ) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 8px 20px -6px rgba(255, 77, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+html[data-style-preset="chrome-core"] .bg-zinc-950 {
+  background-color: #ff4800 !important;
+  background-image: linear-gradient(
+    135deg,
+    #e63900 0%,
+    #ff5900 58%,
+    #ff8528 100%
+  ) !important;
+  color: #ffffff !important;
+  box-shadow:
+    0 6px 18px -6px rgba(255, 72, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Metrics SVG Fills (Water Bottles, Rice Bowls & Sleep Line Graph) */
+html[data-style-preset="nitro-heatmap"] svg rect.text-zinc-950,
+html[data-style-preset="chrome-core"] svg rect.text-zinc-950,
+html[data-style-preset="thermal-aura"] svg rect.text-zinc-950 {
+  color: #ff5500 !important;
+}
+
+html[data-style-preset="nitro-heatmap"] svg path.stroke-zinc-900,
+html[data-style-preset="chrome-core"] svg path.stroke-zinc-900,
+html[data-style-preset="thermal-aura"] svg path.stroke-zinc-900 {
+  stroke: #ff4d00 !important;
+}
+
+html[data-style-preset="nitro-heatmap"] svg circle.fill-zinc-950,
+html[data-style-preset="chrome-core"] svg circle.fill-zinc-950,
+html[data-style-preset="thermal-aura"] svg circle.fill-zinc-950 {
+  fill: #ff4d00 !important;
+}
+
+/* Explore Category Chips: Crisp Brushed Silver Chrome Pills */
+html[data-style-preset="nitro-heatmap"] .member-dashboard-unboxed button.bg-white,
+html[data-style-preset="chrome-core"] .member-dashboard-unboxed button.bg-white,
+html[data-style-preset="thermal-aura"] .member-dashboard-unboxed button.bg-white {
+  background-color: rgba(244, 247, 252, 0.86) !important;
+  background-image: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(225, 232, 242, 0.82) 100%
+  ) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Fullscreen Check-In & Analytics Modals: Opaque Silver Chrome + Soft Nitro Heatmap Bloom */
+html[data-style-preset="nitro-heatmap"] div.fixed.bg-\[\#f6f6f4\],
+html[data-style-preset="nitro-heatmap"] div.overflow-y-auto.bg-\[\#f6f6f4\],
+html[data-style-preset="chrome-core"] div.fixed.bg-\[\#f6f6f4\],
+html[data-style-preset="chrome-core"] div.overflow-y-auto.bg-\[\#f6f6f4\],
+html[data-style-preset="thermal-aura"] div.fixed.bg-\[\#f6f6f4\],
+html[data-style-preset="thermal-aura"] div.overflow-y-auto.bg-\[\#f6f6f4\] {
+  background-color: #ebeef4 !important;
+  background-image:
+    radial-gradient(ellipse 88% 48% at 86% 4%, rgba(255, 112, 28, 0.22) 0%, rgba(255, 112, 28, 0.08) 42%, rgba(255, 112, 28, 0) 78%),
+    radial-gradient(ellipse 75% 45% at 10% 85%, rgba(255, 90, 18, 0.12) 0%, rgba(255, 90, 18, 0) 72%),
+    linear-gradient(155deg, #f7f9fc 0%, #eaeff6 52%, #dde4ef 100%) !important;
+}

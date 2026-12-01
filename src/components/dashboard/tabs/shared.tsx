@@ -56,6 +56,7 @@ export function formatIdr(amount: number): string {
 
 export { safeHttpUrl } from "@/wellness/utils/url-safety";
 import { BrandLogo } from "@/components/common/BrandLogo";
+import { StylePresetPicker } from "@/components/theme/StylePresetPicker";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { FillUserIcon } from "./sharedFillIcons";
 
@@ -127,7 +128,9 @@ export function HeaderProfileButton({
   }, [open]);
 
   return (
-    <div ref={containerRef} className="relative shrink-0">
+    <div className="flex items-center gap-2 shrink-0">
+      <StylePresetPicker light={light} isId={isId} />
+      <div ref={containerRef} className="relative shrink-0">
       <button
         type="button"
         onClick={() => {
@@ -241,6 +244,7 @@ export function HeaderProfileButton({
           )}
         </div>
       )}
+      </div>
     </div>
   );
 }

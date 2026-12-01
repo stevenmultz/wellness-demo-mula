@@ -102,7 +102,7 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].setAttribute("content","#f6f6f4")}}catch(e){}`,
+            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");var sp=localStorage.getItem("zera:visual-style-preset:v1")||"nitro-heatmap";document.documentElement.setAttribute("data-style-preset",sp);var tc=sp==="monochrome"?"#f6f6f4":sp==="chrome-core"?"#e4e9f1":sp==="thermal-aura"?"#f3e6df":"#eceff4";var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].setAttribute("content",tc)}}catch(e){}`,
           }}
         />
       </head>
