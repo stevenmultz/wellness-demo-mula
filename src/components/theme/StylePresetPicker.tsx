@@ -1,70 +1,146 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Check, Sparkles } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Sparkles } from "lucide-react";
 
 export type VisualStylePreset =
   | "nitro-heatmap"
-  | "chrome-core"
-  | "thermal-aura"
+  | "army-champagne"
+  | "rosso-carbon"
+  | "cobalt-kingfisher"
+  | "petronas-silver"
+  | "madrid-imperial"
+  | "blaugrana-velvet"
   | "monochrome";
 
-export const STYLE_PRESET_STORAGE_KEY = "zera:visual-style-preset:v1";
+export type StyleTone = "light" | "dark";
+
+export interface VisualStyleOption {
+  id: VisualStylePreset;
+  code: string;
+  label: string;
+  inspirationId: string;
+  inspirationEn: string;
+  textureLabel: string;
+  tone: StyleTone;
+  swatchGradient: string;
+  themeColor: string;
+}
+
+export const STYLE_PRESET_STORAGE_KEY = "zera:visual-style-preset:v2";
 const STYLE_PRESET_EVENT = "zera:visual-style-preset-change";
 const DEFAULT_STYLE_PRESET: VisualStylePreset = "nitro-heatmap";
 
-export const VISUAL_STYLE_OPTIONS: ReadonlyArray<{
-  id: VisualStylePreset;
-  label: string;
-  subtitleId: string;
-  subtitleEn: string;
-  swatchGradient: string;
-  themeColor: string;
-}> = [
+export const VISUAL_STYLE_OPTIONS: ReadonlyArray<VisualStyleOption> = [
   {
     id: "nitro-heatmap",
-    label: "Nitro Heatmap",
-    subtitleId: "Silver Chrome + blur heatmap Nitro halus & tekstur grain",
-    subtitleEn: "Silver Chrome + smooth Nitro heatmap blur & grain texture",
+    code: "01",
+    label: "Nitro Orange × Silver Chrome",
+    inspirationId: "McLaren F1 Aero × Burung Cock-of-the-Rock & Kuarsa Glasial",
+    inspirationEn: "McLaren F1 Aero × Cock-of-the-Rock & Glacial Quartz",
+    textureLabel: "Brushed Anodized + Film Grain",
+    tone: "light",
     swatchGradient:
-      "linear-gradient(135deg, #FF3D00 0%, #FF7A1F 48%, #DCE2EC 82%, #F5F7FA 100%)",
-    themeColor: "#eceff4",
+      "linear-gradient(135deg, #FF3D00 0%, #FF7A1F 46%, #D6DEE9 80%, #F7F9FC 100%)",
+    themeColor: "#eaeff6",
   },
   {
-    id: "chrome-core",
-    label: "Silver Chrome",
-    subtitleId: "Dominan metalik Silver Chrome + aksen inti Nitro Orange",
-    subtitleEn: "Brushed Silver Chrome plates + sharp Nitro Orange core",
+    id: "army-champagne",
+    code: "02",
+    label: "Army Olive × Champagne Gold",
+    inspirationId: "Aston Martin F1 × Burung Quetzal Zamrud & Batu Limestone",
+    inspirationEn: "Aston Martin F1 × Resplendent Quetzal & Savanna Stone",
+    textureLabel: "Technical Ripstop Weave",
+    tone: "light",
     swatchGradient:
-      "linear-gradient(135deg, #CFD7E3 0%, #F5F8FC 45%, #B8C2D1 72%, #FF4D00 100%)",
-    themeColor: "#e4e9f1",
+      "linear-gradient(135deg, #223829 0%, #3E5C47 44%, #C89E4C 76%, #EFECE2 100%)",
+    themeColor: "#efece3",
   },
   {
-    id: "thermal-aura",
-    label: "Thermal Flare",
-    subtitleId: "Eksplorasi gradien infrared heatmap lebih intens & hangat",
-    subtitleEn: "Richer atmospheric infrared heatmap bloom & chrome glass",
+    id: "rosso-carbon",
+    code: "03",
+    label: "Rosso Red × Forged Carbon",
+    inspirationId: "Scuderia Ferrari F1 × Scarlet Macaw & Magma Obsidian",
+    inspirationEn: "Scuderia Ferrari F1 × Scarlet Macaw & Obsidian Magma",
+    textureLabel: "45° Carbon Twill Matrix",
+    tone: "dark",
     swatchGradient:
-      "linear-gradient(135deg, #FFE08A 0%, #FF5E00 46%, #D93800 76%, #DCE3ED 100%)",
-    themeColor: "#f3e6df",
+      "linear-gradient(135deg, #090A0D 0%, #1C1D24 44%, #B80418 74%, #FF281E 100%)",
+    themeColor: "#0b0c10",
+  },
+  {
+    id: "cobalt-kingfisher",
+    code: "04",
+    label: "Royal Blue × Sunset Mandarin",
+    inspirationId: "NY Knicks Edition × Burung Kingfisher (Kuningan-Kobal)",
+    inspirationEn: "NY Knicks × Common Kingfisher Cobalt & Mandarin",
+    textureLabel: "Athletic Court Micro-Mesh",
+    tone: "light",
+    swatchGradient:
+      "linear-gradient(135deg, #0E3B8F 0%, #1F5CE6 46%, #F56A1C 78%, #EDF2FA 100%)",
+    themeColor: "#ecf1f9",
+  },
+  {
+    id: "petronas-silver",
+    code: "05",
+    label: "Silver Arrow × Petronas Teal",
+    inspirationId: "Mercedes-AMG F1 × Kupu-Kupu Peacock Swallowtail",
+    inspirationEn: "Mercedes-AMG F1 × Peacock Swallowtail Iridescence",
+    textureLabel: "Telemetry CAD Micro-Grid",
+    tone: "dark",
+    swatchGradient:
+      "linear-gradient(135deg, #0C1216 0%, #24313A 42%, #9FB0BE 70%, #00D2BE 100%)",
+    themeColor: "#0d1317",
+  },
+  {
+    id: "madrid-imperial",
+    code: "06",
+    label: "Imperial Ivory × Crown Gold",
+    inspirationId: "Real Madrid Royalty × Anggrek Queen of the Night",
+    inspirationEn: "Real Madrid Royalty × Queen of the Night Orchid",
+    textureLabel: "Horology Sunburst Silk",
+    tone: "light",
+    swatchGradient:
+      "linear-gradient(135deg, #FAF8F2 0%, #E7C16A 48%, #C59638 74%, #181F3D 100%)",
+    themeColor: "#faf7f0",
+  },
+  {
+    id: "blaugrana-velvet",
+    code: "07",
+    label: "Blaugrana Garnet × Sapphire",
+    inspirationId: "FC Barcelona Heritage × Burung Kolibri Mango & Dahlia",
+    inspirationEn: "FC Barcelona × Mango Hummingbird & Midnight Dahlia",
+    textureLabel: "Velvet Stipple & Ribbing",
+    tone: "dark",
+    swatchGradient:
+      "linear-gradient(135deg, #0D1022 0%, #004D98 42%, #A50044 76%, #EDBB00 100%)",
+    themeColor: "#0d1021",
   },
   {
     id: "monochrome",
-    label: "Monochrome",
-    subtitleId: "Palet netral monokrom awal (#f6f6f4)",
-    subtitleEn: "Original clean neutral monochrome (#f6f6f4)",
+    code: "00",
+    label: "Monochrome Baseline",
+    inspirationId: "Palet netral monokrom asli (#f6f6f4)",
+    inspirationEn: "Original neutral monochrome baseline (#f6f6f4)",
+    textureLabel: "Flat Matte Paper",
+    tone: "light",
     swatchGradient: "linear-gradient(135deg, #18181b 0%, #71717a 50%, #f6f6f4 100%)",
     themeColor: "#f6f6f4",
   },
 ];
 
+const LUXURY_CYCLE_IDS: readonly VisualStylePreset[] = [
+  "nitro-heatmap",
+  "army-champagne",
+  "rosso-carbon",
+  "cobalt-kingfisher",
+  "petronas-silver",
+  "madrid-imperial",
+  "blaugrana-velvet",
+];
+
 function isValidPreset(val: unknown): val is VisualStylePreset {
-  return (
-    val === "nitro-heatmap" ||
-    val === "chrome-core" ||
-    val === "thermal-aura" ||
-    val === "monochrome"
-  );
+  return VISUAL_STYLE_OPTIONS.some((o) => o.id === val);
 }
 
 export function readVisualStylePreset(): VisualStylePreset {
@@ -79,9 +155,10 @@ export function readVisualStylePreset(): VisualStylePreset {
 
 export function applyVisualStyleToDocument(preset: VisualStylePreset) {
   if (typeof document === "undefined") return;
-  document.documentElement.dataset.stylePreset = preset;
   const opt =
     VISUAL_STYLE_OPTIONS.find((o) => o.id === preset) ?? VISUAL_STYLE_OPTIONS[0];
+  document.documentElement.dataset.stylePreset = opt.id;
+  document.documentElement.dataset.styleTone = opt.tone;
   document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
     el.setAttribute("content", opt.themeColor);
   });
@@ -154,46 +231,80 @@ export function StylePresetPicker({
 
   const currentOpt =
     VISUAL_STYLE_OPTIONS.find((o) => o.id === preset) ?? VISUAL_STYLE_OPTIONS[0];
+  const isDarkTone = currentOpt.tone === "dark" || light;
+
+  const stepPreset = (delta: number) => {
+    const curIdx = LUXURY_CYCLE_IDS.indexOf(preset);
+    const baseIdx = curIdx >= 0 ? curIdx : 0;
+    const nextIdx =
+      (baseIdx + delta + LUXURY_CYCLE_IDS.length) % LUXURY_CYCLE_IDS.length;
+    setVisualStylePreset(LUXURY_CYCLE_IDS[nextIdx]);
+  };
 
   return (
     <div ref={containerRef} className="dashboard-nav-boxed relative shrink-0">
-      <button
-        type="button"
-        onClick={() => setOpen((prev) => !prev)}
-        aria-label="Choose visual style"
-        title={isId ? "Uji palet warna & tekstur" : "Test color palette & texture"}
-        className={`h-8 px-2.5 rounded-full border inline-flex items-center gap-1.5 text-[11px] font-geometric font-semibold active:scale-95 transition cursor-pointer ${
-          light
-            ? "bg-black/35 hover:bg-black/50 border-white/25 text-white backdrop-blur-md"
-            : "bg-white/90 hover:bg-white border-zinc-300/80 text-zinc-900 shadow-2xs"
+      <div
+        className={`h-8 rounded-full border inline-flex items-center overflow-hidden shadow-2xs transition ${
+          isDarkTone
+            ? "bg-black/45 border-white/20 text-white backdrop-blur-md"
+            : "bg-white/90 border-zinc-300/80 text-zinc-900"
         }`}
       >
-        <span
-          aria-hidden="true"
-          className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/10"
-          style={{ backgroundImage: currentOpt.swatchGradient }}
-        />
-        <span className="hidden sm:inline">{currentOpt.label}</span>
-        <span className="sm:hidden">Style</span>
-      </button>
+        <button
+          type="button"
+          onClick={() => stepPreset(-1)}
+          aria-label="Previous palette"
+          title={isId ? "Opsi warna sebelumnya" : "Previous palette"}
+          className="h-full px-1.5 hover:opacity-75 active:scale-90 inline-flex items-center justify-center cursor-pointer transition"
+        >
+          <ChevronLeft className="w-3.5 h-3.5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setOpen((prev) => !prev)}
+          aria-label="Choose visual style"
+          title={isId ? "Pilih dari 7 opsi Luxury Sport" : "Choose from 7 Luxury Sport palettes"}
+          className="h-full px-2 inline-flex items-center gap-1.5 text-[11px] font-geometric font-semibold cursor-pointer active:scale-95 transition"
+        >
+          <span
+            aria-hidden="true"
+            className="w-3.5 h-3.5 rounded-full shrink-0 border border-white/30 shadow-2xs"
+            style={{ backgroundImage: currentOpt.swatchGradient }}
+          />
+          <span className="font-mono text-[10px] opacity-75">{currentOpt.code}</span>
+          <span className="hidden sm:inline max-w-[116px] truncate">{currentOpt.label}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => stepPreset(1)}
+          aria-label="Next palette"
+          title={isId ? "Opsi warna berikutnya" : "Next palette"}
+          className="h-full px-1.5 hover:opacity-75 active:scale-90 inline-flex items-center justify-center cursor-pointer transition"
+        >
+          <ChevronRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
 
       {open && (
         <div
           role="dialog"
-          aria-label={isId ? "Pilih style palet" : "Select palette style"}
-          className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-72 rounded-2xl bg-white/95 backdrop-blur-xl border border-zinc-200/90 shadow-2xl p-2 z-[75] animate-in fade-in zoom-in-95 duration-150"
+          aria-label={isId ? "Pilih style Luxury Sport" : "Select Luxury Sport palette"}
+          style={{ backgroundColor: "#111318", color: "#f5f6f8" }}
+          className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.55rem)] w-[312px] sm:w-[340px] max-h-[78dvh] overflow-y-auto rounded-3xl border border-white/15 shadow-2xl p-2.5 z-[85] animate-in fade-in zoom-in-95 duration-150"
         >
-          <div className="px-2.5 py-1.5 flex items-center justify-between gap-2 border-b border-zinc-100">
+          <div className="px-2.5 py-2 flex items-center justify-between gap-2 border-b border-white/10">
             <div className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#FF4D00]" />
-              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-700">
-                {isId ? "Uji Style Palet" : "Style Lab"}
+              <Sparkles className="w-3.5 h-3.5 text-[#FF6A00]" />
+              <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-white/90">
+                {isId ? "7 Luxury Sport × Nature" : "7 Luxury Sport × Nature"}
               </span>
             </div>
-            <span className="text-[10px] font-mono text-zinc-400">Live</span>
+            <span className="text-[10px] font-mono text-white/50">1–7 Live</span>
           </div>
 
-          <div className="pt-1.5 space-y-1">
+          <div className="pt-2 space-y-1">
             {VISUAL_STYLE_OPTIONS.map((opt) => {
               const active = opt.id === preset;
               return (
@@ -204,31 +315,40 @@ export function StylePresetPicker({
                     setVisualStylePreset(opt.id);
                     setOpen(false);
                   }}
-                  className={`w-full p-2.5 rounded-xl text-left flex items-center gap-2.5 transition cursor-pointer ${
+                  style={
                     active
-                      ? "bg-zinc-950 text-white"
-                      : "hover:bg-zinc-100/90 text-zinc-900"
-                  }`}
+                      ? {
+                          backgroundColor: "rgba(255, 255, 255, 0.13)",
+                          borderColor: "rgba(255, 255, 255, 0.28)",
+                        }
+                      : {
+                          backgroundColor: "transparent",
+                          borderColor: "transparent",
+                        }
+                  }
+                  className="w-full p-2.5 rounded-2xl border text-left flex items-start gap-2.5 hover:bg-white/[0.07] transition cursor-pointer"
                 >
                   <span
                     aria-hidden="true"
-                    className="w-7 h-7 rounded-lg shrink-0 border border-black/10 shadow-2xs"
+                    className="w-9 h-9 rounded-xl shrink-0 border border-white/25 shadow-sm mt-0.5"
                     style={{ backgroundImage: opt.swatchGradient }}
                   />
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex items-center justify-between gap-1.5">
-                      <span className="text-xs font-geometric font-semibold truncate">
+                      <span className="text-xs font-geometric font-semibold text-white truncate">
+                        <span className="font-mono text-[10px] text-white/55 mr-1.5">
+                          {opt.code}
+                        </span>
                         {opt.label}
                       </span>
-                      {active && <Check className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />}
+                      {active && <Check className="w-3.5 h-3.5 text-[#FF7A1F] shrink-0" />}
                     </div>
-                    <p
-                      className={`text-[10px] leading-snug line-clamp-1 mt-0.5 ${
-                        active ? "text-zinc-300" : "text-zinc-500"
-                      }`}
-                    >
-                      {isId ? opt.subtitleId : opt.subtitleEn}
+                    <p className="text-[10px] text-white/70 leading-snug line-clamp-1">
+                      {isId ? opt.inspirationId : opt.inspirationEn}
                     </p>
+                    <span className="inline-block text-[9px] font-mono uppercase tracking-wider text-white/45">
+                      {opt.textureLabel} · {opt.tone === "dark" ? "Dark Cockpit" : "Light Luxe"}
+                    </span>
                   </div>
                 </button>
               );

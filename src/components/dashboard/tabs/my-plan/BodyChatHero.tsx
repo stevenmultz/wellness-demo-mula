@@ -12,6 +12,40 @@ import {
  * - Static single-node <svg><circle /></svg> (cached once as a tiny GPU bitmap, never morphs).
  * - Adapts seamlessly between Nitro Heatmap Orb, Liquid Silver Chrome Sphere, and Monochrome.
  */
+const BUDDY_ORB_SPECS: Record<
+  Exclude<VisualStylePreset, "monochrome">,
+  { stops: [string, string, string, string]; eyeClass: string }
+> = {
+  "nitro-heatmap": {
+    stops: ["#FFE2AD", "#FF8324", "#FF4500", "#B82400"],
+    eyeClass: "bg-white",
+  },
+  "army-champagne": {
+    stops: ["#789A82", "#35533F", "#1F3426", "#111F16"],
+    eyeClass: "bg-[#F4D993]",
+  },
+  "rosso-carbon": {
+    stops: ["#FF8A80", "#FF1E27", "#D4041C", "#6E000B"],
+    eyeClass: "bg-white",
+  },
+  "cobalt-kingfisher": {
+    stops: ["#8AB8FF", "#2364EB", "#0E3B91", "#071E52"],
+    eyeClass: "bg-[#FFD8BE]",
+  },
+  "petronas-silver": {
+    stops: ["#FFFFFF", "#C6D5DF", "#7B8E9C", "#394854"],
+    eyeClass: "bg-[#00F0D8]",
+  },
+  "madrid-imperial": {
+    stops: ["#546199", "#232C56", "#141A38", "#0A0E21"],
+    eyeClass: "bg-[#F3CB6E]",
+  },
+  "blaugrana-velvet": {
+    stops: ["#FF6E9C", "#B8004C", "#3B2078", "#0A2A6E"],
+    eyeClass: "bg-[#FFE169]",
+  },
+};
+
 const BuddyCharacter = memo(function BuddyCharacter({
   wincing,
   preset,
@@ -20,7 +54,8 @@ const BuddyCharacter = memo(function BuddyCharacter({
   preset: VisualStylePreset;
 }) {
   const isMonochrome = preset === "monochrome";
-  const isChromeSphere = preset === "chrome-core";
+  const orb = !isMonochrome ? BUDDY_ORB_SPECS[preset] : null;
+  const gradId = `buddy-orb-${preset}`;
 
   return (
     <div
@@ -28,19 +63,13 @@ const BuddyCharacter = memo(function BuddyCharacter({
       aria-hidden="true"
     >
       <svg viewBox="0 0 100 100" className="w-full h-full block" focusable="false">
-        {!isMonochrome && (
+        {orb && (
           <defs>
-            <radialGradient id="buddy-nitro-orb" cx="34%" cy="28%" r="72%">
-              <stop offset="0%" stopColor="#FFE1A8" />
-              <stop offset="28%" stopColor="#FF8524" />
-              <stop offset="66%" stopColor="#FF4800" />
-              <stop offset="100%" stopColor="#C92B00" />
-            </radialGradient>
-            <radialGradient id="buddy-chrome-orb" cx="32%" cy="26%" r="74%">
-              <stop offset="0%" stopColor="#FFFFFF" />
-              <stop offset="36%" stopColor="#E3E9F2" />
-              <stop offset="74%" stopColor="#AAB6C8" />
-              <stop offset="100%" stopColor="#6D7A8F" />
+            <radialGradient id={gradId} cx="33%" cy="27%" r="73%">
+              <stop offset="0%" stopColor={orb.stops[0]} />
+              <stop offset="30%" stopColor={orb.stops[1]} />
+              <stop offset="68%" stopColor={orb.stops[2]} />
+              <stop offset="100%" stopColor={orb.stops[3]} />
             </radialGradient>
           </defs>
         )}
@@ -48,13 +77,7 @@ const BuddyCharacter = memo(function BuddyCharacter({
           cx="50"
           cy="50"
           r="38"
-          fill={
-            isMonochrome
-              ? "currentColor"
-              : isChromeSphere
-                ? "url(#buddy-chrome-orb)"
-                : "url(#buddy-nitro-orb)"
-          }
+          fill={orb ? `url(#${gradId})` : "currentColor"}
         />
       </svg>
 
@@ -70,16 +93,12 @@ const BuddyCharacter = memo(function BuddyCharacter({
           >
             <span
               className={`block rounded-full w-[8px] h-[11.5px] sm:w-[9px] sm:h-[13px] ${
-                isChromeSphere
-                  ? "bg-[#FF4500]"
-                  : "bg-white dark:bg-zinc-950"
+                orb ? orb.eyeClass : "bg-white dark:bg-zinc-950"
               }`}
             />
             <span
               className={`block rounded-full w-[8px] h-[11.5px] sm:w-[9px] sm:h-[13px] ${
-                isChromeSphere
-                  ? "bg-[#FF4500]"
-                  : "bg-white dark:bg-zinc-950"
+                orb ? orb.eyeClass : "bg-white dark:bg-zinc-950"
               }`}
             />
           </div>
