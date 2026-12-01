@@ -21,7 +21,7 @@ import { BRAND, buildConciergeWhatsAppUrl } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { GENDER_OPTIONS } from "@/wellness/validators/auth";
 import { formatDateWib } from "../shared";
-import { NotificationPrefs } from "./NotificationPrefs";
+import { InboxAndHistorySection, NotificationPrefs } from "./NotificationPrefs";
 import { ShareProgressSection } from "./ShareProgressSection";
 
 export type Msg = { type: "success" | "error"; text: string } | null;
@@ -31,6 +31,7 @@ export type ProfileView =
   | "emergency"
   | "security"
   | "notifications"
+  | "inbox_history"
   | "share_progress"
   | "privacy"
   | "account";
@@ -65,6 +66,7 @@ export const PROFILE_TITLES: Record<ProfileView, string> = {
   emergency: "Emergency Contact",
   security: "Login & Security",
   notifications: "Notification Preferences",
+  inbox_history: "Inbox & Payment History",
   share_progress: "Share Progress",
   privacy: "Privacy & Data Export",
   account: "Account & Support",
@@ -76,6 +78,7 @@ export const PROFILE_SUBTITLES: Record<ProfileView, string> = {
   emergency: "Designated point of contact for safety and cohort escalations.",
   security: "Update your account password, credentials, and authentication security.",
   notifications: "Configure push alerts, training reminders, and cohort updates.",
+  inbox_history: "Review cohort alerts, reminders, and QRIS transaction receipts.",
   share_progress: "Grant read-only progress access or view progress shared with you.",
   privacy: "Review verification status, export your account data, and clear local cache.",
   account: "Concierge support, active session management, and account deletion.",
@@ -161,13 +164,15 @@ export function ProfileSectionView({
   onLogout,
   onDeleteAccount,
 }: ProfileSectionViewProps) {
-  const { t } = useLocale();
+  const { locale, t } = useLocale();
+  const isId = locale === "id";
   const localizedTitles: Record<ProfileView, string> = {
     basic: t.profile.basicTitle,
     contact: t.profile.contactTitle,
     emergency: t.profile.emergencyTitle,
     security: t.profile.securityTitle,
     notifications: t.profile.notificationsTitle,
+    inbox_history: isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History",
     share_progress: t.profile.shareProgressTitle,
     privacy: t.profile.privacyTitle,
     account: t.profile.accountTitle,
@@ -178,6 +183,9 @@ export function ProfileSectionView({
     emergency: t.profile.emergencySubtitle,
     security: t.profile.securitySubtitle,
     notifications: t.profile.notificationsSubtitle,
+    inbox_history: isId
+      ? "Lihat notifikasi program, pengingat harian, dan bukti transaksi QRIS Anda."
+      : "Review cohort alerts, daily reminders, and your QRIS transaction receipts.",
     share_progress: t.profile.shareProgressSubtitle,
     privacy: t.profile.privacySubtitle,
     account: t.profile.accountSubtitle,
@@ -512,6 +520,8 @@ export function ProfileSectionView({
         )}
 
         {view === "notifications" && <NotificationPrefs />}
+
+        {view === "inbox_history" && <InboxAndHistorySection />}
 
         {view === "share_progress" && <ShareProgressSection setMsg={setMsg} />}
 

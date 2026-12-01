@@ -18,7 +18,7 @@ import {
 interface FirstTimeAppTourProps {
   isOpen: boolean;
   userName: string;
-  onFinish: (targetTab?: "my_plan" | "all_plan" | "notifications" | "profile") => void;
+  onFinish: (targetTab?: "my_plan" | "all_plan" | "my_programs" | "notifications" | "profile") => void;
 }
 
 export function FirstTimeAppTour({

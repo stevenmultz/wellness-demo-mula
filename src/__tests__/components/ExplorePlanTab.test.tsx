@@ -187,13 +187,13 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     const cityBtn = screen.getByRole("button", { name: /^Jakarta Selatan$/i });
     expect(cityBtn.textContent?.trim()).toBe("Jakarta Selatan");
 
-    // 3 stacked promo/news banners rendered below with no heading above
-    const promoSection = screen.getByRole("region", { name: /Promotions and News/i });
-    expect(promoSection.querySelector("h2")).toBeNull();
-    expect(promoSection.querySelectorAll("button").length).toBe(3);
-    expect(screen.getByText("Explore Free Online Programs")).toBeDefined();
-    expect(screen.getByText("New Community")).toBeDefined();
-    expect(screen.getByText("Top Hybrid Programs")).toBeDefined();
+    // 2-column For Women & Kids category section at the bottom
+    const womenKidsSection = screen.getByRole("region", { name: /For Women & Kids/i });
+    expect(womenKidsSection.querySelector(".grid-cols-2")).not.toBeNull();
+    expect(screen.getByText("Women Summerbody")).toBeDefined();
+    expect(screen.getByText("Mom Stretch")).toBeDefined();
+    expect(screen.getByText("Gen Alpha Training")).toBeDefined();
+    expect(screen.getByText("Kids Active Play")).toBeDefined();
   });
 
   it("supports Sort by dropdown and Type, Sports, City (hidden for Online), and Community filter dropdowns in catalog mode", async () => {

@@ -60,51 +60,60 @@ type ExploreSortBy =
   | "duration_desc"
   | "title_asc";
 
-type PromoBannerAction = "catalog" | "communities" | "online" | "hybrid";
-
-const EXPLORE_PROMO_BANNERS: ReadonlyArray<{
+const EXPLORE_WOMEN_AND_KIDS_CATEGORIES: ReadonlyArray<{
   id: string;
-  tagEn: string;
-  tagId: string;
+  badgeEn: string;
+  badgeId: string;
   titleEn: string;
   titleId: string;
   subtitleEn: string;
   subtitleId: string;
+  keyword: string;
   image: string;
-  action: PromoBannerAction;
 }> = [
   {
-    id: "promo-free-online",
-    tagEn: "Online",
-    tagId: "Online",
-    titleEn: "Explore Free Online Programs",
-    titleId: "Explore Free Online Programs",
-    subtitleEn: "Start structured digital movement and mindful recovery at no cost.",
-    subtitleId: "Mulai program latihan online terstruktur tanpa biaya.",
-    image: "/image.webp",
-    action: "online",
-  },
-  {
-    id: "news-new-community",
-    tagEn: "Community",
-    tagId: "Komunitas",
-    titleEn: "New Community",
-    titleId: "New Community",
-    subtitleEn: "Discover newly verified studios, clubs, and training groups.",
-    subtitleId: "Temukan studio, klub, dan komunitas partner terbaru.",
+    id: "women-summerbody",
+    badgeEn: "For Women",
+    badgeId: "Wanita",
+    titleEn: "Women Summerbody",
+    titleId: "Women Summerbody",
+    subtitleEn: "Sculpting, toning & lean conditioning",
+    subtitleId: "Pembentukan tubuh & kebugaran terarah",
+    keyword: "Summerbody",
     image: "/pic.webp",
-    action: "communities",
   },
   {
-    id: "highlight-top-hybrid",
-    tagEn: "Hybrid",
-    tagId: "Hybrid",
-    titleEn: "Top Hybrid Programs",
-    titleId: "Top Hybrid Programs",
-    subtitleEn: "High-engagement in-person cohort sessions with elite coaches.",
-    subtitleId: "Sesi cohort tatap muka eksklusif bersama pelatih terbaik.",
+    id: "mom-stretch",
+    badgeEn: "For Women",
+    badgeId: "Ibu & Wanita",
+    titleEn: "Mom Stretch",
+    titleId: "Mom Stretch",
+    subtitleEn: "Gentle mobility, posture & recovery",
+    subtitleId: "Mobilitas lembut, postur & pemulihan",
+    keyword: "Mom Stretch",
+    image: "/coach2.webp",
+  },
+  {
+    id: "gen-alpha-training",
+    badgeEn: "For Kids",
+    badgeId: "Anak & Remaja",
+    titleEn: "Gen Alpha Training",
+    titleId: "Gen Alpha Training",
+    subtitleEn: "Agility, coordination & active focus",
+    subtitleId: "Ketangkasan, koordinasi & fokus gerak",
+    keyword: "Gen Alpha",
+    image: "/image.webp",
+  },
+  {
+    id: "kids-active-play",
+    badgeEn: "For Kids",
+    badgeId: "Anak",
+    titleEn: "Kids Active Play",
+    titleId: "Kids Active Play",
+    subtitleEn: "Motor skills & joyful movement habits",
+    subtitleId: "Fondasi motorik & kebiasaan aktif",
+    keyword: "Kids",
     image: "/test.webp",
-    action: "hybrid",
   },
 ];
 
@@ -968,72 +977,104 @@ export function ExplorePlanTab({
                 </section>
 
                 {/* =============================================================== */}
-                {/* SECTION 6: 3 STACKED PROMO / NEWS BANNERS (NO SECTION HEADING)  */}
+                {/* SECTION 6: FOR WOMEN & KIDS — 2-COLUMN CURATED CATEGORIES       */}
                 {/* =============================================================== */}
                 <section
-                  aria-label={isId ? "Promo dan Berita" : "Promotions and News"}
-                  className="space-y-3"
+                  aria-labelledby="explore-women-kids-heading"
+                  className="space-y-3.5"
                 >
-                  {isIntroLoading ? (
-                    <>
-                      {Array.from({ length: 3 }).map((_, idx) => (
-                        <div
-                          key={idx}
-                          aria-hidden="true"
-                          className="w-full h-[136px] sm:h-[164px] rounded-2xl skeleton-block"
-                        />
-                      ))}
-                    </>
-                  ) : (
-                    EXPLORE_PROMO_BANNERS.map((banner) => (
-                      <button
-                        key={banner.id}
-                        type="button"
-                        onClick={() => {
-                          if (banner.action === "communities") {
-                            setCommunitySearch("");
-                            setMode("communities");
-                          } else if (banner.action === "online") {
-                            openCatalogWith({ filters: { ...EMPTY, format: ["ONLINE"] } });
-                          } else if (banner.action === "hybrid") {
-                            openCatalogWith({ filters: { ...EMPTY, format: ["HYBRID"] } });
-                          } else {
+                  <div className="flex items-center justify-between gap-3">
+                    <h2
+                      id="explore-women-kids-heading"
+                      className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
+                    >
+                      {isId ? "For Women & Kids" : "For Women & Kids"}
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => openCatalogWith()}
+                      aria-label={
+                        isId
+                          ? "Lihat semua program For Women & Kids"
+                          : "See all For Women & Kids programs"
+                      }
+                      title={
+                        isId
+                          ? "Lihat semua program For Women & Kids"
+                          : "See all For Women & Kids programs"
+                      }
+                      className="shrink-0 w-8 h-8 rounded-full text-zinc-500 hover:text-zinc-950 inline-flex items-center justify-center active:scale-95 transition cursor-pointer"
+                    >
+                      <ArrowUpRight className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-3">
+                    {isIntroLoading ? (
+                      <>
+                        {Array.from({ length: 4 }).map((_, idx) => (
+                          <div
+                            key={idx}
+                            aria-hidden="true"
+                            className="w-full h-[152px] sm:h-[178px] rounded-2xl skeleton-block"
+                          />
+                        ))}
+                      </>
+                    ) : (
+                      EXPLORE_WOMEN_AND_KIDS_CATEGORIES.map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => {
+                            const kwLower = item.keyword.toLowerCase();
+                            const matchingCat = sportsCategoriesWithCounts.find((c) =>
+                              c.name.toLowerCase().includes(kwLower)
+                            );
+                            if (matchingCat) {
+                              openCatalogWith({
+                                filters: { ...EMPTY, category: [matchingCat.name] },
+                              });
+                              return;
+                            }
+                            const hasTitleMatch = catalog.some((p) =>
+                              p.title.toLowerCase().includes(kwLower)
+                            );
+                            if (hasTitleMatch) {
+                              setSearch(item.keyword);
+                            }
                             openCatalogWith();
-                          }
-                        }}
-                        className="group relative w-full h-[136px] sm:h-[164px] rounded-2xl overflow-hidden bg-zinc-900 text-left block active:scale-[0.99] transition cursor-pointer"
-                      >
-                        <Image
-                          src={banner.image}
-                          alt={isId ? banner.titleId : banner.titleEn}
-                          fill
-                          sizes="(max-width: 640px) 100vw, 960px"
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/25" />
+                          }}
+                          className="group relative w-full h-[152px] sm:h-[178px] rounded-2xl overflow-hidden bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
+                        >
+                          <Image
+                            src={item.image}
+                            alt={isId ? item.titleId : item.titleEn}
+                            fill
+                            sizes="(max-width: 640px) 50vw, 480px"
+                            className="object-cover transition-transform duration-500 group-hover:scale-105"
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
 
-                        <div className="relative z-10 h-full p-4 sm:p-5 flex flex-col justify-between">
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="px-2.5 py-0.5 rounded-full bg-white/95 text-zinc-950 text-[10px] font-mono font-semibold uppercase tracking-wider">
-                              {isId ? banner.tagId : banner.tagEn}
-                            </span>
-                            <span className="w-7 h-7 rounded-full bg-white/15 backdrop-blur-md border border-white/25 text-white inline-flex items-center justify-center group-hover:bg-white/25 transition">
-                              <ArrowUpRight className="w-3.5 h-3.5" />
-                            </span>
-                          </div>
+                          <div className="relative z-10 h-full p-3.5 sm:p-4 flex flex-col justify-between">
+                            <div className="flex items-center justify-between gap-1.5">
+                              <span className="px-2 py-0.5 rounded-md bg-white/95 text-zinc-950 text-[10px] font-mono font-semibold uppercase tracking-wider shadow-2xs">
+                                {isId ? item.badgeId : item.badgeEn}
+                              </span>
+                            </div>
 
-                          <div className="space-y-0.5 max-w-md">
-                            <h3 className="text-base sm:text-lg font-geometric font-semibold text-white leading-snug line-clamp-1">
-                              {isId ? banner.titleId : banner.titleEn}
-                            </h3>
-                            <p className="text-xs text-white/80 line-clamp-1">
-                              {isId ? banner.subtitleId : banner.subtitleEn}
-                            </p>
+                            <div className="space-y-0.5">
+                              <h3 className="text-sm sm:text-base font-geometric font-semibold text-white leading-snug line-clamp-2">
+                                {isId ? item.titleId : item.titleEn}
+                              </h3>
+                              <p className="text-[11px] text-white/80 line-clamp-1">
+                                {isId ? item.subtitleId : item.subtitleEn}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </button>
-                    ))
-                  )}
+                        </button>
+                      ))
+                    )}
+                  </div>
                 </section>
               </>
             )}

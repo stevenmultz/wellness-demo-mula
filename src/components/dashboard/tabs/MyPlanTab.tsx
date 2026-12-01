@@ -9,15 +9,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Compass,
-  Dumbbell,
   ExternalLink,
-  Heart,
   Loader2,
   Lock,
-  MessageCircle,
   Shield,
   Sparkles,
-  User as UserIcon,
   Users,
   X,
 } from "lucide-react";
@@ -28,13 +24,8 @@ import type { TrackingPassPlanDTO } from "@/wellness/actions/tracking-pass";
 import { getWibCalendarDate, parseWibDateKey } from "@/wellness/utils/timezone";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { DailyCheckIn } from "./DailyCheckIn";
-import {
-  FillDumbbellIcon,
-  FillHeartIcon,
-  FillLockIcon,
-  FillUsersIcon,
-} from "./sharedFillIcons";
-import { BodyProgressWidget, type BodyMetricPoint } from "./BodyProgressWidget";
+import { FillDumbbellIcon } from "./sharedFillIcons";
+import type { BodyMetricPoint } from "./BodyProgressWidget";
 import {
   BrandWordmark,
   EmptyState,
@@ -57,10 +48,7 @@ import { CohortPerformanceCard } from "./my-plan/CohortPerformanceCard";
 import { ProgramReportPageView } from "./my-plan/ProgramReportPageView";
 import { ProgramPreparationWidgets } from "./my-plan/ProgramPreparationWidgets";
 import {
-  deriveBodySignals,
   evaluateDayTaskState,
-  formatStartsIn,
-  type BodySignal,
   type MyPlanIndexItem,
   type PlanDay,
   type PlanOption,
@@ -202,6 +190,8 @@ export function MyPlanOverview({
   enrolledPrograms = [],
   onOpenProgram,
   onOpenProgramTask,
+  onOpenMyPrograms,
+  onOpenProfile,
   onBackToHome,
   autoOpenTaskNonce,
   homeSelectedDateKey,
@@ -288,6 +278,8 @@ export function MyPlanOverview({
   enrolledPrograms?: MyPlanIndexItem[];
   onOpenProgram?: (programId: string) => void;
   onOpenProgramTask?: (programId: string) => void;
+  onOpenMyPrograms?: () => void;
+  onOpenProfile?: () => void;
   onBackToHome?: () => void;
   autoOpenTaskNonce?: number;
   homeSelectedDateKey?: string;
@@ -344,8 +336,6 @@ export function MyPlanOverview({
     const w = getWibCalendarDate(new Date());
     return { year: w.year, month: w.month };
   });
-  const [programTypeFilter, setProgramTypeFilter] = useState<"all" | "online" | "hybrid">("all");
-  const [programStatusFilter, setProgramStatusFilter] = useState<"todo" | "done">("todo");
   const [habitOpenRequest, setHabitOpenRequest] = useState<{
     habit: "sleep" | "meal" | "water" | "steps";
     nonce: number;
@@ -615,54 +605,7 @@ export function MyPlanOverview({
           ? "Sesi Komunitas & Evaluasi Bersama"
           : "Community Session & Cohort Check-In");
 
-  const filteredActivePrograms = activeEnrolledPrograms.filter((prog) => {
-    if (programTypeFilter !== "all") {
-      const loc = (prog.locationType || "ONLINE").toUpperCase();
-      if (programTypeFilter === "online" && loc !== "ONLINE") return false;
-      if (programTypeFilter === "hybrid" && loc !== "HYBRID" && loc !== "ONSITE") return false;
-    }
-    const hasPending = !prog.isUpcoming && (prog.pendingTasksCount ?? 0) > 0;
-    const isDoneToday = !prog.isUpcoming && !hasPending && (prog.currentDayNumber || 0) > 0;
-    if (programStatusFilter === "done") return isDoneToday;
-    return !isDoneToday;
-  });
-
-  const displayName = (userName || "Member").trim() || "Member";
   const totalProgramDays = program?.totalDays || program?.durationDays || fullProgramDays.length || 0;
-  const displayDayNumber = currentDayNumber > 0 ? currentDayNumber : 1;
-
-  const bodySignals = deriveBodySignals({
-    day: activeSelectedDay,
-    activePrograms: activeEnrolledPrograms,
-    isFeatureLocked,
-    isId,
-    totalPendingTasks: pendingTasksCount,
-  });
-
-  const handleTriggerBodySignal = (signal: BodySignal) => {
-    if (isFeatureLocked) return;
-    if (signal.action === "program" && signal.programId) {
-      onOpenProgram?.(signal.programId);
-      return;
-    }
-    if (signal.action === "training" && signal.programId) {
-      (onOpenProgramTask || onOpenProgram)?.(signal.programId);
-      return;
-    }
-    if (
-      signal.action === "sleep" ||
-      signal.action === "water" ||
-      signal.action === "meal" ||
-      signal.action === "steps"
-    ) {
-      setWidgetIndex(1);
-      setHabitOpenRequest({ habit: signal.action, nonce: Date.now() });
-      return;
-    }
-    setWidgetIndex(1);
-  };
-
-
 
   return (
     <div className="w-full space-y-4 sm:space-y-5 pb-16">
@@ -786,13 +729,17 @@ export function MyPlanOverview({
         </div>
       )}
 
-      {/* 1. Hero Visual: Interactive "Listen to your body" Silhouette + Signals (Home) vs Program Cover Banner (Program Detail) */}
+      {/* 1. Hero Visual: Round Buddy Character + User Profile (Home) vs Program Cover Banner (Program Detail) */}
       {isStandalone ? (
         <BodyChatHero
-          signals={bodySignals}
           isId={isId}
-          isFeatureLocked={isFeatureLocked}
-          onAccept={handleTriggerBodySignal}
+          userName={userName}
+          userEmail={userEmail}
+          userGender={userGender}
+          userAge={userAge}
+          isSubscribed={isSubscribed}
+          activeProgramsCount={activeEnrolledPrograms.length}
+          onOpenProfile={onOpenProfile}
         />
       ) : (
         <section className="relative w-full rounded-3xl bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-white/10 min-h-[195px] sm:min-h-[225px] flex flex-col justify-between p-4 sm:p-6 text-white">
@@ -1074,257 +1021,62 @@ export function MyPlanOverview({
                   <EmptyState title={t.myPlan.noTasksToday} description={t.myPlan.noTasksTodayDesc} />
                 )}
 
-                {/* 3. Enrolled Programs List with inline Mode (All/Online/Hybrid) & Status (All/To Do/Done) filters */}
+                {/* 3. Home Bottom My Program CTA Button -> Navigates to My Program Tab */}
                 {isStandalone && (
-                  <div className="space-y-3 pt-1">
-                    {activeEnrolledPrograms.length > 0 && (
-                      <div className="flex items-center justify-between gap-2 flex-wrap">
-                        <div
-                          role="tablist"
-                          aria-label="Filter programs by mode"
-                          className="inline-flex items-center gap-1 rounded-xl p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10"
-                        >
-                          {(
-                            [
-                              { key: "all", label: isId ? "Semua" : "All" },
-                              { key: "online", label: "Online" },
-                              { key: "hybrid", label: "Hybrid" },
-                            ] as const
-                          ).map(({ key, label }) => {
-                            const active = programTypeFilter === key;
-                            return (
-                              <button
-                                key={key}
-                                type="button"
-                                role="tab"
-                                aria-selected={active}
-                                onClick={() => setProgramTypeFilter(key)}
-                                className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer ${
-                                  active
-                                    ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
-                                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-                                }`}
-                              >
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-
-                        <div
-                          role="tablist"
-                          aria-label="Filter programs by status"
-                          className="inline-flex items-center gap-1 rounded-xl p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10"
-                        >
-                          {(
-                            [
-                              { key: "todo", label: isId ? "Belum" : "To Do" },
-                              { key: "done", label: isId ? "Selesai" : "Done" },
-                            ] as const
-                          ).map(({ key, label }) => {
-                            const active = programStatusFilter === key;
-                            return (
-                              <button
-                                key={key}
-                                type="button"
-                                role="tab"
-                                aria-selected={active}
-                                onClick={() => setProgramStatusFilter(key)}
-                                className={`h-7 px-2.5 rounded-lg text-[11px] font-semibold transition active:scale-[0.98] cursor-pointer ${
-                                  active
-                                    ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
-                                    : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
-                                }`}
-                              >
-                                {label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
+                  <div className="pt-1">
                     {activeEnrolledPrograms.length > 0 ? (
-                      filteredActivePrograms.length > 0 ? (
-                        <div className="space-y-3">
-                          {filteredActivePrograms.map((prog) => {
-                            const dayType = (prog.todayDayType || "").toUpperCase();
-                            const isRest = dayType === "REST_DAY";
-                            const isConnect =
-                              dayType !== "TRAINING_DAY" &&
-                              dayType !== "REST_DAY" &&
-                              Boolean(dayType);
-                            const dayTypeLabel = prog.isUpcoming
-                              ? isId
-                                ? "Segera Dimulai"
-                                : "Upcoming"
-                              : isRest
+                      <button
+                        type="button"
+                        onClick={() => (onOpenMyPrograms || onViewAllPrograms)?.()}
+                        className="group w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] hover:bg-[#e5e5e2] dark:hover:bg-white/[0.07] border border-zinc-200/60 dark:border-white/10 p-4 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="relative w-10 h-10 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center shrink-0">
+                            <FillDumbbellIcon className="w-4.5 h-4.5" />
+                            {programTodayPendingTasks > 0 ? (
+                              <span
+                                aria-label="Incomplete program tasks"
+                                className="semantic-badge-box absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)] ring-2 ring-[#ececea] dark:ring-zinc-900"
+                              />
+                            ) : (
+                              programTodayTotalTasks > 0 && (
+                                <span
+                                  aria-label="Completed"
+                                  className="semantic-badge-box absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white ring-2 ring-[#ececea] dark:ring-zinc-900 flex items-center justify-center"
+                                >
+                                  <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                </span>
+                              )
+                            )}
+                          </span>
+
+                          <div className="min-w-0 space-y-0.5">
+                            <p className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
+                              {programTodayPendingTasks > 0
                                 ? isId
-                                  ? "Hari Istirahat"
-                                  : "Rest Day"
-                                : isConnect
-                                  ? isId
-                                    ? "Hari Pertemuan"
-                                    : "Connect Day"
-                                  : isId
-                                    ? "Hari Latihan"
-                                    : "Training Day";
-                            const locLabel =
-                              (prog.locationType || "ONLINE").toUpperCase() === "HYBRID"
-                                ? "Hybrid"
-                                : (prog.locationType || "").toUpperCase() === "ONSITE"
-                                  ? "Onsite"
-                                  : "Online";
-                            const orgLabel = prog.organizationName || prog.coachName || "Community";
-                            const metaLine = [orgLabel, prog.category || null, locLabel]
-                              .filter(Boolean)
-                              .join(" · ");
-                            const isCoreDone = Boolean(prog.todayCoreTaskDone);
-                            const isCorePending = !prog.isUpcoming && !isCoreDone;
-                            const TaskFillIcon = prog.isUpcoming
-                              ? FillLockIcon
-                              : isRest
-                                ? FillHeartIcon
-                                : isConnect
-                                  ? FillUsersIcon
-                                  : FillDumbbellIcon;
-                            const taskWidgetTitle = prog.isUpcoming
-                              ? isId
-                                ? "Segera"
-                                : "Upcoming"
-                              : isRest
-                                ? "Rest Activity"
-                                : isConnect
-                                  ? "Connect"
-                                  : "Online Training";
-                            const taskWidgetDuration = prog.isUpcoming
-                              ? isId
-                                ? "Terkunci"
-                                : "Locked"
-                              : isRest || isConnect
-                                ? "2 min"
-                                : "15 min";
-
-                            return (
-                              <div
-                                key={prog.programId}
-                                className="relative w-full rounded-2xl overflow-hidden bg-zinc-900"
-                              >
-                                {/* Shared Full-Bleed Cover Image Background across both sides (bright, natural legibility scrim) */}
-                                <div className="absolute inset-0 pointer-events-none">
-                                  {prog.coverImage ? (
-                                    // eslint-disable-next-line @next/next/no-img-element
-                                    <img
-                                      src={prog.coverImage}
-                                      alt=""
-                                      className="w-full h-full object-cover object-center"
-                                    />
-                                  ) : (
-                                    <div className="w-full h-full bg-gradient-to-br from-zinc-700 via-zinc-800 to-zinc-900" />
-                                  )}
-                                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-black/10" />
-                                </div>
-
-                                <div className="relative z-10 grid grid-cols-[1fr_118px] sm:grid-cols-[1fr_144px] items-stretch gap-2.5 p-3 sm:p-3.5 min-h-[128px] sm:min-h-[136px]">
-                                  {/* Left Side: Spacious Program Overview (Opens Program Detail) */}
-                                  <button
-                                    type="button"
-                                    onClick={() => onOpenProgram?.(prog.programId)}
-                                    className="group p-1 sm:p-1.5 flex flex-col justify-between text-left text-white min-w-0 transition active:opacity-85 cursor-pointer"
-                                  >
-                                    <span className="text-[11px] font-mono font-medium text-white/95 drop-shadow-xs truncate w-full">
-                                      {prog.isUpcoming
-                                        ? dayTypeLabel
-                                        : `${isId ? "Hari" : "Day"} ${prog.currentDayNumber || 1}/${Math.max(prog.totalDays || prog.dayCount || 1, prog.currentDayNumber || 1)} · ${dayTypeLabel}`}
-                                    </span>
-
-                                    <div className="pt-4 w-full min-w-0 space-y-0.5">
-                                      <p className="text-sm sm:text-base font-geometric font-semibold text-white drop-shadow-xs leading-snug line-clamp-2 group-hover:opacity-95">
-                                        {prog.title}
-                                      </p>
-                                      <p className="text-[11px] font-sans text-white/85 drop-shadow-xs truncate">
-                                        {metaLine}
-                                      </p>
-                                    </div>
-                                  </button>
-
-                                  {/* Right Side: Inset Today's Task Action Pod (1-Tap Direct Launch, no arrow) */}
-                                  <button
-                                    type="button"
-                                    disabled={prog.isUpcoming}
-                                    onClick={() =>
-                                      (onOpenProgramTask || onOpenProgram)?.(prog.programId)
-                                    }
-                                    aria-label={`${taskWidgetTitle} - ${prog.title}`}
-                                    className={`group relative w-full h-full rounded-xl p-3 flex flex-col justify-between text-left transition cursor-pointer disabled:cursor-default ${
-                                      prog.isUpcoming
-                                        ? "bg-black/45 text-white/65 opacity-80"
-                                        : isCoreDone
-                                          ? "bg-black/50 hover:bg-black/60 text-white active:scale-[0.98]"
-                                          : "bg-[#ececea] dark:bg-zinc-900/90 hover:bg-[#e5e5e2] dark:hover:bg-zinc-800 text-zinc-950 dark:text-white active:scale-[0.98]"
-                                    }`}
-                                  >
-                                    <div className="w-full flex items-center justify-start">
-                                      <span className="relative inline-flex items-center justify-center shrink-0">
-                                        <TaskFillIcon className="w-5 h-5" />
-                                        {isCorePending && (
-                                          <span
-                                            aria-label="Not completed"
-                                            className="semantic-badge-box absolute -top-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)] ring-2 ring-[#ececea] dark:ring-zinc-900"
-                                          />
-                                        )}
-                                        {isCoreDone && (
-                                          <span
-                                            aria-label="Completed"
-                                            className="semantic-badge-box absolute -top-1 -right-1.5 w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white ring-2 ring-black/60 flex items-center justify-center"
-                                          >
-                                            <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                          </span>
-                                        )}
-                                      </span>
-                                    </div>
-
-                                    <div className="pt-2.5 w-full min-w-0 space-y-0.5">
-                                      <span
-                                        className={`block text-xs font-geometric font-semibold leading-tight truncate w-full ${
-                                          prog.isUpcoming
-                                            ? "text-white/75"
-                                            : isCoreDone
-                                              ? "text-white"
-                                              : "text-zinc-950"
-                                        }`}
-                                      >
-                                        {taskWidgetTitle}
-                                      </span>
-                                      <span
-                                        className={`block text-[10px] font-mono leading-normal truncate ${
-                                          prog.isUpcoming
-                                            ? "text-white/50"
-                                            : isCoreDone
-                                              ? "text-white/70"
-                                              : "text-zinc-500"
-                                        }`}
-                                      >
-                                        {isCoreDone
-                                          ? isId
-                                            ? "Selesai"
-                                            : "Done"
-                                          : taskWidgetDuration}
-                                      </span>
-                                    </div>
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
+                                  ? "You have more tasks"
+                                  : "You have more tasks"
+                                : isId
+                                  ? "Buka My Program"
+                                  : "Open My Program"}
+                            </p>
+                            <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                              {programTodayPendingTasks > 0
+                                ? isId
+                                  ? `${programTodayPendingTasks} tugas program belum selesai hari ini · Buka My Program`
+                                  : `${programTodayPendingTasks} program ${programTodayPendingTasks === 1 ? "task" : "tasks"} waiting today · Go to My Program`
+                                : isId
+                                  ? `${activeEnrolledPrograms.length} program aktif · Lihat jadwal & progres di My Program`
+                                  : `${activeEnrolledPrograms.length} active ${activeEnrolledPrograms.length === 1 ? "program" : "programs"} · View schedule & progress`}
+                            </p>
+                          </div>
                         </div>
-                      ) : (
-                        <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-4 text-center text-xs text-zinc-500 dark:text-zinc-400">
-                          {isId
-                            ? "Tidak ada program yang sesuai filter."
-                            : "No programs match the selected filter."}
-                        </div>
-                      )
+
+                        <span className="shrink-0 h-8 px-3 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-geometric font-semibold inline-flex items-center gap-1 group-hover:opacity-90 transition">
+                          <span>My Program</span>
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </button>
                     ) : (
                       <button
                         type="button"

@@ -307,6 +307,11 @@ export function ProfileTab({
         items: [
           ["security", t.profile.securityTitle, t.profile.securityDesc],
           ["notifications", t.profile.notificationsTitle, t.profile.notificationsDesc],
+          [
+            "inbox_history",
+            "Inbox & Payment History",
+            "Program alerts, reminders & QRIS transaction history",
+          ],
           ["share_progress", t.profile.shareProgressTitle, t.profile.shareProgressDesc],
         ] as const,
       },

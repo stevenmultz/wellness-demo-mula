@@ -42,7 +42,7 @@ import {
   type PlanDay,
 } from "./tabs/MyPlanTab";
 import { ExplorePlanTab, type ExploreViewMode } from "./tabs/ExplorePlanTab";
-import { NotificationsHistoryTab } from "./tabs/NotificationsHistoryTab";
+import { MyProgramsTab } from "./tabs/MyProgramsTab";
 import { ProfileTab } from "./tabs/ProfileTab";
 import type { HeaderProfileMenuActions } from "./tabs/shared";
 import type { ProfileView } from "./tabs/profile/ProfileSectionForms";
@@ -61,8 +61,8 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import {
-  FillChatIcon,
   FillCompassIcon,
+  FillDumbbellIcon,
   FillHomeIcon,
   FillUserIcon,
 } from "./tabs/sharedFillIcons";
@@ -211,19 +211,18 @@ export function DashboardClient({
   const initialLandingTab: "my_plan" | "all_plan" =
     hasInitialActivePlan || hasMaintenanceOrArchive ? "my_plan" : "all_plan";
 
-  const [activeTab, setActiveTab] = useState<"my_plan" | "all_plan" | "notifications" | "profile">(
+  const [activeTab, setActiveTab] = useState<"my_plan" | "all_plan" | "my_programs" | "profile">(
     initialLandingTab
   );
   const [myPlanView, setMyPlanView] = useState<MyPlanSubView>("intro");
+  const [myProgramsView, setMyProgramsView] = useState<"list" | "detail">("list");
   const [lastMyPlanPage, setLastMyPlanPage] = useState<"intro" | "all" | "ongoing" | "upcoming" | "done">("intro");
   const [exploreView, setExploreView] = useState<ExploreViewMode>("intro");
-  const [historyView, setHistoryView] = useState<"intro" | "feed">("intro");
   const [profileViewMode, setProfileViewMode] = useState<"intro" | "menu">("intro");
   const [profileTargetSection, setProfileTargetSection] = useState<{
     view: ProfileView;
     nonce: number;
   } | null>(null);
-  const [historySection, setHistorySection] = useState<"notifications" | "history">("notifications");
   const [visitedTabs, setVisitedTabs] = useState<Record<string, boolean>>({
     [initialLandingTab]: true,
   });
@@ -556,7 +555,7 @@ export function DashboardClient({
   }, [searchParams]);
 
   const handleFinishFirstTimeTour = (
-    targetTab?: "my_plan" | "all_plan" | "notifications" | "profile"
+    targetTab?: "my_plan" | "all_plan" | "my_programs" | "notifications" | "profile"
   ) => {
     setShowFirstTimeTour(false);
     try {
@@ -572,7 +571,7 @@ export function DashboardClient({
       // Ignore storage or history errors
     }
     if (targetTab && !hasInitialActivePlan) {
-      setActiveTab(targetTab);
+      setActiveTab(targetTab === "notifications" ? "my_programs" : targetTab);
     }
   };
 
@@ -626,19 +625,7 @@ export function DashboardClient({
   const skippedDaysCount =
     currentProgram?.days?.filter((d) => d.isSkipped && !d.userProgress?.isCompleted).length || 0;
 
-  // Separate completed/ended cohorts from active/upcoming cohorts
-  const completedEnrollments = useMemo(() => allActiveEnrollments.filter((e) => {
-    const fullProg = programById.get(e.programId);
-    return isCohortEnded(
-      e.startDate,
-      e.endDate,
-      e.dayCount,
-      e.locationType || fullProg?.locationType,
-      fullProg?.days
-    );
-  }), [allActiveEnrollments, programById]);
-
-  // My Plan tab: includes all active-status enrollments (ongoing, upcoming, and completed)
+  // Active-status enrollments (ongoing & upcoming)
   const activeEnrollments = useMemo(() => allActiveEnrollments.filter((e) => {
     const fullProg = programById.get(e.programId);
     return !isCohortEnded(
@@ -968,7 +955,6 @@ export function DashboardClient({
 
   const isFullBleedFirstPage =
     (activeTab === "all_plan" && exploreView === "intro") ||
-    (activeTab === "notifications" && historyView === "intro") ||
     (activeTab === "profile" && profileViewMode === "intro");
 
   const openProfileFromHeader = () => {
@@ -997,12 +983,19 @@ export function DashboardClient({
 
   return (
     <div className="member-dashboard-unboxed min-h-screen flex flex-col relative overflow-x-clip font-sans bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
-      {/* Per-tab header: My Plan renders it here; the other tabs render their own */}
-      {activeTab === "my_plan" && (
+      {/* Per-tab header: Home and My Program Detail render MyPlanHeader; other tabs render their own */}
+      {(activeTab === "my_plan" ||
+        (activeTab === "my_programs" && myProgramsView === "detail")) && (
         <MyPlanHeader
           visible={isHeaderVisible}
           overlay={false}
-          mode={allActiveEnrollments.length === 0 ? "empty" : myPlanView}
+          mode={
+            activeTab === "my_programs"
+              ? "detail"
+              : allActiveEnrollments.length === 0
+                ? "empty"
+                : myPlanView
+          }
           plans={planOptions}
           selectedProgramId={overviewEnrollment?.programId ?? ""}
           avatarUrl={user.avatarUrl}
@@ -1014,12 +1007,22 @@ export function DashboardClient({
             window.scrollTo({ top: 0 });
           }}
           onBackToIntro={() => {
-            setMyPlanView("intro");
+            if (activeTab === "my_programs") {
+              setAutoOpenTaskNonce(0);
+              setMyProgramsView("list");
+            } else {
+              setMyPlanView("intro");
+            }
             setIsOverHero(true);
             window.scrollTo({ top: 0 });
           }}
           onBackToIndex={() => {
-            setMyPlanView(lastMyPlanPage);
+            if (activeTab === "my_programs") {
+              setAutoOpenTaskNonce(0);
+              setMyProgramsView("list");
+            } else {
+              setMyPlanView(lastMyPlanPage);
+            }
             setIsOverHero(true);
             window.scrollTo({ top: 0 });
           }}
@@ -1033,7 +1036,7 @@ export function DashboardClient({
         />
       )}
 
-      {/* Bottom Navigation: fixed uniform icon-only dock across all tabs & detail pages; clean Light Theme surface */}
+      {/* Bottom Navigation: active index tab displays Icon + Label; inactive tabs remain compact Icon */}
       <nav
         aria-label="Primary"
         style={{
@@ -1047,7 +1050,7 @@ export function DashboardClient({
               [
                 { key: "my_plan", label: "Home", Icon: FillHomeIcon },
                 { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
-                { key: "notifications", label: "Message", Icon: FillChatIcon },
+                { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
                 { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
               ] as const
             ).map(({ key, label, Icon }) => {
@@ -1069,17 +1072,25 @@ export function DashboardClient({
                       setMyPlanView("intro");
                     } else if (key === "all_plan") {
                       setExploreView("intro");
-                    } else if (key === "notifications") {
-                      setHistoryView("intro");
+                    } else if (key === "my_programs") {
+                      setAutoOpenTaskNonce(0);
+                      setMyProgramsView("list");
                     } else if (key === "profile") {
                       setProfileViewMode("intro");
                     }
                     setIsOverHero(true);
                     window.scrollTo({ top: 0 });
                   }}
-                  className={`flex-1 h-9 rounded-xl border flex items-center justify-center transition active:scale-95 ${btnStateClass}`}
+                  className={`${
+                    active ? "flex-[1.6] px-3 gap-1.5" : "flex-1"
+                  } h-9 rounded-xl border flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${btnStateClass}`}
                 >
-                  <Icon className="w-5 h-5" />
+                  <Icon className={active ? "w-4 h-4 shrink-0" : "w-5 h-5 shrink-0"} />
+                  {active && (
+                    <span className="text-xs font-geometric font-semibold tracking-tight whitespace-nowrap">
+                      {label}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -1103,12 +1114,12 @@ export function DashboardClient({
           <div
             style={{
               top:
-                activeTab === "my_plan" && myPlanView === "detail"
+                activeTab === "my_programs" && myProgramsView === "detail"
                   ? "calc(4.25rem + env(safe-area-inset-top))"
                   : undefined,
             }}
             className={`${
-              activeTab === "my_plan" && myPlanView === "detail"
+              activeTab === "my_programs" && myProgramsView === "detail"
                 ? "fixed left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-2rem)] max-w-md shadow-xl"
                 : "mb-4"
             } bg-zinc-200/80 dark:bg-white/10 p-4 rounded-2xl text-xs font-medium flex items-center gap-2.5 animate-in fade-in font-mono ${
@@ -1136,19 +1147,27 @@ export function DashboardClient({
               onSelectTrackingPass={handleOpenTrackingPassCheckout}
               checkoutLoadingPlanId={passCheckoutLoadingId}
               enrolledPrograms={myPlanIndexItems}
+              onOpenProfile={openProfileFromHeader}
+              onOpenMyPrograms={() => {
+                setAutoOpenTaskNonce(0);
+                setMyProgramsView("list");
+                setActiveTab("my_programs");
+                setIsOverHero(true);
+                window.scrollTo({ top: 0 });
+              }}
               onOpenProgram={(programId) => {
-                setLastMyPlanPage("intro");
                 setSelectedProgId(programId);
                 setAutoOpenTaskNonce(0);
-                setMyPlanView("detail");
+                setMyProgramsView("detail");
+                setActiveTab("my_programs");
                 setIsOverHero(true);
                 window.scrollTo({ top: 0 });
               }}
               onOpenProgramTask={(programId) => {
-                setLastMyPlanPage("intro");
                 setSelectedProgId(programId);
                 setAutoOpenTaskNonce(Date.now());
-                setMyPlanView("detail");
+                setMyProgramsView("detail");
+                setActiveTab("my_programs");
                 setIsOverHero(true);
                 window.scrollTo({ top: 0 });
               }}
@@ -1318,9 +1337,9 @@ export function DashboardClient({
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               onViewHistory={() => {
-                setHistorySection("history");
-                setHistoryView("feed");
-                setActiveTab("notifications");
+                setActiveTab("profile");
+                setProfileViewMode("menu");
+                setProfileTargetSection({ view: "inbox_history", nonce: Date.now() });
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
               onToggleCheck={handleToggleChecklist}
@@ -1417,8 +1436,9 @@ export function DashboardClient({
               onViewDetails={openProgramDetailById}
               onOpenPlan={(id) => {
                 setSelectedProgId(id);
-                setMyPlanView("detail");
-                setActiveTab("my_plan");
+                setAutoOpenTaskNonce(0);
+                setMyProgramsView("detail");
+                setActiveTab("my_programs");
                 setIsOverHero(true);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
@@ -1426,31 +1446,227 @@ export function DashboardClient({
           </div>
         )}
 
-        {/* TAB 3: NOTIFICATION & HISTORY (kept alive once visited) */}
-        {(visitedTabs.notifications || activeTab === "notifications") && (
-          <div className={activeTab === "notifications" ? "flex-1 flex flex-col" : "hidden"} hidden={activeTab !== "notifications"}>
-            <NotificationsHistoryTab
-              headerVisible={isHeaderVisible}
-              isActive={activeTab === "notifications"}
-              viewMode={historyView}
-              onChangeViewMode={setHistoryView}
-              initialSection={historySection}
-              profileAvatarUrl={user.avatarUrl}
-              profileName={user.fullName}
-              profileEmail={user.email}
-              onOpenProfile={openProfileFromHeader}
-              profileMenuActions={profileMenuActions}
-              completedPrograms={completedEnrollments.map((e) => ({
-                programId: e.programId,
-                title: e.title,
-                coachName: e.coachName,
-                coverImage: e.coverImage,
-                startDate: e.startDate,
-                endDate: e.endDate,
-                dayCount: e.dayCount,
-              }))}
-              onOpenProgramDetail={openProgramDetailById}
-            />
+        {/* TAB 3: MY PROGRAM (List & Program Detail) */}
+        {(visitedTabs.my_programs || activeTab === "my_programs") && (
+          <div className={activeTab === "my_programs" ? "flex-1 flex flex-col" : "hidden"} hidden={activeTab !== "my_programs"}>
+            {myProgramsView === "list" ? (
+              <MyProgramsTab
+                headerVisible={isHeaderVisible}
+                enrolledPrograms={myPlanIndexItems}
+                profileAvatarUrl={user.avatarUrl}
+                profileName={user.fullName}
+                profileEmail={user.email}
+                onOpenProfile={openProfileFromHeader}
+                profileMenuActions={profileMenuActions}
+                onExplore={() => {
+                  setExploreView("catalog");
+                  setActiveTab("all_plan");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                onOpenProgram={(programId) => {
+                  setSelectedProgId(programId);
+                  setAutoOpenTaskNonce(0);
+                  setMyProgramsView("detail");
+                  setIsOverHero(true);
+                  window.scrollTo({ top: 0 });
+                }}
+                onOpenProgramTask={(programId) => {
+                  setSelectedProgId(programId);
+                  setAutoOpenTaskNonce(Date.now());
+                  setMyProgramsView("detail");
+                  setIsOverHero(true);
+                  window.scrollTo({ top: 0 });
+                }}
+              />
+            ) : allActiveEnrollments.length === 0 ? (
+              <MyPlanNoPlanPage
+                onExplore={() => {
+                  setExploreView("catalog");
+                  setActiveTab("all_plan");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                trackingPassPlans={trackingPassPlans}
+                onSelectTrackingPass={handleOpenTrackingPassCheckout}
+                checkoutLoadingPlanId={passCheckoutLoadingId}
+              />
+            ) : (
+              <MyPlanOverview
+                globalMonthlyDays={standaloneDays}
+                autoOpenTaskNonce={autoOpenTaskNonce}
+                onBackToHome={() => {
+                  setAutoOpenTaskNonce(0);
+                  setMyProgramsView("list");
+                  setIsOverHero(true);
+                  window.scrollTo({ top: 0 });
+                }}
+                program={
+                  overviewEnrollment && currentProgram
+                    ? {
+                        id: currentProgram.id,
+                        title: currentProgram.title,
+                        batchNumber: currentProgram.batchNumber ?? overviewEnrollment.batchNumber ?? null,
+                        coachName: currentProgram.coachName,
+                        coachTitle: currentProgram.coachTitle,
+                        organizationName: currentProgram.organizationName,
+                        organizationLogo: currentProgram.organizationLogo,
+                        category: currentProgram.category,
+                        difficultyLevel: currentProgram.difficultyLevel,
+                        description: currentProgram.description,
+                        locationType: currentProgram.locationType,
+                        city: currentProgram.city,
+                        venueAddress: currentProgram.venueAddress,
+                        equipment: currentProgram.equipment,
+                        durationDays: currentProgram.durationDays,
+                        coverImage: currentProgram.coverImage || overviewEnrollment.coverImage || null,
+                        introVideoUrl: currentProgram.introVideoUrl || null,
+                        startDate: overviewEnrollment.startDate,
+                        endDate: overviewEnrollment.endDate,
+                        communityLink: overviewEnrollment.communityLink,
+                        scientificReferences: currentProgram.scientificReferences || [],
+                        totalDays: currentProgram.days.length || currentProgram.durationDays || 0,
+                        isCompleted: isCohortEnded(
+                          overviewEnrollment.startDate,
+                          overviewEnrollment.endDate,
+                          overviewEnrollment.dayCount,
+                          overviewEnrollment.locationType || currentProgram.locationType,
+                          currentProgram.days
+                        ),
+                        isUpcoming:
+                          !isCohortEnded(
+                            overviewEnrollment.startDate,
+                            overviewEnrollment.endDate,
+                            overviewEnrollment.dayCount,
+                            overviewEnrollment.locationType || currentProgram.locationType,
+                            currentProgram.days
+                          ) &&
+                          isCohortUpcoming(
+                            overviewEnrollment.startDate || currentProgram.startDate,
+                            overviewEnrollment.locationType || currentProgram.locationType
+                          ),
+                        targetState: currentProgram.targetState || null,
+                        methodology: currentProgram.methodology || null,
+                        expectedBenefits: currentProgram.expectedBenefits || [],
+                        programGuidelines: currentProgram.programGuidelines || [],
+                        dailyCommitment: currentProgram.dailyCommitment || null,
+                      }
+                    : null
+                }
+                plan={overviewPlan}
+                day={liveDay}
+                stats={{
+                  completed: completedDaysCount,
+                  skipped: skippedDaysCount,
+                  remaining:
+                    currentProgram?.days.filter((d) => !d.isPast2359 && !d.userProgress?.isCompleted)
+                      .length || 0,
+                  segments: (currentProgram?.days || []).map((d) =>
+                    d.userProgress?.isCompleted
+                      ? ("done" as const)
+                      : d.isCalendarUnlocked && !d.isPast2359
+                        ? ("today" as const)
+                        : d.isPast2359
+                          ? ("skipped" as const)
+                          : ("upcoming" as const)
+                  ),
+                }}
+                onOpenDetails={() => {
+                  const prog = overviewEnrollment?.programId
+                    ? programById.get(overviewEnrollment.programId)
+                    : undefined;
+                  if (prog) setDetailedProgram(prog);
+                }}
+                onSaveWorkoutNotes={handleSaveWorkoutNotes}
+                historyDays={historyDays}
+                allProgramDays={(currentProgram?.days || []).map(overlayDay)}
+                checklist={currentDay ? dayChecklists[currentDay.id] : undefined}
+                onSelectWorkout={handleSelectWorkout}
+                onOpenVideo={handleOpenVideo}
+                onExplore={() => {
+                  setExploreView("catalog");
+                  setActiveTab("all_plan");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                onViewHistory={() => {
+                  setActiveTab("profile");
+                  setProfileViewMode("menu");
+                  setProfileTargetSection({ view: "inbox_history", nonce: Date.now() });
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                onToggleCheck={handleToggleChecklist}
+                onSyncChecklist={handleSyncChecklist}
+                onSaveSleep={handleSaveSleep}
+                onSaveMeal={handleSaveMeal}
+                onSaveWater={(waterMl, dayId, urineColor) =>
+                  handleSaveWater(waterMl, dayId, undefined, urineColor)
+                }
+                onSaveSteps={handleSaveSteps}
+                onLogSelfBodyWeight={handleLogSelfBodyWeight}
+                onAddExtraWorkout={handleAddExtraWorkout}
+                onUpdateExtraWorkout={handleUpdateExtraWorkout}
+                onDeleteExtraWorkout={handleDeleteExtraWorkout}
+                overlappingTrainingCount={overlappingTrainingCount}
+                onSaveReflection={handleSaveReflection}
+                onSaveAttendance={handleSaveEventFeedback}
+                onCompleteDay={handleCompleteProgramDay}
+                bodyMetricLogs={bodyMetricLogs}
+                userName={user.fullName}
+                userAvatarUrl={user.avatarUrl}
+                userEmail={user.email}
+                userGender={user.gender}
+                userAge={user.age}
+                onOpenGrowthAnalytics={() => setShowGrowthAnalytics(true)}
+                plans={planOptions}
+                selectedProgramId={overviewEnrollment?.programId ?? ""}
+                onViewAllPrograms={() => {
+                  setMyProgramsView("list");
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }}
+                onSelectPlan={(id) => {
+                  setSelectedProgId(id);
+                  setIsOverHero(true);
+                  window.scrollTo({ top: 0 });
+                }}
+                onCustomTaskSubmitted={(dayId, customTaskId, submission, dayCompleted) => {
+                  setCustomSubmissionsByTaskId((prev) => ({
+                    ...prev,
+                    [customTaskId]: submission,
+                  }));
+                  if (typeof dayCompleted === "boolean") {
+                    setDayCompletedOverride((prev) => ({
+                      ...prev,
+                      [dayId]: dayCompleted,
+                    }));
+                  }
+                  const metrics = extractBodyMetricsFromValues(submission.values);
+                  if (metrics && currentProgram) {
+                    setBodyMetricLogs((prev) => {
+                      const idx = prev.findIndex(
+                        (m) => m.programDayId === dayId && m.source === "CUSTOM_TASK"
+                      );
+                      const nextPoint: BodyMetricPoint = {
+                        id: idx >= 0 ? prev[idx].id : `local-${dayId}`,
+                        programId: currentProgram.id,
+                        programDayId: dayId,
+                        source: "CUSTOM_TASK",
+                        weightKg: metrics.weightKg ?? null,
+                        heightCm: metrics.heightCm ?? null,
+                        waistCm: metrics.waistCm ?? null,
+                        chestCm: metrics.chestCm ?? null,
+                        hipsCm: metrics.hipsCm ?? null,
+                        bodyFatPct: metrics.bodyFatPct ?? null,
+                        restingHr: metrics.restingHr ?? null,
+                        notes: metrics.notes ?? null,
+                        recordedAt: submission.updatedAt || new Date().toISOString(),
+                      };
+                      if (idx >= 0) {
+                        return prev.map((m, i) => (i === idx ? nextPoint : m));
+                      }
+                      return [...prev, nextPoint];
+                    });
+                  }
+                }}
+              />
+            )}
           </div>
         )}
 
@@ -1501,8 +1717,9 @@ export function DashboardClient({
             );
           } else {
             setSelectedProgId(targetId);
-            setMyPlanView("detail");
-            setActiveTab("my_plan");
+            setAutoOpenTaskNonce(0);
+            setMyProgramsView("detail");
+            setActiveTab("my_programs");
           }
           router.refresh();
         }}
@@ -1556,8 +1773,9 @@ export function DashboardClient({
           onClose={() => setDetailedProgram(null)}
           onOpenPlan={() => {
             setSelectedProgId(detailedProgram.id);
-            setMyPlanView("detail");
-            setActiveTab("my_plan");
+            setAutoOpenTaskNonce(0);
+            setMyProgramsView("detail");
+            setActiveTab("my_programs");
             setDetailedProgram(null);
             window.scrollTo({ top: 0 });
           }}
