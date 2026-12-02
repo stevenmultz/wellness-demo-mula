@@ -1,13 +1,24 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
+import type { AuthTabMode } from "@/components/auth/AuthModal";
+import { IntroOnboardingCarousel } from "@/components/home/IntroOnboardingCarousel";
 import {
-  AuthGatewayCard,
-  AuthModal,
-  AuthTabMode,
-} from "@/components/auth/AuthModal";
+  hasSeenIntroClient,
+  persistIntroSeenClient,
+  shouldBypassIntroForSearchParams,
+} from "@/wellness/pwa/intro-carousel";
+
+const AuthGatewayCard = dynamic(
+  () => import("@/components/auth/AuthModal").then((m) => m.AuthGatewayCard)
+);
+const AuthModal = dynamic(
+  () => import("@/components/auth/AuthModal").then((m) => m.AuthModal),
+  { ssr: false }
+);
 import {
   PublicTopBrand,
   PublicBottomNavbar,
@@ -31,13 +42,20 @@ interface LandingClientProps {
     fullName: string;
     role: string;
   } | null;
+  initialShowIntro?: boolean;
 }
 
-export function LandingClient({ sessionUser }: LandingClientProps) {
+export function LandingClient({
+  sessionUser,
+  initialShowIntro = false,
+}: LandingClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { t } = useLocale();
 
+  const [showIntro, setShowIntro] = useState(
+    Boolean(initialShowIntro) && !sessionUser
+  );
   const [authTab, setAuthTab] = useState<AuthTabMode>("signin");
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [selectedProgramTitle, setSelectedProgramTitle] = useState<
@@ -74,6 +92,34 @@ export function LandingClient({ sessionUser }: LandingClientProps) {
       window.location.replace("/dashboard");
     }
   }, [sessionUser]);
+
+  useEffect(() => {
+    if (!showIntro) return;
+    const bypass = shouldBypassIntroForSearchParams({
+      auth: searchParams.get("auth"),
+      target: searchParams.get("target"),
+      authError: searchParams.get("authError"),
+      deleted: searchParams.get("deleted"),
+      program: searchParams.get("program"),
+    });
+    if (bypass || hasSeenIntroClient()) {
+      if (hasSeenIntroClient()) {
+        persistIntroSeenClient();
+      }
+      setShowIntro(false);
+    }
+  }, [showIntro, searchParams]);
+
+  if (showIntro && !sessionUser) {
+    return (
+      <IntroOnboardingCarousel
+        onComplete={() => {
+          persistIntroSeenClient();
+          setShowIntro(false);
+        }}
+      />
+    );
+  }
 
   const handleLogout = async () => {
     setSigningOut(true);
@@ -246,12 +292,14 @@ export function LandingClient({ sessionUser }: LandingClientProps) {
       </div>
 
       {/* Fallback AuthModal */}
-      <AuthModal
-        isOpen={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        initialTab={authTab}
-        contextProgramTitle={selectedProgramTitle}
-      />
+      {authModalOpen && (
+        <AuthModal
+          isOpen={authModalOpen}
+          onClose={() => setAuthModalOpen(false)}
+          initialTab={authTab}
+          contextProgramTitle={selectedProgramTitle}
+        />
+      )}
     </div>
   );
 }

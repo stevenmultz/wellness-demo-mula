@@ -13,6 +13,7 @@ import {
   wellnessResendVerificationEmail,
 } from "@/wellness/actions/auth";
 import { isAdminRole } from "@/wellness/security/roles";
+import { persistIntroSeenClient } from "@/wellness/pwa/intro-carousel";
 import {
   X,
   Loader2,
@@ -159,6 +160,7 @@ export function AuthGatewayCard({
   };
 
   const navigateAfterAuth = (role?: string, needsOnboarding?: boolean) => {
+    persistIntroSeenClient();
     setTimeout(() => {
       onClose?.();
       const searchParams = new URLSearchParams(window.location.search);

@@ -1,8 +1,9 @@
 "use client";
 
 import { Component, type ReactNode, useState, useEffect, useRef, useCallback, useMemo, useTransition } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
-import { QrisCheckoutModal, QrisInvoiceData } from "@/components/checkout/QrisCheckoutModal";
+import type { QrisInvoiceData } from "@/components/checkout/QrisCheckoutModal";
 import { wellnessEnrollProgram } from "@/wellness/actions/account";
 import { wellnessLogSelfBodyMetric } from "@/wellness/actions/daily-log";
 import {
@@ -25,34 +26,22 @@ import type { ProgramDailyPlan } from "@/wellness/utils/daily-tasks";
 import { extractBodyMetricsFromValues } from "@/wellness/utils/custom-tasks";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import type { BodyMetricPoint } from "./tabs/BodyProgressWidget";
-import { GrowthAnalyticsView } from "./tabs/GrowthAnalyticsView";
 import { computeTrainingDayRatio } from "./tabs/my-plan/CohortPerformanceCard";
-import { MaintenanceWellnessView } from "./tabs/my-plan/MaintenanceWellnessView";
 import {
   evaluateDayTaskState,
-  MyPlanAllPage,
-  MyPlanDonePage,
   MyPlanHeader,
-  MyPlanIntro,
   MyPlanNoPlanPage,
-  MyPlanOngoingPage,
   MyPlanOverview,
-  MyPlanUpcomingPage,
   type MyPlanSubView,
   type PlanDay,
 } from "./tabs/MyPlanTab";
-import { ExplorePlanTab, type ExploreViewMode } from "./tabs/ExplorePlanTab";
-import { MyProgramsTab } from "./tabs/MyProgramsTab";
-import { ProfileTab } from "./tabs/ProfileTab";
+import type { ExploreViewMode } from "./tabs/ExplorePlanTab";
 import {
   PullToRefreshBanner,
   usePullToRefresh,
   type HeaderProfileMenuActions,
 } from "./tabs/shared";
 import type { ProfileView } from "./tabs/profile/ProfileSectionForms";
-import { ProgramDetailView } from "./tabs/ProgramDetailView";
-import { DeleteAccountModal } from "./DeleteAccountModal";
-import { FirstTimeAppTour } from "./FirstTimeAppTour";
 import { useDashboardProgress } from "./useDashboardProgress";
 import type {
   EnrollmentItem,
@@ -78,6 +67,56 @@ export type {
   ProgramItem,
   UserProfile,
 };
+
+function DashboardTabChunkSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading section"
+      className="flex-1 w-full space-y-4 pt-2 pb-16"
+    >
+      <div className="h-8 w-44 rounded-xl skeleton-block" />
+      <div className="h-36 w-full rounded-2xl skeleton-block" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="h-40 rounded-2xl skeleton-block" />
+        <div className="h-40 rounded-2xl skeleton-block" />
+      </div>
+    </div>
+  );
+}
+
+const ExplorePlanTab = dynamic(
+  () => import("./tabs/ExplorePlanTab").then((m) => m.ExplorePlanTab),
+  { loading: () => <DashboardTabChunkSkeleton /> }
+);
+const MyProgramsTab = dynamic(
+  () => import("./tabs/MyProgramsTab").then((m) => m.MyProgramsTab),
+  { loading: () => <DashboardTabChunkSkeleton /> }
+);
+const ProfileTab = dynamic(
+  () => import("./tabs/ProfileTab").then((m) => m.ProfileTab),
+  { loading: () => <DashboardTabChunkSkeleton /> }
+);
+const QrisCheckoutModal = dynamic(
+  () => import("@/components/checkout/QrisCheckoutModal").then((m) => m.QrisCheckoutModal),
+  { ssr: false }
+);
+const GrowthAnalyticsView = dynamic(
+  () => import("./tabs/GrowthAnalyticsView").then((m) => m.GrowthAnalyticsView),
+  { ssr: false }
+);
+const ProgramDetailView = dynamic(
+  () => import("./tabs/ProgramDetailView").then((m) => m.ProgramDetailView),
+  { ssr: false }
+);
+const DeleteAccountModal = dynamic(
+  () => import("./DeleteAccountModal").then((m) => m.DeleteAccountModal),
+  { ssr: false }
+);
+const FirstTimeAppTour = dynamic(
+  () => import("./FirstTimeAppTour").then((m) => m.FirstTimeAppTour),
+  { ssr: false }
+);
 
 function isCohortEnded(
   startDate?: string | Date | null,
@@ -670,6 +709,26 @@ export function DashboardClient({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
+
+  // Silently preload inactive dashboard tab chunks during browser idle frames
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const preloadTabs = () => {
+      void import("./tabs/ExplorePlanTab");
+      void import("./tabs/MyProgramsTab");
+      void import("./tabs/ProfileTab");
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const idleId = w.requestIdleCallback(preloadTabs, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(idleId);
+    }
+    const timer = window.setTimeout(preloadTabs, 900);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const handleFinishFirstTimeTour = (
     targetTab?: "my_plan" | "all_plan" | "my_programs" | "notifications" | "profile"
@@ -1900,79 +1959,87 @@ export function DashboardClient({
       </main>
 
       {/* First-Time App Walkthrough Tutorial */}
-      <FirstTimeAppTour
-        isOpen={showFirstTimeTour}
-        userName={user.fullName}
-        onFinish={handleFinishFirstTimeTour}
-      />
+      {showFirstTimeTour && (
+        <FirstTimeAppTour
+          isOpen={showFirstTimeTour}
+          userName={user.fullName}
+          onFinish={handleFinishFirstTimeTour}
+        />
+      )}
 
       {/* Delete Account Modal */}
-      <DeleteAccountModal
-        isOpen={deleteModalOpen}
-        onClose={() => setDeleteModalOpen(false)}
-        onDeleted={() => router.push("/?deleted=true")}
-      />
+      {deleteModalOpen && (
+        <DeleteAccountModal
+          isOpen={deleteModalOpen}
+          onClose={() => setDeleteModalOpen(false)}
+          onDeleted={() => router.push("/?deleted=true")}
+        />
+      )}
 
-      <QrisCheckoutModal
-        isOpen={!!qrisInvoice}
-        invoice={qrisInvoice}
-        onClose={() => setQrisInvoice(null)}
-        onSuccess={(targetId) => {
-          const wasTrackingPass = qrisInvoice?.itemType === "TRACKING_PASS";
-          setQrisInvoice(null);
-          if (wasTrackingPass) {
-            setMyPlanView("intro");
-            setActiveTab("my_plan");
-            setActionNotice(
-              { type: "success", text: "Tracking Pass unlocked! You can now log daily biomarkers." },
-              4000
-            );
-          } else {
-            setSelectedProgId(targetId);
-            setAutoOpenTaskNonce(0);
-            setMyProgramsView("detail");
-            setActiveTab("my_programs");
-          }
-          router.refresh();
-        }}
-        programLocationType={
-          qrisInvoice?.itemType !== "TRACKING_PASS" && qrisInvoice?.programId
-            ? programById.get(qrisInvoice.programId)?.locationType
-            : undefined
-        }
-        programVenue={
-          qrisInvoice?.itemType !== "TRACKING_PASS" && qrisInvoice?.programId
-            ? programById.get(qrisInvoice.programId)?.venueAddress
-            : undefined
-        }
-        programTerms={
-          qrisInvoice?.itemType === "TRACKING_PASS"
-            ? (() => {
-                const plan = trackingPassPlans.find((p) => p.id === qrisInvoice.programId);
-                return plan?.customTerms
-                  ? plan.customTerms
-                      .split(/\r?\n/)
-                      .map((l) => l.trim())
-                      .filter(Boolean)
-                  : undefined;
-              })()
-            : qrisInvoice?.programId
-              ? programById.get(qrisInvoice.programId)?.termsList
+      {qrisInvoice && (
+        <QrisCheckoutModal
+          isOpen={!!qrisInvoice}
+          invoice={qrisInvoice}
+          onClose={() => setQrisInvoice(null)}
+          onSuccess={(targetId) => {
+            const wasTrackingPass = qrisInvoice?.itemType === "TRACKING_PASS";
+            setQrisInvoice(null);
+            if (wasTrackingPass) {
+              setMyPlanView("intro");
+              setActiveTab("my_plan");
+              setActionNotice(
+                { type: "success", text: "Tracking Pass unlocked! You can now log daily biomarkers." },
+                4000
+              );
+            } else {
+              setSelectedProgId(targetId);
+              setAutoOpenTaskNonce(0);
+              setMyProgramsView("detail");
+              setActiveTab("my_programs");
+            }
+            router.refresh();
+          }}
+          programLocationType={
+            qrisInvoice?.itemType !== "TRACKING_PASS" && qrisInvoice?.programId
+              ? programById.get(qrisInvoice.programId)?.locationType
               : undefined
-        }
-      />
+          }
+          programVenue={
+            qrisInvoice?.itemType !== "TRACKING_PASS" && qrisInvoice?.programId
+              ? programById.get(qrisInvoice.programId)?.venueAddress
+              : undefined
+          }
+          programTerms={
+            qrisInvoice?.itemType === "TRACKING_PASS"
+              ? (() => {
+                  const plan = trackingPassPlans.find((p) => p.id === qrisInvoice.programId);
+                  return plan?.customTerms
+                    ? plan.customTerms
+                        .split(/\r?\n/)
+                        .map((l) => l.trim())
+                        .filter(Boolean)
+                    : undefined;
+                })()
+              : qrisInvoice?.programId
+                ? programById.get(qrisInvoice.programId)?.termsList
+                : undefined
+          }
+        />
+      )}
 
       {/* 1-Year Longitudinal Growth Analytics Drawer */}
-      <GrowthAnalyticsView
-        isOpen={showGrowthAnalytics}
-        onClose={() => setShowGrowthAnalytics(false)}
-        trackingAccess={resolvedTrackingAccess}
-        onOpenRenewal={() => {
-          setMyPlanView("intro");
-          setActiveTab("my_plan");
-          window.scrollTo({ top: 0, behavior: "smooth" });
-        }}
-      />
+      {showGrowthAnalytics && (
+        <GrowthAnalyticsView
+          isOpen={showGrowthAnalytics}
+          onClose={() => setShowGrowthAnalytics(false)}
+          trackingAccess={resolvedTrackingAccess}
+          onOpenRenewal={() => {
+            setMyPlanView("intro");
+            setActiveTab("my_plan");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+        />
+      )}
 
       {detailedProgram && (
         <ProgramDetailView

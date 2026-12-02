@@ -81,7 +81,7 @@ Centralized visual, layout, typography, spacing, and interaction specification f
    - Section headers with navigation arrows (`Explore All Programs`, `Online Programs`, `Hybrid Programs`, `Hybrid Programs Available In`, `Top Community`, `My Program`) must wrap the **entire row** (`w-full flex items-center justify-between`) inside one `<button>`, never just the trailing icon.
    - Never place a `<button>` inside another `<button>`.
 3. **Refresh, Startup Skeleton & Bottom Navigation**:
-   - **Single Launch Splash + Instant Skeleton**: Only one unified Light Monochrome `#FAFAFA` splash (`#zera-pwa-splash`) is shown at cold start and dismissed immediately on hydration; SSR data waits render lightweight structural skeletons (`DashboardSkeleton`, `HomeLandingSkeleton`), never a secondary logo splash.
+   - **Frame-1 Skeletons & Zero Blocking Splash**: Render lightweight structural skeletons directly on Frame 1 (`DashboardSkeleton`, `OnboardingLoading`) without any hydration-blocking splash overlay. First-time unauthenticated visitors see the 3-step static swipeable onboarding carousel (`IntroOnboardingCarousel`) with background chunk preloading (`zera_intro_seen=1`).
    - **Bottom Nav (`4 tabs`)**: Active tab shows **Icon + Label** (`flex-[1.6] h-9 rounded-xl`) with **no persistent reload icon**; only show a subtle spinning `Loader2` when an active route transition or refresh is actually in progress. Pull-to-refresh renders an icon-only circular spinner (`PullToRefreshBanner`).
 ---
 

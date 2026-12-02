@@ -5,8 +5,6 @@ import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import { AuraBackground } from "@/components/ui/AuraBackground";
 import { ServiceWorkerRegister } from "@/components/providers/ServiceWorkerRegister";
-import { PwaSplashDismiss } from "@/components/providers/PwaSplashDismiss";
-import { ZeraSplashWordmark } from "@/components/common/ZeraSplashWordmark";
 import { BRAND } from "@/wellness/brand";
 import { APPLE_SPLASH_LINKS } from "@/wellness/pwa/appleSplash";
 import { LocaleProvider } from "@/wellness/i18n/LocaleContext";
@@ -75,27 +73,6 @@ export default async function RootLayout({
                 background-color: #FAFAFA;
                 color-scheme: only light;
               }
-              #zera-pwa-splash {
-                position: fixed;
-                inset: 0;
-                width: 100%;
-                height: 100%;
-                z-index: 99999;
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                background-color: #FAFAFA;
-                color: #09090b;
-                user-select: none;
-                overflow: hidden;
-                pointer-events: none;
-                transition: opacity 0.14s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.14s cubic-bezier(0.16, 1, 0.3, 1);
-              }
-              #zera-pwa-splash.splash-dismissed {
-                opacity: 0;
-                visibility: hidden;
-                pointer-events: none;
-              }
             `,
           }}
         />
@@ -108,12 +85,8 @@ export default async function RootLayout({
       <body
         className={`${urbanist.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-[#FAFAFA] text-zinc-900 relative overflow-x-clip antialiased`}
       >
-        <div id="zera-pwa-splash" aria-hidden="true">
-          <ZeraSplashWordmark />
-        </div>
         <ThemeProvider>
           <LocaleProvider initialLocale={locale}>
-            <PwaSplashDismiss />
             <ServiceWorkerRegister />
             <SmoothScroll>
               <AuraBackground />

@@ -4,13 +4,13 @@ import { getWellnessSession } from "@/wellness/security/session";
 import { isAdminRole } from "@/wellness/security/roles";
 import { isUserOnboardingComplete } from "@/wellness/validators/auth";
 import { OnboardingWizard } from "@/components/onboarding/OnboardingWizard";
-import { ZeraLogoLoading } from "@/components/common/ZeraLogoLoading";
+import OnboardingLoading from "./loading";
 
 export const dynamic = "force-dynamic";
 
 export default function OnboardingPage() {
   return (
-    <Suspense fallback={<ZeraLogoLoading />}>
+    <Suspense fallback={<OnboardingLoading />}>
       <OnboardingContent />
     </Suspense>
   );

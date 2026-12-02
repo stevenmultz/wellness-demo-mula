@@ -1,46 +1,53 @@
-import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { SESSION_COOKIE_NAME } from "@/wellness/config";
 import { getWellnessSession } from "@/wellness/security/session";
 import { isUserOnboardingComplete } from "@/wellness/validators/auth";
+import {
+  INTRO_SEEN_COOKIE,
+  shouldBypassIntroForSearchParams,
+} from "@/wellness/pwa/intro-carousel";
 import { LandingClient } from "@/components/home/LandingClient";
 
 export const dynamic = "force-dynamic";
 
-function HomeLandingSkeleton() {
-  return (
-    <div
-      role="status"
-      aria-label="Loading"
-      className="min-h-[100dvh] bg-[#FAFAFA] text-zinc-900 flex flex-col justify-between px-6 py-10 max-w-4xl mx-auto"
-    >
-      <div className="h-6 w-24 rounded-lg skeleton-block" />
-      <div className="space-y-4 max-w-md">
-        <div className="h-10 w-3/4 rounded-xl skeleton-block" />
-        <div className="h-4 w-full rounded-lg skeleton-block" />
-        <div className="h-4 w-5/6 rounded-lg skeleton-block" />
-        <div className="h-11 w-40 rounded-full skeleton-block mt-4" />
-      </div>
-      <div className="h-10 w-full rounded-2xl skeleton-block" />
-    </div>
-  );
+function firstParam(val: string | string[] | undefined): string | null {
+  if (typeof val === "string") return val;
+  if (Array.isArray(val)) return val[0] ?? null;
+  return null;
 }
 
-export default function HomePage() {
-  return (
-    <Suspense fallback={<HomeLandingSkeleton />}>
-      <HomeContent />
-    </Suspense>
-  );
-}
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [cookieStore, resolvedSearch] = await Promise.all([cookies(), searchParams]);
+  const hasSessionCookie = Boolean(cookieStore.get(SESSION_COOKIE_NAME)?.value);
 
-async function HomeContent() {
-  const sessionUser = await getWellnessSession();
-  if (sessionUser) {
-    if (!isUserOnboardingComplete(sessionUser)) {
-      redirect("/onboarding");
+  // Authenticated cookie path: verify DB session and route straight to dashboard or onboarding.
+  if (hasSessionCookie) {
+    const sessionUser = await getWellnessSession();
+    if (sessionUser) {
+      if (!isUserOnboardingComplete(sessionUser)) {
+        redirect("/onboarding");
+      }
+      redirect("/dashboard");
     }
-    redirect("/dashboard");
   }
 
-  return <LandingClient sessionUser={null} />;
+  // Zero-DB instant path for unauthenticated / first-time visitors:
+  // Stream the static 3-step carousel or Sign-In gateway on Frame 1 with zero DB wait.
+  const introCookieSeen = cookieStore.get(INTRO_SEEN_COOKIE)?.value === "1";
+  const bypassIntro = shouldBypassIntroForSearchParams({
+    auth: firstParam(resolvedSearch.auth),
+    target: firstParam(resolvedSearch.target),
+    authError: firstParam(resolvedSearch.authError),
+    deleted: firstParam(resolvedSearch.deleted),
+    program: firstParam(resolvedSearch.program),
+  });
+
+  const initialShowIntro = !hasSessionCookie && !introCookieSeen && !bypassIntro;
+
+  return <LandingClient sessionUser={null} initialShowIntro={initialShowIntro} />;
 }

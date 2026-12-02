@@ -93,19 +93,19 @@ async function DashboardContent() {
   // Keep initial SSR lightweight (recent 14 days only — older dates are fetched on demand in 5-day slices when selected in the Home calendar).
   const recentLogsStart = addWibDays(todayDateOnly, -13);
 
-  // True single-wave parallel DB round-trip (Session + Active Programs + Lightweight Past/Pending Enrollments + Metrics + Logs):
+  // True single-wave parallel DB round-trip matching PgBouncer connection_limit=5:
+  // 1. Session verification, 2. Enrollments, 3. Body metrics, 4. Daily logs (365d for recent + streak), 5. Tracking pass plans.
+  const streakLogsStart = addWibDays(todayDateOnly, -365);
   const [
     session,
-    activeEnrollmentsRaw,
-    otherEnrollmentsRaw,
+    enrollmentsRaw,
     bodyMetricLogsRaw,
-    dailyLogsRaw,
-    streakLogsRaw,
+    allDailyLogsRaw,
     trackingPassPlansRaw,
   ] = await Promise.all([
     preSession ? Promise.resolve(preSession) : getWellnessSession(),
     prisma.programEnrollment.findMany({
-      where: { userId: targetUserId, status: "ACTIVE" },
+      where: { userId: targetUserId },
       include: {
         program: {
           include: {
@@ -142,42 +142,6 @@ async function DashboardContent() {
       },
       orderBy: { createdAt: "desc" },
     }),
-    prisma.programEnrollment.findMany({
-      where: { userId: targetUserId, status: { not: "ACTIVE" } },
-      include: {
-        program: {
-          include: {
-            ...PROGRAM_TAXONOMY_INCLUDE,
-            _count: {
-              select: {
-                days: true,
-                enrollments: { where: { status: "ACTIVE" } },
-              },
-            },
-            days: {
-              select: {
-                id: true,
-                dayNumber: true,
-                title: true,
-                dayType: true,
-                mapLink: true,
-                eventTitle: true,
-                eventHost: true,
-                onsiteVenue: true,
-                onsiteSchedule: true,
-              },
-              orderBy: { dayNumber: "asc" },
-            },
-          },
-        },
-        transactions: {
-          orderBy: { createdAt: "desc" },
-          take: 1,
-          select: { qrisStringOrUrl: true },
-        },
-      },
-      orderBy: { createdAt: "desc" },
-    }),
     prisma.userBodyMetricLog
       .findMany({
         where: { userId: targetUserId },
@@ -188,31 +152,13 @@ async function DashboardContent() {
     prisma.userDailyLog.findMany({
       where: {
         userId: targetUserId,
-        logDate: { gte: recentLogsStart },
+        logDate: { gte: streakLogsStart },
       },
       include: {
         extraWorkouts: { orderBy: { createdAt: "asc" } },
       },
-      orderBy: { logDate: "asc" },
-      take: 15,
-    }),
-    prisma.userDailyLog.findMany({
-      where: {
-        userId: targetUserId,
-        OR: [
-          { sleepDurationMinutes: { gt: 0 } },
-          { waterMl: { gt: 0 } },
-          { stepsCount: { gt: 0 } },
-          { caloriesKcal: { gt: 0 } },
-          { mealsCount: { gt: 0 } },
-          { bedtime: { not: null } },
-          { mealQualityMode: { not: null } },
-          { extraWorkouts: { some: {} } },
-        ],
-      },
-      select: { logDate: true },
       orderBy: { logDate: "desc" },
-      take: 365,
+      take: 366,
     }),
     prisma.trackingPassPlan.findMany({
       where: { isActive: true },
@@ -230,39 +176,48 @@ async function DashboardContent() {
 
   const locale = await getServerLocale(session.preferredLocale);
 
-  const normalizedOtherEnrollments: typeof activeEnrollmentsRaw = otherEnrollmentsRaw.map(
-    (e) =>
-      ({
-        ...e,
-        program: e.program
-          ? {
-              ...e.program,
-              days: e.program.days.map((d) => ({
-                ...d,
-                programId: e.program.id,
-                version: 1,
-                workoutOptionsJson: null,
-                sleepRecommendation: null,
-                dayNotificationsJson: null,
-                videoUrl: null,
-                videoChecklistJson: null,
-                mealRecommendation: null,
-                meetupLink: null,
-                eventDetails: null,
-                restInstructions: null,
-                createdAt: e.program.createdAt,
-                updatedAt: e.program.updatedAt,
-                progresses: [],
-                customTasks: [],
-              })),
-            }
-          : e.program,
-      }) as (typeof activeEnrollmentsRaw)[number]
+  // Strip protected schedule details & user submissions for non-ACTIVE enrollments
+  const enrollments = enrollmentsRaw.map((e) =>
+    e.status === "ACTIVE" || !e.program
+      ? e
+      : {
+          ...e,
+          program: {
+            ...e.program,
+            days: e.program.days.map((d) => ({
+              ...d,
+              workoutOptionsJson: null,
+              sleepRecommendation: null,
+              dayNotificationsJson: null,
+              videoUrl: null,
+              videoChecklistJson: null,
+              mealRecommendation: null,
+              meetupLink: null,
+              eventDetails: null,
+              restInstructions: null,
+              progresses: [],
+              customTasks: [],
+            })),
+          },
+        }
   );
 
-  const enrollments = [...activeEnrollmentsRaw, ...normalizedOtherEnrollments].sort(
-    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-  );
+  const dailyLogsRaw = allDailyLogsRaw
+    .filter((r) => r.logDate.getTime() >= recentLogsStart.getTime())
+    .reverse();
+  const initialLoggedDateKeys = allDailyLogsRaw
+    .filter(
+      (r) =>
+        (r.sleepDurationMinutes ?? 0) > 0 ||
+        r.waterMl > 0 ||
+        r.stepsCount > 0 ||
+        r.caloriesKcal > 0 ||
+        (r.mealsCount ?? 0) > 0 ||
+        r.bedtime !== null ||
+        r.mealQualityMode !== null ||
+        r.extraWorkouts.length > 0
+    )
+    .map((r) => r.logDate.toISOString().slice(0, 10));
 
   const initialDailyLogs: DailyLogDTO[] = dailyLogsRaw.map(serializeDailyLog);
   const dailyLogByDateKey = new Map<string, DailyLogDTO>(
@@ -829,10 +784,6 @@ async function DashboardContent() {
     notes: m.notes,
     recordedAt: m.recordedAt.toISOString(),
   }));
-
-  const initialLoggedDateKeys = streakLogsRaw.map((r) =>
-    r.logDate.toISOString().slice(0, 10)
-  );
 
   return (
     <DashboardClient
