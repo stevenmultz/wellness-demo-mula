@@ -174,7 +174,6 @@ export function AuthGatewayCard({
       } else {
         router.push("/dashboard");
       }
-      router.refresh();
     }, 300);
   };
 

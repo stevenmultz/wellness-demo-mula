@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import Link from "next/link";
 import Image from "next/image";
 import {
   AuthGatewayCard,
@@ -69,6 +68,12 @@ export function LandingClient({ sessionUser }: LandingClientProps) {
       setDeletedNotice(true);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    if (sessionUser && typeof window !== "undefined") {
+      window.location.replace("/dashboard");
+    }
+  }, [sessionUser]);
 
   const handleLogout = async () => {
     setSigningOut(true);
@@ -137,22 +142,23 @@ export function LandingClient({ sessionUser }: LandingClientProps) {
                 </div>
 
                 <div className="space-y-2.5 pt-1">
-                  <Link
+                  <a
                     href="/dashboard"
                     className="w-full h-10 sm:h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-[11px] sm:text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition"
                   >
                     <span>{t.public.enterDashboard}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                  </a>
 
                   {isAdminRole(sessionUser.role) && (
-                    <Link
+                    /* eslint-disable-next-line @next/next/no-html-link-for-pages -- Intentional full-document transition into /admin workspace */
+                    <a
                       href="/admin"
                       className="w-full h-10 sm:h-11 rounded-full bg-zinc-900/10 hover:bg-zinc-900/15 dark:bg-white/10 dark:hover:bg-white/15 text-zinc-950 dark:text-white text-[11px] sm:text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition"
                     >
                       <span>{t.public.openAdmin}</span>
                       <ArrowUpRight className="w-3.5 h-3.5" />
-                    </Link>
+                    </a>
                   )}
 
                   <button

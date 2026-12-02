@@ -162,4 +162,49 @@ describe("Edge Middleware: Route Protection, RBAC & Desktop Guard", () => {
     expect(res.headers.get("cache-control")).toContain("private, no-store");
     expect(res.headers.get("x-frame-options")).toBe("DENY");
   });
+
+  it("redirects authenticated users on / straight to /dashboard unless landing/auth query params are present", async () => {
+    const userToken = await signTestToken({
+      userId: "u_member",
+      email: "budi@zera.id",
+      role: "USER",
+      tokenVersion: 0,
+    });
+
+    const directRootRes = await middleware(
+      makeRequest("/", {
+        userAgent: mobileUA,
+        cookies: { [SESSION_COOKIE_NAME]: userToken },
+      })
+    );
+    expect(directRootRes.status).toBe(307);
+    expect(directRootRes.headers.get("location")).toBe("https://zera.id/dashboard");
+    expect(directRootRes.headers.get("cache-control")).toContain("private, no-store");
+
+    // Prevents infinite redirect loop when server DB session validation bounces to /?auth=signin&target=dashboard
+    const authIntentRes = await middleware(
+      makeRequest("/?auth=signin&target=dashboard", {
+        userAgent: mobileUA,
+        cookies: { [SESSION_COOKIE_NAME]: userToken },
+      })
+    );
+    expect(authIntentRes.status).toBe(200);
+    expect(authIntentRes.headers.get("location")).toBeNull();
+  });
+
+  it("allows unauthenticated / and clears invalid session cookie on /", async () => {
+    const unauthRes = await middleware(makeRequest("/", { userAgent: mobileUA }));
+    expect(unauthRes.status).toBe(200);
+    expect(unauthRes.headers.get("location")).toBeNull();
+
+    const invalidTokenRes = await middleware(
+      makeRequest("/", {
+        userAgent: mobileUA,
+        cookies: { [SESSION_COOKIE_NAME]: "invalid.jwt.token" },
+      })
+    );
+    expect(invalidTokenRes.status).toBe(200);
+    expect(invalidTokenRes.headers.get("location")).toBeNull();
+    expect(invalidTokenRes.cookies.get(SESSION_COOKIE_NAME)?.value).toBe("");
+  });
 });

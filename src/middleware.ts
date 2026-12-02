@@ -16,6 +16,37 @@ export async function middleware(request: NextRequest) {
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const secretKey = getJwtSecretKey();
 
+  // 0. Root PWA & Web Entry (/): immediately direct authenticated sessions to /dashboard
+  if (pathname === "/") {
+    const hasLandingIntent =
+      request.nextUrl.searchParams.has("auth") ||
+      request.nextUrl.searchParams.has("authError") ||
+      request.nextUrl.searchParams.has("deleted") ||
+      request.nextUrl.searchParams.has("program");
+
+    if (!sessionCookie || hasLandingIntent) {
+      return NextResponse.next();
+    }
+
+    try {
+      const { payload } = await jwtVerify(sessionCookie, secretKey, { algorithms: ["HS256"] });
+      const tokenData = payload as unknown as TokenPayload;
+
+      if (tokenData.userId) {
+        const response = NextResponse.redirect(new URL("/dashboard", request.url));
+        response.headers.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
+        response.headers.set("X-Frame-Options", "DENY");
+        response.headers.set("X-Content-Type-Options", "nosniff");
+        return response;
+      }
+      return NextResponse.next();
+    } catch {
+      const response = NextResponse.next();
+      response.cookies.delete(SESSION_COOKIE_NAME);
+      return response;
+    }
+  }
+
   // 1. Proteksi Interface Admin: /admin/*
   if (pathname.startsWith("/admin")) {
     // Tampilan desktop-required dapat diakses langsung oleh perangkat mobile tanpa loop otentikasi
@@ -89,5 +120,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/dashboard/:path*", "/onboarding/:path*"],
+  matcher: ["/", "/admin/:path*", "/dashboard/:path*", "/onboarding/:path*"],
 };

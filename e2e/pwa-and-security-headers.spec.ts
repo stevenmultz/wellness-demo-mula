@@ -29,16 +29,16 @@ test.describe("PWA, Security Headers & Live SSR Smoke", () => {
     expect(manifestRes.status()).toBe(200);
     const manifest = await manifestRes.json();
     expect(manifest.display).toBe("standalone");
-    expect(manifest.start_url).toContain("/dashboard");
-    expect(manifest.background_color).toBe("#ffffff");
-    expect(manifest.theme_color).toBe("#ffffff");
+    expect(manifest.start_url).toBe("/dashboard");
+    expect(manifest.background_color.toLowerCase()).toBe("#fafafa");
+    expect(manifest.theme_color.toLowerCase()).toBe("#fafafa");
     expect(Array.isArray(manifest.icons)).toBe(true);
     expect(manifest.icons.length).toBeGreaterThan(0);
 
     const launchRes = await request.get("/pwa-launch.html");
     expect(launchRes.status()).toBe(200);
     const launchHtml = await launchRes.text();
-    expect(launchHtml).toContain("background-color: #ffffff");
+    expect(launchHtml.toLowerCase()).toContain("background-color: #fafafa");
     expect(launchHtml).toContain("color-scheme: only light");
     expect(launchHtml).toContain("apple-touch-startup-image");
     expect(launchHtml).toContain("prefers-color-scheme: dark");

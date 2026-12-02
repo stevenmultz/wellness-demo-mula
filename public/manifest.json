@@ -3,7 +3,7 @@
   "name": "zera.id — Wellness & Movement Community",
   "short_name": "zera.id",
   "description": "Holistic daily wellness tracking and guided Online & Hybrid training programs.",
-  "start_url": "/",
+  "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
   "background_color": "#FAFAFA",

@@ -125,7 +125,7 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
       () => {
         expect(onClose).toHaveBeenCalled();
         expect(mockPush).toHaveBeenCalledWith("/onboarding");
-        expect(mockRefresh).toHaveBeenCalled();
+        expect(mockRefresh).not.toHaveBeenCalled();
       },
       { timeout: 3000 }
     );
@@ -167,7 +167,7 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
       () => {
         expect(onClose).toHaveBeenCalled();
         expect(mockPush).toHaveBeenCalledWith("/admin");
-        expect(mockRefresh).toHaveBeenCalled();
+        expect(mockRefresh).not.toHaveBeenCalled();
       },
       { timeout: 3000 }
     );

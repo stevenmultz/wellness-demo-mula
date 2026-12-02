@@ -1,12 +1,13 @@
 // ZERA Wellness PWA Service Worker (Light Monochrome App Shell + Safe Chunk Cache + Web Push)
-const CACHE_NAME = "zera-wellness-pwa-v70";
+const CACHE_NAME = "zera-wellness-pwa-v71";
 const CHUNK_CACHE = "zera-next-chunks-v1";
+const MAX_CHUNK_CACHE_ENTRIES = 120;
 
 const STATIC_ASSETS = [
   "/pwa-launch.html",
   "/offline.html",
   "/manifest.json",
-  "/manifest.json?v=6",
+  "/manifest.json?v=7",
   "/favicon.svg",
   "/icon-v2-192.png?v=5",
   "/icon-v2-512.png?v=5",
@@ -17,30 +18,50 @@ const STATIC_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      Promise.allSettled(
-        STATIC_ASSETS.map((asset) =>
-          cache.add(new Request(asset, { cache: "reload" })).catch(() => {})
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        Promise.allSettled(
+          STATIC_ASSETS.map((asset) =>
+            cache.add(new Request(asset, { cache: "reload" })).catch(() => {})
+          )
         )
       )
-    )
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
         keys.map((key) => {
           if (key !== CACHE_NAME && key !== CHUNK_CACHE) {
             return caches.delete(key);
           }
+          return Promise.resolve(false);
         })
-      )
-    )
+      );
+
+      try {
+        const chunkCache = await caches.open(CHUNK_CACHE);
+        const chunkRequests = await chunkCache.keys();
+        if (chunkRequests.length > MAX_CHUNK_CACHE_ENTRIES) {
+          const excess = chunkRequests.length - MAX_CHUNK_CACHE_ENTRIES;
+          await Promise.all(chunkRequests.slice(0, excess).map((req) => chunkCache.delete(req)));
+        }
+      } catch {
+        // Ignore chunk pruning failures
+      }
+
+      if (self.registration.navigationPreload) {
+        await self.registration.navigationPreload.enable().catch(() => {});
+      }
+
+      await self.clients.claim();
+    })()
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -81,12 +102,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Clean Network-First for HTML page navigations (no 3s abort timeout, no stale HTML caching)
+  // Clean Network-First + Navigation Preload for HTML page navigations (zero stale HTML caching)
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => {
-        return (await caches.match("/offline.html")) || Response.error();
-      })
+      Promise.resolve(event.preloadResponse)
+        .then((preloaded) => preloaded || fetch(request))
+        .catch(async () => {
+          return (await caches.match("/offline.html")) || Response.error();
+        })
     );
     return;
   }
@@ -143,11 +166,11 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Stale-while-revalidate for other static assets (exclude user /uploads/ media)
+  // Stale-while-revalidate for other static image/font assets (exclude /uploads/, JS, and CSS)
   if (
     url.origin === self.location.origin &&
     !url.pathname.startsWith("/uploads/") &&
-    url.pathname.match(/\.(png|jpg|jpeg|svg|ico|webp|woff2|woff|css|js)$/)
+    url.pathname.match(/\.(png|jpg|jpeg|svg|ico|webp|woff2|woff)$/)
   ) {
     event.respondWith(
       caches.match(request).then((cached) => {

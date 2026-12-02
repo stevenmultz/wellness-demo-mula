@@ -1,17 +1,13 @@
 "use client";
 
 import * as Sentry from "@sentry/nextjs";
-import { useEffect } from "react";
-
-function isStaleDeploymentError(err: Error | undefined): boolean {
-  const msg = (err?.message || "").toLowerCase();
-  return (
-    msg.includes("failed to find server action") ||
-    msg.includes("chunkloaderror") ||
-    msg.includes("loading chunk") ||
-    msg.includes("dynamically imported module")
-  );
-}
+import { useEffect, useState } from "react";
+import {
+  isRecoverableNavigationError,
+  markAutoReloadTriggered,
+  reloadCurrentPage,
+  shouldTriggerAutoReload,
+} from "@/wellness/pwa/error-recovery";
 
 export default function GlobalError({
   error,
@@ -20,21 +16,32 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const stale = isRecoverableNavigationError(error);
+  const [autoReloading] = useState(
+    () => stale && typeof window !== "undefined" && shouldTriggerAutoReload()
+  );
+
   useEffect(() => {
     console.error("[GlobalError Boundary]:", error);
     Sentry.captureException(error);
 
-    if (typeof window !== "undefined" && isStaleDeploymentError(error)) {
-      const key = "zera:auto-reload-ts";
-      const last = Number(window.sessionStorage.getItem(key) || "0");
-      if (Date.now() - last > 15_000) {
-        window.sessionStorage.setItem(key, String(Date.now()));
-        window.location.reload();
-      }
+    if (autoReloading) {
+      markAutoReloadTriggered();
+      reloadCurrentPage();
     }
-  }, [error]);
+  }, [error, autoReloading]);
 
-  const stale = isStaleDeploymentError(error);
+  if (autoReloading) {
+    return (
+      <html lang="en">
+        <body className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] text-zinc-900 font-sans antialiased">
+          <div role="status" aria-label="Updating" className="text-center space-y-2">
+            <div className="w-5 h-5 mx-auto rounded-full border-2 border-zinc-300 border-t-zinc-900 animate-spin" />
+          </div>
+        </body>
+      </html>
+    );
+  }
 
   return (
     <html lang="en">
@@ -72,9 +79,7 @@ export default function GlobalError({
               type="button"
               onClick={() => {
                 reset();
-                if (typeof window !== "undefined") {
-                  window.location.reload();
-                }
+                reloadCurrentPage();
               }}
               className="h-10 px-6 rounded-full bg-zinc-950 text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition cursor-pointer"
             >
