@@ -84,7 +84,7 @@ export default async function RootLayout({
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background-color: #f6f6f4;
+                background-color: var(--splash-bg, #fafcff);
                 color: #09090b;
                 user-select: none;
                 overflow: hidden;
@@ -101,7 +101,7 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");var sp=localStorage.getItem("zera:visual-style-preset:v2")||"nitro-heatmap";var darkSet={"rosso-carbon":1,"petronas-silver":1,"blaugrana-velvet":1};var tcMap={"nitro-heatmap":"#f4ece5","army-champagne":"#efeade","rosso-carbon":"#121015","cobalt-kingfisher":"#e3ecfa","petronas-silver":"#121c22","madrid-imperial":"#faf4e4","blaugrana-velvet":"#141329","monochrome":"#f6f6f4"};var safeSp=tcMap[sp]?sp:"nitro-heatmap";document.documentElement.setAttribute("data-style-preset",safeSp);document.documentElement.setAttribute("data-style-tone",darkSet[safeSp]?"dark":"light");document.documentElement.style.backgroundColor=tcMap[safeSp];var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].setAttribute("content",tcMap[safeSp])}}catch(e){}`,
+            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");var legacyMap={"cobalt-kingfisher":"blue-orange","nitro-heatmap":"orange-silver","army-champagne":"olive-amber","rosso-carbon":"red-platinum","petronas-silver":"teal-silver","madrid-imperial":"navy-gold","blaugrana-velvet":"garnet-blue","monochrome":"monochrome"};var raw=localStorage.getItem("zera:visual-style-preset:v3")||legacyMap[localStorage.getItem("zera:visual-style-preset:v2")||""]||"blue-orange";var tcMap={"blue-orange":"#fafcff","green-orange":"#fbfbf8","green-blue":"#f8fcfa","orange-silver":"#fafafc","red-platinum":"#fcfaf8","teal-silver":"#f8fbfb","navy-gold":"#fcfbf7","garnet-blue":"#fbf9fc","olive-amber":"#faf9f5","coral-ocean":"#fcf9f8","monochrome":"#f6f6f4"};var safeSp=tcMap[raw]?raw:"blue-orange";document.documentElement.setAttribute("data-style-preset",safeSp);document.documentElement.setAttribute("data-style-tone","light");document.documentElement.style.backgroundColor=tcMap[safeSp];document.documentElement.style.setProperty("--splash-bg",tcMap[safeSp]);var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].setAttribute("content",tcMap[safeSp])}}catch(e){}`,
           }}
         />
       </head>

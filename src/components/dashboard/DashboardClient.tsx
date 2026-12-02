@@ -63,6 +63,8 @@ import type {
 import {
   CheckCircle,
   AlertTriangle,
+  Loader2,
+  RotateCw,
 } from "lucide-react";
 import {
   FillCompassIcon,
@@ -135,6 +137,7 @@ interface DashboardProps {
   dailyPlans: ProgramDailyPlan[];
   initialBodyMetricLogs?: BodyMetricPoint[];
   initialDailyLogs?: DailyLogDTO[];
+  initialLoggedDateKeys?: string[];
   trackingAccess?: TrackingAccessStatusDTO;
   trackingPassPlans?: TrackingPassPlanDTO[];
 }
@@ -146,6 +149,7 @@ export function DashboardClient({
   dailyPlans,
   initialBodyMetricLogs = [],
   initialDailyLogs = [],
+  initialLoggedDateKeys = [],
   trackingAccess,
   trackingPassPlans = [],
 }: DashboardProps) {
@@ -226,8 +230,12 @@ export function DashboardClient({
   const [profileSubViewActive, setProfileSubViewActive] = useState(false);
   const [profileResetNonce, setProfileResetNonce] = useState(0);
   const [isTabRefreshing, setIsTabRefreshing] = useState(false);
+  const [reloadingTabKey, setReloadingTabKey] = useState<
+    "my_plan" | "all_plan" | "my_programs" | "profile" | null
+  >(null);
   const [exploreRefreshSignal, setExploreRefreshSignal] = useState(0);
   const tabRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tabButtonReloadTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [profileTargetSection, setProfileTargetSection] = useState<{
     view: ProfileView;
     nonce: number;
@@ -245,6 +253,7 @@ export function DashboardClient({
   useEffect(() => {
     return () => {
       if (tabRefreshTimerRef.current) clearTimeout(tabRefreshTimerRef.current);
+      if (tabButtonReloadTimerRef.current) clearTimeout(tabButtonReloadTimerRef.current);
     };
   }, []);
 
@@ -258,6 +267,21 @@ export function DashboardClient({
         tabRefreshTimerRef.current = setTimeout(() => {
           setIsTabRefreshing(false);
         }, 650);
+      }
+      router.refresh();
+    },
+    [router]
+  );
+
+  const triggerTabButtonReload = useCallback(
+    (tabKey: "my_plan" | "all_plan" | "my_programs" | "profile") => {
+      setReloadingTabKey(tabKey);
+      if (tabButtonReloadTimerRef.current) clearTimeout(tabButtonReloadTimerRef.current);
+      tabButtonReloadTimerRef.current = setTimeout(() => {
+        setReloadingTabKey(null);
+      }, 700);
+      if (tabKey === "all_plan") {
+        setExploreRefreshSignal((n) => n + 1);
       }
       router.refresh();
     },
@@ -936,6 +960,62 @@ export function DashboardClient({
 
   const extractStandaloneDateKey = (dayId?: string) =>
     dayId?.startsWith("standalone-") ? dayId.slice("standalone-".length) : todayWibDateKey;
+
+  const streakStats = useMemo(() => {
+    const dateSet = new Set<string>(initialLoggedDateKeys);
+    for (const [dk, dl] of Object.entries(dailyLogsByDate)) {
+      const hasEntry =
+        (dl.sleepDurationMinutes ?? 0) > 0 ||
+        Boolean(dl.bedtime && dl.wakeTime) ||
+        (dl.waterMl ?? 0) > 0 ||
+        (dl.stepsCount ?? 0) > 0 ||
+        (dl.caloriesKcal ?? 0) > 0 ||
+        (dl.mealsCount ?? 0) > 0 ||
+        Boolean(dl.mealQualityMode) ||
+        (dl.extraWorkouts?.length ?? 0) > 0;
+      if (hasEntry) dateSet.add(dk);
+      else dateSet.delete(dk);
+    }
+
+    const toDayIdx = (key: string): number | null => {
+      const [y, m, d] = key.split("-").map(Number);
+      if (!y || !m || !d) return null;
+      return Math.floor(Date.UTC(y, m - 1, d, 12, 0, 0) / 86400000);
+    };
+
+    const todayIdx = toDayIdx(todayWibDateKey);
+    if (todayIdx === null) return { streakDays: 0, graceDaysRemaining: 7 };
+
+    const validDaysDesc = Array.from(dateSet)
+      .map((k) => toDayIdx(k))
+      .filter((idx): idx is number => idx !== null && idx <= todayIdx)
+      .sort((a, b) => b - a);
+
+    if (validDaysDesc.length === 0) {
+      return { streakDays: 0, graceDaysRemaining: 7 };
+    }
+
+    const missedSinceLatest = todayIdx - validDaysDesc[0];
+    // 1-week (7-day) grace period: missing > 7 consecutive days resets streak
+    if (missedSinceLatest > 7) {
+      return { streakDays: 0, graceDaysRemaining: 7 };
+    }
+
+    let count = 1;
+    for (let i = 1; i < validDaysDesc.length; i++) {
+      const emptyDaysBetween = validDaysDesc[i - 1] - validDaysDesc[i] - 1;
+      if (emptyDaysBetween <= 7) {
+        count += 1;
+      } else {
+        break;
+      }
+    }
+
+    return {
+      streakDays: count,
+      graceDaysRemaining: Math.max(0, 7 - missedSinceLatest),
+    };
+  }, [initialLoggedDateKeys, dailyLogsByDate, todayWibDateKey]);
   const planOptions = allJoinedEnrollments.map((e) => ({ programId: e.programId, title: e.title }));
   const myPlanIndexItems = allJoinedEnrollments.map((e) => {
     const fullProg = programById.get(e.programId);
@@ -1110,6 +1190,13 @@ export function DashboardClient({
               ] as const
             ).map(({ key, label, Icon }) => {
               const active = activeTab === key;
+              const alreadyOnIndex =
+                active &&
+                ((key === "my_plan" && myPlanView === "intro") ||
+                  (key === "all_plan" && exploreView === "intro") ||
+                  (key === "my_programs" && myProgramsView === "list") ||
+                  (key === "profile" && !profileSubViewActive));
+              const isReloadingThisTab = active && reloadingTabKey === key;
               const btnStateClass = active
                 ? "border-zinc-300 bg-white text-zinc-950 shadow-xs"
                 : "border-transparent bg-transparent text-zinc-400 hover:text-zinc-900";
@@ -1122,17 +1209,10 @@ export function DashboardClient({
                   title={label}
                   aria-current={active ? "page" : undefined}
                   onClick={() => {
-                    const alreadyOnIndex =
-                      activeTab === key &&
-                      ((key === "my_plan" && myPlanView === "intro") ||
-                        (key === "all_plan" && exploreView === "intro") ||
-                        (key === "my_programs" && myProgramsView === "list") ||
-                        (key === "profile" && !profileSubViewActive));
-
                     if (alreadyOnIndex) {
                       setIsOverHero(true);
                       window.scrollTo({ top: 0, behavior: "smooth" });
-                      triggerDashboardRefresh(key === "all_plan");
+                      triggerTabButtonReload(key);
                       return;
                     }
 
@@ -1155,10 +1235,21 @@ export function DashboardClient({
                     active ? "flex-[1.6] px-3 gap-1.5" : "flex-1"
                   } h-9 rounded-xl border flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${btnStateClass}`}
                 >
-                  <Icon className={active ? "w-4 h-4 shrink-0" : "w-5 h-5 shrink-0"} />
+                  {isReloadingThisTab ? (
+                    <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+                  ) : (
+                    <Icon className={active ? "w-4 h-4 shrink-0" : "w-5 h-5 shrink-0"} />
+                  )}
                   {active && (
-                    <span className="text-xs font-geometric font-semibold tracking-tight whitespace-nowrap">
-                      {label}
+                    <span className="inline-flex items-center gap-1 text-xs font-geometric font-semibold tracking-tight whitespace-nowrap">
+                      <span>{label}</span>
+                      {alreadyOnIndex && (
+                        <RotateCw
+                          className={`w-3 h-3 shrink-0 opacity-75 ${
+                            isReloadingThisTab ? "animate-spin" : ""
+                          }`}
+                        />
+                      )}
                     </span>
                   )}
                 </button>
@@ -1303,6 +1394,8 @@ export function DashboardClient({
               userEmail={user.email}
               userGender={user.gender}
               userAge={user.age}
+              streakDays={streakStats.streakDays}
+              graceDaysRemaining={streakStats.graceDaysRemaining}
               onOpenGrowthAnalytics={() => setShowGrowthAnalytics(true)}
             />
           ) : allActiveEnrollments.length === 0 ? (
@@ -1439,6 +1532,8 @@ export function DashboardClient({
               userEmail={user.email}
               userGender={user.gender}
               userAge={user.age}
+              streakDays={streakStats.streakDays}
+              graceDaysRemaining={streakStats.graceDaysRemaining}
               onOpenGrowthAnalytics={() => setShowGrowthAnalytics(true)}
               plans={planOptions}
               selectedProgramId={overviewEnrollment?.programId ?? ""}

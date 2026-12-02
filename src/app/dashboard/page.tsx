@@ -1,11 +1,10 @@
-import type { Viewport } from "next";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getWellnessSession, peekVerifiedSessionUserId } from "@/wellness/security/session";
 import { isUserOnboardingComplete } from "@/wellness/validators/auth";
 import { prisma } from "@/wellness/db";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
-import { ZeraLogoLoading } from "@/components/common/ZeraLogoLoading";
+import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import {
   safeJsonParse,
   parseTermsList,
@@ -67,14 +66,9 @@ function toJsonString(val: unknown): string | null {
 
 export const dynamic = "force-dynamic";
 
-export const viewport: Viewport = {
-  themeColor: "#f6f6f4",
-  colorScheme: "light",
-};
-
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<ZeraLogoLoading />}>
+    <Suspense fallback={<DashboardSkeleton />}>
       <DashboardContent />
     </Suspense>
   );
@@ -106,6 +100,7 @@ async function DashboardContent() {
     otherEnrollmentsRaw,
     bodyMetricLogsRaw,
     dailyLogsRaw,
+    streakLogsRaw,
     trackingPassPlansRaw,
   ] = await Promise.all([
     preSession ? Promise.resolve(preSession) : getWellnessSession(),
@@ -200,6 +195,24 @@ async function DashboardContent() {
       },
       orderBy: { logDate: "asc" },
       take: 15,
+    }),
+    prisma.userDailyLog.findMany({
+      where: {
+        userId: targetUserId,
+        OR: [
+          { sleepDurationMinutes: { gt: 0 } },
+          { waterMl: { gt: 0 } },
+          { stepsCount: { gt: 0 } },
+          { caloriesKcal: { gt: 0 } },
+          { mealsCount: { gt: 0 } },
+          { bedtime: { not: null } },
+          { mealQualityMode: { not: null } },
+          { extraWorkouts: { some: {} } },
+        ],
+      },
+      select: { logDate: true },
+      orderBy: { logDate: "desc" },
+      take: 365,
     }),
     prisma.trackingPassPlan.findMany({
       where: { isActive: true },
@@ -817,6 +830,10 @@ async function DashboardContent() {
     recordedAt: m.recordedAt.toISOString(),
   }));
 
+  const initialLoggedDateKeys = streakLogsRaw.map((r) =>
+    r.logDate.toISOString().slice(0, 10)
+  );
+
   return (
     <DashboardClient
       user={user}
@@ -825,6 +842,7 @@ async function DashboardContent() {
       dailyPlans={dailyPlans}
       initialBodyMetricLogs={bodyMetricLogs}
       initialDailyLogs={initialDailyLogs}
+      initialLoggedDateKeys={initialLoggedDateKeys}
       trackingAccess={trackingAccess}
       trackingPassPlans={trackingPassPlans}
     />

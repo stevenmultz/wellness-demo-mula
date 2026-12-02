@@ -500,258 +500,170 @@ body,
 }
 
 /* ========================================================================= */
-/* 7 LUXURY SPORT × NATURE BIOMIMETIC PALETTES                               */
+/* CENTRALIZED 60-30-10 LIGHT LUXURY PALETTES (ALL LIGHT, ZERO DARK THEMES)  */
+/* 60% Crisp White / Luxury Off-White · 30% Soft Surface · 10% Dual Accent   */
 /* ========================================================================= */
 
-/* 01: McLaren Nitro Orange Thermal × Liquid Silver Chrome (Light Luxe) */
-html[data-style-preset="nitro-heatmap"] {
-  --background: #eaeff6;
-  --foreground: #11151c;
-  --lux-text-primary: #11151c;
-  --lux-text-secondary: #4e5969;
-  --lux-text-muted: #687588;
-  --lux-brand-accent: #ff4d00;
-  --lux-header-bg: linear-gradient(180deg, rgba(248, 250, 253, 0.92) 0%, rgba(232, 238, 246, 0.80) 100%);
-  --lux-dock-bg: linear-gradient(180deg, rgba(249, 251, 254, 0.95) 0%, rgba(222, 230, 241, 0.92) 100%);
-  --lux-dock-border: rgba(255, 255, 255, 0.88);
-  --lux-nav-inactive: #697586;
-  --lux-card-bg:
-    radial-gradient(ellipse 90% 75% at 95% 5%, rgba(255, 106, 26, 0.09) 0%, rgba(255, 106, 26, 0) 68%),
-    linear-gradient(152deg, rgba(255, 255, 255, 0.92) 0%, rgba(235, 240, 248, 0.84) 48%, rgba(213, 221, 234, 0.78) 100%);
-  --lux-card-done-bg: linear-gradient(152deg, rgba(244, 247, 251, 0.72) 0%, rgba(212, 220, 232, 0.65) 100%);
-  --lux-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.94), 0 8px 24px -14px rgba(20, 30, 48, 0.13);
-  --lux-track-bg: linear-gradient(180deg, rgba(202, 211, 225, 0.64) 0%, rgba(224, 231, 241, 0.58) 100%);
-  --lux-tab-active-bg: linear-gradient(160deg, #ffffff 0%, #eef2f8 100%);
-  --lux-tab-active-text: #11151c;
-  --lux-accent-solid: #ff4d00;
-  --lux-accent-gradient: linear-gradient(135deg, #ff3b00 0%, #ff6a00 54%, #ff9838 100%);
-  --lux-accent-glow: 0 8px 20px -6px rgba(255, 77, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.30);
-  --lux-modal-bg:
-    radial-gradient(ellipse 88% 48% at 86% 4%, rgba(255, 112, 28, 0.22) 0%, rgba(255, 112, 28, 0) 76%),
-    linear-gradient(155deg, #f7f9fc 0%, #eaeff6 52%, #dde4ef 100%);
-  --semantic-red: #e04410;
-  --semantic-red-border: #c43809;
-  --semantic-red-dot: #ff4d00;
-  --semantic-green: #268463;
-  --semantic-green-border: #1e6b50;
-  --semantic-yellow: #d97706;
-  --semantic-yellow-border: #b45309;
+/* Base Light Luxury Token Formula shared across all 10 options */
+html[data-style-preset]:not([data-style-preset="monochrome"]) {
+  --foreground: #111622;
+  --lux-text-primary: #111622;
+  --lux-text-secondary: #4a5568;
+  --lux-text-muted: #64748b;
+  --lux-nav-inactive: #64748b;
+  --lux-header-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 251, 253, 0.82) 100%);
+  --lux-dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, var(--surface-30) 100%);
+  --lux-dock-border: rgba(15, 23, 42, 0.07);
+  --lux-card-bg: linear-gradient(160deg, var(--surface-30) 0%, var(--surface-30-end, var(--surface-30)) 100%);
+  --lux-card-done-bg: linear-gradient(160deg, var(--surface-30-done, #e6ebf2) 0%, var(--surface-30) 100%);
+  --lux-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 16px -10px rgba(15, 23, 42, 0.08);
+  --lux-track-bg: var(--surface-30-done, #e5eaf1);
+  --lux-tab-active-bg: #ffffff;
+  --lux-tab-active-text: var(--lux-text-primary);
+  --lux-modal-bg: linear-gradient(165deg, #ffffff 0%, var(--background) 100%);
 }
 
-/* 02: Aston Martin Army Olive × Champagne Gold & Limestone (Light Luxe) */
-html[data-style-preset="army-champagne"] {
-  --background: #efece3;
-  --foreground: #17231b;
-  --lux-text-primary: #17231b;
-  --lux-text-secondary: #4a594e;
-  --lux-text-muted: #67756a;
-  --lux-brand-accent: #b88b32;
-  --lux-header-bg: linear-gradient(180deg, rgba(247, 245, 238, 0.93) 0%, rgba(236, 232, 221, 0.82) 100%);
-  --lux-dock-bg: linear-gradient(180deg, rgba(248, 246, 240, 0.95) 0%, rgba(230, 226, 213, 0.92) 100%);
-  --lux-dock-border: rgba(255, 252, 244, 0.88);
-  --lux-nav-inactive: #68756a;
-  --lux-card-bg:
-    radial-gradient(ellipse 85% 70% at 92% 6%, rgba(198, 156, 71, 0.12) 0%, rgba(198, 156, 71, 0) 70%),
-    linear-gradient(152deg, rgba(254, 252, 247, 0.92) 0%, rgba(241, 238, 228, 0.84) 50%, rgba(226, 221, 208, 0.78) 100%);
-  --lux-card-done-bg: linear-gradient(152deg, rgba(238, 235, 225, 0.74) 0%, rgba(219, 215, 202, 0.66) 100%);
-  --lux-card-shadow: inset 0 1px 0 rgba(255, 254, 250, 0.95), 0 8px 24px -14px rgba(32, 46, 36, 0.14);
-  --lux-track-bg: linear-gradient(180deg, rgba(206, 202, 188, 0.65) 0%, rgba(224, 220, 208, 0.58) 100%);
-  --lux-tab-active-bg: linear-gradient(160deg, #fffdf8 0%, #f2efe5 100%);
-  --lux-tab-active-text: #17231b;
-  --lux-accent-solid: #284231;
-  --lux-accent-gradient: linear-gradient(135deg, #1d3124 0%, #2f4d39 58%, #496e54 100%);
-  --lux-accent-glow: 0 8px 20px -6px rgba(34, 56, 41, 0.42), inset 0 1px 0 rgba(235, 204, 134, 0.35);
-  --lux-modal-bg:
-    radial-gradient(ellipse 85% 46% at 15% 5%, rgba(206, 165, 80, 0.22) 0%, rgba(206, 165, 80, 0) 76%),
-    linear-gradient(160deg, #f6f4ed 0%, #ece8dd 52%, #e2ddd0 100%);
-  --semantic-red: #b84a39;
-  --semantic-red-border: #993b2c;
-  --semantic-red-dot: #c89b3c;
-  --semantic-green: #2d5a3c;
-  --semantic-green-border: #22462e;
-  --semantic-yellow: #b8892e;
-  --semantic-yellow-border: #966e22;
+/* 01: Blue + Orange (60% Porcelain White · 30% Ice Slate · 10% Royal Blue & Mandarin) */
+html[data-style-preset="blue-orange"] {
+  --background: #fafcff;
+  --surface-60: #fafcff;
+  --surface-30: #edf2fa;
+  --surface-30-end: #e6eef9;
+  --surface-30-done: #dfe8f5;
+  --lux-brand-accent: #ff6b1a;
+  --lux-accent-solid: #1447e6;
+  --lux-accent-gradient: linear-gradient(135deg, #1039c2 0%, #1d58f2 66%, #ff6b1a 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(20, 71, 230, 0.34);
+  --semantic-red-dot: #ff6b1a;
 }
 
-/* 03: Scuderia Ferrari Rosso Corsa × Forged Carbon Obsidian (Dark Cockpit) */
-html[data-style-preset="rosso-carbon"] {
-  --background: #0b0c10;
-  --foreground: #f5f6f8;
-  --lux-text-primary: #f5f6f8;
-  --lux-text-secondary: #a8b0bd;
-  --lux-text-muted: #7d8696;
-  --lux-brand-accent: #ff281e;
-  --lux-header-bg: linear-gradient(180deg, rgba(14, 15, 20, 0.92) 0%, rgba(14, 15, 20, 0.78) 100%);
-  --lux-dock-bg: linear-gradient(180deg, rgba(24, 25, 32, 0.95) 0%, rgba(13, 14, 18, 0.96) 100%);
-  --lux-dock-border: rgba(255, 60, 48, 0.22);
-  --lux-nav-inactive: #858e9e;
-  --lux-card-bg:
-    radial-gradient(ellipse 90% 75% at 95% 4%, rgba(225, 6, 0, 0.15) 0%, rgba(225, 6, 0, 0) 68%),
-    linear-gradient(152deg, rgba(32, 34, 43, 0.90) 0%, rgba(22, 23, 30, 0.88) 54%, rgba(16, 17, 23, 0.92) 100%);
-  --lux-card-done-bg: linear-gradient(152deg, rgba(22, 23, 29, 0.72) 0%, rgba(15, 16, 21, 0.72) 100%);
-  --lux-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 10px 26px -14px rgba(0, 0, 0, 0.65);
-  --lux-track-bg: linear-gradient(180deg, rgba(34, 36, 46, 0.88) 0%, rgba(24, 26, 34, 0.88) 100%);
-  --lux-tab-active-bg: linear-gradient(145deg, #2b2d39 0%, #1f212b 100%);
-  --lux-tab-active-text: #ffffff;
-  --lux-accent-solid: #e10600;
-  --lux-accent-gradient: linear-gradient(135deg, #b8000c 0%, #e10600 52%, #ff3b2f 100%);
-  --lux-accent-glow: 0 8px 22px -5px rgba(225, 6, 0, 0.52), inset 0 1px 0 rgba(255, 160, 150, 0.32);
-  --lux-modal-bg:
-    radial-gradient(ellipse 85% 45% at 88% 4%, rgba(225, 6, 0, 0.24) 0%, rgba(225, 6, 0, 0) 74%),
-    linear-gradient(160deg, #14151c 0%, #0c0d12 55%, #09090d 100%);
-  --semantic-red: #e10600;
-  --semantic-red-border: #ff453a;
-  --semantic-red-dot: #ff2d20;
-  --semantic-green: #1ea672;
-  --semantic-green-border: #2bc48a;
-  --semantic-yellow: #e59500;
-  --semantic-yellow-border: #f5ad24;
-}
-
-/* 04: NY Knicks × Common Kingfisher (Aegean Royal Blue + Sunset Mandarin + Glacier Pearl) */
-html[data-style-preset="cobalt-kingfisher"] {
-  --background: #ecf1f9;
-  --foreground: #0c1830;
-  --lux-text-primary: #0c1830;
-  --lux-text-secondary: #435575;
-  --lux-text-muted: #627494;
+/* 02: Green + Orange (60% Alabaster White · 30% Soft Sage · 10% Forest & Citrus) */
+html[data-style-preset="green-orange"] {
+  --background: #fbfbf8;
+  --surface-60: #fbfbf8;
+  --surface-30: #eef3ec;
+  --surface-30-end: #e6ede4;
+  --surface-30-done: #dde6da;
   --lux-brand-accent: #f26419;
-  --lux-header-bg: linear-gradient(180deg, rgba(248, 251, 255, 0.92) 0%, rgba(233, 240, 251, 0.80) 100%);
-  --lux-dock-bg: linear-gradient(180deg, rgba(250, 252, 255, 0.95) 0%, rgba(224, 234, 249, 0.92) 100%);
-  --lux-dock-border: rgba(255, 255, 255, 0.90);
-  --lux-nav-inactive: #5e7191;
-  --lux-card-bg:
-    radial-gradient(ellipse 88% 70% at 96% 92%, rgba(245, 106, 28, 0.09) 0%, rgba(245, 106, 28, 0) 68%),
-    linear-gradient(152deg, rgba(255, 255, 255, 0.93) 0%, rgba(237, 243, 252, 0.84) 50%, rgba(216, 228, 246, 0.78) 100%);
-  --lux-card-done-bg: linear-gradient(152deg, rgba(238, 244, 252, 0.74) 0%, rgba(212, 224, 242, 0.66) 100%);
-  --lux-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px -14px rgba(14, 42, 98, 0.14);
-  --lux-track-bg: linear-gradient(180deg, rgba(198, 212, 235, 0.64) 0%, rgba(220, 231, 247, 0.58) 100%);
-  --lux-tab-active-bg: linear-gradient(160deg, #ffffff 0%, #eef4fc 100%);
-  --lux-tab-active-text: #0c1830;
-  --lux-accent-solid: #1447b8;
-  --lux-accent-gradient: linear-gradient(135deg, #0d3691 0%, #1b57d6 62%, #f26419 100%);
-  --lux-accent-glow: 0 8px 20px -6px rgba(20, 71, 184, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.30);
-  --lux-modal-bg:
-    radial-gradient(ellipse 85% 46% at 12% 5%, rgba(24, 88, 218, 0.18) 0%, rgba(24, 88, 218, 0) 74%),
-    radial-gradient(ellipse 75% 44% at 88% 90%, rgba(245, 106, 28, 0.15) 0%, rgba(245, 106, 28, 0) 74%),
-    linear-gradient(155deg, #f7faff 0%, #eaf1fb 52%, #dde7f6 100%);
-  --semantic-red: #e85d1a;
-  --semantic-red-border: #c94b0f;
+  --lux-accent-solid: #16653e;
+  --lux-accent-gradient: linear-gradient(135deg, #125232 0%, #1d7a4c 66%, #f26419 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(22, 101, 62, 0.32);
   --semantic-red-dot: #f26419;
-  --semantic-green: #1d8360;
-  --semantic-green-border: #15694c;
-  --semantic-yellow: #d97706;
-  --semantic-yellow-border: #b45309;
 }
 
-/* 05: Mercedes-AMG F1 Silver Arrow × Petronas Butterfly Teal (Dark Titanium) */
-html[data-style-preset="petronas-silver"] {
-  --background: #0d1317;
-  --foreground: #eef5f6;
-  --lux-text-primary: #eef5f6;
-  --lux-text-secondary: #9eb2bc;
-  --lux-text-muted: #768b96;
-  --lux-brand-accent: #00d2be;
-  --lux-header-bg: linear-gradient(180deg, rgba(15, 22, 27, 0.92) 0%, rgba(15, 22, 27, 0.78) 100%);
-  --lux-dock-bg: linear-gradient(180deg, rgba(24, 34, 41, 0.95) 0%, rgba(13, 19, 24, 0.96) 100%);
-  --lux-dock-border: rgba(0, 210, 190, 0.25);
-  --lux-nav-inactive: #7f95a1;
-  --lux-card-bg:
-    radial-gradient(ellipse 90% 75% at 94% 6%, rgba(0, 210, 190, 0.13) 0%, rgba(0, 210, 190, 0) 68%),
-    linear-gradient(152deg, rgba(31, 43, 52, 0.88) 0%, rgba(21, 30, 37, 0.88) 52%, rgba(15, 22, 28, 0.92) 100%);
-  --lux-card-done-bg: linear-gradient(152deg, rgba(22, 31, 38, 0.72) 0%, rgba(15, 21, 26, 0.72) 100%);
-  --lux-card-shadow: inset 0 1px 0 rgba(200, 225, 235, 0.12), 0 10px 26px -14px rgba(0, 0, 0, 0.62);
-  --lux-track-bg: linear-gradient(180deg, rgba(32, 45, 54, 0.88) 0%, rgba(22, 31, 38, 0.88) 100%);
-  --lux-tab-active-bg: linear-gradient(145deg, #293945 0%, #1d2932 100%);
-  --lux-tab-active-text: #eef5f6;
-  --lux-accent-solid: #009e91;
-  --lux-accent-gradient: linear-gradient(135deg, #00786f 0%, #00a19b 54%, #00cbb7 100%);
-  --lux-accent-glow: 0 8px 22px -5px rgba(0, 190, 172, 0.45), inset 0 1px 0 rgba(180, 255, 246, 0.35);
-  --lux-modal-bg:
-    radial-gradient(ellipse 85% 45% at 86% 4%, rgba(0, 210, 190, 0.20) 0%, rgba(0, 210, 190, 0) 74%),
-    linear-gradient(155deg, #162027 0%, #0e1419 55%, #090d11 100%);
-  --semantic-red: #e05252;
-  --semantic-red-border: #f06a6a;
-  --semantic-red-dot: #00e5ce;
-  --semantic-green: #00a88f;
-  --semantic-green-border: #1ad1b5;
-  --semantic-yellow: #d99b26;
-  --semantic-yellow-border: #ebb244;
+/* 03: Green + Blue (60% Pearl White · 30% Glacial Mist · 10% Emerald & Sapphire) */
+html[data-style-preset="green-blue"] {
+  --background: #f8fcfa;
+  --surface-60: #f8fcfa;
+  --surface-30: #eaf2f0;
+  --surface-30-end: #e2eceb;
+  --surface-30-done: #d8e6e5;
+  --lux-brand-accent: #1a56db;
+  --lux-accent-solid: #0d6e4f;
+  --lux-accent-gradient: linear-gradient(135deg, #0b5c42 0%, #127d5b 56%, #1a56db 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(13, 110, 79, 0.32);
+  --semantic-red-dot: #1a56db;
 }
 
-/* 06: Real Madrid Imperial Ivory × Crown Gold & Regal Midnight (Light Luxe) */
-html[data-style-preset="madrid-imperial"] {
-  --background: #faf7f0;
-  --foreground: #141829;
-  --lux-text-primary: #141829;
-  --lux-text-secondary: #4f546b;
-  --lux-text-muted: #70758c;
-  --lux-brand-accent: #c59638;
-  --lux-header-bg: linear-gradient(180deg, rgba(253, 251, 246, 0.94) 0%, rgba(245, 240, 228, 0.82) 100%);
-  --lux-dock-bg: linear-gradient(180deg, rgba(254, 252, 248, 0.96) 0%, rgba(241, 235, 220, 0.92) 100%);
-  --lux-dock-border: rgba(227, 185, 89, 0.35);
-  --lux-nav-inactive: #6e738a;
-  --lux-card-bg:
-    radial-gradient(ellipse 88% 70% at 94% 6%, rgba(212, 168, 75, 0.13) 0%, rgba(212, 168, 75, 0) 70%),
-    linear-gradient(152deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 244, 234, 0.88) 52%, rgba(237, 230, 214, 0.80) 100%);
-  --lux-card-done-bg: linear-gradient(152deg, rgba(245, 241, 231, 0.76) 0%, rgba(230, 223, 207, 0.68) 100%);
-  --lux-card-shadow: inset 0 1px 0 #ffffff, 0 8px 24px -14px rgba(24, 30, 58, 0.12);
-  --lux-track-bg: linear-gradient(180deg, rgba(222, 215, 198, 0.65) 0%, rgba(236, 230, 216, 0.58) 100%);
-  --lux-tab-active-bg: linear-gradient(160deg, #ffffff 0%, #f7f3e8 100%);
-  --lux-tab-active-text: #141829;
-  --lux-accent-solid: #1b2242;
-  --lux-accent-gradient: linear-gradient(135deg, #141a36 0%, #242f5c 62%, #b8892d 100%);
-  --lux-accent-glow: 0 8px 20px -6px rgba(24, 31, 61, 0.38), inset 0 1px 0 rgba(243, 203, 110, 0.42);
-  --lux-modal-bg:
-    radial-gradient(ellipse 88% 45% at 50% 0%, rgba(227, 185, 89, 0.24) 0%, rgba(227, 185, 89, 0) 76%),
-    linear-gradient(165deg, #fdfcf8 0%, #f6f2e6 52%, #eee7d6 100%);
-  --semantic-red: #c43c4b;
-  --semantic-red-border: #a32e3b;
-  --semantic-red-dot: #c89b3c;
-  --semantic-green: #267d5e;
-  --semantic-green-border: #1d634a;
-  --semantic-yellow: #c59638;
-  --semantic-yellow-border: #a37926;
+/* 04: Nitro Orange + Silver (60% Pure Studio White · 30% Brushed Chrome · 10% Papaya) */
+html[data-style-preset="orange-silver"] {
+  --background: #fafafc;
+  --surface-60: #fafafc;
+  --surface-30: #eceff4;
+  --surface-30-end: #e4e8f0;
+  --surface-30-done: #dce1eb;
+  --lux-brand-accent: #ff4d00;
+  --lux-accent-solid: #ff4d00;
+  --lux-accent-gradient: linear-gradient(135deg, #e64100 0%, #ff5c0a 64%, #ff8533 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(255, 77, 0, 0.35);
+  --semantic-red-dot: #ff4d00;
 }
 
-/* 07: FC Barcelona Blaugrana Garnet × Catalan Sapphire & Gold (Dark Twilight) */
-html[data-style-preset="blaugrana-velvet"] {
-  --background: #0d1021;
-  --foreground: #f6f4fa;
-  --lux-text-primary: #f6f4fa;
-  --lux-text-secondary: #b0acc4;
-  --lux-text-muted: #85809c;
-  --lux-brand-accent: #edbb00;
-  --lux-header-bg: linear-gradient(180deg, rgba(16, 18, 36, 0.92) 0%, rgba(16, 18, 36, 0.78) 100%);
-  --lux-dock-bg: linear-gradient(180deg, rgba(25, 24, 48, 0.95) 0%, rgba(13, 15, 31, 0.96) 100%);
-  --lux-dock-border: rgba(212, 20, 90, 0.28);
-  --lux-nav-inactive: #8a86a3;
-  --lux-card-bg:
-    radial-gradient(ellipse 88% 72% at 95% 8%, rgba(184, 0, 76, 0.16) 0%, rgba(184, 0, 76, 0) 68%),
-    radial-gradient(ellipse 85% 70% at 6% 92%, rgba(0, 92, 184, 0.16) 0%, rgba(0, 92, 184, 0) 68%),
-    linear-gradient(152deg, rgba(32, 30, 56, 0.88) 0%, rgba(21, 21, 42, 0.88) 54%, rgba(15, 16, 33, 0.92) 100%);
-  --lux-card-done-bg: linear-gradient(152deg, rgba(23, 23, 44, 0.72) 0%, rgba(15, 16, 32, 0.72) 100%);
-  --lux-card-shadow: inset 0 1px 0 rgba(255, 235, 190, 0.11), 0 10px 26px -14px rgba(0, 0, 0, 0.65);
-  --lux-track-bg: linear-gradient(180deg, rgba(34, 33, 60, 0.88) 0%, rgba(23, 23, 45, 0.88) 100%);
-  --lux-tab-active-bg: linear-gradient(145deg, #302d54 0%, #21203d 100%);
-  --lux-tab-active-text: #f6f4fa;
+/* 05: Rosso Red + Platinum (60% Gallery White · 30% Warm Platinum · 10% Corsa Crimson) */
+html[data-style-preset="red-platinum"] {
+  --background: #fcfaf8;
+  --surface-60: #fcfaf8;
+  --surface-30: #f2edea;
+  --surface-30-end: #ebe4e0;
+  --surface-30-done: #e3dad5;
+  --lux-brand-accent: #d61f2c;
+  --lux-accent-solid: #d61f2c;
+  --lux-accent-gradient: linear-gradient(135deg, #b81420 0%, #dc2635 65%, #ef4444 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(214, 31, 44, 0.34);
+  --semantic-red-dot: #d61f2c;
+}
+
+/* 06: Teal + Silver Arrow (60% Diamond White · 30% Silver Quartz · 10% Petronas Teal) */
+html[data-style-preset="teal-silver"] {
+  --background: #f8fbfb;
+  --surface-60: #f8fbfb;
+  --surface-30: #eaf1f2;
+  --surface-30-end: #e1ebed;
+  --surface-30-done: #d7e4e6;
+  --lux-brand-accent: #00857a;
+  --lux-accent-solid: #00857a;
+  --lux-accent-gradient: linear-gradient(135deg, #006b62 0%, #008f84 62%, #00b3a4 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(0, 133, 122, 0.32);
+  --semantic-red-dot: #00857a;
+}
+
+/* 07: Imperial Navy + Gold (60% Silk Ivory · 30% Champagne Linen · 10% Navy & Gold) */
+html[data-style-preset="navy-gold"] {
+  --background: #fcfbf7;
+  --surface-60: #fcfbf7;
+  --surface-30: #f2eee4;
+  --surface-30-end: #ebe5d8;
+  --surface-30-done: #e2dbcc;
+  --lux-brand-accent: #c5922b;
+  --lux-accent-solid: #1a2752;
+  --lux-accent-gradient: linear-gradient(135deg, #141e40 0%, #24356e 64%, #c5922b 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(26, 39, 82, 0.32);
+  --semantic-red-dot: #c5922b;
+}
+
+/* 08: Garnet + Royal Blue (60% Crisp Pearl · 30% Cool Quartz · 10% Garnet & Cobalt) */
+html[data-style-preset="garnet-blue"] {
+  --background: #fbf9fc;
+  --surface-60: #fbf9fc;
+  --surface-30: #efebf5;
+  --surface-30-end: #e7e2f0;
+  --surface-30-done: #ded8ea;
+  --lux-brand-accent: #004d98;
   --lux-accent-solid: #a50044;
-  --lux-accent-gradient: linear-gradient(135deg, #a50044 0%, #c91056 48%, #004d98 100%);
-  --lux-accent-glow: 0 8px 22px -5px rgba(165, 0, 68, 0.48), inset 0 1px 0 rgba(255, 224, 130, 0.32);
-  --lux-modal-bg:
-    radial-gradient(ellipse 85% 45% at 88% 5%, rgba(165, 0, 68, 0.24) 0%, rgba(165, 0, 68, 0) 74%),
-    radial-gradient(ellipse 80% 45% at 12% 85%, rgba(0, 77, 152, 0.22) 0%, rgba(0, 77, 152, 0) 74%),
-    linear-gradient(160deg, #16152d 0%, #0d1021 55%, #090a16 100%);
-  --semantic-red: #d4145a;
-  --semantic-red-border: #ee3e7d;
-  --semantic-red-dot: #edbb00;
-  --semantic-green: #1ea678;
-  --semantic-green-border: #32c493;
-  --semantic-yellow: #d9a404;
-  --semantic-yellow-border: #edbb00;
+  --lux-accent-gradient: linear-gradient(135deg, #8f003b 0%, #b80850 56%, #004d98 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(165, 0, 68, 0.32);
+  --semantic-red-dot: #a50044;
 }
 
-/* ── Unified Luxury Sport Surface & Accent Rules (Applied to Presets 01–07) ── */
+/* 09: Olive + Warm Orange (60% Limestone White · 30% Warm Oat · 10% Olive & Terracotta) */
+html[data-style-preset="olive-amber"] {
+  --background: #faf9f5;
+  --surface-60: #faf9f5;
+  --surface-30: #efece3;
+  --surface-30-end: #e7e3d8;
+  --surface-30-done: #ded9cc;
+  --lux-brand-accent: #d96b27;
+  --lux-accent-solid: #2b4a35;
+  --lux-accent-gradient: linear-gradient(135deg, #213929 0%, #355940 62%, #d96b27 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(43, 74, 53, 0.30);
+  --semantic-red-dot: #d96b27;
+}
+
+/* 10: Coral + Ocean Blue (60% Seashell White · 30% Mist Blue · 10% Coral & Lagoon) */
+html[data-style-preset="coral-ocean"] {
+  --background: #fcf9f8;
+  --surface-60: #fcf9f8;
+  --surface-30: #ecf2f7;
+  --surface-30-end: #e3ebf3;
+  --surface-30-done: #d9e3ee;
+  --lux-brand-accent: #125699;
+  --lux-accent-solid: #e54453;
+  --lux-accent-gradient: linear-gradient(135deg, #cc3342 0%, #eb505e 58%, #125699 100%);
+  --lux-accent-glow: 0 6px 16px -5px rgba(229, 68, 83, 0.32);
+  --semantic-red-dot: #e54453;
+}
+
+/* ── Unified Light 60-30-10 Surface & Accent Rules ── */
 html[data-style-preset]:not([data-style-preset="monochrome"]) body,
 html[data-style-preset]:not([data-style-preset="monochrome"]) .member-dashboard-unboxed {
   background-color: transparent !important;
@@ -779,7 +691,7 @@ html[data-style-preset]:not([data-style-preset="monochrome"]) nav.dashboard-nav-
   background-color: transparent !important;
   background-image: var(--lux-dock-bg) !important;
   border-top-color: var(--lux-dock-border) !important;
-  box-shadow: 0 -8px 28px -12px rgba(10, 15, 28, 0.18) !important;
+  box-shadow: 0 -6px 24px -14px rgba(15, 23, 42, 0.12) !important;
 }
 
 html[data-style-preset]:not([data-style-preset="monochrome"]) nav.dashboard-nav-boxed button:not([aria-current="page"]) {
@@ -790,36 +702,34 @@ html[data-style-preset]:not([data-style-preset="monochrome"]) nav.dashboard-nav-
   background-color: var(--lux-accent-solid) !important;
   background-image: var(--lux-accent-gradient) !important;
   color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.28) !important;
+  border-color: rgba(255, 255, 255, 0.32) !important;
   box-shadow: var(--lux-accent-glow) !important;
 }
 
-/* Habit Cards, Metrics Widgets, Program Task Pods & Completed Tiles */
+/* 30% Structural Surfaces: Habit Cards, Metrics Widgets, Grouped Lists */
 html[data-style-preset]:not([data-style-preset="monochrome"]) .bg-\[\#ececea\] {
-  background-color: transparent !important;
+  background-color: var(--surface-30) !important;
   background-image: var(--lux-card-bg) !important;
   box-shadow: var(--lux-card-shadow) !important;
 }
 
 html[data-style-preset]:not([data-style-preset="monochrome"]) .bg-\[\#e4e4e1\] {
-  background-color: transparent !important;
+  background-color: var(--surface-30) !important;
   background-image: var(--lux-card-done-bg) !important;
 }
 
-/* Segmented Subtab Tracks (Tasks | Metrics, Mode/Status Filters) */
+/* Segmented Subtab Tracks (Tasks | Metrics, Filters) */
 html[data-style-preset]:not([data-style-preset="monochrome"]) .bg-zinc-200\/70 {
-  background-color: transparent !important;
-  background-image: var(--lux-track-bg) !important;
+  background-color: var(--lux-track-bg) !important;
 }
 
 html[data-style-preset]:not([data-style-preset="monochrome"]) [role="tablist"] button[aria-selected="true"] {
-  background-color: transparent !important;
-  background-image: var(--lux-tab-active-bg) !important;
+  background-color: #ffffff !important;
   color: var(--lux-tab-active-text) !important;
-  box-shadow: 0 3px 10px -3px rgba(0, 0, 0, 0.18) !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.10) !important;
 }
 
-/* Primary Action Pills, Active Date Center Slot & Progress Fills */
+/* 10% Primary Action Pills, Active Date Center Slot & Progress Fills */
 html[data-style-preset]:not([data-style-preset="monochrome"]) .bg-zinc-950 {
   background-color: var(--lux-accent-solid) !important;
   background-image: var(--lux-accent-gradient) !important;
@@ -833,88 +743,25 @@ html[data-style-preset]:not([data-style-preset="monochrome"]) svg rect.text-zinc
 }
 
 html[data-style-preset]:not([data-style-preset="monochrome"]) svg path.stroke-zinc-900 {
-  stroke: var(--lux-brand-accent) !important;
+  stroke: var(--lux-accent-solid) !important;
 }
 
 html[data-style-preset]:not([data-style-preset="monochrome"]) svg circle.fill-zinc-950 {
   fill: var(--lux-brand-accent) !important;
 }
 
-/* Explore Category Chips */
+/* Explore & My Program White Filter Chips */
 html[data-style-preset]:not([data-style-preset="monochrome"]) .member-dashboard-unboxed button.bg-white {
-  background-color: transparent !important;
-  background-image: var(--lux-card-bg) !important;
+  background-color: #ffffff !important;
   color: var(--lux-text-primary) !important;
-  box-shadow: var(--lux-card-shadow) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.05) !important;
 }
 
-/* Fullscreen Check-In & Analytics Modals */
-html[data-style-preset]:not([data-style-preset="monochrome"]) div.fixed.bg-\[\#f6f6f4\],
+/* Fullscreen Check-In & Metric Detail Modals (excludes ZeraLogoLoading) */
+html[data-style-preset]:not([data-style-preset="monochrome"]) div.fixed.bg-\[\#f6f6f4\]:not([data-zera-loading="true"]),
 html[data-style-preset]:not([data-style-preset="monochrome"]) div.overflow-y-auto.bg-\[\#f6f6f4\] {
   background-color: var(--background) !important;
   background-image: var(--lux-modal-bg) !important;
   color: var(--lux-text-primary) !important;
-}
-
-/* ── Dark Cockpit Contrast Guarantee (Presets 03 Ferrari, 05 Mercedes, 07 Barcelona) ── */
-html[data-style-tone="dark"] .text-zinc-950:not([class*="bg-white"]),
-html[data-style-tone="dark"] .text-zinc-900:not([class*="bg-white"]),
-html[data-style-tone="dark"] .text-zinc-800:not([class*="bg-white"]) {
-  color: var(--lux-text-primary) !important;
-}
-
-html[data-style-tone="dark"] .text-zinc-700,
-html[data-style-tone="dark"] .text-zinc-600 {
-  color: var(--lux-text-secondary) !important;
-}
-
-html[data-style-tone="dark"] .text-zinc-500,
-html[data-style-tone="dark"] .text-zinc-400 {
-  color: var(--lux-text-muted) !important;
-}
-
-/* Keep white image-overlay badges (Online / Hybrid / For Women / For Kids) crisp dark ink */
-html[data-style-tone="dark"] span.bg-white.text-zinc-950,
-html[data-style-tone="dark"] span[class*="bg-white/"].text-zinc-950 {
-  color: #0e1117 !important;
-}
-
-/* Dark Cockpit Inputs, Search Bars, Modal Cards & Dropdown Menus */
-html[data-style-tone="dark"] .member-dashboard-unboxed input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(.profile-detail-scope *),
-html[data-style-tone="dark"] .member-dashboard-unboxed textarea:not(.profile-detail-scope *),
-html[data-style-tone="dark"] .member-dashboard-unboxed select:not(.profile-detail-scope *) {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  color: var(--lux-text-primary) !important;
-}
-
-html[data-style-tone="dark"] div.bg-zinc-100,
-html[data-style-tone="dark"] span.bg-zinc-100,
-html[data-style-tone="dark"] button.bg-zinc-200\/90 {
-  background-color: rgba(255, 255, 255, 0.11) !important;
-  color: var(--lux-text-primary) !important;
-}
-
-html[data-style-tone="dark"] div[class*="bg-white/85"],
-html[data-style-tone="dark"] div[class*="bg-white/90"],
-html[data-style-tone="dark"] div.profile-detail-scope div.bg-white,
-html[data-style-tone="dark"] button.bg-zinc-50 {
-  background-color: rgba(25, 28, 38, 0.88) !important;
-  background-image: var(--lux-card-bg) !important;
-  color: var(--lux-text-primary) !important;
-}
-
-html[data-style-tone="dark"] input.bg-white,
-html[data-style-tone="dark"] input.bg-zinc-50 {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  color: var(--lux-text-primary) !important;
-}
-
-html[data-style-tone="dark"] div[role="menu"].dashboard-nav-boxed {
-  background-color: #151821 !important;
-  border-color: rgba(255, 255, 255, 0.14) !important;
-  color: var(--lux-text-primary) !important;
-}
-
-html[data-style-tone="dark"] div[role="menu"].dashboard-nav-boxed button:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
 }

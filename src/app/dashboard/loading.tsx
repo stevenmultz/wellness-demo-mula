@@ -1,5 +1,5 @@
-import { ZeraLogoLoading } from "@/components/common/ZeraLogoLoading";
+import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 
 export default function DashboardLoading() {
-  return <ZeraLogoLoading />;
+  return <DashboardSkeleton />;
 }

@@ -29,13 +29,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const activePreset = document.documentElement.dataset.stylePreset;
     if (next === "light" && activePreset && activePreset !== "monochrome") {
       const presetColors: Record<string, string> = {
-        "nitro-heatmap": "#f4ece5",
-        "army-champagne": "#efeade",
-        "rosso-carbon": "#121015",
-        "cobalt-kingfisher": "#e3ecfa",
-        "petronas-silver": "#121c22",
-        "madrid-imperial": "#faf4e4",
-        "blaugrana-velvet": "#141329",
+        "blue-orange": "#fafcff",
+        "green-orange": "#fbfbf8",
+        "green-blue": "#f8fcfa",
+        "orange-silver": "#fafafc",
+        "red-platinum": "#fcfaf8",
+        "teal-silver": "#f8fbfb",
+        "navy-gold": "#fcfbf7",
+        "garnet-blue": "#fbf9fc",
+        "olive-amber": "#faf9f5",
+        "coral-ocean": "#fcf9f8",
       };
       const presetColor = presetColors[activePreset];
       if (presetColor) {

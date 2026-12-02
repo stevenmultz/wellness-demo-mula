@@ -172,9 +172,11 @@ export function MyPlanOverview({
   userName,
   userAvatarUrl,
   userSubtitle,
-  userEmail,
+  userEmail: _userEmail,
   userGender,
   userAge,
+  streakDays = 0,
+  graceDaysRemaining = 7,
   onOpenGrowthAnalytics,
   plans,
   selectedProgramId,
@@ -264,6 +266,8 @@ export function MyPlanOverview({
   userEmail?: string | null;
   userGender?: string | null;
   userAge?: number | null;
+  streakDays?: number;
+  graceDaysRemaining?: number;
   onOpenGrowthAnalytics?: () => void;
   plans?: PlanOption[];
   selectedProgramId?: string;
@@ -328,6 +332,7 @@ export function MyPlanOverview({
   const fullProgramDays = allProgramDays && allProgramDays.length > 0 ? allProgramDays : historyDays;
 
   void _onOpenDetails;
+  void _userEmail;
   const [widgetIndex, setWidgetIndex] = useState<0 | 1 | 2>(1);
   const [showCommunityModal, setShowCommunityModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
@@ -729,41 +734,14 @@ export function MyPlanOverview({
         </div>
       )}
 
-      {/* 1. Hero Visual: Round Buddy Character + User Profile (Home) vs Program Cover Banner (Program Detail) */}
+      {/* 1. Hero Visual: Round Buddy Character + User Name, Program Count & 7-Day Grace Streak */}
       {isStandalone ? (
         <BodyChatHero
           isId={isId}
           userName={userName}
-          userEmail={userEmail}
-          userGender={userGender}
-          userAge={userAge}
-          isSubscribed={isSubscribed}
-          activeProgramsCount={activeEnrolledPrograms.length}
-          totalXp={(() => {
-            const habitSource =
-              globalMonthlyDays && globalMonthlyDays.length > 0 ? globalMonthlyDays : historyDays;
-            let xp = 20;
-            for (const d of habitSource) {
-              const up = d.userProgress;
-              if (!up) continue;
-              if (up.bedtime && up.wakeTime) xp += 15;
-              if ((up.mealCompliance && up.mealCompliance !== "SKIPPED") || up.mealNotes?.trim()) {
-                xp += 15;
-              }
-              if ((up.waterMl ?? 0) > 0) xp += 10;
-              if ((up.stepsCount ?? 0) > 0) xp += 10;
-              if ((up.extraWorkouts?.length ?? 0) > 0) xp += 25;
-            }
-            for (const p of enrolledPrograms) {
-              xp += 60 + (p.completedDays ?? 0) * 25 + (p.isCompleted ? 120 : 0);
-            }
-            return xp;
-          })()}
-          programBadges={enrolledPrograms.map((p) => ({
-            programId: p.programId,
-            title: p.title,
-            completed: p.isCompleted,
-          }))}
+          joinedProgramsCount={enrolledPrograms.length}
+          streakDays={streakDays}
+          graceDaysRemaining={graceDaysRemaining}
           onOpenProfile={onOpenProfile}
           onOpenPrograms={onOpenMyPrograms || onViewAllPrograms}
         />
