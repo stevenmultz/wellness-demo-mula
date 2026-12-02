@@ -26,30 +26,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false);
 
   const syncThemeMeta = (next: Theme) => {
-    const activePreset = document.documentElement.dataset.stylePreset;
-    if (next === "light" && activePreset && activePreset !== "monochrome") {
-      const presetColors: Record<string, string> = {
-        "blue-orange": "#fafcff",
-        "green-orange": "#fbfbf8",
-        "green-blue": "#f8fcfa",
-        "orange-silver": "#fafafc",
-        "red-platinum": "#fcfaf8",
-        "teal-silver": "#f8fbfb",
-        "navy-gold": "#fcfbf7",
-        "garnet-blue": "#fbf9fc",
-        "olive-amber": "#faf9f5",
-        "coral-ocean": "#fcf9f8",
-      };
-      const presetColor = presetColors[activePreset];
-      if (presetColor) {
-        document.documentElement.style.backgroundColor = presetColor;
-        document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
-          el.setAttribute("content", presetColor);
-        });
-        return;
-      }
-    }
-    const color = next === "dark" ? "#0e0e0e" : "#f6f6f4";
+    const color = next === "dark" ? "#0e0e0e" : "#FAFAFA";
     document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
       el.setAttribute("content", color);
     });

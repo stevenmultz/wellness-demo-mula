@@ -1,13 +1,13 @@
 {
-  "id": "/?pwa=v5",
+  "id": "/",
   "name": "zera.id — Wellness & Movement Community",
   "short_name": "zera.id",
-  "description": "Cohort-based wellness community platform with sequential daily curriculum, anti-inflammatory nutrition, and habit tracking.",
-  "start_url": "/dashboard?pwa=v5",
+  "description": "Holistic daily wellness tracking and guided Online & Hybrid training programs.",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f6f6f4",
-  "theme_color": "#f6f6f4",
+  "background_color": "#FAFAFA",
+  "theme_color": "#FAFAFA",
   "orientation": "portrait-primary",
   "icons": [
     {

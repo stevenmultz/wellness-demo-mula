@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { Component, type ReactNode, useState, useEffect, useRef, useCallback, useMemo, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { QrisCheckoutModal, QrisInvoiceData } from "@/components/checkout/QrisCheckoutModal";
 import { wellnessEnrollProgram } from "@/wellness/actions/account";
@@ -64,7 +64,6 @@ import {
   CheckCircle,
   AlertTriangle,
   Loader2,
-  RotateCw,
 } from "lucide-react";
 import {
   FillCompassIcon,
@@ -128,6 +127,41 @@ function isCohortUpcoming(startDate?: string | Date | null, locationType?: strin
   const { year, month, date } = getWibCalendarDate(startDate);
   const startWibMs = Date.UTC(year, month, date, 0, 0, 0, 0) - WIB_OFFSET_MS;
   return Date.now() < startWibMs;
+}
+
+class TabSafeBoundary extends Component<
+  { tabName: string; children: ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { tabName: string; children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch(err: unknown) {
+    console.error(`[DashboardTab:${this.props.tabName}]`, err);
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="py-12 px-4 flex flex-col items-center justify-center text-center space-y-3">
+          <p className="text-sm font-medium text-zinc-900">
+            Unable to render this section right now.
+          </p>
+          <button
+            type="button"
+            onClick={() => this.setState({ hasError: false })}
+            className="h-9 px-4 rounded-full bg-zinc-950 text-white text-xs font-semibold active:scale-95 transition cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
 
 interface DashboardProps {
@@ -230,6 +264,7 @@ export function DashboardClient({
   const [profileSubViewActive, setProfileSubViewActive] = useState(false);
   const [profileResetNonce, setProfileResetNonce] = useState(0);
   const [isTabRefreshing, setIsTabRefreshing] = useState(false);
+  const [isPendingRefresh, startRefreshTransition] = useTransition();
   const [reloadingTabKey, setReloadingTabKey] = useState<
     "my_plan" | "all_plan" | "my_programs" | "profile" | null
   >(null);
@@ -268,7 +303,9 @@ export function DashboardClient({
           setIsTabRefreshing(false);
         }, 650);
       }
-      router.refresh();
+      startRefreshTransition(() => {
+        router.refresh();
+      });
     },
     [router]
   );
@@ -279,11 +316,13 @@ export function DashboardClient({
       if (tabButtonReloadTimerRef.current) clearTimeout(tabButtonReloadTimerRef.current);
       tabButtonReloadTimerRef.current = setTimeout(() => {
         setReloadingTabKey(null);
-      }, 700);
+      }, 600);
       if (tabKey === "all_plan") {
         setExploreRefreshSignal((n) => n + 1);
       }
-      router.refresh();
+      startRefreshTransition(() => {
+        router.refresh();
+      });
     },
     [router]
   );
@@ -1117,7 +1156,7 @@ export function DashboardClient({
   };
 
   return (
-    <div className="member-dashboard-unboxed min-h-screen flex flex-col relative overflow-x-clip font-sans bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 transition-colors duration-200">
+    <div className="member-dashboard-unboxed min-h-screen flex flex-col relative overflow-x-clip font-sans bg-[#FAFAFA] text-zinc-900 transition-colors duration-200">
       {/* Per-tab header: Home and My Program Detail render MyPlanHeader; other tabs render their own */}
       {(activeTab === "my_plan" ||
         (activeTab === "my_programs" && myProgramsView === "detail")) && (
@@ -1171,13 +1210,13 @@ export function DashboardClient({
         />
       )}
 
-      {/* Bottom Navigation: active index tab displays Icon + Label; inactive tabs remain compact Icon */}
+      {/* Bottom Navigation: active index tab displays Icon + Label; subtle spinner only while loading */}
       <nav
         aria-label="Primary"
         style={{
           paddingBottom: "max(calc(env(safe-area-inset-bottom) - 16px), 2px)",
         }}
-        className="dashboard-nav-boxed fixed bottom-0 left-0 right-0 z-50 font-geometric transition-colors duration-200 bg-[#f6f6f4]/95 backdrop-blur-md border-t border-zinc-200/70"
+        className="dashboard-nav-boxed fixed bottom-0 left-0 right-0 z-50 font-geometric transition-colors duration-200 bg-[#FAFAFA]/95 backdrop-blur-md border-t border-zinc-200/80"
       >
         <div className="max-w-md mx-auto px-4 pt-1.5 pb-0.5">
           <div className="h-10 flex items-center gap-1.5">
@@ -1196,7 +1235,8 @@ export function DashboardClient({
                   (key === "all_plan" && exploreView === "intro") ||
                   (key === "my_programs" && myProgramsView === "list") ||
                   (key === "profile" && !profileSubViewActive));
-              const isReloadingThisTab = active && reloadingTabKey === key;
+              const isActivelyLoading =
+                active && (reloadingTabKey === key || isPendingRefresh);
               const btnStateClass = active
                 ? "border-zinc-300 bg-white text-zinc-950 shadow-xs"
                 : "border-transparent bg-transparent text-zinc-400 hover:text-zinc-900";
@@ -1235,21 +1275,14 @@ export function DashboardClient({
                     active ? "flex-[1.6] px-3 gap-1.5" : "flex-1"
                   } h-9 rounded-xl border flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${btnStateClass}`}
                 >
-                  {isReloadingThisTab ? (
+                  {isActivelyLoading ? (
                     <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
                   ) : (
                     <Icon className={active ? "w-4 h-4 shrink-0" : "w-5 h-5 shrink-0"} />
                   )}
                   {active && (
-                    <span className="inline-flex items-center gap-1 text-xs font-geometric font-semibold tracking-tight whitespace-nowrap">
-                      <span>{label}</span>
-                      {alreadyOnIndex && (
-                        <RotateCw
-                          className={`w-3 h-3 shrink-0 opacity-75 ${
-                            isReloadingThisTab ? "animate-spin" : ""
-                          }`}
-                        />
-                      )}
+                    <span className="text-xs font-geometric font-semibold tracking-tight whitespace-nowrap">
+                      {label}
                     </span>
                   )}
                 </button>
@@ -1593,7 +1626,8 @@ export function DashboardClient({
         {/* TAB 2: EXPLORE PLAN (kept alive once visited) */}
         {(visitedTabs.all_plan || activeTab === "all_plan") && (
           <div className={activeTab === "all_plan" ? "flex-1 flex flex-col" : "hidden"} hidden={activeTab !== "all_plan"}>
-            <ExplorePlanTab
+            <TabSafeBoundary tabName="Explore">
+              <ExplorePlanTab
               headerVisible={isHeaderVisible}
               isActive={activeTab === "all_plan"}
               refreshSignal={exploreRefreshSignal}
@@ -1615,7 +1649,8 @@ export function DashboardClient({
                 setIsOverHero(true);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-            />
+              />
+            </TabSafeBoundary>
           </div>
         )}
 

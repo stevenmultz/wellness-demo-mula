@@ -14,13 +14,13 @@ Centralized visual, layout, typography, spacing, and interaction specification f
 
 ## 2. Color System, Themeability & Contrast Laws
 
-1. **Centralized CSS Tokens (`src/app/globals.css` — All-Light 60-30-10 Rule)**
-   - **60% Dominant Canvas**: Crisp pure white or refined luxury off-white (`--background`, `--surface-60`). Dark themes are not used on the member app.
-   - **30% Structural Surfaces**: Soft tinted secondary surfaces (`--surface-30` / `#ececea` mapped via `--lux-card-bg`, `--lux-track-bg`, `--lux-dock-bg`) framing cards, widgets, and list groups.
-   - **10% Dual Accent & Ink**: High-contrast ink (`--foreground` / `--lux-text-primary`) and active brand accents (`--lux-accent-solid`, `--lux-accent-gradient`, `--lux-brand-accent`).
+1. **Centralized CSS Tokens (`src/app/globals.css` — Light Monochrome 60-30-10 Rule)**
+   - **60% Dominant Canvas**: Clean white and off-white (`#FAFAFA` / `#FFFFFF`, `--background`, `--surface-60`).
+   - **30% Structural Surfaces**: Soft neutral light grays (`#F0F0EE` / `#ECECEA`, `--surface-30`, `#E4E4E7` borders) framing cards, widgets, and grouped lists.
+   - **10% Ink & Primary Actions**: Dark charcoal and black (`#171717`, `#09090B`, `--foreground`, `--accent-10`) for primary text and actions.
    - **Semantic Ratings (`GOOD` / `AVG` / `BAD`)**: Restrained mineral tones (`--semantic-green`, `--semantic-yellow`, `--semantic-red`) — never raw neon RGB.
-2. **Easy Theme Switching**
-   - Components must rely on semantic classes and CSS variables so changing or locking a theme in `globals.css` / `StylePresetPicker.tsx` updates the entire app, modals, and phone status bar (`<meta name="theme-color">` + `html` background) simultaneously.
+2. **Unified Monochrome Status Bar & Splash**
+   - Always enforce `color-scheme: only light`, `apple-mobile-web-app-status-bar-style="default"`, and `#FAFAFA` `<meta name="theme-color">` so iOS PWA never shows a black launch window or dark status bar.
 3. **Mandatory Contrast Ratios**
    - Primary text & headings on surface: **>= 7:1** target (**>= 4.5:1** strict minimum).
    - Secondary labels, timestamps, and units: **>= 4.5:1** minimum.
@@ -81,8 +81,8 @@ Centralized visual, layout, typography, spacing, and interaction specification f
    - Section headers with navigation arrows (`Explore All Programs`, `Online Programs`, `Hybrid Programs`, `Hybrid Programs Available In`, `Top Community`, `My Program`) must wrap the **entire row** (`w-full flex items-center justify-between`) inside one `<button>`, never just the trailing icon.
    - Never place a `<button>` inside another `<button>`.
 3. **Refresh, Startup Skeleton & Bottom Navigation**:
-   - **Single Launch Splash + Instant Skeleton**: Only one unified first-paint splash (`#zera-pwa-splash`) is shown at cold start and dismissed immediately on hydration; SSR data waits render lightweight structural skeletons (`DashboardSkeleton`), never a secondary logo splash.
-   - **Bottom Nav (`4 tabs`)**: Active tab shows **Icon + Label** (`flex-[1.6] h-9 rounded-xl`) with a subtle reload icon at index; double-tapping an active index tab turns the tab icon into a spinning loader while refreshing. Pull-to-refresh renders an icon-only circular spinner (`PullToRefreshBanner`).
+   - **Single Launch Splash + Instant Skeleton**: Only one unified Light Monochrome `#FAFAFA` splash (`#zera-pwa-splash`) is shown at cold start and dismissed immediately on hydration; SSR data waits render lightweight structural skeletons (`DashboardSkeleton`, `HomeLandingSkeleton`), never a secondary logo splash.
+   - **Bottom Nav (`4 tabs`)**: Active tab shows **Icon + Label** (`flex-[1.6] h-9 rounded-xl`) with **no persistent reload icon**; only show a subtle spinning `Loader2` when an active route transition or refresh is actually in progress. Pull-to-refresh renders an icon-only circular spinner (`PullToRefreshBanner`).
 ---
 
 ## 6. Image, Card & Media Proportions

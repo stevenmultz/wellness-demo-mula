@@ -4,17 +4,17 @@
 
 :root {
   color-scheme: only light;
-  /* 60% Primary Neutral Canvas */
-  --background: #f6f6f4;
-  --surface-60: #f6f6f4;
+  /* 60% Primary Light Monochrome Canvas */
+  --background: #fafafa;
+  --surface-60: #fafafa;
   /* 30% Structural Surfaces & Dividers */
   --card-bg: transparent;
-  --surface-30: #eeeeec;
-  --card-border: transparent;
-  --card-outer-border: transparent;
-  /* 10% High-Contrast Emphasis & Accents */
+  --surface-30: #f0f0ee;
+  --card-border: #e4e4e7;
+  --card-outer-border: #e4e4e7;
+  /* 10% High-Contrast Charcoal / Black Ink & Actions */
   --foreground: #171717;
-  --accent-10: #171717;
+  --accent-10: #09090b;
   --muted-foreground: #71717a;
   --card-shadow: none;
   --radius-card: 16px;
@@ -500,268 +500,17 @@ body,
 }
 
 /* ========================================================================= */
-/* CENTRALIZED 60-30-10 LIGHT LUXURY PALETTES (ALL LIGHT, ZERO DARK THEMES)  */
-/* 60% Crisp White / Luxury Off-White · 30% Soft Surface · 10% Dual Accent   */
+/* LIGHT MONOCHROME SURFACE & CONTRAST REFINEMENTS                           */
 /* ========================================================================= */
-
-/* Base Light Luxury Token Formula shared across all 10 options */
-html[data-style-preset]:not([data-style-preset="monochrome"]) {
-  --foreground: #111622;
-  --lux-text-primary: #111622;
-  --lux-text-secondary: #4a5568;
-  --lux-text-muted: #64748b;
-  --lux-nav-inactive: #64748b;
-  --lux-header-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(250, 251, 253, 0.82) 100%);
-  --lux-dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, var(--surface-30) 100%);
-  --lux-dock-border: rgba(15, 23, 42, 0.07);
-  --lux-card-bg: linear-gradient(160deg, var(--surface-30) 0%, var(--surface-30-end, var(--surface-30)) 100%);
-  --lux-card-done-bg: linear-gradient(160deg, var(--surface-30-done, #e6ebf2) 0%, var(--surface-30) 100%);
-  --lux-card-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 16px -10px rgba(15, 23, 42, 0.08);
-  --lux-track-bg: var(--surface-30-done, #e5eaf1);
-  --lux-tab-active-bg: #ffffff;
-  --lux-tab-active-text: var(--lux-text-primary);
-  --lux-modal-bg: linear-gradient(165deg, #ffffff 0%, var(--background) 100%);
+.member-dashboard-unboxed {
+  background-color: #fafafa !important;
+  color: #171717;
 }
 
-/* 01: Blue + Orange (60% Porcelain White · 30% Ice Slate · 10% Royal Blue & Mandarin) */
-html[data-style-preset="blue-orange"] {
-  --background: #fafcff;
-  --surface-60: #fafcff;
-  --surface-30: #edf2fa;
-  --surface-30-end: #e6eef9;
-  --surface-30-done: #dfe8f5;
-  --lux-brand-accent: #ff6b1a;
-  --lux-accent-solid: #1447e6;
-  --lux-accent-gradient: linear-gradient(135deg, #1039c2 0%, #1d58f2 66%, #ff6b1a 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(20, 71, 230, 0.34);
-  --semantic-red-dot: #ff6b1a;
+.member-dashboard-unboxed .bg-\[\#ececea\] {
+  background-color: #f0f0ee !important;
 }
 
-/* 02: Green + Orange (60% Alabaster White · 30% Soft Sage · 10% Forest & Citrus) */
-html[data-style-preset="green-orange"] {
-  --background: #fbfbf8;
-  --surface-60: #fbfbf8;
-  --surface-30: #eef3ec;
-  --surface-30-end: #e6ede4;
-  --surface-30-done: #dde6da;
-  --lux-brand-accent: #f26419;
-  --lux-accent-solid: #16653e;
-  --lux-accent-gradient: linear-gradient(135deg, #125232 0%, #1d7a4c 66%, #f26419 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(22, 101, 62, 0.32);
-  --semantic-red-dot: #f26419;
-}
-
-/* 03: Green + Blue (60% Pearl White · 30% Glacial Mist · 10% Emerald & Sapphire) */
-html[data-style-preset="green-blue"] {
-  --background: #f8fcfa;
-  --surface-60: #f8fcfa;
-  --surface-30: #eaf2f0;
-  --surface-30-end: #e2eceb;
-  --surface-30-done: #d8e6e5;
-  --lux-brand-accent: #1a56db;
-  --lux-accent-solid: #0d6e4f;
-  --lux-accent-gradient: linear-gradient(135deg, #0b5c42 0%, #127d5b 56%, #1a56db 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(13, 110, 79, 0.32);
-  --semantic-red-dot: #1a56db;
-}
-
-/* 04: Nitro Orange + Silver (60% Pure Studio White · 30% Brushed Chrome · 10% Papaya) */
-html[data-style-preset="orange-silver"] {
-  --background: #fafafc;
-  --surface-60: #fafafc;
-  --surface-30: #eceff4;
-  --surface-30-end: #e4e8f0;
-  --surface-30-done: #dce1eb;
-  --lux-brand-accent: #ff4d00;
-  --lux-accent-solid: #ff4d00;
-  --lux-accent-gradient: linear-gradient(135deg, #e64100 0%, #ff5c0a 64%, #ff8533 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(255, 77, 0, 0.35);
-  --semantic-red-dot: #ff4d00;
-}
-
-/* 05: Rosso Red + Platinum (60% Gallery White · 30% Warm Platinum · 10% Corsa Crimson) */
-html[data-style-preset="red-platinum"] {
-  --background: #fcfaf8;
-  --surface-60: #fcfaf8;
-  --surface-30: #f2edea;
-  --surface-30-end: #ebe4e0;
-  --surface-30-done: #e3dad5;
-  --lux-brand-accent: #d61f2c;
-  --lux-accent-solid: #d61f2c;
-  --lux-accent-gradient: linear-gradient(135deg, #b81420 0%, #dc2635 65%, #ef4444 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(214, 31, 44, 0.34);
-  --semantic-red-dot: #d61f2c;
-}
-
-/* 06: Teal + Silver Arrow (60% Diamond White · 30% Silver Quartz · 10% Petronas Teal) */
-html[data-style-preset="teal-silver"] {
-  --background: #f8fbfb;
-  --surface-60: #f8fbfb;
-  --surface-30: #eaf1f2;
-  --surface-30-end: #e1ebed;
-  --surface-30-done: #d7e4e6;
-  --lux-brand-accent: #00857a;
-  --lux-accent-solid: #00857a;
-  --lux-accent-gradient: linear-gradient(135deg, #006b62 0%, #008f84 62%, #00b3a4 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(0, 133, 122, 0.32);
-  --semantic-red-dot: #00857a;
-}
-
-/* 07: Imperial Navy + Gold (60% Silk Ivory · 30% Champagne Linen · 10% Navy & Gold) */
-html[data-style-preset="navy-gold"] {
-  --background: #fcfbf7;
-  --surface-60: #fcfbf7;
-  --surface-30: #f2eee4;
-  --surface-30-end: #ebe5d8;
-  --surface-30-done: #e2dbcc;
-  --lux-brand-accent: #c5922b;
-  --lux-accent-solid: #1a2752;
-  --lux-accent-gradient: linear-gradient(135deg, #141e40 0%, #24356e 64%, #c5922b 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(26, 39, 82, 0.32);
-  --semantic-red-dot: #c5922b;
-}
-
-/* 08: Garnet + Royal Blue (60% Crisp Pearl · 30% Cool Quartz · 10% Garnet & Cobalt) */
-html[data-style-preset="garnet-blue"] {
-  --background: #fbf9fc;
-  --surface-60: #fbf9fc;
-  --surface-30: #efebf5;
-  --surface-30-end: #e7e2f0;
-  --surface-30-done: #ded8ea;
-  --lux-brand-accent: #004d98;
-  --lux-accent-solid: #a50044;
-  --lux-accent-gradient: linear-gradient(135deg, #8f003b 0%, #b80850 56%, #004d98 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(165, 0, 68, 0.32);
-  --semantic-red-dot: #a50044;
-}
-
-/* 09: Olive + Warm Orange (60% Limestone White · 30% Warm Oat · 10% Olive & Terracotta) */
-html[data-style-preset="olive-amber"] {
-  --background: #faf9f5;
-  --surface-60: #faf9f5;
-  --surface-30: #efece3;
-  --surface-30-end: #e7e3d8;
-  --surface-30-done: #ded9cc;
-  --lux-brand-accent: #d96b27;
-  --lux-accent-solid: #2b4a35;
-  --lux-accent-gradient: linear-gradient(135deg, #213929 0%, #355940 62%, #d96b27 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(43, 74, 53, 0.30);
-  --semantic-red-dot: #d96b27;
-}
-
-/* 10: Coral + Ocean Blue (60% Seashell White · 30% Mist Blue · 10% Coral & Lagoon) */
-html[data-style-preset="coral-ocean"] {
-  --background: #fcf9f8;
-  --surface-60: #fcf9f8;
-  --surface-30: #ecf2f7;
-  --surface-30-end: #e3ebf3;
-  --surface-30-done: #d9e3ee;
-  --lux-brand-accent: #125699;
-  --lux-accent-solid: #e54453;
-  --lux-accent-gradient: linear-gradient(135deg, #cc3342 0%, #eb505e 58%, #125699 100%);
-  --lux-accent-glow: 0 6px 16px -5px rgba(229, 68, 83, 0.32);
-  --semantic-red-dot: #e54453;
-}
-
-/* ── Unified Light 60-30-10 Surface & Accent Rules ── */
-html[data-style-preset]:not([data-style-preset="monochrome"]) body,
-html[data-style-preset]:not([data-style-preset="monochrome"]) .member-dashboard-unboxed {
-  background-color: transparent !important;
-  background-image: none !important;
-  color: var(--lux-text-primary);
-}
-
-/* Luxury Brand Wordmark ".id" Accent Badging */
-html[data-style-preset]:not([data-style-preset="monochrome"]) svg path.fill-zinc-500 {
-  fill: var(--lux-brand-accent) !important;
-}
-
-/* Top Header & Bottom Navigation Dock */
-html[data-style-preset]:not([data-style-preset="monochrome"]) header[data-scrolled="true"] {
-  background-color: transparent !important;
-  background-image: var(--lux-header-bg) !important;
-}
-
-html[data-style-preset]:not([data-style-preset="monochrome"]) header[data-scrolled="false"] {
-  background-color: transparent !important;
-  background-image: none !important;
-}
-
-html[data-style-preset]:not([data-style-preset="monochrome"]) nav.dashboard-nav-boxed {
-  background-color: transparent !important;
-  background-image: var(--lux-dock-bg) !important;
-  border-top-color: var(--lux-dock-border) !important;
-  box-shadow: 0 -6px 24px -14px rgba(15, 23, 42, 0.12) !important;
-}
-
-html[data-style-preset]:not([data-style-preset="monochrome"]) nav.dashboard-nav-boxed button:not([aria-current="page"]) {
-  color: var(--lux-nav-inactive) !important;
-}
-
-html[data-style-preset]:not([data-style-preset="monochrome"]) nav.dashboard-nav-boxed button[aria-current="page"] {
-  background-color: var(--lux-accent-solid) !important;
-  background-image: var(--lux-accent-gradient) !important;
-  color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.32) !important;
-  box-shadow: var(--lux-accent-glow) !important;
-}
-
-/* 30% Structural Surfaces: Habit Cards, Metrics Widgets, Grouped Lists */
-html[data-style-preset]:not([data-style-preset="monochrome"]) .bg-\[\#ececea\] {
-  background-color: var(--surface-30) !important;
-  background-image: var(--lux-card-bg) !important;
-  box-shadow: var(--lux-card-shadow) !important;
-}
-
-html[data-style-preset]:not([data-style-preset="monochrome"]) .bg-\[\#e4e4e1\] {
-  background-color: var(--surface-30) !important;
-  background-image: var(--lux-card-done-bg) !important;
-}
-
-/* Segmented Subtab Tracks (Tasks | Metrics, Filters) */
-html[data-style-preset]:not([data-style-preset="monochrome"]) .bg-zinc-200\/70 {
-  background-color: var(--lux-track-bg) !important;
-}
-
-html[data-style-preset]:not([data-style-preset="monochrome"]) [role="tablist"] button[aria-selected="true"] {
-  background-color: #ffffff !important;
-  color: var(--lux-tab-active-text) !important;
-  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.10) !important;
-}
-
-/* 10% Primary Action Pills, Active Date Center Slot & Progress Fills */
-html[data-style-preset]:not([data-style-preset="monochrome"]) .bg-zinc-950 {
-  background-color: var(--lux-accent-solid) !important;
-  background-image: var(--lux-accent-gradient) !important;
-  color: #ffffff !important;
-  box-shadow: var(--lux-accent-glow) !important;
-}
-
-/* Metrics SVG Fills (Water Bottles, Rice Bowls & Sleep Line Graph) */
-html[data-style-preset]:not([data-style-preset="monochrome"]) svg rect.text-zinc-950 {
-  color: var(--lux-accent-solid) !important;
-}
-
-html[data-style-preset]:not([data-style-preset="monochrome"]) svg path.stroke-zinc-900 {
-  stroke: var(--lux-accent-solid) !important;
-}
-
-html[data-style-preset]:not([data-style-preset="monochrome"]) svg circle.fill-zinc-950 {
-  fill: var(--lux-brand-accent) !important;
-}
-
-/* Explore & My Program White Filter Chips */
-html[data-style-preset]:not([data-style-preset="monochrome"]) .member-dashboard-unboxed button.bg-white {
-  background-color: #ffffff !important;
-  color: var(--lux-text-primary) !important;
-  border-color: rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.05) !important;
-}
-
-/* Fullscreen Check-In & Metric Detail Modals (excludes ZeraLogoLoading) */
-html[data-style-preset]:not([data-style-preset="monochrome"]) div.fixed.bg-\[\#f6f6f4\]:not([data-zera-loading="true"]),
-html[data-style-preset]:not([data-style-preset="monochrome"]) div.overflow-y-auto.bg-\[\#f6f6f4\] {
-  background-color: var(--background) !important;
-  background-image: var(--lux-modal-bg) !important;
-  color: var(--lux-text-primary) !important;
+.member-dashboard-unboxed .bg-\[\#e4e4e1\] {
+  background-color: #e6e6e3 !important;
 }

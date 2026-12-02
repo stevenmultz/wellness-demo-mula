@@ -1,38 +1,45 @@
-// ZERA + Sanctuary Wellness PWA Service Worker (Cache + Offline Fallback, Instant Launch Shell)
-const CACHE_NAME = "zera-wellness-pwa-v68";
+// ZERA Wellness PWA Service Worker (Light Monochrome App Shell + Safe Chunk Cache + Web Push)
+const CACHE_NAME = "zera-wellness-pwa-v69";
+const CHUNK_CACHE = "zera-next-chunks-v1";
 
 const STATIC_ASSETS = [
+  "/",
   "/pwa-launch.html",
   "/offline.html",
   "/manifest.json",
-  "/manifest.json?v=5",
+  "/manifest.json?v=6",
   "/favicon.svg",
   "/icon-v2-192.png?v=5",
   "/icon-v2-512.png?v=5",
   "/icon-maskable-v2-512.png?v=5",
   "/apple-touch-icon-v2.png?v=5",
+  "/splash/splash-1179x2556.png?v=5",
 ];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.allSettled(
+        STATIC_ASSETS.map((asset) =>
+          cache.add(new Request(asset, { cache: "reload" })).catch(() => {})
+        )
+      )
+    )
   );
   self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
+    caches.keys().then((keys) =>
+      Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (key !== CACHE_NAME && key !== CHUNK_CACHE) {
             return caches.delete(key);
           }
         })
-      );
-    })
+      )
+    )
   );
   self.clients.claim();
 });
@@ -41,23 +48,25 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
 
-  // Skip non-GET, API routes, service worker script, and Next.js server actions
+  // Skip non-GET, API routes, service worker script, Next.js Server Actions, and RSC payloads
   if (
     request.method !== "GET" ||
     url.pathname === "/sw.js" ||
     url.pathname.startsWith("/api/") ||
-    request.headers.has("next-action")
+    request.headers.has("next-action") ||
+    request.headers.has("rsc") ||
+    url.searchParams.has("_rsc")
   ) {
     return;
   }
 
-  // Instant 0ms Cache-First for static public PWA launch shell (white screen + zera.id logo)
+  // Instant Cache-First for static public PWA launch shell
   if (url.origin === self.location.origin && url.pathname === "/pwa-launch.html") {
     event.respondWith(
       caches.match("/pwa-launch.html").then((cached) => {
         const networkFetch = fetch(request)
           .then((res) => {
-            if (res && res.status === 200) {
+            if (res && res.ok && res.status === 200) {
               const copy = res.clone();
               caches
                 .open(CACHE_NAME)
@@ -73,13 +82,38 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Direct Network-First for HTML page navigations (no double-redirect loading shell)
+  // Network-First with fast 3s timeout for HTML navigations (prevents iOS long black hang)
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request).catch(async () => {
-        const cached = await caches.match(request);
-        return cached || (await caches.match("/offline.html")) || (await caches.match("/"));
-      })
+      (async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 3000);
+        try {
+          const networkRes = await fetch(request, { signal: controller.signal });
+          clearTimeout(timer);
+          if (networkRes && networkRes.ok && url.pathname === "/") {
+            const copy = networkRes.clone();
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put("/", copy))
+              .catch(() => {});
+          }
+          return networkRes;
+        } catch {
+          clearTimeout(timer);
+          if (url.pathname === "/") {
+            const cachedRoot = await caches.match("/");
+            if (cachedRoot) return cachedRoot;
+          }
+          const cachedExact = await caches.match(request);
+          if (cachedExact) return cachedExact;
+          return (
+            (await caches.match("/offline.html")) ||
+            (await caches.match("/")) ||
+            Response.error()
+          );
+        }
+      })()
     );
     return;
   }
@@ -97,7 +131,7 @@ self.addEventListener("fetch", (event) => {
       caches.match(request).then((cached) => {
         const networkFetch = fetch(request)
           .then((res) => {
-            if (res && res.status === 200) {
+            if (res && res.ok && res.status === 200) {
               const copy = res.clone();
               caches
                 .open(CACHE_NAME)
@@ -113,24 +147,24 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Pure Cache-First for immutable content-hashed Next.js static chunks (avoids redundant network re-checks on every launch)
+  // Immutable content-hashed Next.js static chunks (preserved in CHUNK_CACHE across deploys)
   if (
     url.origin === self.location.origin &&
     url.pathname.startsWith("/_next/static/")
   ) {
     event.respondWith(
-      caches.match(request).then((cached) => {
+      caches.open(CHUNK_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
         if (cached) return cached;
-        return fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            const responseToCache = networkResponse.clone();
-            caches
-              .open(CACHE_NAME)
-              .then((cache) => cache.put(request, responseToCache))
-              .catch(() => {});
+        try {
+          const networkResponse = await fetch(request);
+          if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
+            cache.put(request, networkResponse.clone()).catch(() => {});
           }
           return networkResponse;
-        });
+        } catch {
+          return Response.error();
+        }
       })
     );
     return;
@@ -146,7 +180,7 @@ self.addEventListener("fetch", (event) => {
       caches.match(request).then((cached) => {
         const fetchPromise = fetch(request)
           .then((networkResponse) => {
-            if (networkResponse && networkResponse.status === 200) {
+            if (networkResponse && networkResponse.ok && networkResponse.status === 200) {
               const responseToCache = networkResponse.clone();
               caches
                 .open(CACHE_NAME)

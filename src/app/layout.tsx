@@ -47,14 +47,14 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        {/* Static first-byte PWA & Apple splash tags (bypassing Next.js 16 streaming metadata) */}
-        <meta name="theme-color" content="#f6f6f4" />
-        <meta name="color-scheme" content="light" />
+        {/* Static first-byte PWA & Apple splash tags (Light Monochrome) */}
+        <meta name="theme-color" content="#FAFAFA" />
+        <meta name="color-scheme" content="only light" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content={BRAND.name} />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <link rel="manifest" href="/manifest.json?v=5" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <link rel="manifest" href="/manifest.json?v=6" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="alternate icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png?v=5" />
@@ -72,8 +72,8 @@ export default async function RootLayout({
               html, body {
                 margin: 0;
                 padding: 0;
-                background-color: #f6f6f4;
-                color-scheme: light;
+                background-color: #FAFAFA;
+                color-scheme: only light;
               }
               #zera-pwa-splash {
                 position: fixed;
@@ -84,7 +84,7 @@ export default async function RootLayout({
                 display: flex;
                 align-items: center;
                 justify-content: center;
-                background-color: var(--splash-bg, #fafcff);
+                background-color: #FAFAFA;
                 color: #09090b;
                 user-select: none;
                 overflow: hidden;
@@ -101,12 +101,12 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");var legacyMap={"cobalt-kingfisher":"blue-orange","nitro-heatmap":"orange-silver","army-champagne":"olive-amber","rosso-carbon":"red-platinum","petronas-silver":"teal-silver","madrid-imperial":"navy-gold","blaugrana-velvet":"garnet-blue","monochrome":"monochrome"};var raw=localStorage.getItem("zera:visual-style-preset:v3")||legacyMap[localStorage.getItem("zera:visual-style-preset:v2")||""]||"blue-orange";var tcMap={"blue-orange":"#fafcff","green-orange":"#fbfbf8","green-blue":"#f8fcfa","orange-silver":"#fafafc","red-platinum":"#fcfaf8","teal-silver":"#f8fbfb","navy-gold":"#fcfbf7","garnet-blue":"#fbf9fc","olive-amber":"#faf9f5","coral-ocean":"#fcf9f8","monochrome":"#f6f6f4"};var safeSp=tcMap[raw]?raw:"blue-orange";document.documentElement.setAttribute("data-style-preset",safeSp);document.documentElement.setAttribute("data-style-tone","light");document.documentElement.style.backgroundColor=tcMap[safeSp];document.documentElement.style.setProperty("--splash-bg",tcMap[safeSp]);var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].setAttribute("content",tcMap[safeSp])}}catch(e){}`,
+            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");document.documentElement.removeAttribute("data-style-preset");document.documentElement.setAttribute("data-style-tone","light");document.documentElement.style.backgroundColor="#FAFAFA";}catch(e){}`,
           }}
         />
       </head>
       <body
-        className={`${urbanist.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-[#f6f6f4] relative overflow-x-clip antialiased`}
+        className={`${urbanist.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-[#FAFAFA] text-zinc-900 relative overflow-x-clip antialiased`}
       >
         <div id="zera-pwa-splash" aria-hidden="true">
           <ZeraSplashWordmark />

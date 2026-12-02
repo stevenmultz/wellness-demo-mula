@@ -38,7 +38,7 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="min-h-screen flex items-center justify-center px-6 bg-[#f6f6f4] text-zinc-900 font-sans antialiased">
+      <body className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] text-zinc-900 font-sans antialiased">
         <div className="max-w-sm w-full text-center space-y-5">
           <div className="w-11 h-11 rounded-2xl bg-zinc-200/80 text-zinc-900 mx-auto flex items-center justify-center">
             <svg

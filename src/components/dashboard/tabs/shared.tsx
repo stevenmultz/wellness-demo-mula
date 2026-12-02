@@ -55,7 +55,6 @@ export function formatIdr(amount: number): string {
 
 export { safeHttpUrl } from "@/wellness/utils/url-safety";
 import { BrandLogo } from "@/components/common/BrandLogo";
-import { StylePresetPicker } from "@/components/theme/StylePresetPicker";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { FillUserIcon } from "./sharedFillIcons";
 
@@ -128,7 +127,6 @@ export function HeaderProfileButton({
 
   return (
     <div className="flex items-center gap-2 shrink-0">
-      <StylePresetPicker light={light} isId={isId} />
       <div ref={containerRef} className="relative shrink-0">
       <button
         type="button"
@@ -314,7 +312,7 @@ export function FloatingHeader({
       style={{ paddingTop: "env(safe-area-inset-top)" }}
       className={`fixed top-0 left-0 right-0 z-50 w-full transition-[transform,opacity,background-color] duration-300 border-0 shadow-none ${
         useGlassBackdrop
-          ? "bg-[#f6f6f4]/90 dark:bg-[#0e0e0e]/90 backdrop-blur-md"
+          ? "bg-[#FAFAFA]/92 backdrop-blur-md"
           : "bg-transparent"
       } ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"

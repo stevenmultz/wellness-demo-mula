@@ -2,97 +2,30 @@
 
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Flame } from "lucide-react";
-import {
-  useVisualStylePreset,
-  type VisualStylePreset,
-} from "@/components/theme/StylePresetPicker";
 import { FillDumbbellIcon } from "../sharedFillIcons";
 
 /**
- * Pure round geometric Buddy character in a strictly fixed frame.
- * Adapts across all 10 Light 60-30-10 Luxury palettes + Monochrome baseline.
+ * Pure round geometric Buddy character in a strictly fixed frame (Light Monochrome).
  */
-const BUDDY_ORB_SPECS: Record<
-  Exclude<VisualStylePreset, "monochrome">,
-  { stops: [string, string, string, string]; eyeClass: string }
-> = {
-  "blue-orange": {
-    stops: ["#8AB8FF", "#1D58F2", "#1039C2", "#FF6B1A"],
-    eyeClass: "bg-white",
-  },
-  "green-orange": {
-    stops: ["#74C69D", "#1D7A4C", "#125232", "#F26419"],
-    eyeClass: "bg-white",
-  },
-  "green-blue": {
-    stops: ["#6EE7B7", "#0D6E4F", "#0B5C42", "#1A56DB"],
-    eyeClass: "bg-white",
-  },
-  "orange-silver": {
-    stops: ["#FFD8B5", "#FF6A1A", "#E64100", "#9F2B00"],
-    eyeClass: "bg-white",
-  },
-  "red-platinum": {
-    stops: ["#FCA5A5", "#EF4444", "#D61F2C", "#88131D"],
-    eyeClass: "bg-white",
-  },
-  "teal-silver": {
-    stops: ["#99F6E4", "#00A396", "#00857A", "#134E4A"],
-    eyeClass: "bg-white",
-  },
-  "navy-gold": {
-    stops: ["#6478B8", "#24356E", "#1A2752", "#0F1733"],
-    eyeClass: "bg-[#F8D87C]",
-  },
-  "garnet-blue": {
-    stops: ["#F472B6", "#B80850", "#8F003B", "#004D98"],
-    eyeClass: "bg-white",
-  },
-  "olive-amber": {
-    stops: ["#84A98C", "#355940", "#213929", "#D96B27"],
-    eyeClass: "bg-white",
-  },
-  "coral-ocean": {
-    stops: ["#FDA4AF", "#E54453", "#B82837", "#125699"],
-    eyeClass: "bg-white",
-  },
-};
-
 const BuddyCharacter = memo(function BuddyCharacter({
   wincing,
-  preset,
 }: {
   wincing: boolean;
-  preset: VisualStylePreset;
 }) {
-  const isMonochrome = preset === "monochrome";
-  const orb = !isMonochrome
-    ? BUDDY_ORB_SPECS[preset] ?? BUDDY_ORB_SPECS["blue-orange"]
-    : null;
-  const gradId = `buddy-orb-${preset}`;
-
   return (
     <div
       className="buddy-bob relative w-[80px] h-[80px] sm:w-[88px] sm:h-[88px] flex items-center justify-center select-none text-[#18181b]"
       aria-hidden="true"
     >
       <svg viewBox="0 0 100 100" className="w-full h-full block" focusable="false">
-        {orb && (
-          <defs>
-            <radialGradient id={gradId} cx="33%" cy="27%" r="73%">
-              <stop offset="0%" stopColor={orb.stops[0]} />
-              <stop offset="32%" stopColor={orb.stops[1]} />
-              <stop offset="72%" stopColor={orb.stops[2]} />
-              <stop offset="100%" stopColor={orb.stops[3]} />
-            </radialGradient>
-          </defs>
-        )}
-        <circle
-          cx="50"
-          cy="50"
-          r="38"
-          fill={orb ? `url(#${gradId})` : "currentColor"}
-        />
+        <defs>
+          <radialGradient id="buddy-orb-monochrome" cx="34%" cy="28%" r="72%">
+            <stop offset="0%" stopColor="#3F3F46" />
+            <stop offset="45%" stopColor="#18181B" />
+            <stop offset="100%" stopColor="#09090B" />
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="38" fill="url(#buddy-orb-monochrome)" />
       </svg>
 
       {/* GPU-composited eyes */}
@@ -105,16 +38,8 @@ const BuddyCharacter = memo(function BuddyCharacter({
             className="buddy-blink flex items-center justify-center gap-[17px] sm:gap-[19px] transition-transform duration-150"
             style={wincing ? { transform: "scale3d(1.22, 0.22, 1)" } : undefined}
           >
-            <span
-              className={`block rounded-full w-[8px] h-[11.5px] sm:w-[9px] sm:h-[13px] ${
-                orb ? orb.eyeClass : "bg-white"
-              }`}
-            />
-            <span
-              className={`block rounded-full w-[8px] h-[11.5px] sm:w-[9px] sm:h-[13px] ${
-                orb ? orb.eyeClass : "bg-white"
-              }`}
-            />
+            <span className="block rounded-full w-[8px] h-[11.5px] sm:w-[9px] sm:h-[13px] bg-white" />
+            <span className="block rounded-full w-[8px] h-[11.5px] sm:w-[9px] sm:h-[13px] bg-white" />
           </div>
         </div>
       </div>
@@ -139,7 +64,6 @@ export function BodyChatHero({
   onOpenProfile?: () => void;
   onOpenPrograms?: () => void;
 }) {
-  const preset = useVisualStylePreset();
   const [pushSeq, setPushSeq] = useState(0);
   const [wincing, setWincing] = useState(false);
 
@@ -211,7 +135,7 @@ export function BodyChatHero({
           className="w-full h-full flex items-center justify-center cursor-pointer outline-none select-none active:scale-[0.82] transition-transform duration-150 ease-out overflow-hidden"
         >
           <div key={pushSeq} className={pushSeq > 0 ? "buddy-push" : ""}>
-            <BuddyCharacter wincing={wincing} preset={preset} />
+            <BuddyCharacter wincing={wincing} />
           </div>
         </button>
       </div>
@@ -233,17 +157,11 @@ export function BodyChatHero({
           <button
             type="button"
             onClick={onOpenPrograms}
-            className="h-7 px-2.5 rounded-full bg-[#ececea] inline-flex items-center gap-1.5 text-[11px] font-geometric font-semibold text-zinc-900 active:scale-95 transition cursor-pointer"
+            className="h-7 px-2.5 rounded-full bg-[#F0F0EE] border border-zinc-200/80 inline-flex items-center gap-1.5 text-[11px] font-geometric font-semibold text-zinc-900 active:scale-95 transition cursor-pointer"
           >
             <FillDumbbellIcon className="w-3.5 h-3.5 shrink-0 text-zinc-700" />
             <span className="font-mono tabular-nums">{joinedProgramsCount}</span>
-            <span>
-              {isId
-                ? "Program"
-                : joinedProgramsCount === 1
-                  ? "Program"
-                  : "Programs"}
-            </span>
+            <span>{isId ? "Program" : joinedProgramsCount === 1 ? "Program" : "Programs"}</span>
           </button>
 
           {/* Active Logging Streak Pill (1-Week Grace Period) */}
@@ -253,11 +171,11 @@ export function BodyChatHero({
                 ? "Streak tetap terjaga dengan masa toleransi (grace period) hingga 7 hari"
                 : "Streak stays active with a 7-day (1-week) grace period"
             }
-            className="h-7 px-2.5 rounded-full bg-[#ececea] inline-flex items-center gap-1.5 text-[11px] font-geometric font-semibold text-zinc-900"
+            className="h-7 px-2.5 rounded-full bg-[#F0F0EE] border border-zinc-200/80 inline-flex items-center gap-1.5 text-[11px] font-geometric font-semibold text-zinc-900"
           >
             <Flame
               className={`w-3.5 h-3.5 shrink-0 ${
-                streakDays > 0 ? "text-orange-500 fill-orange-500" : "text-zinc-400"
+                streakDays > 0 ? "text-zinc-900 fill-zinc-900" : "text-zinc-400"
               }`}
             />
             <span className="font-mono tabular-nums">{streakDays}</span>

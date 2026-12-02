@@ -39,17 +39,17 @@ export default function AppError({
   const stale = isStaleDeploymentError(error);
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6 bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 font-sans">
+    <div className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] text-zinc-900 font-sans">
       <div className="max-w-sm w-full text-center space-y-5">
-        <div className="w-11 h-11 rounded-2xl bg-zinc-200/80 dark:bg-white/10 text-zinc-900 dark:text-white mx-auto flex items-center justify-center">
+        <div className="w-11 h-11 rounded-2xl bg-zinc-200/80 text-zinc-900 mx-auto flex items-center justify-center">
           <RotateCcw className="w-5 h-5" />
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="text-xl font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white">
+          <h1 className="text-xl font-geometric font-semibold tracking-tight text-zinc-950">
             {stale ? "New update available" : "Something went wrong"}
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+          <p className="text-xs sm:text-sm text-zinc-500 leading-relaxed">
             {stale
               ? "The app was just updated. Tap below to refresh and continue right where you left off."
               : "A brief hiccup occurred while loading. Your data is safe — please try again."}
@@ -66,13 +66,13 @@ export default function AppError({
               }
               reset();
             }}
-            className="h-10 px-5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90 active:scale-95 transition cursor-pointer"
+            className="h-10 px-5 rounded-full bg-zinc-950 text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition cursor-pointer"
           >
             Try Again
           </button>
           <Link
             href="/dashboard"
-            className="h-10 px-5 rounded-full bg-zinc-200/75 dark:bg-white/10 text-xs font-semibold text-zinc-800 dark:text-zinc-200 inline-flex items-center justify-center hover:bg-zinc-300/70 dark:hover:bg-white/15 active:scale-95 transition"
+            className="h-10 px-5 rounded-full bg-zinc-200/75 text-xs font-semibold text-zinc-800 inline-flex items-center justify-center hover:bg-zinc-300/70 active:scale-95 transition"
           >
             Dashboard
           </Link>
