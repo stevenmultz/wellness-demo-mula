@@ -1,9 +1,8 @@
 // ZERA Wellness PWA Service Worker (Light Monochrome App Shell + Safe Chunk Cache + Web Push)
-const CACHE_NAME = "zera-wellness-pwa-v69";
+const CACHE_NAME = "zera-wellness-pwa-v70";
 const CHUNK_CACHE = "zera-next-chunks-v1";
 
 const STATIC_ASSETS = [
-  "/",
   "/pwa-launch.html",
   "/offline.html",
   "/manifest.json",
@@ -82,38 +81,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Network-First with fast 3s timeout for HTML navigations (prevents iOS long black hang)
+  // Clean Network-First for HTML page navigations (no 3s abort timeout, no stale HTML caching)
   if (request.mode === "navigate") {
     event.respondWith(
-      (async () => {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 3000);
-        try {
-          const networkRes = await fetch(request, { signal: controller.signal });
-          clearTimeout(timer);
-          if (networkRes && networkRes.ok && url.pathname === "/") {
-            const copy = networkRes.clone();
-            caches
-              .open(CACHE_NAME)
-              .then((cache) => cache.put("/", copy))
-              .catch(() => {});
-          }
-          return networkRes;
-        } catch {
-          clearTimeout(timer);
-          if (url.pathname === "/") {
-            const cachedRoot = await caches.match("/");
-            if (cachedRoot) return cachedRoot;
-          }
-          const cachedExact = await caches.match(request);
-          if (cachedExact) return cachedExact;
-          return (
-            (await caches.match("/offline.html")) ||
-            (await caches.match("/")) ||
-            Response.error()
-          );
-        }
-      })()
+      fetch(request).catch(async () => {
+        return (await caches.match("/offline.html")) || Response.error();
+      })
     );
     return;
   }

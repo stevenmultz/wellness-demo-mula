@@ -1,5 +1,7 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { getWellnessSession } from "@/wellness/security/session";
+import { isUserOnboardingComplete } from "@/wellness/validators/auth";
 import { LandingClient } from "@/components/home/LandingClient";
 
 export const dynamic = "force-dynamic";
@@ -33,6 +35,12 @@ export default function HomePage() {
 
 async function HomeContent() {
   const sessionUser = await getWellnessSession();
+  if (sessionUser) {
+    if (!isUserOnboardingComplete(sessionUser)) {
+      redirect("/onboarding");
+    }
+    redirect("/dashboard");
+  }
 
-  return <LandingClient sessionUser={sessionUser} />;
+  return <LandingClient sessionUser={null} />;
 }
