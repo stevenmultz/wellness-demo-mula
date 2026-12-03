@@ -5,10 +5,8 @@ import { Flame } from "lucide-react";
 export function BodyChatHero({
   isId,
   isLoading = false,
-  userName,
   healthPercent = 0,
   streakDays = 0,
-  onOpenProfile,
 }: {
   isId: boolean;
   isLoading?: boolean;
@@ -20,14 +18,13 @@ export function BodyChatHero({
   onOpenProfile?: () => void;
   onOpenPrograms?: () => void;
 }) {
-  const displayName = (userName || "Member").trim() || "Member";
   const safePercent = Math.max(0, Math.min(100, Math.round(healthPercent)));
   const hasStreak = streakDays > 0;
 
   // 240-degree monochrome segmented bar speedometer geometry (150deg to 390deg)
-  const cx = 110;
-  const cy = 96;
-  const r = 78;
+  const cx = 120;
+  const cy = 102;
+  const r = 86;
   const startDeg = 150;
   const sweepDeg = 240;
   const totalBars = 36;
@@ -42,22 +39,11 @@ export function BodyChatHero({
   };
 
   return (
-    <section className="w-full py-6 sm:py-9 px-2 flex flex-col items-center text-center space-y-5 sm:space-y-6">
-      {/* Greeting */}
-      <button
-        type="button"
-        onClick={onOpenProfile}
-        className="max-w-full px-3.5 py-1 rounded-full hover:bg-white/10 active:opacity-80 transition cursor-pointer"
-      >
-        <p className="text-sm sm:text-base font-geometric font-medium tracking-tight text-white/85 drop-shadow-sm truncate">
-          Hi, <span className="font-semibold text-white">{displayName}</span>
-        </p>
-      </button>
-
+    <section className="w-full py-5 sm:py-8 px-2 flex flex-col items-center text-center space-y-4 sm:space-y-5">
       {/* Monochrome Segmented Bar Speedometer Gauge (0-100%) */}
       {isLoading ? (
         <div className="space-y-3 py-3 flex flex-col items-center" role="status" aria-label="Loading wellness score">
-          <div className="h-36 w-48 rounded-3xl skeleton-block opacity-35" />
+          <div className="h-40 w-52 rounded-3xl skeleton-block opacity-35" />
         </div>
       ) : (
         <div
@@ -66,17 +52,17 @@ export function BodyChatHero({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`Wellness Score ${safePercent}%`}
-          className="relative w-[224px] h-[164px] flex items-center justify-center select-none"
+          className="relative w-[252px] h-[188px] flex items-center justify-center select-none"
         >
           <svg
-            viewBox="0 0 220 162"
+            viewBox="0 0 240 178"
             className="w-full h-full overflow-visible"
             aria-hidden="true"
           >
             {Array.from({ length: totalBars + 1 }, (_, idx) => {
               const barDeg = startDeg + (idx / totalBars) * sweepDeg;
               const isMajor = idx % 6 === 0;
-              const inner = polarToXY(barDeg, isMajor ? r - 18 : r - 13);
+              const inner = polarToXY(barDeg, isMajor ? r - 15 : r - 11);
               const outer = polarToXY(barDeg, r);
               const isLit = safePercent > 0 && idx <= litBars;
               return (
@@ -87,7 +73,7 @@ export function BodyChatHero({
                   x2={outer.x}
                   y2={outer.y}
                   stroke={isLit ? "rgba(255,255,255,0.96)" : "rgba(255,255,255,0.2)"}
-                  strokeWidth={isMajor ? 3.2 : 2.3}
+                  strokeWidth={isMajor ? 3.2 : 2.2}
                   strokeLinecap="round"
                   style={
                     isLit
@@ -99,15 +85,15 @@ export function BodyChatHero({
             })}
           </svg>
 
-          {/* Center Score & Label inside speedometer */}
+          {/* Center Score + Bottom-Mouth Label (unobstructed by gauge bars) */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pt-5">
-            <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-white/75 drop-shadow-sm">
-              Wellness Score
-            </span>
-            <div className="text-5xl sm:text-6xl font-geometric font-extralight tracking-tight tabular-nums text-white drop-shadow-sm leading-none mt-1">
+            <div className="text-5xl sm:text-6xl font-geometric font-extralight tracking-tight tabular-nums text-white drop-shadow-sm leading-none">
               {safePercent}
               <span className="text-xl sm:text-2xl font-mono text-white/75 ml-0.5">%</span>
             </div>
+            <span className="mt-3 text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-white/80 drop-shadow-sm">
+              Wellness Score
+            </span>
           </div>
         </div>
       )}

@@ -632,7 +632,7 @@ export function MyPlanOverview({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-[40%] w-[20%] px-0.5 sm:px-1 z-0"
           >
-            <div className="w-full h-full rounded-2xl bg-white shadow-sm" />
+            <div className="date-pill-bell w-full h-full rounded-2xl bg-white/20 backdrop-blur-md border border-white/30" />
           </div>
 
           <div
@@ -670,13 +670,13 @@ export function MyPlanOverview({
                           ? `${slot.monthLabel} ${slot.dayLabel}${slot.isToday ? (isId ? " · Hari ini" : " · Today") : ""} — ${isId ? "Buka kalender" : "Open calendar"}`
                           : `${slot.monthLabel} ${slot.dayLabel}${slot.isToday ? (isId ? " · Hari ini" : " · Today") : ""} — ${isId ? "Pindah ke tanggal ini" : "Switch to this date"}`
                     }
-                    className={`w-full relative py-2.5 px-1 rounded-2xl flex flex-col items-center justify-center text-center transition-[background-color,color,opacity] duration-200 ease-out ${
+                    className={`date-pill-bell w-full relative py-2.5 px-1 rounded-2xl flex flex-col items-center justify-center text-center transition-[background-color,color,opacity] duration-200 ease-out ${
                       slot.isFuture
                         ? "opacity-35 cursor-default text-white/45"
                         : slot.isSelectedCenter
-                          ? "bg-transparent text-zinc-950 cursor-pointer"
+                          ? "bg-transparent text-white cursor-pointer"
                           : slot.isToday
-                            ? "bg-white/90 text-zinc-950 shadow-sm hover:bg-white cursor-pointer active:scale-95"
+                            ? "bg-white/20 backdrop-blur-md border border-white/30 text-white hover:bg-white/30 cursor-pointer active:scale-95"
                             : "bg-transparent hover:bg-white/15 text-white/85 cursor-pointer active:scale-95"
                     }`}
                   >
@@ -685,7 +685,7 @@ export function MyPlanOverview({
                         slot.isFuture
                           ? "text-white/45"
                           : slot.isSelectedCenter || slot.isToday
-                            ? "text-zinc-600"
+                            ? "text-white/90"
                             : "text-white/75"
                       }`}
                     >
@@ -696,11 +696,9 @@ export function MyPlanOverview({
                       className={`text-lg sm:text-xl font-geometric tabular-nums leading-none mt-1 transition-colors duration-200 ${
                         slot.isFuture
                           ? "font-medium text-white/45"
-                          : slot.isSelectedCenter
-                            ? "font-semibold text-zinc-950"
-                            : slot.isToday
-                              ? "font-bold text-zinc-950"
-                              : "font-semibold text-white/95"
+                          : slot.isSelectedCenter || slot.isToday
+                            ? "font-bold text-white"
+                            : "font-semibold text-white/95"
                       }`}
                     >
                       {slot.dayLabel}
@@ -838,10 +836,10 @@ export function MyPlanOverview({
           <div
             role="tablist"
             aria-label="Program sections"
-            className={`subtab-bordered rounded-xl p-1 bg-transparent backdrop-blur-md grid gap-1 ${
+            className={`subtab-bordered rounded-xl p-1 backdrop-blur-md grid gap-1 ${
               isStandalone
-                ? "border border-white/30"
-                : "border border-zinc-300/90 dark:border-white/15"
+                ? "bg-white/20 border border-white/30"
+                : "bg-white/80 dark:bg-zinc-800/80 border border-zinc-300/90 dark:border-white/15"
             } ${
               isUpcoming ? "grid-cols-1" : "grid-cols-2"
             }`}
@@ -863,14 +861,14 @@ export function MyPlanOverview({
                     }
                     setWidgetIndex(index);
                   }}
-                  className={`h-9 px-2.5 rounded-lg text-[11px] font-semibold uppercase tracking-[0.08em] bg-transparent flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed ${
+                  className={`h-9 px-2.5 rounded-lg text-[11px] font-semibold uppercase tracking-[0.08em] flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed ${
                     active
                       ? isStandalone
-                        ? "border border-white text-white"
-                        : "border border-zinc-950 text-zinc-950 dark:border-white dark:text-white"
+                        ? "bg-white/20 border border-white/80 text-white"
+                        : "bg-zinc-950/5 border border-zinc-950 text-zinc-950 dark:border-white dark:text-white"
                       : isStandalone
-                        ? "border border-transparent text-white/65 hover:text-white"
-                        : "border border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                        ? "bg-transparent border border-transparent text-white/75 hover:text-white"
+                        : "bg-transparent border border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                   }`}
                 >
                   <span>{label}</span>

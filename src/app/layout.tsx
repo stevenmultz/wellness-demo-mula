@@ -3,7 +3,6 @@ import { Urbanist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import { AuraBackground } from "@/components/ui/AuraBackground";
 import { ServiceWorkerRegister } from "@/components/providers/ServiceWorkerRegister";
 import { BRAND } from "@/wellness/brand";
 import { APPLE_SPLASH_LINKS } from "@/wellness/pwa/appleSplash";
@@ -32,6 +31,8 @@ export const viewport: Viewport = {
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
 };
 
@@ -45,8 +46,8 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        {/* Static first-byte PWA & Apple splash tags (Light Solar Monochrome) */}
-        <meta name="theme-color" content="#FDE7B2" />
+        {/* Static first-byte PWA & Apple splash tags */}
+        <meta name="theme-color" content="#FAFAFA" />
         <meta name="color-scheme" content="only light" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -71,10 +72,11 @@ export default async function RootLayout({
                 margin: 0;
                 padding: 0;
                 background-color: #FAFAFA;
-                background-image: radial-gradient(96% 42% at 50% 0%, rgba(245, 158, 11, 0.34) 0%, rgba(251, 191, 36, 0.16) 45%, transparent 78%);
-                background-repeat: no-repeat;
                 color: #171717;
                 color-scheme: only light;
+                overflow-x: clip;
+                overscroll-behavior-x: none;
+                touch-action: pan-y;
               }
               *, *::before, *::after {
                 box-sizing: border-box;
@@ -104,7 +106,6 @@ export default async function RootLayout({
           <LocaleProvider initialLocale={locale}>
             <ServiceWorkerRegister />
             <SmoothScroll>
-              <AuraBackground />
               <div className="relative z-10">{children}</div>
             </SmoothScroll>
             <div id="zera-modal-root" />
