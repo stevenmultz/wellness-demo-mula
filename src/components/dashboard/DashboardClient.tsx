@@ -213,21 +213,39 @@ interface DashboardProps {
   initialLoggedDateKeys?: string[];
   trackingAccess?: TrackingAccessStatusDTO;
   trackingPassPlans?: TrackingPassPlanDTO[];
+  initialAsyncLoad?: boolean;
 }
 
 export function DashboardClient({
   user,
-  myPrograms,
-  allPrograms,
-  dailyPlans,
+  myPrograms: initialMyPrograms,
+  allPrograms: initialAllPrograms,
+  dailyPlans: initialDailyPlans,
   initialBodyMetricLogs = [],
   initialDailyLogs = [],
   initialLoggedDateKeys = [],
-  trackingAccess,
-  trackingPassPlans = [],
+  trackingAccess: initialTrackingAccess,
+  trackingPassPlans: initialTrackingPassPlans = [],
+  initialAsyncLoad = false,
 }: DashboardProps) {
   const router = useRouter();
   const { t } = useLocale();
+  const [myPrograms, setMyPrograms] = useState<EnrollmentItem[]>(initialMyPrograms);
+  const [allPrograms, setAllPrograms] = useState<ProgramItem[]>(initialAllPrograms);
+  const [dailyPlans, setDailyPlans] = useState<ProgramDailyPlan[]>(initialDailyPlans);
+  const [dailyLogs, setDailyLogs] = useState<DailyLogDTO[]>(initialDailyLogs);
+  const [loggedDateKeys, setLoggedDateKeys] = useState<string[]>(initialLoggedDateKeys);
+  const [trackingAccessState, setTrackingAccessState] = useState<
+    TrackingAccessStatusDTO | undefined
+  >(initialTrackingAccess);
+  const [trackingPassPlans, setTrackingPassPlans] = useState<TrackingPassPlanDTO[]>(
+    initialTrackingPassPlans
+  );
+  const [isHomeLoading, setIsHomeLoading] = useState<boolean>(initialAsyncLoad);
+  const [isProgramsLoading, setIsProgramsLoading] = useState<boolean>(initialAsyncLoad);
+  const [dashboardReloadKey, setDashboardReloadKey] = useState<number>(
+    initialAsyncLoad ? 1 : 0
+  );
   const [extraProgramsById, setExtraProgramsById] = useState<Record<string, ProgramItem>>({});
   const programById = useMemo(() => {
     const map = new Map<string, ProgramItem>(allPrograms.map((p) => [p.id, p]));
@@ -274,7 +292,7 @@ export function DashboardClient({
       )
     );
   });
-  const resolvedTrackingAccess: TrackingAccessStatusDTO = trackingAccess ?? {
+  const resolvedTrackingAccess: TrackingAccessStatusDTO = trackingAccessState ?? {
     mode: hasInitialActivePlan
       ? "COHORT_ACTIVE"
       : myPrograms.length > 0
@@ -284,7 +302,7 @@ export function DashboardClient({
     trackingAccessUntil: user.trackingAccessUntil ?? null,
     daysRemaining: 0,
     hasActiveCohort: hasInitialActivePlan,
-    hasAnyHistory: myPrograms.length > 0 || initialDailyLogs.length > 0,
+    hasAnyHistory: myPrograms.length > 0 || dailyLogs.length > 0,
   };
   const hasMaintenanceOrArchive =
     resolvedTrackingAccess.mode === "MAINTENANCE_PASS" ||
@@ -331,6 +349,81 @@ export function DashboardClient({
     };
   }, []);
 
+  useEffect(() => {
+    if (dashboardReloadKey <= 0) return;
+    const controller = new AbortController();
+
+    const loadHome = async () => {
+      try {
+        const res = await fetch("/api/dashboard/home", {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.success) return;
+        if (Array.isArray(json.initialDailyLogs)) {
+          setDailyLogs(json.initialDailyLogs as DailyLogDTO[]);
+        }
+        if (Array.isArray(json.initialLoggedDateKeys)) {
+          setLoggedDateKeys(json.initialLoggedDateKeys as string[]);
+        }
+        if (Array.isArray(json.bodyMetricLogs)) {
+          setBodyMetricLogs(json.bodyMetricLogs as BodyMetricPoint[]);
+        }
+        if (json.trackingAccess) {
+          setTrackingAccessState((prev) => ({
+            ...(json.trackingAccess as TrackingAccessStatusDTO),
+            hasActiveCohort:
+              (json.trackingAccess as TrackingAccessStatusDTO).hasActiveCohort ||
+              Boolean(prev?.hasActiveCohort),
+          }));
+        }
+        if (Array.isArray(json.trackingPassPlans)) {
+          setTrackingPassPlans(json.trackingPassPlans as TrackingPassPlanDTO[]);
+        }
+      } catch (err) {
+        if ((err as { name?: string }).name === "AbortError") return;
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsHomeLoading(false);
+        }
+      }
+    };
+
+    const loadPrograms = async () => {
+      try {
+        const res = await fetch("/api/dashboard/programs", {
+          signal: controller.signal,
+          cache: "no-store",
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || !json?.success) return;
+        if (Array.isArray(json.myPrograms)) {
+          setMyPrograms(json.myPrograms as EnrollmentItem[]);
+        }
+        if (Array.isArray(json.allPrograms)) {
+          setAllPrograms(json.allPrograms as ProgramItem[]);
+        }
+        if (Array.isArray(json.dailyPlans)) {
+          setDailyPlans(json.dailyPlans as ProgramDailyPlan[]);
+        }
+        if (json.trackingAccess) {
+          setTrackingAccessState(json.trackingAccess as TrackingAccessStatusDTO);
+        }
+      } catch (err) {
+        if ((err as { name?: string }).name === "AbortError") return;
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsProgramsLoading(false);
+        }
+      }
+    };
+
+    void loadHome();
+    void loadPrograms();
+    return () => controller.abort();
+  }, [dashboardReloadKey]);
+
   const triggerDashboardRefresh = useCallback(
     (includeExplore = false) => {
       if (includeExplore) {
@@ -342,6 +435,7 @@ export function DashboardClient({
           setIsTabRefreshing(false);
         }, 650);
       }
+      setDashboardReloadKey((k) => k + 1);
       startRefreshTransition(() => {
         router.refresh();
       });
@@ -358,6 +452,8 @@ export function DashboardClient({
       }, 600);
       if (tabKey === "all_plan") {
         setExploreRefreshSignal((n) => n + 1);
+      } else if (tabKey === "my_plan" || tabKey === "my_programs") {
+        setDashboardReloadKey((k) => k + 1);
       }
       startRefreshTransition(() => {
         router.refresh();
@@ -428,6 +524,11 @@ export function DashboardClient({
   }), [allActiveEnrollments, programById]);
   const defaultProgramId = ongoingOrUpcomingEnrollment?.programId || allActiveEnrollments[0]?.programId || "";
   const [selectedProgId, setSelectedProgId] = useState<string>(defaultProgramId);
+  useEffect(() => {
+    if (!selectedProgId && defaultProgramId) {
+      setSelectedProgId(defaultProgramId);
+    }
+  }, [selectedProgId, defaultProgramId]);
   const [autoOpenTaskNonce, setAutoOpenTaskNonce] = useState<number>(0);
   const [bodyMetricLogs, setBodyMetricLogs] = useState<BodyMetricPoint[]>(initialBodyMetricLogs);
   const [actionNotice, setActionNoticeState] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -535,9 +636,9 @@ export function DashboardClient({
   } = useDashboardProgress({
     currentProgram,
     calendarDay,
-    initialDailyLogs,
+    initialDailyLogs: dailyLogs,
     setActionNotice,
-    onRefresh: () => router.refresh(),
+    onRefresh: () => triggerDashboardRefresh(false),
   });
 
   const handleOpenTrackingPassCheckout = async (planId: string) => {
@@ -699,7 +800,7 @@ export function DashboardClient({
     try {
       const tourKey = `zera_app_tour_v1:${user.id}`;
       const seenTour = localStorage.getItem(tourKey) === "done";
-      if (welcomeParam === "1" || (!seenTour && myPrograms.length === 0)) {
+      if (welcomeParam === "1" || (!isProgramsLoading && !seenTour && myPrograms.length === 0)) {
         setShowFirstTimeTour(true);
       }
     } catch {
@@ -708,7 +809,7 @@ export function DashboardClient({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, isProgramsLoading, myPrograms.length]);
 
   // Silently preload inactive dashboard tab chunks during browser idle frames
   useEffect(() => {
@@ -1060,7 +1161,7 @@ export function DashboardClient({
     dayId?.startsWith("standalone-") ? dayId.slice("standalone-".length) : todayWibDateKey;
 
   const streakStats = useMemo(() => {
-    const dateSet = new Set<string>(initialLoggedDateKeys);
+    const dateSet = new Set<string>(loggedDateKeys);
     for (const [dk, dl] of Object.entries(dailyLogsByDate)) {
       const hasEntry =
         (dl.sleepDurationMinutes ?? 0) > 0 ||
@@ -1113,7 +1214,7 @@ export function DashboardClient({
       streakDays: count,
       graceDaysRemaining: Math.max(0, 7 - missedSinceLatest),
     };
-  }, [initialLoggedDateKeys, dailyLogsByDate, todayWibDateKey]);
+  }, [loggedDateKeys, dailyLogsByDate, todayWibDateKey]);
   const planOptions = allJoinedEnrollments.map((e) => ({ programId: e.programId, title: e.title }));
   const myPlanIndexItems = allJoinedEnrollments.map((e) => {
     const fullProg = programById.get(e.programId);
@@ -1401,6 +1502,7 @@ export function DashboardClient({
           {showHomeHub ? (
             <MyPlanOverview
               isStandalone
+              isHomeLoading={isHomeLoading}
               isSubscribed={resolvedTrackingAccess.canWriteDailyLogs}
               trackingAccess={resolvedTrackingAccess}
               trackingPassPlans={trackingPassPlans}
@@ -1719,6 +1821,7 @@ export function DashboardClient({
             {myProgramsView === "list" ? (
               <MyProgramsTab
                 headerVisible={isHeaderVisible}
+                isLoading={isProgramsLoading}
                 enrolledPrograms={myPlanIndexItems}
                 profileAvatarUrl={user.avatarUrl}
                 profileName={user.fullName}

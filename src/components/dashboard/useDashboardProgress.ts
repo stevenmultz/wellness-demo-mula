@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { wellnessUserSubmitDayProgress as rawWellnessUserSubmitDayProgress } from "@/wellness/actions/program";
 import {
   wellnessAddExtraWorkout as rawWellnessAddExtraWorkout,
@@ -161,8 +161,19 @@ export function useDashboardProgress({
     return map;
   });
 
-  // Track which date slices have already been fetched (initial 14-day SSR window is pre-covered)
+  // Track which date slices have already been fetched (initial 14-day window is pre-covered)
   const fetchedRangeKeysRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    if (!initialDailyLogs || initialDailyLogs.length === 0) return;
+    setDailyLogsByDate((prev) => {
+      const next = { ...prev };
+      for (const log of initialDailyLogs) {
+        next[log.logDate] = log;
+      }
+      return next;
+    });
+  }, [initialDailyLogs]);
 
   const ensureDateRangeLoaded = useCallback(async (startDate: string, endDate: string) => {
     const rangeKey = `${startDate}:${endDate}`;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronRight, Loader2 } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { parseDayVideoLinks, parseWorkoutOptionGroups } from "@/wellness/utils/json";
 import { evaluateStandardizedPlate } from "@/wellness/utils/food-catalog";
 import { extractWaterMl } from "@/wellness/utils/nutrition";
@@ -194,7 +194,7 @@ export function TaskForm({
   }, [isTraining, hasMultipleOptions, videos, activeOptionIdx, activeWorkout]);
 
   const subSteps = useMemo<SubStepId[]>(() => {
-    if (step === 0) return ["wake", "bed", "sleep_mood"];
+    if (step === 0) return ["bed", "wake", "sleep_mood"];
     if (step === 1) {
       if (isConnect) {
         return connectAttendance === "cannot_attend"
@@ -839,11 +839,21 @@ export function TaskForm({
               </div>
             )}
 
-            <div className="flex justify-end">
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={handleBack}
+                disabled={busy}
+                className="h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>{isFirstSubStep ? "Back" : "Previous"}</span>
+              </button>
+
               <button
                 type="submit"
                 disabled={busy}
-                className="group py-1.5 text-sm font-semibold text-zinc-950 dark:text-white hover:opacity-75 inline-flex items-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
+                className="group h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
               >
                 {busy ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

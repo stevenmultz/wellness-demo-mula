@@ -17,6 +17,7 @@ type ProgramStatusTab = "all" | "active" | "upcoming" | "history";
 
 export function MyProgramsTab({
   headerVisible,
+  isLoading = false,
   enrolledPrograms,
   onOpenProgram,
   onOpenProgramTask,
@@ -28,6 +29,7 @@ export function MyProgramsTab({
   profileMenuActions,
 }: {
   headerVisible: boolean;
+  isLoading?: boolean;
   enrolledPrograms: MyPlanIndexItem[];
   onOpenProgram: (programId: string) => void;
   onOpenProgramTask: (programId: string) => void;
@@ -170,7 +172,12 @@ export function MyProgramsTab({
         </section>
 
         {/* Explore-Style Program Banner Cards */}
-        {enrolledPrograms.length === 0 ? (
+        {isLoading && enrolledPrograms.length === 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4" role="status" aria-label="Loading programs">
+            <div className="h-64 rounded-2xl skeleton-block" />
+            <div className="h-64 rounded-2xl skeleton-block" />
+          </div>
+        ) : enrolledPrograms.length === 0 ? (
           <EmptyState
             title={t.myPlan.emptyAllTitle}
             description={t.myPlan.emptyAllDesc}

@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   Camera,
   Check,
+  ChevronLeft,
   ChevronRight,
   Frown,
   Laugh,
@@ -895,12 +896,30 @@ export function CustomTaskSection({
               </div>
 
               {!locked && (
-                <div className="pt-6">
+                <div className="pt-6 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    disabled={saving || uploadingPhotoKey !== null}
+                    onClick={() => {
+                      setErrorMsg(null);
+                      if (stepIdx > 0) {
+                        setStepIdx((prev) => Math.max(0, prev - 1));
+                        return;
+                      }
+                      closeModal();
+                      onModalBack?.();
+                    }}
+                    className="h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                    <span>{stepIdx > 0 ? "Previous" : "Back"}</span>
+                  </button>
+
                   <button
                     type="button"
                     disabled={saving || uploadingPhotoKey !== null}
                     onClick={() => void handleNextOrSubmit()}
-                    className="w-full py-3.5 px-6 rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-sm font-semibold inline-flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+                    className="h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     {(saving || uploadingPhotoKey !== null) && (
                       <Loader2 className="w-4 h-4 animate-spin" />

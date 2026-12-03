@@ -95,7 +95,7 @@ Centralized visual, layout, typography, spacing, and interaction specification f
 - **Program Detail Hero**: `w-full min-h-[195px] sm:min-h-[225px] rounded-3xl object-cover`.
 - **Top Community Chips**: Maximum **5 items** (`slice(0, 5)`), `h-12 px-3 rounded-xl`, square logo `w-7 h-7 rounded-lg object-cover` + Community Name only.
 - **User Avatars**: Strictly `rounded-full object-cover` (`w-8 h-8` top bar, `w-14 h-14 sm:w-16 sm:h-16` Profile card; uploads resized client-side to `384×384` JPEG `0.85`).
-- **Buddy Character (`Home`)**: Fixed circular frame `w-[84px] h-[84px] sm:w-[94px] sm:h-[94px]` with static `<circle />` SVG (never morphs shape, no chat bubble) + user's Full Name, Joined Programs count, and Daily Logging Streak (7-day grace period) beside it.
+- **Home Hero (`Home`)**: Centered greeting (`"Hi, [Full Name]"`), centered overall current health percentage (`0–100%`) computed from Sleep, Meal, Water, and Steps scores, plus Joined Programs count and Daily Logging Streak (7-day grace period) pills below.
 
 ---
 

@@ -23,6 +23,13 @@ import type { ProgramDayCustomTaskDTO } from "@/wellness/utils/custom-tasks";
 import type { TrackingAccessStatusDTO } from "@/wellness/services/tracking-entitlement";
 import type { TrackingPassPlanDTO } from "@/wellness/actions/tracking-pass";
 import { getWibCalendarDate, parseWibDateKey } from "@/wellness/utils/timezone";
+import {
+  computeMealAdherenceScore,
+  computeSafeSleepMinutes,
+  computeSleepScore,
+  computeStepsScore,
+  computeWaterScore,
+} from "@/wellness/utils/wellness-metrics";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { DailyCheckIn } from "./DailyCheckIn";
 import { FillDumbbellIcon } from "./sharedFillIcons";
@@ -125,6 +132,7 @@ export function MyPlanOverview({
   onSelectPlan,
   onViewAllPrograms,
   isStandalone = false,
+  isHomeLoading = false,
   isSubscribed = true,
   trackingAccess,
   trackingPassPlans = [],
@@ -215,6 +223,7 @@ export function MyPlanOverview({
   selectedProgramId?: string;
   onSelectPlan?: (programId: string) => void;
   isStandalone?: boolean;
+  isHomeLoading?: boolean;
   isSubscribed?: boolean;
   trackingAccess?: TrackingAccessStatusDTO;
   trackingPassPlans?: TrackingPassPlanDTO[];
@@ -700,11 +709,26 @@ export function MyPlanOverview({
         </div>
       )}
 
-      {/* 1. Hero Visual: Round Buddy Character + User Name, Program Count & 7-Day Grace Streak */}
+      {/* 1. Hero Visual: Greeting + Centered Current Health % + Program Count & 7-Day Grace Streak */}
       {isStandalone ? (
         <BodyChatHero
           isId={isId}
+          isLoading={isHomeLoading}
           userName={userName}
+          healthPercent={(() => {
+            const p = activeSelectedDay?.userProgress;
+            if (!p) return 0;
+            const sleepMins =
+              p.sleepDurationMinutes ??
+              computeSafeSleepMinutes(p.bedtime ?? null, p.wakeTime ?? null);
+            const avgScore =
+              (computeSleepScore(sleepMins) +
+                computeMealAdherenceScore(p.mealCompliance) +
+                computeWaterScore(p.waterMl ?? 0) +
+                computeStepsScore(p.stepsCount ?? 0)) /
+              4;
+            return Math.round(avgScore * 100);
+          })()}
           joinedProgramsCount={enrolledPrograms.length}
           streakDays={streakDays}
           graceDaysRemaining={graceDaysRemaining}
@@ -790,7 +814,7 @@ export function MyPlanOverview({
       )}
 
       {/* 2. Subscription Lock Notice (shown only when standalone & not subscribed) */}
-      {isFeatureLocked && (
+      {!isHomeLoading && isFeatureLocked && (
         <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.05] border border-zinc-300/70 dark:border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2.5 min-w-0">
             <span className="w-8 h-8 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center shrink-0 mt-0.5">
@@ -911,7 +935,17 @@ export function MyPlanOverview({
             <>
               <div className={activeWidget === 1 ? "block space-y-5" : "hidden"}>
                 {/* 1 & 2. Daily Tasks Progress / day + Sleep, Meal, Water, Steps (or Program-only tasks in detail view) */}
-                {day ? (
+                {isStandalone && isHomeLoading ? (
+                  <div className="space-y-4" role="status" aria-label="Loading daily check-in">
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="h-28 rounded-2xl skeleton-block" />
+                      <div className="h-28 rounded-2xl skeleton-block" />
+                      <div className="h-28 rounded-2xl skeleton-block" />
+                      <div className="h-28 rounded-2xl skeleton-block" />
+                    </div>
+                    <div className="h-20 rounded-2xl skeleton-block" />
+                  </div>
+                ) : day ? (
                   <DailyCheckIn
                     key={day.id}
                     day={day}

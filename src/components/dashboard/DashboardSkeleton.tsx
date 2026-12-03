@@ -89,26 +89,23 @@ export function DashboardSkeleton() {
           ))}
         </div>
 
-        {/* Buddy Character + User Profile & Streak Skeleton */}
+        {/* Greeting + Centered Health Percentage + Profile & Streak Skeleton */}
         <div
           style={{
             display: "flex",
+            flexDirection: "column",
             alignItems: "center",
-            gap: "16px",
-            padding: "8px 4px",
+            gap: "12px",
+            padding: "12px 4px",
           }}
-          className="flex items-center gap-4 py-2 px-1"
+          className="flex flex-col items-center gap-3 py-3 px-1"
         >
-          <div
-            style={{ width: "84px", height: "84px", borderRadius: "9999px", flexShrink: 0 }}
-            className="w-[84px] h-[84px] rounded-full shrink-0 skeleton-block"
-          />
-          <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: "10px" }} className="flex-1 space-y-2.5 min-w-0">
-            <div style={{ height: "20px", width: "160px", borderRadius: "8px" }} className="h-5 w-40 rounded-lg skeleton-block" />
-            <div style={{ display: "flex", alignItems: "center", gap: "8px" }} className="flex items-center gap-2">
-              <div style={{ height: "24px", width: "112px", borderRadius: "9999px" }} className="h-6 w-28 rounded-full skeleton-block" />
-              <div style={{ height: "24px", width: "112px", borderRadius: "9999px" }} className="h-6 w-28 rounded-full skeleton-block" />
-            </div>
+          <div style={{ height: "20px", width: "128px", borderRadius: "9999px" }} className="h-5 w-32 rounded-full skeleton-block" />
+          <div style={{ height: "52px", width: "112px", borderRadius: "16px" }} className="h-13 w-28 rounded-2xl skeleton-block" />
+          <div style={{ height: "6px", width: "144px", borderRadius: "9999px" }} className="h-1.5 w-36 rounded-full skeleton-block" />
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingTop: "2px" }} className="flex items-center gap-2 pt-0.5">
+            <div style={{ height: "28px", width: "104px", borderRadius: "9999px" }} className="h-7 w-26 rounded-full skeleton-block" />
+            <div style={{ height: "28px", width: "112px", borderRadius: "9999px" }} className="h-7 w-28 rounded-full skeleton-block" />
           </div>
         </div>
 

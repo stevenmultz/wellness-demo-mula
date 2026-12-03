@@ -2,7 +2,7 @@
 
 import type { ComponentType } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Check, ChevronLeft, Loader2 } from "lucide-react";
 import { HeaderBackButton, getModalPortalRoot } from "../shared";
 import type { FillIconProps } from "../sharedFillIcons";
 
@@ -185,11 +185,21 @@ export function DailyQuickModals({
                       </div>
                     )}
 
-                    <div className="flex justify-end">
+                    <div className="flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={onCloseStepsModal}
+                        disabled={stepsBusy}
+                        className="h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                        <span>Back</span>
+                      </button>
+
                       <button
                         type="submit"
                         disabled={stepsBusy}
-                        className="group py-1.5 text-sm font-semibold text-zinc-950 dark:text-white hover:opacity-75 inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
+                        className="group h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
                       >
                         {stepsBusy ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -304,7 +314,17 @@ export function DailyQuickModals({
                     </div>
                   </div>
 
-                  <div className="flex justify-end pt-2">
+                  <div className="flex items-center justify-between gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={onCloseWeightModal}
+                      disabled={weightBusy}
+                      className="h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                      <span>Back</span>
+                    </button>
+
                     <button
                       type="submit"
                       disabled={
@@ -313,7 +333,7 @@ export function DailyQuickModals({
                         Number(weightInput) < 20 ||
                         Number(weightInput) > 300
                       }
-                      className="group py-1.5 text-sm font-semibold text-zinc-950 dark:text-white hover:opacity-75 inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
+                      className="group h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
                     >
                       {weightBusy ? (
                         <Loader2 className="w-4 h-4 animate-spin" />

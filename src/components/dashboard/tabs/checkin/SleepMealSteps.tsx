@@ -435,6 +435,25 @@ export function SleepStepView({
           defaultHour={6}
           onChange={onChangeWake}
         />
+        {totalSleepMins > 0 && (
+          <div className="pt-3 border-t border-zinc-200/90 dark:border-white/10 flex items-center justify-between gap-3 text-xs">
+            <span className="text-zinc-600 dark:text-zinc-400 font-medium">
+              Calculated Rest
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="font-mono font-bold text-sm text-zinc-950 dark:text-white">
+                {formatDuration(totalSleepMins)}
+              </span>
+              {sleepQuality && (
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${sleepQuality.cls}`}
+                >
+                  {sleepQuality.label}
+                </span>
+              )}
+            </div>
+          </div>
+        )}
       </div>
     );
   }
