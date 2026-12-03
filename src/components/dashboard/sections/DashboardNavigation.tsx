@@ -99,63 +99,72 @@ export function DashboardTopHeaderAndDock({
       >
         <nav
           aria-label="Primary"
-          style={{
-            backgroundColor: "#141417",
-            backgroundImage:
-              "linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 48%, rgba(0,0,0,0.32) 100%)",
-            boxShadow:
-              "inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(0,0,0,0.55), 0 14px 32px -8px rgba(0,0,0,0.52)",
-          }}
-          className="dashboard-nav-boxed pointer-events-auto w-full max-w-sm font-geometric rounded-full border border-white/15 p-1.5"
+          className="dashboard-nav-boxed pointer-events-auto w-full max-w-sm font-geometric rounded-2xl bg-[#0d0d0f] border border-white/10 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.45)] p-1.5"
         >
-          <div className="h-10 flex items-center gap-1">
-            {(
-              [
-                { key: "my_plan", label: "Home", Icon: FillHomeIcon },
-                { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
-                { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
-                { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
-              ] as const
-            ).map(({ key, label, Icon }) => {
-              const active = activeTab === key;
-              const alreadyOnIndex =
-                active &&
-                ((key === "my_plan" && myPlanView === "intro") ||
-                  (key === "all_plan" && exploreView === "intro") ||
-                  (key === "my_programs" && myProgramsView === "list") ||
-                  (key === "profile" && !profileSubViewActive));
-              const isActivelyLoading =
-                active && (reloadingTabKey === key || isPendingRefresh);
-              const btnStateClass = active
-                ? "bg-white/15 border border-white/30 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
-                : "bg-transparent border border-transparent text-zinc-400 hover:text-white";
+          {(() => {
+            const tabItems = [
+              { key: "my_plan", label: "Home", Icon: FillHomeIcon },
+              { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
+              { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
+              { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
+            ] as const;
+            const activeIndex = Math.max(
+              0,
+              tabItems.findIndex((item) => item.key === activeTab)
+            );
 
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-label={label}
-                  title={label}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => onTabButtonClick(key, alreadyOnIndex)}
-                  className={`${
-                    active ? "flex-[1.7] px-3.5 gap-1.5" : "flex-1"
-                  } h-10 rounded-full flex items-center justify-center transition-colors duration-150 active:scale-95 cursor-pointer ${btnStateClass}`}
+            return (
+              <div className="relative grid grid-cols-4 items-center">
+                {/* Smooth GPU-composited sliding matte indicator */}
+                <div
+                  aria-hidden="true"
+                  style={{
+                    width: "25%",
+                    transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
+                    transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+                  }}
+                  className="pointer-events-none absolute inset-y-0 left-0 p-0.5 will-change-transform"
                 >
-                  {isActivelyLoading ? (
-                    <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
-                  ) : (
-                    <Icon className={active ? "w-4 h-4 shrink-0" : "w-5 h-5 shrink-0"} />
-                  )}
-                  {active && (
-                    <span className="text-[11px] font-geometric font-semibold uppercase tracking-[0.06em] whitespace-nowrap">
-                      {label}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
+                  <div className="w-full h-full rounded-xl bg-[#1e1e22] border border-white/10" />
+                </div>
+
+                {tabItems.map(({ key, label, Icon }) => {
+                  const active = activeTab === key;
+                  const alreadyOnIndex =
+                    active &&
+                    ((key === "my_plan" && myPlanView === "intro") ||
+                      (key === "all_plan" && exploreView === "intro") ||
+                      (key === "my_programs" && myProgramsView === "list") ||
+                      (key === "profile" && !profileSubViewActive));
+                  const isActivelyLoading =
+                    active && (reloadingTabKey === key || isPendingRefresh);
+
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      aria-label={label}
+                      title={label}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => onTabButtonClick(key, alreadyOnIndex)}
+                      className={`relative z-10 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors duration-200 active:scale-95 cursor-pointer ${
+                        active ? "text-white" : "text-zinc-500 hover:text-zinc-300"
+                      }`}
+                    >
+                      {isActivelyLoading ? (
+                        <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+                      ) : (
+                        <Icon className="w-4 h-4 shrink-0" />
+                      )}
+                      <span className="text-[9px] font-geometric font-semibold uppercase tracking-[0.06em] whitespace-nowrap leading-none">
+                        {label}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          })()}
         </nav>
       </div>
     </>
