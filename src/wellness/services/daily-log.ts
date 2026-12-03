@@ -40,7 +40,6 @@ import {
   STEPS_GOOD_MIN,
 } from "../utils/wellness-metrics";
 import { safeJsonParse } from "../utils/json";
-import { hasActiveTrackingWriteAccess } from "./tracking-entitlement";
 import { computeVerifiedDayCompletionInTx } from "./program-progress";
 import { resolveEffectiveProgramStart } from "./daily-log-hydration";
 import type { WellnessActionResult } from "../actions/auth";
@@ -169,16 +168,6 @@ async function validateWriteEligibility(params: {
   const todayKey = formatWibDateKey(now);
   if (params.logDateKey > todayKey) {
     return { ok: false, message: "Cannot log wellness data for a future date." };
-  }
-
-  const access = await hasActiveTrackingWriteAccess(params.userId, now);
-  if (!access.allowed) {
-    return {
-      ok: false,
-      code: "TRACKING_PASS_EXPIRED",
-      message:
-        "Your tracking access has expired. Join a new coach program or activate a 6-Month Tracking Pass to continue logging.",
-    };
   }
 
   if (params.programDayId) {
@@ -975,14 +964,6 @@ export async function logSelfBodyMetricService(
   }
 
   const now = new Date();
-  const access = await hasActiveTrackingWriteAccess(session.userId, now);
-  if (!access.allowed) {
-    return {
-      success: false,
-      message:
-        "Your tracking access has expired. Join a new program or activate a Tracking Pass to log measurements.",
-    };
-  }
 
   // WIB same-day upsert for SELF entries prevents spamming 150+ rows and evicting historical metrics
   const todayDateOnly = toWibDateOnly(now);

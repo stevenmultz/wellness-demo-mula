@@ -131,16 +131,21 @@ describe("Daily Biomarker CRUD & Multi-Plan Sync Service", () => {
     vi.useRealTimers();
   });
 
-  it("blocks writes cleanly when user tracking access is expired (Read-Only Archive)", async () => {
+  it("allows free daily biomarker writes (steps) even without an active Tracking Pass", async () => {
     mockHasWriteAccess.mockResolvedValueOnce({ allowed: false, reason: "EXPIRED" });
+    mockTx.userDailyLog.upsert.mockResolvedValueOnce({
+      id: "dl_free_steps",
+      logDate: new Date("2026-11-25T00:00:00.000Z"),
+      stepsCount: 9500,
+      stepsBurnedKcal: 380,
+    });
 
     const res = await saveDailyStepsService({
       logDate: "2026-11-25",
       stepsCount: 9500,
     });
-    expect(res.success).toBe(false);
-    expect(res.message).toMatch(/expired/i);
-    expect(mockTx.userDailyLog.upsert).not.toHaveBeenCalled();
+    expect(res.success).toBe(true);
+    expect(mockTx.userDailyLog.upsert).toHaveBeenCalled();
   });
 
   it("saves sleep duration into UserDailyLog and rejects invalid short sleep (< 1h)", async () => {
@@ -271,11 +276,8 @@ describe("Daily Biomarker CRUD & Multi-Plan Sync Service", () => {
     expect(mockTx.userExtraWorkoutLog.delete).not.toHaveBeenCalled();
   });
 
-  it("logs SELF body metric in Maintenance Mode and rejects expired users", async () => {
+  it("logs SELF body metric freely without requiring a paid Tracking Pass", async () => {
     mockHasWriteAccess.mockResolvedValueOnce({ allowed: false, reason: "EXPIRED" });
-    const blocked = await logSelfBodyMetricService({ weightKg: 68.5 });
-    expect(blocked.success).toBe(false);
-
     mockPrisma.userBodyMetricLog.create.mockResolvedValueOnce({
       id: "bm_1",
       weightKg: 68.5,

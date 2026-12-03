@@ -94,7 +94,7 @@ export function DashboardTopHeaderAndDock({
         style={{
           bottom: "max(0.85rem, calc(env(safe-area-inset-bottom, 0px) - 0.15rem))",
         }}
-        className="dashboard-nav-boxed fixed left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm z-50 font-geometric rounded-full bg-white/70 backdrop-blur-xl border border-white/85 shadow-[0_12px_32px_-8px_rgba(24,24,27,0.16)] p-1.5 transition-all duration-200"
+        className="dashboard-nav-boxed fixed left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm z-50 font-geometric rounded-full bg-white border border-zinc-200/90 shadow-[0_12px_32px_-8px_rgba(24,24,27,0.18)] p-1.5 transition-all duration-200"
       >
         <div className="h-10 flex items-center gap-1">
           {(

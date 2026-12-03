@@ -11,10 +11,7 @@ import {
   ChevronRight,
   Compass,
   ExternalLink,
-  Loader2,
-  Lock,
   Shield,
-  Sparkles,
   Users,
   X,
 } from "lucide-react";
@@ -245,8 +242,9 @@ export function MyPlanOverview({
   const { locale, t } = useLocale();
   const isId = locale === "id";
   const activeEnrolledPrograms = enrolledPrograms.filter((p) => !p.isCompleted);
-  const isFeatureLocked = isStandalone && !isSubscribed && activeEnrolledPrograms.length === 0;
-  const primaryPassPlan = trackingPassPlans[0] ?? null;
+  // Core daily wellness tracking (Sleep, Meal, Water, Steps) is free for all signed-in members.
+  const isFeatureLocked = false;
+  void [isSubscribed, trackingPassPlans, onSelectTrackingPass, checkoutLoadingPlanId];
 
   const { checks, activities, initialDone, pendingTasksCount: rawPendingCount } = evaluateDayTaskState(day, checklist);
   const programTodayTotalTasks = activeEnrolledPrograms.reduce(
@@ -829,53 +827,7 @@ export function MyPlanOverview({
         </section>
       )}
 
-      {/* 2. Subscription Lock Notice (shown only when standalone & not subscribed) */}
-      {!isHomeLoading && isFeatureLocked && (
-        <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.05] border border-zinc-300/70 dark:border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-start gap-2.5 min-w-0">
-            <span className="w-8 h-8 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 flex items-center justify-center shrink-0 mt-0.5">
-              <Lock className="w-4 h-4" />
-            </span>
-            <div className="space-y-0.5 min-w-0">
-              <p className="text-xs sm:text-sm font-semibold text-zinc-950 dark:text-white">
-                {isId ? "Berlangganan untuk Membuka Semua Fitur" : "Subscribe to Unlock All Features"}
-              </p>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                {isId
-                  ? "Sleep, Meal, Water, Daily Steps, More Training & Metrics dapat digunakan setelah berlangganan Tracking Pass atau mengikuti Program Coach."
-                  : "Sleep, Meal, Water, Daily Steps, More Training & Metrics unlock once you subscribe to Tracking Pass or join a Coach Program."}
-              </p>
-            </div>
-          </div>
-
-          {primaryPassPlan && onSelectTrackingPass ? (
-            <button
-              type="button"
-              disabled={checkoutLoadingPlanId === primaryPassPlan.id}
-              onClick={() => onSelectTrackingPass(primaryPassPlan.id)}
-              className="px-4 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold shrink-0 hover:opacity-90 active:scale-95 transition cursor-pointer inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
-            >
-              {checkoutLoadingPlanId === primaryPassPlan.id ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="w-3.5 h-3.5" />
-              )}
-              <span>{isId ? "Aktifkan Langganan" : "Subscribe Now"}</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={onExplore}
-              className="px-4 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold shrink-0 hover:opacity-90 active:scale-95 transition cursor-pointer inline-flex items-center justify-center gap-1.5"
-            >
-              <Compass className="w-3.5 h-3.5" />
-              <span>{isId ? "Explore Program" : "Explore Programs"}</span>
-            </button>
-          )}
-        </div>
-      )}
-
-      {/* 3 & 4. Subtabs + Content Widgets (Dimmed & Non-Interactive when not subscribed in standalone mode) */}
+      {/* 2 & 3. Subtabs + Content Widgets */}
       <div
         aria-disabled={isFeatureLocked || undefined}
         className={
