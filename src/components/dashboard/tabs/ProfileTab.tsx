@@ -26,7 +26,7 @@ import {
   BrandWordmark,
   FloatingHeader,
   HeaderBackButton,
-  HeaderProfileButton,
+  HeaderNotificationButton,
   type HeaderProfileMenuActions,
 } from "./shared";
 import type { UserProfile } from "../types";
@@ -328,12 +328,7 @@ export function ProfileTab({
         ) : (
           <>
             <BrandWordmark />
-            <HeaderProfileButton
-              avatarUrl={avatarUrl}
-              fullName={form.fullName || user.fullName}
-              email={user.email}
-              menuActions={profileMenuActions}
-            />
+            <HeaderNotificationButton />
           </>
         )}
       </FloatingHeader>

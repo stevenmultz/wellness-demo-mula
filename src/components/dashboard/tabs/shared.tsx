@@ -56,7 +56,13 @@ export function formatIdr(amount: number): string {
 export { safeHttpUrl } from "@/wellness/utils/url-safety";
 import { BrandLogo } from "@/components/common/BrandLogo";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
-import { FillUserIcon } from "./sharedFillIcons";
+import {
+  type InboxNotification,
+  wellnessGetNotifications,
+  wellnessMarkAllNotificationsRead,
+  wellnessMarkNotificationRead,
+} from "@/wellness/actions/activity";
+import { FillBellIcon, FillUserIcon } from "./sharedFillIcons";
 
 /** Unified static brand wordmark rendered identically across all top headers. */
 export function BrandWordmark({ light = false }: { light?: boolean }) {
@@ -242,6 +248,159 @@ export function HeaderProfileButton({
         </div>
       )}
       </div>
+    </div>
+  );
+}
+
+/** Unified header notification bell button with lightweight lazy-loaded inbox popover. */
+export function HeaderNotificationButton({
+  light = false,
+}: {
+  light?: boolean;
+}) {
+  const { locale, t } = useLocale();
+  const isId = locale === "id";
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [items, setItems] = useState<InboxNotification[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loadedOnce, setLoadedOnce] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const loadNotifications = async () => {
+    setLoading(true);
+    try {
+      const res = await wellnessGetNotifications();
+      if (res.success && res.data) {
+        setItems(res.data.items);
+        setUnreadCount(res.data.unreadCount);
+      }
+    } finally {
+      setLoading(false);
+      setLoadedOnce(true);
+    }
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    if (!loadedOnce) {
+      void loadNotifications();
+    }
+    const handleOutside = (e: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("touchstart", handleOutside);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("touchstart", handleOutside);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [open, loadedOnce]);
+
+  const handleMarkRead = async (id: string) => {
+    setItems((prev) => prev.map((it) => (it.id === id ? { ...it, isRead: true } : it)));
+    setUnreadCount((c) => Math.max(0, c - 1));
+    await wellnessMarkNotificationRead(id);
+  };
+
+  const handleMarkAllRead = async () => {
+    setItems((prev) => prev.map((it) => ({ ...it, isRead: true })));
+    setUnreadCount(0);
+    await wellnessMarkAllNotificationsRead();
+  };
+
+  return (
+    <div ref={containerRef} className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-label={t.alerts.notifications}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        title={t.alerts.notifications}
+        className={`relative shrink-0 w-8 h-8 rounded-full border inline-flex items-center justify-center active:scale-95 transition cursor-pointer ${
+          light
+            ? "bg-white/20 hover:bg-white/30 backdrop-blur-md border-white/30 text-white drop-shadow-xs"
+            : "bg-white hover:bg-zinc-50 border-zinc-200/90 text-zinc-700 shadow-2xs"
+        }`}
+      >
+        <FillBellIcon className={`w-4 h-4 ${light ? "text-white" : "text-zinc-700"}`} />
+        {unreadCount > 0 && (
+          <span
+            aria-hidden="true"
+            className="semantic-badge-box absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--semantic-red-dot)]"
+          />
+        )}
+      </button>
+
+      {open && (
+        <div
+          role="dialog"
+          aria-label={t.alerts.notifications}
+          className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-72 sm:w-80 rounded-2xl bg-white border border-zinc-200/90 shadow-xl py-2 z-[70] animate-in fade-in zoom-in-95 duration-150"
+        >
+          <div className="px-3.5 py-2 border-b border-zinc-100 flex items-center justify-between gap-2">
+            <span className="text-xs font-geometric font-semibold uppercase tracking-wider text-zinc-950">
+              {t.alerts.notifications}
+            </span>
+            {unreadCount > 0 && (
+              <button
+                type="button"
+                onClick={handleMarkAllRead}
+                className="text-[11px] font-mono text-zinc-500 hover:text-zinc-950 transition cursor-pointer"
+              >
+                {isId ? "Tandai dibaca" : "Mark all read"}
+              </button>
+            )}
+          </div>
+
+          <div className="max-h-72 overflow-y-auto divide-y divide-zinc-100">
+            {loading && !loadedOnce ? (
+              <div className="px-4 py-6 text-center text-xs text-zinc-500">
+                {isId ? "Memuat notifikasi..." : "Loading notifications..."}
+              </div>
+            ) : items.length === 0 ? (
+              <div className="px-4 py-6 text-center text-xs text-zinc-500">
+                {isId ? "Belum ada notifikasi." : "No notifications yet."}
+              </div>
+            ) : (
+              items.slice(0, 8).map((n) => (
+                <button
+                  key={n.id}
+                  type="button"
+                  onClick={() => {
+                    if (!n.isRead) void handleMarkRead(n.id);
+                  }}
+                  className={`w-full px-3.5 py-2.5 text-left hover:bg-zinc-50 transition flex items-start gap-2.5 ${
+                    n.isRead ? "opacity-70" : ""
+                  }`}
+                >
+                  <span
+                    className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${
+                      n.isRead ? "bg-zinc-300" : "bg-zinc-950"
+                    }`}
+                  />
+                  <div className="min-w-0 flex-1 space-y-0.5">
+                    <p className="text-xs font-semibold text-zinc-950 leading-snug line-clamp-1">
+                      {n.title}
+                    </p>
+                    <p className="text-[11px] text-zinc-600 leading-snug line-clamp-2">
+                      {n.body}
+                    </p>
+                  </div>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

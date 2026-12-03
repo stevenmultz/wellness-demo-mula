@@ -5,7 +5,7 @@ import {
   BrandWordmark,
   FloatingHeader,
   HeaderBackButton,
-  HeaderProfileButton,
+  HeaderNotificationButton,
   type HeaderProfileMenuActions,
 } from "../shared";
 import type { PlanOption } from "./myPlanUtils";
@@ -18,15 +18,15 @@ export function MyPlanHeader({
   mode = "detail",
   plans: _plans,
   selectedProgramId: _selectedProgramId,
-  avatarUrl,
-  userName,
-  userEmail,
+  avatarUrl: _avatarUrl,
+  userName: _userName,
+  userEmail: _userEmail,
   onSelect: _onSelect,
   onBackToIntro,
   onBackToIndex: _onBackToIndex,
   onExplore: _onExplore,
-  onOpenProfile,
-  profileMenuActions,
+  onOpenProfile: _onOpenProfile,
+  profileMenuActions: _profileMenuActions,
 }: {
   visible: boolean;
   overlay?: boolean;
@@ -62,14 +62,7 @@ export function MyPlanHeader({
         <BrandWordmark light={overlay} />
       )}
 
-      <HeaderProfileButton
-        avatarUrl={avatarUrl}
-        fullName={userName}
-        email={userEmail}
-        onClick={() => onOpenProfile?.()}
-        menuActions={profileMenuActions}
-        light={overlay}
-      />
+      <HeaderNotificationButton light={overlay} />
     </FloatingHeader>
   );
 }

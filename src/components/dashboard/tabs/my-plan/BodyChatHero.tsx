@@ -1,13 +1,6 @@
 "use client";
 
-import { useId } from "react";
 import { Flame } from "lucide-react";
-
-function resolveSpeedometerColor(percent: number): string {
-  if (percent >= 70) return "#10B981";
-  if (percent >= 40) return "#F59E0B";
-  return "#EF4444";
-}
 
 export function BodyChatHero({
   isId,
@@ -27,19 +20,18 @@ export function BodyChatHero({
   onOpenProfile?: () => void;
   onOpenPrograms?: () => void;
 }) {
-  const gradId = useId();
   const displayName = (userName || "Member").trim() || "Member";
   const safePercent = Math.max(0, Math.min(100, Math.round(healthPercent)));
   const hasStreak = streakDays > 0;
-  const activeColor = resolveSpeedometerColor(safePercent);
 
-  // 240-degree automotive speedometer arc geometry (from 150deg to 390deg in SVG screen coords)
+  // 240-degree monochrome segmented bar speedometer geometry (150deg to 390deg)
   const cx = 110;
   const cy = 96;
-  const r = 76;
+  const r = 78;
   const startDeg = 150;
   const sweepDeg = 240;
-  const currentDeg = startDeg + (safePercent / 100) * sweepDeg;
+  const totalBars = 36;
+  const litBars = Math.round((safePercent / 100) * totalBars);
 
   const polarToXY = (deg: number, radius = r) => {
     const rad = (deg * Math.PI) / 180;
@@ -48,17 +40,6 @@ export function BodyChatHero({
       y: cy + radius * Math.sin(rad),
     };
   };
-
-  const describeArc = (fromDeg: number, toDeg: number, radius = r) => {
-    const start = polarToXY(fromDeg, radius);
-    const end = polarToXY(toDeg, radius);
-    const largeArc = toDeg - fromDeg > 180 ? 1 : 0;
-    return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${radius} ${radius} 0 ${largeArc} 1 ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
-  };
-
-  const trackPath = describeArc(startDeg, startDeg + sweepDeg);
-  const progressPath = safePercent > 0 ? describeArc(startDeg, currentDeg) : "";
-  const knobPos = polarToXY(currentDeg);
 
   return (
     <section className="w-full py-6 sm:py-9 px-2 flex flex-col items-center text-center space-y-5 sm:space-y-6">
@@ -73,7 +54,7 @@ export function BodyChatHero({
         </p>
       </button>
 
-      {/* Automotive Speedometer Wellness Score Gauge (0-100%) */}
+      {/* Monochrome Segmented Bar Speedometer Gauge (0-100%) */}
       {isLoading ? (
         <div className="space-y-3 py-3 flex flex-col items-center" role="status" aria-label="Loading wellness score">
           <div className="h-36 w-48 rounded-3xl skeleton-block opacity-35" />
@@ -85,28 +66,19 @@ export function BodyChatHero({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`Wellness Score ${safePercent}%`}
-          className="relative w-[220px] h-[160px] flex items-center justify-center select-none"
+          className="relative w-[224px] h-[164px] flex items-center justify-center select-none"
         >
           <svg
             viewBox="0 0 220 162"
             className="w-full h-full overflow-visible"
             aria-hidden="true"
           >
-            <defs>
-              <linearGradient id={gradId} x1="0%" y1="100%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#EF4444" />
-                <stop offset="48%" stopColor="#F59E0B" />
-                <stop offset="100%" stopColor="#10B981" />
-              </linearGradient>
-            </defs>
-
-            {/* Radial speedometer ticks */}
-            {Array.from({ length: 21 }, (_, idx) => {
-              const tickDeg = startDeg + (idx / 20) * sweepDeg;
-              const isMajor = idx % 5 === 0;
-              const inner = polarToXY(tickDeg, isMajor ? r - 15 : r - 11);
-              const outer = polarToXY(tickDeg, r - 7);
-              const isLit = (idx / 20) * 100 <= safePercent && safePercent > 0;
+            {Array.from({ length: totalBars + 1 }, (_, idx) => {
+              const barDeg = startDeg + (idx / totalBars) * sweepDeg;
+              const isMajor = idx % 6 === 0;
+              const inner = polarToXY(barDeg, isMajor ? r - 18 : r - 13);
+              const outer = polarToXY(barDeg, r);
+              const isLit = safePercent > 0 && idx <= litBars;
               return (
                 <line
                   key={idx}
@@ -114,48 +86,17 @@ export function BodyChatHero({
                   y1={inner.y}
                   x2={outer.x}
                   y2={outer.y}
-                  stroke={isLit ? "rgba(255,255,255,0.85)" : "rgba(255,255,255,0.22)"}
-                  strokeWidth={isMajor ? 2 : 1.25}
+                  stroke={isLit ? "rgba(255,255,255,0.96)" : "rgba(255,255,255,0.2)"}
+                  strokeWidth={isMajor ? 3.2 : 2.3}
                   strokeLinecap="round"
+                  style={
+                    isLit
+                      ? { filter: "drop-shadow(0 0 4px rgba(255,255,255,0.45))" }
+                      : undefined
+                  }
                 />
               );
             })}
-
-            {/* Background track arc */}
-            <path
-              d={trackPath}
-              fill="none"
-              stroke="rgba(255,255,255,0.18)"
-              strokeWidth={10}
-              strokeLinecap="round"
-            />
-
-            {/* Dynamic color gradient progress arc (0 to 100) */}
-            {safePercent > 0 && (
-              <path
-                d={progressPath}
-                fill="none"
-                stroke={`url(#${gradId})`}
-                strokeWidth={10}
-                strokeLinecap="round"
-                style={{
-                  filter: `drop-shadow(0 0 8px ${activeColor}66)`,
-                }}
-              />
-            )}
-
-            {/* Speedometer indicator knob */}
-            <circle
-              cx={knobPos.x}
-              cy={knobPos.y}
-              r={5.5}
-              fill="#FFFFFF"
-              stroke={activeColor}
-              strokeWidth={2.5}
-              style={{
-                filter: `drop-shadow(0 0 6px ${activeColor})`,
-              }}
-            />
           </svg>
 
           {/* Center Score & Label inside speedometer */}

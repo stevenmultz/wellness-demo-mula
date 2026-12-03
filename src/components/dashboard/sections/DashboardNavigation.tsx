@@ -99,7 +99,11 @@ export function DashboardTopHeaderAndDock({
       >
         <nav
           aria-label="Primary"
-          className="dashboard-nav-boxed pointer-events-auto w-full max-w-sm font-geometric rounded-full bg-white border border-zinc-200/90 shadow-[0_12px_32px_-8px_rgba(24,24,27,0.18)] p-1.5"
+          className={`dashboard-nav-boxed pointer-events-auto w-full max-w-sm font-geometric rounded-full bg-transparent backdrop-blur-md p-1.5 ${
+            isHomeOverlay
+              ? "border border-white/40 shadow-[0_12px_32px_-8px_rgba(9,9,11,0.35)]"
+              : "border border-zinc-900/25 shadow-[0_12px_32px_-8px_rgba(24,24,27,0.12)]"
+          }`}
         >
           <div className="h-10 flex items-center gap-1">
             {(
@@ -120,8 +124,12 @@ export function DashboardTopHeaderAndDock({
               const isActivelyLoading =
                 active && (reloadingTabKey === key || isPendingRefresh);
               const btnStateClass = active
-                ? "bg-zinc-950 text-white shadow-sm"
-                : "bg-transparent text-zinc-500 hover:text-zinc-950";
+                ? isHomeOverlay
+                  ? "bg-transparent border border-white text-white"
+                  : "bg-transparent border border-zinc-950 text-zinc-950"
+                : isHomeOverlay
+                  ? "bg-transparent border border-transparent text-white/65 hover:text-white"
+                  : "bg-transparent border border-transparent text-zinc-500 hover:text-zinc-950";
 
               return (
                 <button
@@ -141,7 +149,7 @@ export function DashboardTopHeaderAndDock({
                     <Icon className={active ? "w-4 h-4 shrink-0" : "w-5 h-5 shrink-0"} />
                   )}
                   {active && (
-                    <span className="text-xs font-geometric font-semibold tracking-tight whitespace-nowrap">
+                    <span className="text-[11px] font-geometric font-semibold uppercase tracking-[0.06em] whitespace-nowrap">
                       {label}
                     </span>
                   )}

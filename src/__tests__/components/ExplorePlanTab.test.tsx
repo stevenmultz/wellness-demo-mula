@@ -221,15 +221,10 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
       </LocaleProvider>
     );
 
-    // Header profile dropdown opens standard options
-    const profileTrigger = await screen.findByRole("button", { name: /Profile/i });
-    fireEvent.click(profileTrigger);
-    expect(screen.getByRole("menuitem", { name: /Edit Profile/i })).toBeDefined();
-    expect(screen.getByRole("menuitem", { name: /Share Progress/i })).toBeDefined();
-    expect(screen.getByRole("menuitem", { name: /Add Account/i })).toBeDefined();
-    expect(screen.getByRole("menuitem", { name: /Log Out/i })).toBeDefined();
-    fireEvent.click(screen.getByRole("menuitem", { name: /Share Progress/i }));
-    expect(onShareProgress).toHaveBeenCalledTimes(1);
+    // Header shows notification icon button instead of profile menu
+    expect(screen.queryByRole("button", { name: /Profile/i })).toBeNull();
+    const notifTrigger = await screen.findByRole("button", { name: /Notifications/i });
+    expect(notifTrigger).toBeDefined();
 
     // Open catalog via full-width Online Programs button
     fireEvent.click(screen.getByRole("button", { name: /^Online Programs$/i }));

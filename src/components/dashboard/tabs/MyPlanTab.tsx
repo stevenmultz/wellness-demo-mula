@@ -676,7 +676,7 @@ export function MyPlanOverview({
                         : slot.isSelectedCenter
                           ? "bg-transparent text-zinc-950 cursor-pointer"
                           : slot.isToday
-                            ? "bg-white/20 text-white hover:bg-white/30 cursor-pointer active:scale-95"
+                            ? "bg-white/90 text-zinc-950 shadow-sm hover:bg-white cursor-pointer active:scale-95"
                             : "bg-transparent hover:bg-white/15 text-white/85 cursor-pointer active:scale-95"
                     }`}
                   >
@@ -684,11 +684,9 @@ export function MyPlanOverview({
                       className={`text-[10px] sm:text-[11px] font-geometric font-semibold uppercase tracking-[0.08em] leading-none transition-colors duration-200 ${
                         slot.isFuture
                           ? "text-white/45"
-                          : slot.isSelectedCenter
+                          : slot.isSelectedCenter || slot.isToday
                             ? "text-zinc-600"
-                            : slot.isToday
-                              ? "text-white"
-                              : "text-white/75"
+                            : "text-white/75"
                       }`}
                     >
                       {slot.monthLabel}
@@ -701,7 +699,7 @@ export function MyPlanOverview({
                           : slot.isSelectedCenter
                             ? "font-semibold text-zinc-950"
                             : slot.isToday
-                              ? "font-bold text-white"
+                              ? "font-bold text-zinc-950"
                               : "font-semibold text-white/95"
                       }`}
                     >
@@ -840,10 +838,10 @@ export function MyPlanOverview({
           <div
             role="tablist"
             aria-label="Program sections"
-            className={`rounded-xl p-1 backdrop-blur-md grid gap-1 ${
+            className={`subtab-bordered rounded-xl p-1 bg-transparent backdrop-blur-md grid gap-1 ${
               isStandalone
-                ? "bg-white/15 border border-white/25"
-                : "bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10"
+                ? "border border-white/30"
+                : "border border-zinc-300/90 dark:border-white/15"
             } ${
               isUpcoming ? "grid-cols-1" : "grid-cols-2"
             }`}
@@ -865,12 +863,14 @@ export function MyPlanOverview({
                     }
                     setWidgetIndex(index);
                   }}
-                  className={`h-9 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed ${
+                  className={`h-9 px-2.5 rounded-lg text-[11px] font-semibold uppercase tracking-[0.08em] bg-transparent flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed ${
                     active
-                      ? "bg-white text-zinc-950 shadow-xs"
+                      ? isStandalone
+                        ? "border border-white text-white"
+                        : "border border-zinc-950 text-zinc-950 dark:border-white dark:text-white"
                       : isStandalone
-                        ? "text-white/85 hover:text-white"
-                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                        ? "border border-transparent text-white/65 hover:text-white"
+                        : "border border-transparent text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                   }`}
                 >
                   <span>{label}</span>

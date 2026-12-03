@@ -21,7 +21,7 @@ import {
   ErrorState,
   FloatingHeader,
   HeaderBackButton,
-  HeaderProfileButton,
+  HeaderNotificationButton,
   type HeaderProfileMenuActions,
   PullToRefreshBanner,
   formatIdr,
@@ -493,13 +493,7 @@ export function ExplorePlanTab({
         {mode === "intro" ? (
           <>
             <BrandWordmark />
-            <HeaderProfileButton
-              avatarUrl={profileAvatarUrl}
-              fullName={profileName}
-              email={profileEmail}
-              onClick={() => onOpenProfile?.()}
-              menuActions={profileMenuActions}
-            />
+            <HeaderNotificationButton />
           </>
         ) : mode === "categories" ? (
           <div className="w-full flex items-center gap-2">

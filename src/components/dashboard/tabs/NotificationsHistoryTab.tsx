@@ -18,7 +18,7 @@ import {
   ErrorState,
   FloatingHeader,
   HeaderBackButton,
-  HeaderProfileButton,
+  HeaderNotificationButton,
   type HeaderProfileMenuActions,
   LoadingState,
   PullToRefreshBanner,
@@ -190,13 +190,7 @@ export function NotificationsHistoryTab({
         {mode === "intro" ? (
           <>
             <BrandWordmark />
-            <HeaderProfileButton
-              avatarUrl={profileAvatarUrl}
-              fullName={profileName}
-              email={profileEmail}
-              onClick={() => onOpenProfile?.()}
-              menuActions={profileMenuActions}
-            />
+            <HeaderNotificationButton />
           </>
         ) : (
           <HeaderBackButton

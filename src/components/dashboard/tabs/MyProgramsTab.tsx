@@ -7,7 +7,7 @@ import {
   BrandWordmark,
   EmptyState,
   FloatingHeader,
-  HeaderProfileButton,
+  HeaderNotificationButton,
   formatDateWib,
   type HeaderProfileMenuActions,
 } from "./shared";
@@ -91,13 +91,7 @@ export function MyProgramsTab({
     <>
       <FloatingHeader visible={headerVisible}>
         <BrandWordmark />
-        <HeaderProfileButton
-          avatarUrl={profileAvatarUrl}
-          fullName={profileName}
-          email={profileEmail}
-          onClick={() => onOpenProfile?.()}
-          menuActions={profileMenuActions}
-        />
+        <HeaderNotificationButton />
       </FloatingHeader>
 
       <div className="w-full flex-1 flex flex-col space-y-5 pb-16 pt-1">
