@@ -254,7 +254,7 @@ body {
 /* ========================================================================= */
 /* MEMBER DASHBOARD UNBOXED & BORDERLESS SYSTEM                              */
 /* ========================================================================= */
-.member-dashboard-unboxed *:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.semantic-badge-box):not(.glass-widget),
+.member-dashboard-unboxed *:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.semantic-badge-box):not(.glass-widget):not(.streak-pill),
 .member-dashboard-unboxed *::before,
 .member-dashboard-unboxed *::after {
   border-width: 0 !important;
@@ -271,10 +271,10 @@ body {
   box-shadow: none !important;
 }
 
-.member-dashboard-unboxed div[class*="rounded-3xl"]:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *),
-.member-dashboard-unboxed div[class*="rounded-2xl"]:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *),
-.member-dashboard-unboxed div[class*="rounded-xl"]:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *),
-.member-dashboard-unboxed div[class*="rounded-[2px]"]:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *) {
+.member-dashboard-unboxed div[class*="rounded-3xl"]:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.glass-widget),
+.member-dashboard-unboxed div[class*="rounded-2xl"]:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.glass-widget),
+.member-dashboard-unboxed div[class*="rounded-xl"]:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.glass-widget),
+.member-dashboard-unboxed div[class*="rounded-[2px]"]:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.glass-widget) {
   box-shadow: none !important;
 }
 

@@ -90,62 +90,67 @@ export function DashboardTopHeaderAndDock({
         />
       )}
 
-      <nav
-        aria-label="Primary"
+      <div
         style={{
           bottom: "max(0.85rem, calc(env(safe-area-inset-bottom, 0px) - 0.15rem))",
+          transform: "translate3d(0, 0, 0)",
         }}
-        className="dashboard-nav-boxed fixed left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-sm z-50 font-geometric rounded-full bg-white border border-zinc-200/90 shadow-[0_12px_32px_-8px_rgba(24,24,27,0.18)] p-1.5 transition-all duration-200"
+        className="fixed inset-x-0 z-50 flex justify-center px-4 pointer-events-none"
       >
-        <div className="h-10 flex items-center gap-1">
-          {(
-            [
-              { key: "my_plan", label: "Home", Icon: FillHomeIcon },
-              { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
-              { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
-              { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
-            ] as const
-          ).map(({ key, label, Icon }) => {
-            const active = activeTab === key;
-            const alreadyOnIndex =
-              active &&
-              ((key === "my_plan" && myPlanView === "intro") ||
-                (key === "all_plan" && exploreView === "intro") ||
-                (key === "my_programs" && myProgramsView === "list") ||
-                (key === "profile" && !profileSubViewActive));
-            const isActivelyLoading =
-              active && (reloadingTabKey === key || isPendingRefresh);
-            const btnStateClass = active
-              ? "bg-zinc-950 text-white shadow-sm"
-              : "bg-transparent text-zinc-500 hover:text-zinc-950";
+        <nav
+          aria-label="Primary"
+          className="dashboard-nav-boxed pointer-events-auto w-full max-w-sm font-geometric rounded-full bg-white border border-zinc-200/90 shadow-[0_12px_32px_-8px_rgba(24,24,27,0.18)] p-1.5"
+        >
+          <div className="h-10 flex items-center gap-1">
+            {(
+              [
+                { key: "my_plan", label: "Home", Icon: FillHomeIcon },
+                { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
+                { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
+                { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
+              ] as const
+            ).map(({ key, label, Icon }) => {
+              const active = activeTab === key;
+              const alreadyOnIndex =
+                active &&
+                ((key === "my_plan" && myPlanView === "intro") ||
+                  (key === "all_plan" && exploreView === "intro") ||
+                  (key === "my_programs" && myProgramsView === "list") ||
+                  (key === "profile" && !profileSubViewActive));
+              const isActivelyLoading =
+                active && (reloadingTabKey === key || isPendingRefresh);
+              const btnStateClass = active
+                ? "bg-zinc-950 text-white shadow-sm"
+                : "bg-transparent text-zinc-500 hover:text-zinc-950";
 
-            return (
-              <button
-                key={key}
-                type="button"
-                aria-label={label}
-                title={label}
-                aria-current={active ? "page" : undefined}
-                onClick={() => onTabButtonClick(key, alreadyOnIndex)}
-                className={`${
-                  active ? "flex-[1.7] px-3.5 gap-1.5" : "flex-1"
-                } h-10 rounded-full flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${btnStateClass}`}
-              >
-                {isActivelyLoading ? (
-                  <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
-                ) : (
-                  <Icon className={active ? "w-4 h-4 shrink-0" : "w-5 h-5 shrink-0"} />
-                )}
-                {active && (
-                  <span className="text-xs font-geometric font-semibold tracking-tight whitespace-nowrap">
-                    {label}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      </nav>
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={label}
+                  title={label}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => onTabButtonClick(key, alreadyOnIndex)}
+                  className={`${
+                    active ? "flex-[1.7] px-3.5 gap-1.5" : "flex-1"
+                  } h-10 rounded-full flex items-center justify-center transition-colors duration-150 active:scale-95 cursor-pointer ${btnStateClass}`}
+                >
+                  {isActivelyLoading ? (
+                    <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+                  ) : (
+                    <Icon className={active ? "w-4 h-4 shrink-0" : "w-5 h-5 shrink-0"} />
+                  )}
+                  {active && (
+                    <span className="text-xs font-geometric font-semibold tracking-tight whitespace-nowrap">
+                      {label}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
     </>
   );
 }

@@ -235,13 +235,13 @@ export function DashboardClient({
   const isHomePhotoActive = activeTab === "my_plan" && myPlanView === "intro";
 
   return (
-    <div className="member-dashboard-unboxed min-h-screen flex flex-col relative overflow-x-clip font-sans text-zinc-900 transition-colors duration-200">
+    <div className="member-dashboard-unboxed min-h-screen flex flex-col relative font-sans text-zinc-900">
       {isHomePhotoActive && (
         <div
           aria-hidden="true"
           style={{
             backgroundImage:
-              "linear-gradient(180deg, rgba(9,9,11,0.58) 0%, rgba(24,24,27,0.34) 46%, rgba(9,9,11,0.68) 100%), url('/home-bg.webp')",
+              "linear-gradient(180deg, rgba(9,9,11,0.52) 0%, rgba(24,24,27,0.32) 46%, rgba(9,9,11,0.62) 100%), url('/home-bg.webp')",
             backgroundSize: "cover",
             backgroundPosition: "center",
           }}
@@ -276,7 +276,7 @@ export function DashboardClient({
           paddingTop: isFullBleedFirstPage ? "0px" : "calc(4.5rem + env(safe-area-inset-top))",
           paddingBottom: isFullBleedFirstPage ? "0px" : "calc(5.25rem + env(safe-area-inset-bottom, 0px))",
         }}
-        className="max-w-5xl mx-auto px-4 sm:px-8 flex-1 w-full flex flex-col"
+        className="relative z-10 max-w-5xl mx-auto px-4 sm:px-8 flex-1 w-full flex flex-col"
       >
         <DashboardMainNotices
           activeTab={activeTab}
