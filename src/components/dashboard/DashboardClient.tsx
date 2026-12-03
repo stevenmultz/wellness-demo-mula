@@ -261,7 +261,7 @@ export function DashboardClient({
       <main
         style={{
           paddingTop: isFullBleedFirstPage ? "0px" : "calc(4.5rem + env(safe-area-inset-top))",
-          paddingBottom: isFullBleedFirstPage ? "0px" : "calc(3.5rem + env(safe-area-inset-bottom, 0px))",
+          paddingBottom: isFullBleedFirstPage ? "0px" : "calc(5.25rem + env(safe-area-inset-bottom, 0px))",
         }}
         className="max-w-5xl mx-auto px-4 sm:px-8 flex-1 w-full flex flex-col"
       >

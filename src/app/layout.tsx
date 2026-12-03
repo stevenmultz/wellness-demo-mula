@@ -45,8 +45,8 @@ export default async function RootLayout({
   return (
     <html lang={locale} suppressHydrationWarning>
       <head>
-        {/* Static first-byte PWA & Apple splash tags (Light Monochrome) */}
-        <meta name="theme-color" content="#FAFAFA" />
+        {/* Static first-byte PWA & Apple splash tags (Light Solar Monochrome) */}
+        <meta name="theme-color" content="#FDE7B2" />
         <meta name="color-scheme" content="only light" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -71,6 +71,8 @@ export default async function RootLayout({
                 margin: 0;
                 padding: 0;
                 background-color: #FAFAFA;
+                background-image: radial-gradient(96% 42% at 50% 0%, rgba(245, 158, 11, 0.34) 0%, rgba(251, 191, 36, 0.16) 45%, transparent 78%);
+                background-repeat: no-repeat;
                 color: #171717;
                 color-scheme: only light;
               }
@@ -91,12 +93,12 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");document.documentElement.removeAttribute("data-style-preset");document.documentElement.setAttribute("data-style-tone","light");document.documentElement.style.backgroundColor="#FAFAFA";}catch(e){}`,
+            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");document.documentElement.removeAttribute("data-style-preset");document.documentElement.setAttribute("data-style-tone","light");}catch(e){}`,
           }}
         />
       </head>
       <body
-        className={`${urbanist.variable} ${jetbrainsMono.variable} font-sans min-h-screen bg-[#FAFAFA] text-zinc-900 relative overflow-x-clip antialiased`}
+        className={`${urbanist.variable} ${jetbrainsMono.variable} font-sans min-h-screen text-zinc-900 relative overflow-x-clip antialiased`}
       >
         <ThemeProvider>
           <LocaleProvider initialLocale={locale}>
