@@ -632,7 +632,7 @@ export function MyPlanOverview({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-[40%] w-[20%] px-0.5 sm:px-1 z-0"
           >
-            <div className="w-full h-full rounded-2xl bg-zinc-950 dark:bg-white shadow-xs" />
+            <div className="w-full h-full rounded-2xl bg-white shadow-sm" />
           </div>
 
           <div
@@ -672,23 +672,23 @@ export function MyPlanOverview({
                     }
                     className={`w-full relative py-2.5 px-1 rounded-2xl flex flex-col items-center justify-center text-center transition-[background-color,color,opacity] duration-200 ease-out ${
                       slot.isFuture
-                        ? "opacity-30 cursor-default text-zinc-400 dark:text-zinc-600"
+                        ? "opacity-35 cursor-default text-white/45"
                         : slot.isSelectedCenter
-                          ? "bg-transparent text-white dark:text-zinc-950 cursor-pointer"
+                          ? "bg-transparent text-zinc-950 cursor-pointer"
                           : slot.isToday
-                            ? "bg-zinc-200/90 dark:bg-white/15 text-zinc-950 dark:text-white hover:bg-zinc-300/80 dark:hover:bg-white/20 cursor-pointer active:scale-95"
-                            : "bg-transparent hover:bg-zinc-200/60 dark:hover:bg-white/[0.06] text-zinc-700 dark:text-zinc-300 cursor-pointer active:scale-95"
+                            ? "bg-white/20 text-white hover:bg-white/30 cursor-pointer active:scale-95"
+                            : "bg-transparent hover:bg-white/15 text-white/85 cursor-pointer active:scale-95"
                     }`}
                   >
                     <span
                       className={`text-[10px] sm:text-[11px] font-geometric font-semibold uppercase tracking-[0.08em] leading-none transition-colors duration-200 ${
                         slot.isFuture
-                          ? "text-zinc-400 dark:text-zinc-600"
+                          ? "text-white/45"
                           : slot.isSelectedCenter
-                            ? "text-white/80 dark:text-zinc-600"
+                            ? "text-zinc-600"
                             : slot.isToday
-                              ? "text-zinc-900 dark:text-white"
-                              : "text-zinc-500 dark:text-zinc-400"
+                              ? "text-white"
+                              : "text-white/75"
                       }`}
                     >
                       {slot.monthLabel}
@@ -697,12 +697,12 @@ export function MyPlanOverview({
                     <span
                       className={`text-lg sm:text-xl font-geometric tabular-nums leading-none mt-1 transition-colors duration-200 ${
                         slot.isFuture
-                          ? "font-medium text-zinc-400 dark:text-zinc-600"
+                          ? "font-medium text-white/45"
                           : slot.isSelectedCenter
-                            ? "font-semibold text-white dark:text-zinc-950"
+                            ? "font-semibold text-zinc-950"
                             : slot.isToday
-                              ? "font-bold text-zinc-950 dark:text-white"
-                              : "font-semibold text-zinc-900 dark:text-white"
+                              ? "font-bold text-white"
+                              : "font-semibold text-white/95"
                       }`}
                     >
                       {slot.dayLabel}
@@ -840,7 +840,11 @@ export function MyPlanOverview({
           <div
             role="tablist"
             aria-label="Program sections"
-            className={`rounded-xl p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10 grid gap-1 ${
+            className={`rounded-xl p-1 backdrop-blur-md grid gap-1 ${
+              isStandalone
+                ? "bg-white/15 border border-white/25"
+                : "bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10"
+            } ${
               isUpcoming ? "grid-cols-1" : "grid-cols-2"
             }`}
           >
@@ -863,8 +867,10 @@ export function MyPlanOverview({
                   }}
                   className={`h-9 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed ${
                     active
-                      ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
-                      : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
+                      ? "bg-white text-zinc-950 shadow-xs"
+                      : isStandalone
+                        ? "text-white/85 hover:text-white"
+                        : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
                   }`}
                 >
                   <span>{label}</span>

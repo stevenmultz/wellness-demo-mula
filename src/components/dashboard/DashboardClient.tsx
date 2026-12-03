@@ -232,9 +232,22 @@ export function DashboardClient({
   };
 
   const isFullBleedFirstPage = activeTab === "all_plan" && exploreView === "intro";
+  const isHomePhotoActive = activeTab === "my_plan" && myPlanView === "intro";
 
   return (
     <div className="member-dashboard-unboxed min-h-screen flex flex-col relative overflow-x-clip font-sans text-zinc-900 transition-colors duration-200">
+      {isHomePhotoActive && (
+        <div
+          aria-hidden="true"
+          style={{
+            backgroundImage:
+              "linear-gradient(180deg, rgba(9,9,11,0.58) 0%, rgba(24,24,27,0.34) 46%, rgba(9,9,11,0.68) 100%), url('/home-bg.webp')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+          className="fixed inset-0 pointer-events-none z-0"
+        />
+      )}
       <DashboardTopHeaderAndDock
         user={user}
         activeTab={activeTab}

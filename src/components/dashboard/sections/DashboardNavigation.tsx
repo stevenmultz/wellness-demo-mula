@@ -60,6 +60,7 @@ export function DashboardTopHeaderAndDock({
   ) => void;
 }) {
   const { t } = useLocale();
+  const isHomeOverlay = activeTab === "my_plan" && myPlanView === "intro";
 
   return (
     <>
@@ -67,7 +68,7 @@ export function DashboardTopHeaderAndDock({
         (activeTab === "my_programs" && myProgramsView === "detail")) && (
         <MyPlanHeader
           visible={isHeaderVisible}
-          overlay={false}
+          overlay={isHomeOverlay}
           mode={
             activeTab === "my_programs"
               ? "detail"
