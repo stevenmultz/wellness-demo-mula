@@ -101,70 +101,56 @@ export function DashboardTopHeaderAndDock({
           aria-label="Primary"
           className="dashboard-nav-boxed pointer-events-auto w-full max-w-sm font-geometric rounded-2xl bg-[#0d0d0f] border border-white/10 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.45)] p-1.5"
         >
-          {(() => {
-            const tabItems = [
-              { key: "my_plan", label: "Home", Icon: FillHomeIcon },
-              { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
-              { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
-              { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
-            ] as const;
-            const activeIndex = Math.max(
-              0,
-              tabItems.findIndex((item) => item.key === activeTab)
-            );
+          <div className="h-10 flex items-center gap-1">
+            {(
+              [
+                { key: "my_plan", label: "Home", Icon: FillHomeIcon },
+                { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
+                { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
+                { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
+              ] as const
+            ).map(({ key, label, Icon }) => {
+              const active = activeTab === key;
+              const alreadyOnIndex =
+                active &&
+                ((key === "my_plan" && myPlanView === "intro") ||
+                  (key === "all_plan" && exploreView === "intro") ||
+                  (key === "my_programs" && myProgramsView === "list") ||
+                  (key === "profile" && !profileSubViewActive));
+              const isActivelyLoading =
+                active && (reloadingTabKey === key || isPendingRefresh);
 
-            return (
-              <div className="relative grid grid-cols-4 items-center">
-                {/* Smooth GPU-composited sliding matte indicator */}
-                <div
-                  aria-hidden="true"
-                  style={{
-                    width: "25%",
-                    transform: `translate3d(${activeIndex * 100}%, 0, 0)`,
-                    transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
-                  }}
-                  className="pointer-events-none absolute inset-y-0 left-0 p-0.5 will-change-transform"
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-label={label}
+                  title={label}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => onTabButtonClick(key, alreadyOnIndex)}
+                  className={`${
+                    active
+                      ? "flex-[1.75] px-3 bg-[#1e1e22] border border-white/10 text-white"
+                      : "flex-1 px-0 bg-transparent border border-transparent text-zinc-500 hover:text-zinc-300"
+                  } h-10 rounded-xl flex items-center justify-center overflow-hidden transition-[flex-grow,background-color,border-color,color,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer`}
                 >
-                  <div className="w-full h-full rounded-xl bg-[#1e1e22] border border-white/10" />
-                </div>
-
-                {tabItems.map(({ key, label, Icon }) => {
-                  const active = activeTab === key;
-                  const alreadyOnIndex =
-                    active &&
-                    ((key === "my_plan" && myPlanView === "intro") ||
-                      (key === "all_plan" && exploreView === "intro") ||
-                      (key === "my_programs" && myProgramsView === "list") ||
-                      (key === "profile" && !profileSubViewActive));
-                  const isActivelyLoading =
-                    active && (reloadingTabKey === key || isPendingRefresh);
-
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      aria-label={label}
-                      title={label}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => onTabButtonClick(key, alreadyOnIndex)}
-                      className={`relative z-10 h-11 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-colors duration-200 active:scale-95 cursor-pointer ${
-                        active ? "text-white" : "text-zinc-500 hover:text-zinc-300"
-                      }`}
-                    >
-                      {isActivelyLoading ? (
-                        <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
-                      ) : (
-                        <Icon className="w-4 h-4 shrink-0" />
-                      )}
-                      <span className="text-[9px] font-geometric font-semibold uppercase tracking-[0.06em] whitespace-nowrap leading-none">
-                        {label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            );
-          })()}
+                  {isActivelyLoading ? (
+                    <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
+                  ) : (
+                    <Icon className="w-[18px] h-[18px] shrink-0" />
+                  )}
+                  <span
+                    aria-hidden={!active}
+                    className={`text-[10.5px] font-geometric font-semibold uppercase tracking-[0.06em] whitespace-nowrap overflow-hidden transition-[max-width,opacity,margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      active ? "max-w-[84px] opacity-100 ml-1.5" : "max-w-0 opacity-0 ml-0"
+                    }`}
+                  >
+                    {label}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </nav>
       </div>
     </>
