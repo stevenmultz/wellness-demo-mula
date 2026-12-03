@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { createPortal } from "react-dom";
 import { BRAND, buildConciergeWhatsAppUrl } from "@/wellness/brand";
 import {
@@ -27,26 +28,14 @@ import { DailyCheckIn } from "./DailyCheckIn";
 import { FillDumbbellIcon } from "./sharedFillIcons";
 import type { BodyMetricPoint } from "./BodyProgressWidget";
 import {
-  BrandWordmark,
   EmptyState,
-  FloatingHeader,
-  HeaderBackButton,
-  HeaderProfileButton,
   type HeaderProfileMenuActions,
   getModalPortalRoot,
   safeHttpUrl,
 } from "./shared";
-import { MyPlanIndex } from "./my-plan/MyPlanIndex";
 import { BodyChatHero } from "./my-plan/BodyChatHero";
-import { MyPlanIntro } from "./my-plan/MyPlanIntro";
 import { MyPlanNoPlanPage } from "./my-plan/MyPlanNoPlanPage";
-import { MyPlanAllPage } from "./my-plan/MyPlanAllPage";
-import { MyPlanOngoingPage } from "./my-plan/MyPlanOngoingPage";
-import { MyPlanUpcomingPage } from "./my-plan/MyPlanUpcomingPage";
-import { MyPlanDonePage } from "./my-plan/MyPlanDonePage";
-import { CohortPerformanceCard } from "./my-plan/CohortPerformanceCard";
-import { ProgramReportPageView } from "./my-plan/ProgramReportPageView";
-import { ProgramPreparationWidgets } from "./my-plan/ProgramPreparationWidgets";
+import { MyPlanHeader, type MyPlanSubView } from "./my-plan/MyPlanHeader";
 import {
   evaluateDayTaskState,
   type MyPlanIndexItem,
@@ -57,8 +46,30 @@ import {
   type PlanTaskId,
 } from "./my-plan/myPlanUtils";
 
+const CohortPerformanceCard = dynamic(
+  () => import("./my-plan/CohortPerformanceCard").then((m) => m.CohortPerformanceCard),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="space-y-3" role="status" aria-label="Loading metrics">
+        <div className="h-28 rounded-2xl skeleton-block" />
+        <div className="h-28 rounded-2xl skeleton-block" />
+      </div>
+    ),
+  }
+);
+const ProgramReportPageView = dynamic(
+  () => import("./my-plan/ProgramReportPageView").then((m) => m.ProgramReportPageView),
+  { ssr: false }
+);
+const ProgramPreparationWidgets = dynamic(
+  () => import("./my-plan/ProgramPreparationWidgets").then((m) => m.ProgramPreparationWidgets),
+  { ssr: false }
+);
+
 export type {
   MyPlanIndexItem,
+  MyPlanSubView,
   PlanDay,
   PlanOption,
   PlanProgramInfo,
@@ -67,78 +78,9 @@ export type {
 };
 export {
   evaluateDayTaskState,
-  MyPlanIndex,
-  MyPlanIntro,
+  MyPlanHeader,
   MyPlanNoPlanPage,
-  MyPlanAllPage,
-  MyPlanOngoingPage,
-  MyPlanUpcomingPage,
-  MyPlanDonePage,
 };
-
-export type MyPlanSubView = "intro" | "all" | "ongoing" | "upcoming" | "done" | "detail";
-
-export function MyPlanHeader({
-  visible,
-  overlay = false,
-  mode = "detail",
-  plans: _plans,
-  selectedProgramId: _selectedProgramId,
-  avatarUrl,
-  userName,
-  userEmail,
-  onSelect: _onSelect,
-  onBackToIntro,
-  onBackToIndex: _onBackToIndex,
-  onExplore: _onExplore,
-  onOpenProfile,
-  profileMenuActions,
-}: {
-  visible: boolean;
-  overlay?: boolean;
-  mode?: MyPlanSubView | "empty" | "home";
-  plans: PlanOption[];
-  selectedProgramId: string;
-  avatarUrl?: string | null;
-  userName?: string | null;
-  userEmail?: string | null;
-  onSelect: (programId: string) => void;
-  onBackToIntro?: () => void;
-  onBackToIndex?: () => void;
-  onExplore: () => void;
-  onOpenProfile?: () => void;
-  profileMenuActions?: HeaderProfileMenuActions;
-}) {
-  const { t } = useLocale();
-  const isListSubPage =
-    mode === "all" ||
-    mode === "ongoing" ||
-    mode === "upcoming" ||
-    mode === "done" ||
-    mode === "detail";
-
-  return (
-    <FloatingHeader visible={visible} transparent={overlay}>
-      {isListSubPage && onBackToIntro ? (
-        <HeaderBackButton
-          onClick={onBackToIntro}
-          ariaLabel={t.common.back}
-        />
-      ) : (
-        <BrandWordmark light={overlay} />
-      )}
-
-      <HeaderProfileButton
-        avatarUrl={avatarUrl}
-        fullName={userName}
-        email={userEmail}
-        onClick={() => onOpenProfile?.()}
-        menuActions={profileMenuActions}
-        light={overlay}
-      />
-    </FloatingHeader>
-  );
-}
 
 export function MyPlanOverview({
   program,
@@ -502,6 +444,39 @@ export function MyPlanOverview({
   const touchStartXRef = useRef<number | null>(null);
   const touchStartYRef = useRef<number | null>(null);
 
+  const isUpcoming = !isStandalone && !!program?.isUpcoming;
+  const activeWidget: 0 | 1 | 2 = isStandalone
+    ? widgetIndex === 0
+      ? 1
+      : widgetIndex
+    : isUpcoming
+      ? 0
+      : widgetIndex;
+
+  const [metricsVisited, setMetricsVisited] = useState(false);
+  useEffect(() => {
+    if (activeWidget === 2) {
+      setMetricsVisited(true);
+    }
+  }, [activeWidget]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const warmMetrics = () => {
+      void import("./my-plan/CohortPerformanceCard");
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      const id = w.requestIdleCallback(warmMetrics, { timeout: 2000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(warmMetrics, 1400);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   if (!program && !isStandalone) {
     return <MyPlanNoPlanPage onExplore={onExplore} />;
   }
@@ -543,15 +518,6 @@ export function MyPlanOverview({
       window.open(destinationCommunityUrl, "_blank", "noopener,noreferrer");
     }
   };
-
-  const isUpcoming = !isStandalone && !!program?.isUpcoming;
-  const activeWidget: 0 | 1 | 2 = isStandalone
-    ? widgetIndex === 0
-      ? 1
-      : widgetIndex
-    : isUpcoming
-      ? 0
-      : widgetIndex;
 
   const handleWidgetTouchStart = (e: React.TouchEvent) => {
     if (isFeatureLocked) return;
@@ -928,8 +894,8 @@ export function MyPlanOverview({
           onTouchEnd={handleWidgetTouchEnd}
           className="transition-all duration-200"
         >
-          {!isStandalone && program && (
-            <div className={activeWidget === 0 ? "block" : "hidden"}>
+          {!isStandalone && program && activeWidget === 0 && (
+            <div className="block">
               <ProgramPreparationWidgets
                 program={program}
                 days={fullProgramDays}
@@ -1074,21 +1040,23 @@ export function MyPlanOverview({
                 )}
               </div>
 
-              <div className={activeWidget === 2 ? "block space-y-5" : "hidden"}>
-                <CohortPerformanceCard
-                  days={fullProgramDays}
-                  globalMonthlyDays={globalMonthlyDays}
-                  currentDayNumber={currentDayNumber}
-                  selectedDateKey={isStandalone ? effectiveSelectedKey : undefined}
-                  selectedFocusDay={isStandalone ? activeSelectedDay : undefined}
-                  bodyMetricLogs={bodyMetricLogs}
-                  programId={program?.id || "standalone-wellness"}
-                  userGender={userGender}
-                  userAge={userAge}
-                  onOpenGrowthAnalytics={onOpenGrowthAnalytics}
-                  onSwitchWidget={setWidgetIndex}
-                />
-              </div>
+              {(activeWidget === 2 || metricsVisited) && (
+                <div className={activeWidget === 2 ? "block space-y-5" : "hidden"}>
+                  <CohortPerformanceCard
+                    days={fullProgramDays}
+                    globalMonthlyDays={globalMonthlyDays}
+                    currentDayNumber={currentDayNumber}
+                    selectedDateKey={isStandalone ? effectiveSelectedKey : undefined}
+                    selectedFocusDay={isStandalone ? activeSelectedDay : undefined}
+                    bodyMetricLogs={bodyMetricLogs}
+                    programId={program?.id || "standalone-wellness"}
+                    userGender={userGender}
+                    userAge={userAge}
+                    onOpenGrowthAnalytics={onOpenGrowthAnalytics}
+                    onSwitchWidget={setWidgetIndex}
+                  />
+                </div>
+              )}
             </>
           )}
         </div>

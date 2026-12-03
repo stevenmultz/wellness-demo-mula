@@ -71,7 +71,20 @@ export default async function RootLayout({
                 margin: 0;
                 padding: 0;
                 background-color: #FAFAFA;
+                color: #171717;
                 color-scheme: only light;
+              }
+              *, *::before, *::after {
+                box-sizing: border-box;
+              }
+              @keyframes skeleton-pulse {
+                0%, 100% { opacity: 0.75; }
+                50% { opacity: 1; }
+              }
+              .skeleton-block {
+                background-color: #E4E4E1;
+                border-radius: 12px;
+                animation: skeleton-pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
               }
             `,
           }}

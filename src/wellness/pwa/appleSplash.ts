@@ -5,7 +5,7 @@ export interface AppleSplashSpec {
   dpr: number;
 }
 
-const SPLASH_VERSION = "v5";
+const SPLASH_VERSION = "v=5";
 
 const APPLE_SPLASH_DEVICES: AppleSplashSpec[] = [
   // iPhone SE 2/3, 8, 7, 6s
@@ -51,8 +51,12 @@ const APPLE_SPLASH_DEVICES: AppleSplashSpec[] = [
  * light and dark system appearance, both pointing to the light monochrome zera.id splash PNGs
  * so iPhones in Dark Mode never fall back to a black launch window.
  */
-export const APPLE_SPLASH_LINKS: Array<{ key: string; href: string; media?: string }> =
-  APPLE_SPLASH_DEVICES.flatMap((d) => {
+export const APPLE_SPLASH_LINKS: Array<{ key: string; href: string; media?: string }> = [
+  {
+    key: "apple-splash-universal-fallback",
+    href: `/splash/splash-1179x2556.png?${SPLASH_VERSION}`,
+  },
+  ...APPLE_SPLASH_DEVICES.flatMap((d) => {
     const base = `screen and (device-width: ${d.deviceWidth}px) and (device-height: ${d.deviceHeight}px) and (-webkit-device-pixel-ratio: ${d.dpr}) and (orientation: portrait)`;
     return [
       {
@@ -66,4 +70,5 @@ export const APPLE_SPLASH_LINKS: Array<{ key: string; href: string; media?: stri
         media: `${base} and (prefers-color-scheme: dark)`,
       },
     ];
-  });
+  }),
+];

@@ -26,15 +26,9 @@ import type { ProgramDailyPlan } from "@/wellness/utils/daily-tasks";
 import { extractBodyMetricsFromValues } from "@/wellness/utils/custom-tasks";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import type { BodyMetricPoint } from "./tabs/BodyProgressWidget";
-import { computeTrainingDayRatio } from "./tabs/my-plan/CohortPerformanceCard";
-import {
-  evaluateDayTaskState,
-  MyPlanHeader,
-  MyPlanNoPlanPage,
-  MyPlanOverview,
-  type MyPlanSubView,
-  type PlanDay,
-} from "./tabs/MyPlanTab";
+import { computeTrainingDayRatio } from "@/wellness/utils/wellness-metrics";
+import { MyPlanHeader, type MyPlanSubView } from "./tabs/my-plan/MyPlanHeader";
+import { evaluateDayTaskState, type PlanDay } from "./tabs/my-plan/myPlanUtils";
 import type { ExploreViewMode } from "./tabs/ExplorePlanTab";
 import {
   PullToRefreshBanner,
@@ -85,6 +79,12 @@ function DashboardTabChunkSkeleton() {
   );
 }
 
+const MyPlanOverview = dynamic(
+  () => import("./tabs/MyPlanTab").then((m) => m.MyPlanOverview)
+);
+const MyPlanNoPlanPage = dynamic(
+  () => import("./tabs/my-plan/MyPlanNoPlanPage").then((m) => m.MyPlanNoPlanPage)
+);
 const ExplorePlanTab = dynamic(
   () => import("./tabs/ExplorePlanTab").then((m) => m.ExplorePlanTab),
   { loading: () => <DashboardTabChunkSkeleton /> }

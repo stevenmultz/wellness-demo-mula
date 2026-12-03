@@ -7,6 +7,7 @@ import {
   computePersonalizedCalorieTarget,
   computeSafeSleepMinutes,
   computeStepsBurnedKcal,
+  computeTrainingDayRatio,
   detectHighTrainingLoad,
   mapMealQualityToProgramCompliance,
   mapProgramComplianceToMealQuality,
@@ -239,6 +240,66 @@ describe("wellness-metrics precision utilities", () => {
       const treatEval = evaluateStandardizedPlate(treatSlots, cooking, false);
       expect(treatEval.compliance).toBe("OFF_TRACK");
       expect(treatEval.calories).toBeGreaterThan(500);
+    });
+
+    it("computes training day ratios accurately across global aggregation, movement checklists, video-only, skipped, and rest days", () => {
+      expect(
+        computeTrainingDayRatio({
+          dayType: "TRAINING_DAY",
+          videoChecklist: [],
+          globalTrainingScheduled: 2,
+          globalTrainingCompleted: 1,
+        })
+      ).toBeCloseTo(0.5, 5);
+
+      expect(
+        computeTrainingDayRatio({
+          dayType: "REST_DAY",
+          videoChecklist: ["Stretch"],
+          userProgress: {
+            videoWatched: true,
+            isCompleted: true,
+            checklistCompleted: null,
+          },
+        })
+      ).toBe(0);
+
+      expect(
+        computeTrainingDayRatio({
+          dayType: "TRAINING_DAY",
+          videoChecklist: ["Squat", "Lunge"],
+          userProgress: {
+            videoWatched: true,
+            isCompleted: false,
+            checklistCompleted: JSON.stringify(["Squat"]),
+          },
+        })
+      ).toBeCloseTo(0.5, 5);
+
+      expect(
+        computeTrainingDayRatio({
+          dayType: "TRAINING_DAY",
+          videoChecklist: ["Squat", "Lunge"],
+          userProgress: {
+            videoWatched: true,
+            isCompleted: false,
+            checklistCompleted: null,
+          },
+        })
+      ).toBeCloseTo(0.25, 5);
+
+      expect(
+        computeTrainingDayRatio({
+          dayType: "TRAINING_DAY",
+          videoChecklist: ["Squat", "Lunge"],
+          userProgress: {
+            videoWatched: true,
+            isCompleted: true,
+            checklistCompleted: null,
+            selectedWorkout: "SKIPPED",
+          },
+        })
+      ).toBe(0);
     });
   });
 });

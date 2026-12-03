@@ -6,6 +6,9 @@
  * and weights can NEVER drift apart across the codebase.
  */
 
+import { parseWorkoutOptionGroups } from "./json";
+import { isMovementChecked } from "./day-completion";
+
 export type MetricRating = "good" | "avg" | "bad";
 export type DailyMealQualityMode = "ON_PLAN" | "PARTIAL" | "OFF_TRACK" | "SELF_LOGGED";
 
@@ -524,4 +527,79 @@ export function detectHighTrainingLoad(input: {
     return { isHighLoad: true, reasonCode: "HIGH_EXTRA_VOLUME_ON_TRAINING_DAY" };
   }
   return { isHighLoad: false, reasonCode: null };
+}
+
+export interface TrainingDayRatioInput {
+  dayType: string;
+  workoutOptions?: string[];
+  videoChecklist: string[];
+  globalTrainingScheduled?: number;
+  globalTrainingCompleted?: number;
+  userProgress?: {
+    videoWatched: boolean;
+    isCompleted: boolean;
+    checklistCompleted: string | null;
+    selectedWorkout?: string | null;
+    workoutNotes?: string | null;
+  } | null;
+}
+
+/** Computes a [0, 1] completion ratio for a TRAINING_DAY (used by dashboard & cohort metrics). */
+export function computeTrainingDayRatio(d: TrainingDayRatioInput): number {
+  if (typeof d.globalTrainingScheduled === "number") {
+    if (d.globalTrainingScheduled <= 0) return 0;
+    const completed = Math.max(
+      0,
+      Math.min(d.globalTrainingScheduled, d.globalTrainingCompleted ?? 0)
+    );
+    return completed / d.globalTrainingScheduled;
+  }
+  if (d.dayType !== "TRAINING_DAY") return 0;
+  const p = d.userProgress;
+  if (!p) return 0;
+  if (p.selectedWorkout === "SKIPPED" || p.workoutNotes === "SKIPPED") return 0;
+
+  const hasAdminList =
+    (d.workoutOptions && d.workoutOptions.length > 0) || d.videoChecklist.length > 0;
+  const groups = hasAdminList
+    ? parseWorkoutOptionGroups(d.workoutOptions, d.videoChecklist)
+    : [];
+  const activeOptionName = p.selectedWorkout || groups[0]?.optionName || null;
+  const activeGroup = groups.find((g) => g.optionName === activeOptionName) || groups[0];
+  const groupNames = (activeGroup?.movements || []).map((m) => m.name.trim()).filter(Boolean);
+  const acts = hasAdminList
+    ? groupNames.length > 0
+      ? groupNames
+      : (d.videoChecklist || []).map((item) => item.split("=")[0].trim()).filter(Boolean)
+    : [];
+
+  let checks: string[] = [];
+  if (p.checklistCompleted) {
+    try {
+      const parsed = JSON.parse(p.checklistCompleted);
+      if (Array.isArray(parsed)) {
+        checks = parsed.filter((x): x is string => typeof x === "string");
+      }
+    } catch {
+      checks = [];
+    }
+  }
+
+  if (acts.length > 0) {
+    const matchedCount = acts.filter((name) =>
+      isMovementChecked(checks, activeOptionName, name)
+    ).length;
+    if (matchedCount >= acts.length) return 1;
+    if (p.isCompleted) return 1;
+    if (matchedCount > 0) return matchedCount / acts.length;
+    // Opening video alone gives modest partial progress (0.25), never fake 100%
+    if (p.videoWatched || (p.selectedWorkout && p.selectedWorkout !== "SKIPPED")) {
+      return 0.25;
+    }
+    return 0;
+  }
+
+  if (p.isCompleted || (p.workoutNotes && p.workoutNotes !== "SKIPPED")) return 1;
+  if (p.videoWatched || (p.selectedWorkout && p.selectedWorkout !== "SKIPPED")) return 0.5;
+  return 0;
 }

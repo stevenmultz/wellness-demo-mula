@@ -375,17 +375,17 @@ body {
 /* Structured Monochromatic Skeleton Placeholders */
 @keyframes skeleton-pulse {
   0%, 100% {
-    opacity: 0.55;
+    opacity: 0.75;
   }
   50% {
-    opacity: 0.9;
+    opacity: 1;
   }
 }
 
 .skeleton-block {
-  background-color: #e6e6e4;
+  background-color: #e4e4e1;
   border-radius: var(--radius-control);
-  animation: skeleton-pulse 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  animation: skeleton-pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .dark .skeleton-block {

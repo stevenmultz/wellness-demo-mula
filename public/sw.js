@@ -1,5 +1,5 @@
 // ZERA Wellness PWA Service Worker (Light Monochrome App Shell + Safe Chunk Cache + Web Push)
-const CACHE_NAME = "zera-wellness-pwa-v71";
+const CACHE_NAME = "zera-wellness-pwa-v72";
 const CHUNK_CACHE = "zera-next-chunks-v1";
 const MAX_CHUNK_CACHE_ENTRIES = 120;
 
@@ -124,21 +124,24 @@ self.addEventListener("fetch", (event) => {
       url.pathname === "/apple-touch-icon-v2.png")
   ) {
     event.respondWith(
-      caches.match(request).then((cached) => {
-        const networkFetch = fetch(request)
-          .then((res) => {
-            if (res && res.ok && res.status === 200) {
-              const copy = res.clone();
-              caches
-                .open(CACHE_NAME)
-                .then((cache) => cache.put(request, copy))
-                .catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => cached || Response.error());
-        return cached || networkFetch;
-      })
+      caches
+        .match(request)
+        .then((exact) => exact || caches.match(request, { ignoreSearch: true }))
+        .then((cached) => {
+          const networkFetch = fetch(request)
+            .then((res) => {
+              if (res && res.ok && res.status === 200) {
+                const copy = res.clone();
+                caches
+                  .open(CACHE_NAME)
+                  .then((cache) => cache.put(request, copy))
+                  .catch(() => {});
+              }
+              return res;
+            })
+            .catch(() => cached || Response.error());
+          return cached || networkFetch;
+        })
     );
     return;
   }

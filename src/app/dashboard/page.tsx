@@ -64,6 +64,42 @@ function toJsonString(val: unknown): string | null {
   }
 }
 
+const TRACKING_PASS_PLANS_CACHE_TTL_MS = 60_000;
+let trackingPassPlansCache: {
+  expiresAt: number;
+  data: Awaited<ReturnType<typeof fetchActiveTrackingPassPlans>>;
+} | null = null;
+let trackingPassPlansInFlight: ReturnType<typeof fetchActiveTrackingPassPlans> | null = null;
+
+async function fetchActiveTrackingPassPlans() {
+  return prisma.trackingPassPlan.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    take: 20,
+  });
+}
+
+async function getCachedActiveTrackingPassPlans() {
+  const nowMs = Date.now();
+  if (trackingPassPlansCache && trackingPassPlansCache.expiresAt > nowMs) {
+    return trackingPassPlansCache.data;
+  }
+  if (!trackingPassPlansInFlight) {
+    trackingPassPlansInFlight = fetchActiveTrackingPassPlans()
+      .then((rows) => {
+        trackingPassPlansCache = {
+          expiresAt: Date.now() + TRACKING_PASS_PLANS_CACHE_TTL_MS,
+          data: rows,
+        };
+        return rows;
+      })
+      .finally(() => {
+        trackingPassPlansInFlight = null;
+      });
+  }
+  return trackingPassPlansInFlight;
+}
+
 export const dynamic = "force-dynamic";
 
 export default function DashboardPage() {
@@ -94,14 +130,14 @@ async function DashboardContent() {
   const recentLogsStart = addWibDays(todayDateOnly, -13);
 
   // True single-wave parallel DB round-trip matching PgBouncer connection_limit=5:
-  // 1. Session verification, 2. Enrollments, 3. Body metrics, 4. Daily logs (365d for recent + streak), 5. Tracking pass plans.
+  // 1. Session verification, 2. Enrollments, 3. Body metrics, 4. Recent 14d logs (full), 5. Older streak date flags + cached plans.
   const streakLogsStart = addWibDays(todayDateOnly, -365);
   const [
     session,
     enrollmentsRaw,
     bodyMetricLogsRaw,
-    allDailyLogsRaw,
-    trackingPassPlansRaw,
+    dailyLogsRaw,
+    { olderStreakRows, trackingPassPlansRaw },
   ] = await Promise.all([
     preSession ? Promise.resolve(preSession) : getWellnessSession(),
     prisma.programEnrollment.findMany({
@@ -152,19 +188,38 @@ async function DashboardContent() {
     prisma.userDailyLog.findMany({
       where: {
         userId: targetUserId,
-        logDate: { gte: streakLogsStart },
+        logDate: { gte: recentLogsStart },
       },
       include: {
         extraWorkouts: { orderBy: { createdAt: "asc" } },
       },
-      orderBy: { logDate: "desc" },
-      take: 366,
+      orderBy: { logDate: "asc" },
+      take: 15,
     }),
-    prisma.trackingPassPlan.findMany({
-      where: { isActive: true },
-      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-      take: 20,
-    }),
+    prisma.userDailyLog
+      .findMany({
+        where: {
+          userId: targetUserId,
+          logDate: { gte: streakLogsStart, lt: recentLogsStart },
+        },
+        select: {
+          logDate: true,
+          sleepDurationMinutes: true,
+          waterMl: true,
+          stepsCount: true,
+          caloriesKcal: true,
+          mealsCount: true,
+          bedtime: true,
+          mealQualityMode: true,
+          _count: { select: { extraWorkouts: true } },
+        },
+        orderBy: { logDate: "desc" },
+        take: 355,
+      })
+      .then(async (rows) => ({
+        olderStreakRows: rows,
+        trackingPassPlansRaw: await getCachedActiveTrackingPassPlans(),
+      })),
   ]);
 
   if (!session) {
@@ -202,22 +257,34 @@ async function DashboardContent() {
         }
   );
 
-  const dailyLogsRaw = allDailyLogsRaw
-    .filter((r) => r.logDate.getTime() >= recentLogsStart.getTime())
-    .reverse();
-  const initialLoggedDateKeys = allDailyLogsRaw
-    .filter(
-      (r) =>
-        (r.sleepDurationMinutes ?? 0) > 0 ||
-        r.waterMl > 0 ||
-        r.stepsCount > 0 ||
-        r.caloriesKcal > 0 ||
-        (r.mealsCount ?? 0) > 0 ||
-        r.bedtime !== null ||
-        r.mealQualityMode !== null ||
-        r.extraWorkouts.length > 0
-    )
-    .map((r) => r.logDate.toISOString().slice(0, 10));
+  const hasLoggedActivity = (row: {
+    sleepDurationMinutes: number | null;
+    waterMl: number;
+    stepsCount: number;
+    caloriesKcal: number;
+    mealsCount: number | null;
+    bedtime: string | null;
+    mealQualityMode: unknown;
+    extraCount: number;
+  }) =>
+    (row.sleepDurationMinutes ?? 0) > 0 ||
+    row.waterMl > 0 ||
+    row.stepsCount > 0 ||
+    row.caloriesKcal > 0 ||
+    (row.mealsCount ?? 0) > 0 ||
+    row.bedtime !== null ||
+    row.mealQualityMode !== null ||
+    row.extraCount > 0;
+
+  const initialLoggedDateKeys = [
+    ...[...dailyLogsRaw]
+      .reverse()
+      .filter((r) => hasLoggedActivity({ ...r, extraCount: r.extraWorkouts.length }))
+      .map((r) => r.logDate.toISOString().slice(0, 10)),
+    ...olderStreakRows
+      .filter((r) => hasLoggedActivity({ ...r, extraCount: r._count.extraWorkouts }))
+      .map((r) => r.logDate.toISOString().slice(0, 10)),
+  ];
 
   const initialDailyLogs: DailyLogDTO[] = dailyLogsRaw.map(serializeDailyLog);
   const dailyLogByDateKey = new Map<string, DailyLogDTO>(

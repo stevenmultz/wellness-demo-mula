@@ -19,6 +19,7 @@ import {
   computeDayCommitmentScore,
   computeMacroCalorieSplit,
   computePersonalizedCalorieTarget,
+  computeTrainingDayRatio,
   rateNetCalories,
   ratePercentageScore,
   rateSleepMinutes,
@@ -27,6 +28,8 @@ import {
   rateWeeklyWeightChangeKg,
   type MetricRating,
 } from "@/wellness/utils/wellness-metrics";
+
+export { computeTrainingDayRatio };
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { HeaderBackButton, getModalPortalRoot } from "../shared";
 import type { BodyMetricPoint } from "../BodyProgressWidget";
@@ -458,43 +461,6 @@ type TrainingStatus = "full" | "partial" | "rest" | "skipped" | "pending" | "fut
 function resolveActiveWorkoutOptionName(d: PlanDay): string | null {
   const groups = parseWorkoutOptionGroups(d.workoutOptions, d.videoChecklist);
   return d.userProgress?.selectedWorkout || groups[0]?.optionName || null;
-}
-
-export function computeTrainingDayRatio(d: PlanDay): number {
-  if (typeof d.globalTrainingScheduled === "number") {
-    if (d.globalTrainingScheduled <= 0) return 0;
-    const completed = Math.max(
-      0,
-      Math.min(d.globalTrainingScheduled, d.globalTrainingCompleted ?? 0)
-    );
-    return completed / d.globalTrainingScheduled;
-  }
-  if (d.dayType !== "TRAINING_DAY") return 0;
-  const p = d.userProgress;
-  if (!p) return 0;
-  if (p.selectedWorkout === "SKIPPED" || p.workoutNotes === "SKIPPED") return 0;
-
-  const acts = movementNames(d);
-  const checks = checkedList(d, undefined);
-  const activeOptionName = resolveActiveWorkoutOptionName(d);
-
-  if (acts.length > 0) {
-    const matchedCount = acts.filter((name) =>
-      isMovementChecked(checks, activeOptionName, name)
-    ).length;
-    if (matchedCount >= acts.length) return 1;
-    if (p.isCompleted) return 1;
-    if (matchedCount > 0) return matchedCount / acts.length;
-    // Opening video alone gives modest partial progress (0.25), never fake 100%
-    if (p.videoWatched || (p.selectedWorkout && p.selectedWorkout !== "SKIPPED")) {
-      return 0.25;
-    }
-    return 0;
-  }
-
-  if (p.isCompleted || (p.workoutNotes && p.workoutNotes !== "SKIPPED")) return 1;
-  if (p.videoWatched || (p.selectedWorkout && p.selectedWorkout !== "SKIPPED")) return 0.5;
-  return 0;
 }
 
 function getTrainingDayStatus(
