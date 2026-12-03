@@ -4,7 +4,8 @@ import { getWellnessSession, peekVerifiedSessionUserId } from "@/wellness/securi
 import { isUserOnboardingComplete } from "@/wellness/validators/auth";
 import { DashboardClient } from "@/components/dashboard/DashboardClient";
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
-import { loadDashboardShellMeta } from "@/wellness/services/dashboard-loader";
+import { serializeDashboardUser } from "@/wellness/services/dashboard-loader";
+import { resolveTrackingAccessStatus } from "@/wellness/services/tracking-entitlement";
 
 export const dynamic = "force-dynamic";
 
@@ -32,7 +33,13 @@ async function DashboardContent() {
     redirect("/onboarding");
   }
 
-  const { user, trackingAccess, trackingPassPlans } = await loadDashboardShellMeta(session);
+  const user = serializeDashboardUser(session);
+  const trackingAccess = resolveTrackingAccessStatus({
+    trackingAccessUntil: session.trackingAccessUntil,
+    hasActiveCohort: false,
+    hasAnyEnrollmentOrLog: Boolean(session.trackingAccessUntil),
+    now: new Date(),
+  });
 
   return (
     <DashboardClient
@@ -44,7 +51,7 @@ async function DashboardContent() {
       initialDailyLogs={[]}
       initialLoggedDateKeys={[]}
       trackingAccess={trackingAccess}
-      trackingPassPlans={trackingPassPlans}
+      trackingPassPlans={[]}
       initialAsyncLoad={true}
     />
   );

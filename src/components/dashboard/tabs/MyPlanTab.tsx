@@ -53,8 +53,8 @@ import {
   type PlanTaskId,
 } from "./my-plan/myPlanUtils";
 
-const CohortPerformanceCard = dynamic(
-  () => import("./my-plan/CohortPerformanceCard").then((m) => m.CohortPerformanceCard),
+const WellnessPerformanceCard = dynamic(
+  () => import("./my-plan/WellnessPerformanceCard").then((m) => m.WellnessPerformanceCard),
   {
     ssr: false,
     loading: () => (
@@ -472,7 +472,7 @@ export function MyPlanOverview({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const warmMetrics = () => {
-      void import("./my-plan/CohortPerformanceCard");
+      void import("./my-plan/WellnessPerformanceCard");
     };
     const w = window as unknown as {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -1076,7 +1076,7 @@ export function MyPlanOverview({
 
               {(activeWidget === 2 || metricsVisited) && (
                 <div className={activeWidget === 2 ? "block space-y-5" : "hidden"}>
-                  <CohortPerformanceCard
+                  <WellnessPerformanceCard
                     days={fullProgramDays}
                     globalMonthlyDays={globalMonthlyDays}
                     currentDayNumber={currentDayNumber}
@@ -1086,8 +1086,6 @@ export function MyPlanOverview({
                     programId={program?.id || "standalone-wellness"}
                     userGender={userGender}
                     userAge={userAge}
-                    onOpenGrowthAnalytics={onOpenGrowthAnalytics}
-                    onSwitchWidget={setWidgetIndex}
                   />
                 </div>
               )}
