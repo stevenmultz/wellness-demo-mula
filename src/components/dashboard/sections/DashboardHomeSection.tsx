@@ -4,10 +4,9 @@ import type { ComponentProps } from "react";
 import dynamic from "next/dynamic";
 import type { TrackingPassPlanDTO } from "@/wellness/actions/tracking-pass";
 import type { TrackingAccessStatusDTO } from "@/wellness/services/tracking-entitlement";
-import type { BodyMetricPoint } from "../tabs/BodyProgressWidget";
 import { MyPlanOverview, type PlanDay } from "../tabs/MyPlanTab";
 import type { MyPlanIndexItem } from "../tabs/my-plan/myPlanUtils";
-import type { EnrollmentItem, UserProfile } from "../types";
+import type { EnrollmentItem } from "../types";
 import { DashboardProgramOverview } from "./DashboardProgramOverview";
 
 const MyPlanNoPlanPage = dynamic(
@@ -35,20 +34,7 @@ export function DashboardHomeSection({
   onOpenMetricsSubtab,
   standaloneDays,
   standaloneDaysWithSelected,
-  onExplore,
   extractStandaloneDateKey,
-  handleSaveSleep,
-  handleSaveMeal,
-  handleSaveWater,
-  handleSaveSteps,
-  handleLogSelfBodyWeight,
-  handleAddExtraWorkout,
-  handleUpdateExtraWorkout,
-  handleDeleteExtraWorkout,
-  bodyMetricLogs,
-  user,
-  streakStats,
-  onOpenGrowthAnalytics,
   allActiveEnrollments,
   programOverviewProps,
 }: {
@@ -71,61 +57,26 @@ export function DashboardHomeSection({
   onOpenMetricsSubtab: () => void;
   standaloneDays: PlanDay[];
   standaloneDaysWithSelected: PlanDay[];
-  onExplore: () => void;
   extractStandaloneDateKey: (dayId?: string) => string;
-  handleSaveSleep: (
-    bedtime: string,
-    wakeTime: string,
-    minutes: number,
-    dayId?: string,
-    sleepFeeling?: string,
-    explicitDateKey?: string
-  ) => Promise<boolean>;
-  handleSaveMeal: (
-    compliance: string,
-    notes: string,
-    dayId?: string,
-    explicitDateKey?: string
-  ) => Promise<boolean>;
-  handleSaveWater: (
-    waterMl: number,
-    dayId?: string,
-    explicitDateKey?: string,
-    urineColor?: string | null
-  ) => Promise<boolean>;
-  handleSaveSteps: (stepsCount: number, dayId?: string, explicitDateKey?: string) => Promise<boolean>;
-  handleLogSelfBodyWeight: (weightKg: number, waistCm?: number | null) => Promise<boolean>;
-  handleAddExtraWorkout: (payload: {
-    logDate: string;
-    activityType: "run" | "strength" | "hiit" | "mobility" | "cycling" | "swim" | "custom";
-    title: string;
-    durationMinutes: number;
-    customKcal?: number | null;
-    excludeFromNetBurn?: boolean;
-    notes?: string | null;
-    programDayId?: string | null;
-  }) => Promise<boolean>;
-  handleUpdateExtraWorkout: (payload: {
-    id: string;
-    logDate: string;
-    title?: string;
-    durationMinutes?: number;
-    customKcal?: number | null;
-    excludeFromNetBurn?: boolean;
-    notes?: string | null;
-  }) => Promise<boolean>;
-  handleDeleteExtraWorkout: (
-    id: string,
-    logDate: string,
-    programDayId?: string | null
-  ) => Promise<boolean>;
-  bodyMetricLogs: BodyMetricPoint[];
-  user: UserProfile;
-  streakStats: { streakDays: number; graceDaysRemaining: number };
-  onOpenGrowthAnalytics: () => void;
   allActiveEnrollments: EnrollmentItem[];
   programOverviewProps: ComponentProps<typeof DashboardProgramOverview>;
 }) {
+  const {
+    user,
+    bodyMetricLogs,
+    streakStats,
+    onExplore,
+    onOpenGrowthAnalytics,
+    onSaveSleep,
+    onSaveMeal,
+    onSaveWater,
+    onSaveSteps,
+    onLogSelfBodyWeight,
+    onAddExtraWorkout,
+    onUpdateExtraWorkout,
+    onDeleteExtraWorkout,
+  } = programOverviewProps;
+
   return (
     <div className={isActive ? "flex-1 flex flex-col" : "hidden"} hidden={!isActive}>
       {showHomeHub ? (
@@ -165,24 +116,24 @@ export function DashboardHomeSection({
           onSelectWorkout={async () => false}
           onOpenVideo={async () => false}
           onSaveSleep={(bed, wake, mins, dayId, feeling) =>
-            handleSaveSleep(bed, wake, mins, undefined, feeling, extractStandaloneDateKey(dayId))
+            onSaveSleep(bed, wake, mins, undefined, feeling, extractStandaloneDateKey(dayId))
           }
           onSaveMeal={(comp, notes, dayId) =>
-            handleSaveMeal(comp, notes, undefined, extractStandaloneDateKey(dayId))
+            onSaveMeal(comp, notes, undefined, extractStandaloneDateKey(dayId))
           }
           onSaveWater={(waterMl, dayId, urineColor) =>
-            handleSaveWater(waterMl, undefined, extractStandaloneDateKey(dayId), urineColor)
+            onSaveWater(waterMl, undefined, extractStandaloneDateKey(dayId), urineColor)
           }
           onSaveSteps={(stepsCount, dayId) =>
-            handleSaveSteps(stepsCount, undefined, extractStandaloneDateKey(dayId))
+            onSaveSteps(stepsCount, undefined, extractStandaloneDateKey(dayId))
           }
-          onLogSelfBodyWeight={handleLogSelfBodyWeight}
+          onLogSelfBodyWeight={onLogSelfBodyWeight}
           onAddExtraWorkout={(payload) =>
-            handleAddExtraWorkout({ ...payload, programDayId: null })
+            onAddExtraWorkout({ ...payload, programDayId: null })
           }
-          onUpdateExtraWorkout={handleUpdateExtraWorkout}
+          onUpdateExtraWorkout={onUpdateExtraWorkout}
           onDeleteExtraWorkout={(id, logDate) =>
-            handleDeleteExtraWorkout(id, logDate, null)
+            onDeleteExtraWorkout(id, logDate, null)
           }
           onSaveAttendance={async () => false}
           onSaveWorkoutNotes={async () => false}

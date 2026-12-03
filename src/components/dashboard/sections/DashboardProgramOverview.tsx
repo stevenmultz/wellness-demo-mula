@@ -1,6 +1,6 @@
 "use client";
 
-import type { Dispatch, SetStateAction } from "react";
+import type { ComponentProps, Dispatch, SetStateAction } from "react";
 import { extractBodyMetricsFromValues, type ProgramDayCustomTaskDTO } from "@/wellness/utils/custom-tasks";
 import type { ProgramDailyPlan } from "@/wellness/utils/daily-tasks";
 import type { BodyMetricPoint } from "../tabs/BodyProgressWidget";
@@ -301,4 +301,127 @@ export function DashboardProgramOverview({
       }}
     />
   );
+}
+
+export function buildProgramOverviewProps({
+  user,
+  autoOpenTaskNonce,
+  overviewPlan,
+  liveDay,
+  historyDays,
+  enrollment,
+  metrics,
+  loader,
+  progress,
+  actions,
+  onBackToHome,
+  onViewAllPrograms,
+  onSelectPlan,
+  onExplore,
+  onViewHistory,
+  onOpenGrowthAnalytics,
+}: {
+  user: UserProfile;
+  autoOpenTaskNonce: number;
+  overviewPlan: ProgramDailyPlan | null;
+  liveDay: ProgramDayItem | null;
+  historyDays: PlanDay[];
+  enrollment: {
+    currentProgram: ProgramItem | null;
+    currentDay: ProgramDayItem | null;
+    completedDaysCount: number;
+    skippedDaysCount: number;
+  };
+  metrics: {
+    overviewEnrollment: EnrollmentItem | null;
+    standaloneDays: PlanDay[];
+    overlappingTrainingCount: number;
+    streakStats: { streakDays: number; graceDaysRemaining: number };
+    planOptions: { programId: string; title: string }[];
+  };
+  loader: {
+    bodyMetricLogs: BodyMetricPoint[];
+    setBodyMetricLogs: Dispatch<SetStateAction<BodyMetricPoint[]>>;
+    programById: Map<string, ProgramItem>;
+  };
+  progress: {
+    dayChecklists: Record<string, string[]>;
+    overlayDay: (d: ProgramDayItem) => ProgramDayItem;
+    setDayCompletedOverride: Dispatch<SetStateAction<Record<string, boolean>>>;
+    setCustomSubmissionsByTaskId: Dispatch<
+      SetStateAction<Record<string, NonNullable<ProgramDayCustomTaskDTO["submission"]>>>
+    >;
+    handleToggleChecklist: (task: string, dayId: string, isRepUpdate?: boolean) => Promise<void>;
+    handleSyncChecklist: (tasks: string[], dayId: string) => Promise<boolean>;
+    handleSelectWorkout: (workout: string, dayId: string, resetChecklist?: boolean) => Promise<boolean>;
+    handleOpenVideo: (dayId: string) => Promise<boolean>;
+    handleSaveWorkoutNotes: (notes: string, dayId: string) => Promise<boolean>;
+    handleSaveSleep: ComponentProps<typeof DashboardProgramOverview>["onSaveSleep"];
+    handleSaveMeal: ComponentProps<typeof DashboardProgramOverview>["onSaveMeal"];
+    handleSaveWater: ComponentProps<typeof DashboardProgramOverview>["onSaveWater"];
+    handleSaveSteps: ComponentProps<typeof DashboardProgramOverview>["onSaveSteps"];
+    handleAddExtraWorkout: ComponentProps<typeof DashboardProgramOverview>["onAddExtraWorkout"];
+    handleUpdateExtraWorkout: ComponentProps<typeof DashboardProgramOverview>["onUpdateExtraWorkout"];
+    handleDeleteExtraWorkout: ComponentProps<typeof DashboardProgramOverview>["onDeleteExtraWorkout"];
+    handleSaveReflection: (reflection: string, happiness: number, dayId: string) => Promise<boolean>;
+    handleSaveEventFeedback: (feedback: string, dayId: string) => Promise<boolean>;
+    handleCompleteProgramDay: (dayId: string) => Promise<boolean>;
+  };
+  actions: {
+    setDetailedProgram: Dispatch<SetStateAction<ProgramItem | null>>;
+    handleLogSelfBodyWeight: (weightKg: number, waistCm?: number | null) => Promise<boolean>;
+  };
+  onBackToHome: () => void;
+  onViewAllPrograms: () => void;
+  onSelectPlan: (id: string) => void;
+  onExplore: () => void;
+  onViewHistory: () => void;
+  onOpenGrowthAnalytics: () => void;
+}): ComponentProps<typeof DashboardProgramOverview> {
+  return {
+    user,
+    currentProgram: enrollment.currentProgram,
+    overviewEnrollment: metrics.overviewEnrollment,
+    overviewPlan,
+    liveDay,
+    currentDay: enrollment.currentDay,
+    historyDays,
+    standaloneDays: metrics.standaloneDays,
+    autoOpenTaskNonce,
+    completedDaysCount: enrollment.completedDaysCount,
+    skippedDaysCount: enrollment.skippedDaysCount,
+    dayChecklists: progress.dayChecklists,
+    overlappingTrainingCount: metrics.overlappingTrainingCount,
+    bodyMetricLogs: loader.bodyMetricLogs,
+    setBodyMetricLogs: loader.setBodyMetricLogs,
+    streakStats: metrics.streakStats,
+    planOptions: metrics.planOptions,
+    programById: loader.programById,
+    overlayDay: progress.overlayDay,
+    setDayCompletedOverride: progress.setDayCompletedOverride,
+    setCustomSubmissionsByTaskId: progress.setCustomSubmissionsByTaskId,
+    onBackToHome,
+    onOpenDetails: (prog) => actions.setDetailedProgram(prog),
+    onViewAllPrograms,
+    onSelectPlan,
+    onExplore,
+    onViewHistory,
+    onOpenGrowthAnalytics,
+    onToggleCheck: progress.handleToggleChecklist,
+    onSyncChecklist: progress.handleSyncChecklist,
+    onSelectWorkout: progress.handleSelectWorkout,
+    onOpenVideo: progress.handleOpenVideo,
+    onSaveWorkoutNotes: progress.handleSaveWorkoutNotes,
+    onSaveSleep: progress.handleSaveSleep,
+    onSaveMeal: progress.handleSaveMeal,
+    onSaveWater: progress.handleSaveWater,
+    onSaveSteps: progress.handleSaveSteps,
+    onLogSelfBodyWeight: actions.handleLogSelfBodyWeight,
+    onAddExtraWorkout: progress.handleAddExtraWorkout,
+    onUpdateExtraWorkout: progress.handleUpdateExtraWorkout,
+    onDeleteExtraWorkout: progress.handleDeleteExtraWorkout,
+    onSaveReflection: progress.handleSaveReflection,
+    onSaveAttendance: progress.handleSaveEventFeedback,
+    onCompleteDay: progress.handleCompleteProgramDay,
+  };
 }
