@@ -830,8 +830,8 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                       aria-label={`Day ${item.dayNumber}: ${item.title} (${item.dateLabel})`}
                       className={`group relative w-full h-full min-h-[108px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
                         item.isDone
-                          ? "opacity-60 bg-[#e4e4e1] dark:bg-white/[0.03] border-zinc-300/50 dark:border-white/5"
-                          : "glass-widget dark:bg-white/[0.04] border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06]"
+                          ? "glass-widget opacity-75"
+                          : "glass-widget hover:opacity-95"
                       }`}
                     >
                       <div className="w-full flex items-start justify-between">
@@ -894,10 +894,10 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                         aria-label={`Day ${item.dayNumber}: ${item.title} (${item.dateLabel})`}
                         className={`group relative w-full h-full min-h-[108px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
                           item.isDone
-                            ? "opacity-60 bg-[#e4e4e1] dark:bg-white/[0.03] border-zinc-300/50 dark:border-white/5"
+                            ? "glass-widget opacity-75"
                             : item.isPastSkipped
-                              ? "opacity-75 bg-[#e4e4e1] dark:bg-white/[0.03] border-zinc-300/50 dark:border-white/5 hover:opacity-90"
-                              : "glass-widget dark:bg-white/[0.04] border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06]"
+                              ? "glass-widget opacity-80 hover:opacity-95"
+                              : "glass-widget hover:opacity-95"
                         }`}
                       >
                         <div className="w-full flex items-start justify-between gap-2">
@@ -964,8 +964,8 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 aria-label={tile.title}
                 className={`group relative w-full h-full min-h-[108px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
-                    ? "opacity-60 bg-[#e4e4e1] dark:bg-white/[0.03] border-zinc-300/50 dark:border-white/5"
-                    : "glass-widget dark:bg-white/[0.04] border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06]"
+                    ? "glass-widget opacity-75"
+                    : "glass-widget hover:opacity-95"
                 } ${isSelectedFuture ? "opacity-65" : "active:scale-[0.98]"}`}
               >
                 {/* Top: Clean Solid Fill Icon */}

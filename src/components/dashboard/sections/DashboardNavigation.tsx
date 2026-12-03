@@ -99,11 +99,14 @@ export function DashboardTopHeaderAndDock({
       >
         <nav
           aria-label="Primary"
-          className={`dashboard-nav-boxed pointer-events-auto w-full max-w-sm font-geometric rounded-full backdrop-blur-md p-1.5 ${
-            isHomeOverlay
-              ? "bg-white/20 border border-white/30 shadow-[0_12px_32px_-8px_rgba(9,9,11,0.35)]"
-              : "bg-white/90 border border-zinc-200/90 shadow-[0_12px_32px_-8px_rgba(24,24,27,0.14)]"
-          }`}
+          style={{
+            backgroundColor: "#141417",
+            backgroundImage:
+              "linear-gradient(180deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.02) 48%, rgba(0,0,0,0.32) 100%)",
+            boxShadow:
+              "inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -1px 0 rgba(0,0,0,0.55), 0 14px 32px -8px rgba(0,0,0,0.52)",
+          }}
+          className="dashboard-nav-boxed pointer-events-auto w-full max-w-sm font-geometric rounded-full border border-white/15 p-1.5"
         >
           <div className="h-10 flex items-center gap-1">
             {(
@@ -124,12 +127,8 @@ export function DashboardTopHeaderAndDock({
               const isActivelyLoading =
                 active && (reloadingTabKey === key || isPendingRefresh);
               const btnStateClass = active
-                ? isHomeOverlay
-                  ? "bg-white/20 border border-white/80 text-white"
-                  : "bg-zinc-950/5 border border-zinc-950 text-zinc-950"
-                : isHomeOverlay
-                  ? "bg-transparent border border-transparent text-white/75 hover:text-white"
-                  : "bg-transparent border border-transparent text-zinc-500 hover:text-zinc-950";
+                ? "bg-white/15 border border-white/30 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]"
+                : "bg-transparent border border-transparent text-zinc-400 hover:text-white";
 
               return (
                 <button

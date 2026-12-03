@@ -235,7 +235,11 @@ export function DashboardClient({
   const isHomePhotoActive = activeTab === "my_plan" && myPlanView === "intro";
 
   return (
-    <div className="member-dashboard-unboxed min-h-screen flex flex-col relative font-sans text-zinc-900">
+    <div
+      className={`member-dashboard-unboxed min-h-screen flex flex-col relative font-sans text-zinc-900 ${
+        isHomePhotoActive ? "home-photo-canvas" : ""
+      }`}
+    >
       {isHomePhotoActive && (
         <div
           aria-hidden="true"
