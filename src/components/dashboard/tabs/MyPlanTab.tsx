@@ -609,10 +609,26 @@ export function MyPlanOverview({
               handleChooseCalendarDate(targetSlot.dateKey);
             }
           }}
+          style={{
+            WebkitMaskImage:
+              "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.75) 14%, black 24%, black 76%, rgba(0,0,0,0.75) 86%, rgba(0,0,0,0.2) 100%)",
+            maskImage:
+              "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.75) 14%, black 24%, black 76%, rgba(0,0,0,0.75) 86%, rgba(0,0,0,0.2) 100%)",
+          }}
           className={`relative w-full overflow-hidden rounded-2xl select-none ${
             isFeatureLocked ? "opacity-65 pointer-events-none" : ""
           }`}
         >
+          {/* Subtle dark edge fade overlays */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-14 z-20 bg-gradient-to-r from-zinc-950/12 via-zinc-950/[0.04] to-transparent"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-14 z-20 bg-gradient-to-l from-zinc-950/12 via-zinc-950/[0.04] to-transparent"
+          />
+
           {/* Fixed Center Active Backdrop Pill so date items glide seamlessly through the center slot */}
           <div
             aria-hidden="true"
@@ -1032,14 +1048,12 @@ export function MyPlanOverview({
                       <button
                         type="button"
                         onClick={() => (onOpenMyPrograms || onViewAllPrograms)?.()}
-                        className="w-full h-12 px-4 rounded-2xl bg-[#ececea] dark:bg-white/[0.04] hover:opacity-90 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
+                        className="glass-widget w-full h-12 px-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <FillDumbbellIcon className="w-4 h-4 text-zinc-900 dark:text-white shrink-0" />
                           <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
-                            {programTodayPendingTasks > 0
-                              ? "You have more tasks"
-                              : "My Program"}
+                            My Program
                           </span>
                           {programTodayPendingTasks > 0 ? (
                             <span className="semantic-badge-box shrink-0 px-2 py-0.5 rounded-full bg-[var(--semantic-red)] text-white text-[10px] font-mono font-semibold tabular-nums">
@@ -1057,7 +1071,7 @@ export function MyPlanOverview({
                       <button
                         type="button"
                         onClick={onExplore}
-                        className="w-full h-12 px-4 rounded-2xl bg-[#ececea] dark:bg-white/[0.04] hover:opacity-90 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
+                        className="glass-widget w-full h-12 px-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <Compass className="w-4 h-4 text-zinc-600 dark:text-zinc-300 shrink-0" />

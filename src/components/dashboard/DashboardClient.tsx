@@ -234,7 +234,7 @@ export function DashboardClient({
   const isFullBleedFirstPage = activeTab === "all_plan" && exploreView === "intro";
 
   return (
-    <div className="member-dashboard-unboxed min-h-screen flex flex-col relative overflow-x-clip font-sans bg-[#FAFAFA] text-zinc-900 transition-colors duration-200">
+    <div className="member-dashboard-unboxed min-h-screen flex flex-col relative overflow-x-clip font-sans text-zinc-900 transition-colors duration-200">
       <DashboardTopHeaderAndDock
         user={user}
         activeTab={activeTab}

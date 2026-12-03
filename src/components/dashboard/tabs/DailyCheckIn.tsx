@@ -737,7 +737,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
       {/* Today's Focus Widget (legacy fallback only; Program Banner displays it in Program Detail) */}
       {!isStandalone && !isProgramOnly && (
-        <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 space-y-1.5">
+        <div className="w-full rounded-2xl glass-widget dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 space-y-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">
               <FillSparkleIcon className="w-3.5 h-3.5" />
@@ -755,7 +755,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
       {/* Standalone Task Progress Widget (Home only; hidden in Program Detail) */}
       {!isProgramOnly && (
-        <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 space-y-3 border border-zinc-200/50 dark:border-white/5">
+        <div className="w-full rounded-2xl glass-widget dark:bg-white/[0.04] p-4 sm:p-5 space-y-3 border border-zinc-200/50 dark:border-white/5">
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">
@@ -831,7 +831,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                       className={`group relative w-full h-full min-h-[108px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
                         item.isDone
                           ? "opacity-60 bg-[#e4e4e1] dark:bg-white/[0.03] border-zinc-300/50 dark:border-white/5"
-                          : "bg-[#ececea] dark:bg-white/[0.04] border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06]"
+                          : "glass-widget dark:bg-white/[0.04] border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06]"
                       }`}
                     >
                       <div className="w-full flex items-start justify-between">
@@ -897,7 +897,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                             ? "opacity-60 bg-[#e4e4e1] dark:bg-white/[0.03] border-zinc-300/50 dark:border-white/5"
                             : item.isPastSkipped
                               ? "opacity-75 bg-[#e4e4e1] dark:bg-white/[0.03] border-zinc-300/50 dark:border-white/5 hover:opacity-90"
-                              : "bg-[#ececea] dark:bg-white/[0.04] border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06]"
+                              : "glass-widget dark:bg-white/[0.04] border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06]"
                         }`}
                       >
                         <div className="w-full flex items-start justify-between gap-2">
@@ -965,7 +965,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 className={`group relative w-full h-full min-h-[108px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
                     ? "opacity-60 bg-[#e4e4e1] dark:bg-white/[0.03] border-zinc-300/50 dark:border-white/5"
-                    : "bg-[#ececea] dark:bg-white/[0.04] border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06]"
+                    : "glass-widget dark:bg-white/[0.04] border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06]"
                 } ${isSelectedFuture ? "opacity-65" : "active:scale-[0.98]"}`}
               >
                 {/* Top: Clean Solid Fill Icon */}
@@ -1013,7 +1013,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
       {/* Community Group Chat Widget (moved to Info tab in Program Detail) */}
       {!isStandalone && !isProgramOnly && (
-        <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 flex items-center justify-between gap-3">
+        <div className="w-full rounded-2xl glass-widget dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 flex items-center justify-between gap-3">
           <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">

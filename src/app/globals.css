@@ -254,7 +254,7 @@ body {
 /* ========================================================================= */
 /* MEMBER DASHBOARD UNBOXED & BORDERLESS SYSTEM                              */
 /* ========================================================================= */
-.member-dashboard-unboxed *:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.semantic-badge-box),
+.member-dashboard-unboxed *:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.semantic-badge-box):not(.glass-widget),
 .member-dashboard-unboxed *::before,
 .member-dashboard-unboxed *::after {
   border-width: 0 !important;
@@ -503,12 +503,22 @@ body,
 /* LIGHT MONOCHROME SURFACE & CONTRAST REFINEMENTS                           */
 /* ========================================================================= */
 .member-dashboard-unboxed {
-  background-color: #fafafa !important;
+  background-color: transparent !important;
   color: #171717;
 }
 
+.glass-widget {
+  background-color: rgba(255, 255, 255, 0.48) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  box-shadow: 0 8px 28px -12px rgba(24, 24, 27, 0.08) !important;
+}
+
 .member-dashboard-unboxed .bg-\[\#ececea\] {
-  background-color: #f0f0ee !important;
+  background-color: rgba(255, 255, 255, 0.48) !important;
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
 }
 
 .member-dashboard-unboxed .bg-\[\#e4e4e1\] {

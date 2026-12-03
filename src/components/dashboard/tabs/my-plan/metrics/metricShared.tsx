@@ -162,7 +162,7 @@ export function FlippableMetricCard({
             }
           : undefined
       }
-      className={`relative overflow-hidden w-full h-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 ${
+      className={`glass-widget relative overflow-hidden w-full h-full rounded-2xl p-4 sm:p-5 ${
         onClick
           ? "cursor-pointer hover:opacity-95 active:scale-[0.99] transition select-none"
           : ""
