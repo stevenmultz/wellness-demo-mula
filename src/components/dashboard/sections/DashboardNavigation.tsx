@@ -94,18 +94,18 @@ export function DashboardTopHeaderAndDock({
       <div
         aria-hidden="true"
         style={{
-          backdropFilter: "blur(20px)",
-          WebkitBackdropFilter: "blur(20px)",
+          backdropFilter: "blur(28px)",
+          WebkitBackdropFilter: "blur(28px)",
           maskImage:
-            "linear-gradient(to top, black 0%, black 38%, rgba(0,0,0,0.72) 68%, transparent 100%)",
+            "linear-gradient(to top, black 0%, black 28%, rgba(0,0,0,0.82) 55%, rgba(0,0,0,0.36) 78%, transparent 100%)",
           WebkitMaskImage:
-            "linear-gradient(to top, black 0%, black 38%, rgba(0,0,0,0.72) 68%, transparent 100%)",
+            "linear-gradient(to top, black 0%, black 28%, rgba(0,0,0,0.82) 55%, rgba(0,0,0,0.36) 78%, transparent 100%)",
           transform: "translate3d(0, 0, 0)",
         }}
-        className={`pointer-events-none fixed inset-x-0 bottom-0 h-36 sm:h-40 z-40 ${
+        className={`pointer-events-none fixed inset-x-0 bottom-0 h-44 sm:h-48 z-40 ${
           isHomeOverlay
-            ? "bg-gradient-to-t from-black/80 via-black/40 to-transparent"
-            : "bg-gradient-to-t from-[#FAFAFA]/95 via-[#FAFAFA]/65 to-transparent"
+            ? "bg-gradient-to-t from-black/90 via-black/55 to-transparent"
+            : "bg-gradient-to-t from-[#0b0b0e] via-[#0b0b0e]/80 to-transparent"
         }`}
       />
 
@@ -148,8 +148,8 @@ export function DashboardTopHeaderAndDock({
                 onClick={() => onTabButtonClick(key, alreadyOnIndex)}
                 className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
                   active
-                    ? "bg-[#0d0d0f] border border-white/40 text-white shadow-[0_12px_26px_-6px_rgba(0,0,0,0.58)] scale-105"
-                    : "bg-[#0d0d0f]/90 border border-white/12 text-zinc-400 hover:text-white shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)]"
+                    ? "bg-white text-zinc-950 border border-white shadow-[0_10px_28px_-4px_rgba(255,255,255,0.32),0_12px_24px_-6px_rgba(0,0,0,0.48)] scale-110"
+                    : "bg-[#121215]/95 border border-white/12 text-zinc-400 hover:text-white shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)]"
                 }`}
               >
                 {isActivelyLoading ? (

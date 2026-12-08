@@ -328,10 +328,12 @@ export function HeaderNotificationButton({
         className={`relative shrink-0 w-8 h-8 rounded-full border inline-flex items-center justify-center active:scale-95 transition cursor-pointer ${
           light
             ? "bg-white/20 hover:bg-white/30 backdrop-blur-md border-white/30 text-white drop-shadow-xs"
-            : "bg-white hover:bg-zinc-50 border-zinc-200/90 text-zinc-700 shadow-2xs"
+            : "bg-white hover:bg-zinc-50 border-zinc-200/90 text-zinc-700 shadow-2xs dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/20 dark:text-white"
         }`}
       >
-        <FillBellIcon className={`w-4 h-4 ${light ? "text-white" : "text-zinc-700"}`} />
+        <FillBellIcon
+          className={`w-4 h-4 ${light ? "text-white" : "text-zinc-700 dark:text-white"}`}
+        />
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
@@ -471,7 +473,7 @@ export function FloatingHeader({
       style={{ paddingTop: "env(safe-area-inset-top)" }}
       className={`fixed top-0 left-0 right-0 z-50 w-full transition-[transform,opacity,background-color] duration-300 border-0 shadow-none ${
         useGlassBackdrop
-          ? "bg-[#FAFAFA]/92 backdrop-blur-md"
+          ? "bg-[#FAFAFA]/92 dark:bg-[#0b0b0e]/88 backdrop-blur-md"
           : "bg-transparent"
       } ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"

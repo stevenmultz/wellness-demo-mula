@@ -557,6 +557,50 @@ body,
   border-color: rgba(255, 255, 255, 0.3) !important;
 }
 
+/* ========================================================================= */
+/* DARK THEME FOR EXPLORE, MY PROGRAM & PROFILE (SETTING) TABS               */
+/* ========================================================================= */
+.dashboard-dark-canvas {
+  color: #f4f4f5;
+}
+
+.dashboard-dark-canvas .text-zinc-950:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.bg-white):not(.bg-white *),
+.dashboard-dark-canvas .text-zinc-900:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.bg-white):not(.bg-white *),
+.dashboard-dark-canvas .text-zinc-800:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.bg-white):not(.bg-white *),
+.dashboard-dark-canvas .text-zinc-700:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.bg-white):not(.bg-white *) {
+  color: #f4f4f5 !important;
+}
+
+.dashboard-dark-canvas .text-zinc-600:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *),
+.dashboard-dark-canvas .text-zinc-500:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *) {
+  color: #a1a1aa !important;
+}
+
+.dashboard-dark-canvas .bg-white:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not([role="switch"] *),
+.dashboard-dark-canvas .bg-\[\#ececea\]:not(.dashboard-nav-boxed *),
+.dashboard-dark-canvas .bg-\[\#f4f4f2\]:not(.dashboard-nav-boxed *),
+.dashboard-dark-canvas .bg-zinc-50:not(.dashboard-nav-boxed *),
+.dashboard-dark-canvas .bg-zinc-100:not(.dashboard-nav-boxed *) {
+  background-color: #16161a !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.dashboard-dark-canvas .bg-zinc-950:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *) {
+  background-color: #ffffff !important;
+  color: #09090b !important;
+}
+
+.dashboard-dark-canvas .glass-widget {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55) !important;
+  color: #f4f4f5 !important;
+}
+
+.dashboard-dark-canvas .skeleton-block {
+  background-color: #1c1c21 !important;
+}
+
 .member-dashboard-unboxed .bg-\[\#ececea\] {
   background-color: rgba(255, 255, 255, 0.72) !important;
   backdrop-filter: blur(20px) saturate(145%);

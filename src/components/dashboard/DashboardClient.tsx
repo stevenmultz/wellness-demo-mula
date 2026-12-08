@@ -238,11 +238,13 @@ export function DashboardClient({
 
   return (
     <div
-      className={`member-dashboard-unboxed min-h-screen flex flex-col relative font-sans text-zinc-900 ${
-        isHomePhotoActive ? "home-photo-canvas" : ""
+      className={`member-dashboard-unboxed min-h-screen flex flex-col relative font-sans ${
+        isHomePhotoActive
+          ? "home-photo-canvas text-zinc-900"
+          : "dark dashboard-dark-canvas text-zinc-100"
       }`}
     >
-      {isHomePhotoActive && (
+      {isHomePhotoActive ? (
         <div
           aria-hidden="true"
           style={{
@@ -252,6 +254,11 @@ export function DashboardClient({
             backgroundPosition: "center",
           }}
           className="fixed inset-0 pointer-events-none z-0"
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 pointer-events-none z-0 bg-[#0b0b0e]"
         />
       )}
       <DashboardTopHeaderAndDock
