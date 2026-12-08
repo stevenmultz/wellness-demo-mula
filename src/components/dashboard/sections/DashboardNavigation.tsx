@@ -90,20 +90,22 @@ export function DashboardTopHeaderAndDock({
         />
       )}
 
-      {/* Bottom Edge Mask Blur Fade under the floating dock */}
+      {/* Bottom Edge Mask Blur Fade behind & above the floating dock */}
       <div
         aria-hidden="true"
         style={{
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          maskImage: "linear-gradient(to top, black 0%, rgba(0,0,0,0.7) 48%, transparent 100%)",
+          backdropFilter: "blur(20px)",
+          WebkitBackdropFilter: "blur(20px)",
+          maskImage:
+            "linear-gradient(to top, black 0%, black 38%, rgba(0,0,0,0.72) 68%, transparent 100%)",
           WebkitMaskImage:
-            "linear-gradient(to top, black 0%, rgba(0,0,0,0.7) 48%, transparent 100%)",
+            "linear-gradient(to top, black 0%, black 38%, rgba(0,0,0,0.72) 68%, transparent 100%)",
+          transform: "translate3d(0, 0, 0)",
         }}
-        className={`pointer-events-none fixed inset-x-0 bottom-0 h-24 z-40 ${
+        className={`pointer-events-none fixed inset-x-0 bottom-0 h-36 sm:h-40 z-40 ${
           isHomeOverlay
-            ? "bg-gradient-to-t from-black/45 via-black/15 to-transparent"
-            : "bg-gradient-to-t from-[#FAFAFA]/85 via-[#FAFAFA]/40 to-transparent"
+            ? "bg-gradient-to-t from-black/80 via-black/40 to-transparent"
+            : "bg-gradient-to-t from-[#FAFAFA]/95 via-[#FAFAFA]/65 to-transparent"
         }`}
       />
 
@@ -116,58 +118,48 @@ export function DashboardTopHeaderAndDock({
       >
         <nav
           aria-label="Primary"
-          className="dashboard-nav-boxed pointer-events-auto w-full max-w-sm font-geometric rounded-2xl bg-[#0d0d0f] border border-white/10 shadow-[0_12px_28px_-8px_rgba(0,0,0,0.45)] p-1.5"
+          className="dashboard-nav-boxed pointer-events-auto flex items-center justify-center gap-3.5"
         >
-          <div className="h-10 flex items-center gap-1">
-            {(
-              [
-                { key: "my_plan", label: "Home", Icon: FillHomeIcon },
-                { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
-                { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
-                { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
-              ] as const
-            ).map(({ key, label, Icon }) => {
-              const active = activeTab === key;
-              const alreadyOnIndex =
-                active &&
-                ((key === "my_plan" && myPlanView === "intro") ||
-                  (key === "all_plan" && exploreView === "intro") ||
-                  (key === "my_programs" && myProgramsView === "list") ||
-                  (key === "profile" && !profileSubViewActive));
-              const isActivelyLoading =
-                active && (reloadingTabKey === key || isPendingRefresh);
+          {(
+            [
+              { key: "my_plan", label: "Home", Icon: FillHomeIcon },
+              { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
+              { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
+              { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
+            ] as const
+          ).map(({ key, label, Icon }) => {
+            const active = activeTab === key;
+            const alreadyOnIndex =
+              active &&
+              ((key === "my_plan" && myPlanView === "intro") ||
+                (key === "all_plan" && exploreView === "intro") ||
+                (key === "my_programs" && myProgramsView === "list") ||
+                (key === "profile" && !profileSubViewActive));
+            const isActivelyLoading =
+              active && (reloadingTabKey === key || isPendingRefresh);
 
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  aria-label={label}
-                  title={label}
-                  aria-current={active ? "page" : undefined}
-                  onClick={() => onTabButtonClick(key, alreadyOnIndex)}
-                  className={`${
-                    active
-                      ? "flex-[1.75] px-3 bg-[#1e1e22] border border-white/10 text-white"
-                      : "flex-1 px-0 bg-transparent border border-transparent text-zinc-500 hover:text-zinc-300"
-                  } h-10 rounded-xl flex items-center justify-center overflow-hidden transition-[flex-grow,background-color,border-color,color,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-95 cursor-pointer`}
-                >
-                  {isActivelyLoading ? (
-                    <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
-                  ) : (
-                    <Icon className="w-[18px] h-[18px] shrink-0" />
-                  )}
-                  <span
-                    aria-hidden={!active}
-                    className={`text-[10.5px] font-geometric font-semibold uppercase tracking-[0.06em] whitespace-nowrap overflow-hidden transition-[max-width,opacity,margin] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      active ? "max-w-[84px] opacity-100 ml-1.5" : "max-w-0 opacity-0 ml-0"
-                    }`}
-                  >
-                    {label}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+            return (
+              <button
+                key={key}
+                type="button"
+                aria-label={label}
+                title={label}
+                aria-current={active ? "page" : undefined}
+                onClick={() => onTabButtonClick(key, alreadyOnIndex)}
+                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
+                  active
+                    ? "bg-[#0d0d0f] border border-white/40 text-white shadow-[0_12px_26px_-6px_rgba(0,0,0,0.58)] scale-105"
+                    : "bg-[#0d0d0f]/90 border border-white/12 text-zinc-400 hover:text-white shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)]"
+                }`}
+              >
+                {isActivelyLoading ? (
+                  <Loader2 className="w-5 h-5 shrink-0 animate-spin" />
+                ) : (
+                  <Icon className="w-5 h-5 shrink-0" />
+                )}
+              </button>
+            );
+          })}
         </nav>
       </div>
     </>
