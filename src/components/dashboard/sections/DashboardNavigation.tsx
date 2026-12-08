@@ -146,10 +146,10 @@ export function DashboardTopHeaderAndDock({
                 title={label}
                 aria-current={active ? "page" : undefined}
                 onClick={() => onTabButtonClick(key, alreadyOnIndex)}
-                className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
+                className={`w-12 h-12 rounded-2xl border-0 flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
                   active
-                    ? "bg-white text-zinc-950 border border-white shadow-[0_10px_28px_-4px_rgba(255,255,255,0.32),0_12px_24px_-6px_rgba(0,0,0,0.48)] scale-110"
-                    : "bg-[#121215]/95 border border-white/12 text-zinc-400 hover:text-white shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)]"
+                    ? "bg-white text-zinc-950 shadow-[0_10px_28px_-4px_rgba(255,255,255,0.28),0_12px_24px_-6px_rgba(0,0,0,0.48)] scale-110"
+                    : "bg-[#121215]/95 text-zinc-400 hover:text-white shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)]"
                 }`}
               >
                 {isActivelyLoading ? (

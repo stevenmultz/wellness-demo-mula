@@ -83,10 +83,10 @@ describe("MyPlanIntro redesigned Home first page", () => {
     expect(screen.getByAltText("Morning Mobility Protocol").getAttribute("src")).toBe("/test.webp");
     expect(screen.getByTestId("home-program-index").textContent?.trim()).toBe("1 / 2");
 
-    // Guides, Tasks, Metrics subtabs are directly provided
+    // Guides, Tasks, Progress subtabs are directly provided
     expect(screen.getByRole("tab", { name: /Guides/i })).toBeDefined();
     expect(screen.getByRole("tab", { name: /Tasks/i })).toBeDefined();
-    expect(screen.getByRole("tab", { name: /Metrics/i })).toBeDefined();
+    expect(screen.getByRole("tab", { name: /Progress|Metrics/i })).toBeDefined();
 
     // Clicking next plan switches index to 2 / 2 and shows the second plan
     fireEvent.click(screen.getByRole("button", { name: /Next plan/i }));

@@ -106,10 +106,10 @@ export function BodyChatHero({
       ) : (
         <div className="flex items-center justify-center">
           <span
-            className={`streak-pill h-8 px-3.5 rounded-full backdrop-blur-md inline-flex items-center gap-1.5 text-xs font-geometric font-semibold transition-colors ${
+            className={`streak-pill h-8 px-3.5 rounded-full border-0 backdrop-blur-md inline-flex items-center gap-1.5 text-xs font-geometric font-semibold transition-colors ${
               hasStreak
-                ? "bg-gradient-to-r from-amber-400/25 via-orange-400/25 to-yellow-300/20 border border-amber-300/60 text-amber-100 shadow-[0_0_20px_-4px_rgba(251,191,36,0.5)]"
-                : "bg-white/15 border border-white/20 text-zinc-300"
+                ? "bg-gradient-to-r from-amber-400/25 via-orange-400/25 to-yellow-300/20 text-amber-100 shadow-[0_0_20px_-4px_rgba(251,191,36,0.5)]"
+                : "bg-white/15 text-zinc-300"
             }`}
           >
             <Flame

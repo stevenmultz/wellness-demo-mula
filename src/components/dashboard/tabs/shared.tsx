@@ -325,10 +325,10 @@ export function HeaderNotificationButton({
         aria-haspopup="dialog"
         aria-expanded={open}
         title={t.alerts.notifications}
-        className={`relative shrink-0 w-8 h-8 rounded-full border inline-flex items-center justify-center active:scale-95 transition cursor-pointer ${
+        className={`relative shrink-0 w-8 h-8 rounded-full border-0 inline-flex items-center justify-center active:scale-95 transition cursor-pointer ${
           light
-            ? "bg-white/20 hover:bg-white/30 backdrop-blur-md border-white/30 text-white drop-shadow-xs"
-            : "bg-white hover:bg-zinc-50 border-zinc-200/90 text-zinc-700 shadow-2xs dark:bg-white/15 dark:hover:bg-white/25 dark:border-white/20 dark:text-white"
+            ? "bg-white/20 hover:bg-white/30 backdrop-blur-md text-white drop-shadow-xs"
+            : "bg-white hover:bg-zinc-50 text-zinc-700 shadow-2xs dark:bg-white/15 dark:hover:bg-white/25 dark:text-white"
         }`}
       >
         <FillBellIcon
