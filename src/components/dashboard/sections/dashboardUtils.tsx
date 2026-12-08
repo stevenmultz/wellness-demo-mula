@@ -20,6 +20,7 @@ export interface DashboardProps {
   trackingAccess?: TrackingAccessStatusDTO;
   trackingPassPlans?: TrackingPassPlanDTO[];
   initialAsyncLoad?: boolean;
+  initialHomeLoaded?: boolean;
 }
 
 export function DashboardTabChunkSkeleton() {

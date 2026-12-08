@@ -1,6 +1,5 @@
 import path from "path";
 import fs from "fs/promises";
-import sharp from "sharp";
 
 const MAX_INPUT_PIXELS = 25_000_000; // 25 MP cap prevents decompression-bomb memory DoS
 
@@ -45,6 +44,7 @@ export async function processAndOptimizeImage(
     throw new Error("File content is not a valid JPEG, PNG, or WebP image.");
   }
 
+  const { default: sharp } = await import("sharp");
   const output = await sharp(inputBuffer, {
     limitInputPixels: MAX_INPUT_PIXELS,
     failOn: "truncated",

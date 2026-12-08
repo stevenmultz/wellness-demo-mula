@@ -21,6 +21,7 @@ export function useDashboardAsyncLoader({
   initialTrackingAccess,
   initialTrackingPassPlans,
   initialAsyncLoad,
+  initialHomeLoaded = false,
 }: {
   activeTab: "my_plan" | "all_plan" | "my_programs" | "profile";
   initialMyPrograms: EnrollmentItem[];
@@ -32,6 +33,7 @@ export function useDashboardAsyncLoader({
   initialTrackingAccess?: TrackingAccessStatusDTO;
   initialTrackingPassPlans: TrackingPassPlanDTO[];
   initialAsyncLoad: boolean;
+  initialHomeLoaded?: boolean;
 }) {
   const router = useRouter();
 
@@ -47,9 +49,14 @@ export function useDashboardAsyncLoader({
     initialTrackingPassPlans
   );
   const [bodyMetricLogs, setBodyMetricLogs] = useState<BodyMetricPoint[]>(initialBodyMetricLogs);
-  const [isHomeLoading, setIsHomeLoading] = useState<boolean>(initialAsyncLoad);
+  const [isHomeLoading, setIsHomeLoading] = useState<boolean>(
+    initialAsyncLoad && !initialHomeLoaded
+  );
   const [isProgramsLoading, setIsProgramsLoading] = useState<boolean>(initialAsyncLoad);
   const [dashboardReloadKey, setDashboardReloadKey] = useState<number>(initialAsyncLoad ? 1 : 0);
+  const skipInitialHomeFetchRef = useRef<boolean>(
+    Boolean(initialAsyncLoad && initialHomeLoaded)
+  );
   const [extraProgramsById, setExtraProgramsById] = useState<Record<string, ProgramItem>>({});
 
   const [isTabRefreshing, setIsTabRefreshing] = useState(false);
@@ -175,7 +182,12 @@ export function useDashboardAsyncLoader({
       }
     };
 
-    void loadHome();
+    const shouldSkipHomeFetch = skipInitialHomeFetchRef.current;
+    skipInitialHomeFetchRef.current = false;
+
+    if (!shouldSkipHomeFetch) {
+      void loadHome();
+    }
     void loadPrograms();
     return () => controller.abort();
   }, [dashboardReloadKey]);

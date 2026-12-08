@@ -90,6 +90,23 @@ export function DashboardTopHeaderAndDock({
         />
       )}
 
+      {/* Bottom Edge Mask Blur Fade under the floating dock */}
+      <div
+        aria-hidden="true"
+        style={{
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          maskImage: "linear-gradient(to top, black 0%, rgba(0,0,0,0.7) 48%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to top, black 0%, rgba(0,0,0,0.7) 48%, transparent 100%)",
+        }}
+        className={`pointer-events-none fixed inset-x-0 bottom-0 h-24 z-40 ${
+          isHomeOverlay
+            ? "bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+            : "bg-gradient-to-t from-[#FAFAFA]/85 via-[#FAFAFA]/40 to-transparent"
+        }`}
+      />
+
       <div
         style={{
           bottom: "max(0.85rem, calc(env(safe-area-inset-bottom, 0px) - 0.15rem))",

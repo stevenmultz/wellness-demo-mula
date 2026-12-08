@@ -163,7 +163,7 @@ describe("Edge Middleware: Route Protection, RBAC & Desktop Guard", () => {
     expect(res.headers.get("x-frame-options")).toBe("DENY");
   });
 
-  it("redirects authenticated users on / straight to /dashboard unless landing/auth query params are present", async () => {
+  it("permits authenticated users directly on / with private no-store headers unless landing/auth query params are present", async () => {
     const userToken = await signTestToken({
       userId: "u_member",
       email: "budi@zera.id",
@@ -177,9 +177,10 @@ describe("Edge Middleware: Route Protection, RBAC & Desktop Guard", () => {
         cookies: { [SESSION_COOKIE_NAME]: userToken },
       })
     );
-    expect(directRootRes.status).toBe(307);
-    expect(directRootRes.headers.get("location")).toBe("https://zera.id/dashboard");
+    expect(directRootRes.status).toBe(200);
+    expect(directRootRes.headers.get("location")).toBeNull();
     expect(directRootRes.headers.get("cache-control")).toContain("private, no-store");
+    expect(directRootRes.headers.get("x-frame-options")).toBe("DENY");
 
     // Prevents infinite redirect loop when server DB session validation bounces to /?auth=signin&target=dashboard
     const authIntentRes = await middleware(

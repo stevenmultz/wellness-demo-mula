@@ -35,6 +35,7 @@ export function DashboardClient({
   trackingAccess: initialTrackingAccess,
   trackingPassPlans: initialTrackingPassPlans = [],
   initialAsyncLoad = false,
+  initialHomeLoaded = false,
 }: DashboardProps) {
   const router = useRouter();
 
@@ -68,6 +69,7 @@ export function DashboardClient({
     initialTrackingAccess,
     initialTrackingPassPlans,
     initialAsyncLoad,
+    initialHomeLoaded,
   });
 
   const enrollment = useDashboardEnrollmentState({

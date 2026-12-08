@@ -221,12 +221,7 @@ export async function loadDashboardShellMeta(session: SessionUser) {
   };
 }
 
-/**
- * Loads Home tab data asynchronously: 14-day daily logs, 365-day streak keys,
- * 60 recent body metric logs, tracking pass plans, and entitlement status.
- */
-export async function loadDashboardHomePayload(session: SessionUser) {
-  const now = new Date();
+export async function fetchDashboardHomeRawByUserId(userId: string, now = new Date()) {
   const todayDateOnly = toWibDateOnly(now);
   const recentLogsStart = addWibDays(todayDateOnly, -13);
   const streakLogsStart = addWibDays(todayDateOnly, -365);
@@ -240,7 +235,7 @@ export async function loadDashboardHomePayload(session: SessionUser) {
   ] = await Promise.all([
     prisma.userDailyLog.findMany({
       where: {
-        userId: session.userId,
+        userId,
         logDate: { gte: recentLogsStart },
       },
       include: {
@@ -251,7 +246,7 @@ export async function loadDashboardHomePayload(session: SessionUser) {
     }),
     prisma.userDailyLog.findMany({
       where: {
-        userId: session.userId,
+        userId,
         logDate: { gte: streakLogsStart, lt: recentLogsStart },
       },
       select: {
@@ -270,13 +265,13 @@ export async function loadDashboardHomePayload(session: SessionUser) {
     }),
     prisma.userBodyMetricLog
       .findMany({
-        where: { userId: session.userId },
+        where: { userId },
         orderBy: { recordedAt: "desc" },
         take: 60,
       })
       .then((rows) => rows.reverse()),
     prisma.programEnrollment.findMany({
-      where: { userId: session.userId },
+      where: { userId },
       select: {
         id: true,
         status: true,
@@ -296,6 +291,29 @@ export async function loadDashboardHomePayload(session: SessionUser) {
     }),
     getCachedActiveTrackingPassPlans(),
   ]);
+
+  return {
+    dailyLogsRaw,
+    olderStreakRows,
+    bodyMetricLogsRaw,
+    lightEnrollments,
+    trackingPassPlansRaw,
+    now,
+  };
+}
+
+export function buildDashboardHomePayload(
+  raw: Awaited<ReturnType<typeof fetchDashboardHomeRawByUserId>>,
+  session: SessionUser
+) {
+  const {
+    dailyLogsRaw,
+    olderStreakRows,
+    bodyMetricLogsRaw,
+    lightEnrollments,
+    trackingPassPlansRaw,
+    now,
+  } = raw;
 
   const initialLoggedDateKeys = [
     ...[...dailyLogsRaw]
@@ -357,6 +375,15 @@ export async function loadDashboardHomePayload(session: SessionUser) {
     trackingAccess,
     trackingPassPlans: serializeTrackingPassPlans(trackingPassPlansRaw),
   };
+}
+
+/**
+ * Loads Home tab data asynchronously: 14-day daily logs, 365-day streak keys,
+ * 60 recent body metric logs, tracking pass plans, and entitlement status.
+ */
+export async function loadDashboardHomePayload(session: SessionUser) {
+  const raw = await fetchDashboardHomeRawByUserId(session.userId);
+  return buildDashboardHomePayload(raw, session);
 }
 
 /**

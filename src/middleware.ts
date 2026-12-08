@@ -16,7 +16,7 @@ export async function middleware(request: NextRequest) {
   const sessionCookie = request.cookies.get(SESSION_COOKIE_NAME)?.value;
   const secretKey = getJwtSecretKey();
 
-  // 0. Root PWA & Web Entry (/): immediately direct authenticated sessions to /dashboard
+  // 0. Root PWA & Web Entry (/): serve authenticated sessions directly on `/` with private no-store headers
   if (pathname === "/") {
     const hasLandingIntent =
       request.nextUrl.searchParams.has("auth") ||
@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
       const tokenData = payload as unknown as TokenPayload;
 
       if (tokenData.userId) {
-        const response = NextResponse.redirect(new URL("/dashboard", request.url));
+        const response = NextResponse.next();
         response.headers.set("Cache-Control", "private, no-store, max-age=0, must-revalidate");
         response.headers.set("X-Frame-Options", "DENY");
         response.headers.set("X-Content-Type-Options", "nosniff");

@@ -1,13 +1,11 @@
 import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 import { SESSION_COOKIE_NAME } from "@/wellness/config";
-import { getWellnessSession } from "@/wellness/security/session";
-import { isUserOnboardingComplete } from "@/wellness/validators/auth";
 import {
   INTRO_SEEN_COOKIE,
   shouldBypassIntroForSearchParams,
 } from "@/wellness/pwa/intro-carousel";
 import { LandingClient } from "@/components/home/LandingClient";
+import { DashboardPageShell } from "@/components/dashboard/DashboardPageShell";
 
 export const dynamic = "force-dynamic";
 
@@ -25,19 +23,6 @@ export default async function HomePage({
   const [cookieStore, resolvedSearch] = await Promise.all([cookies(), searchParams]);
   const hasSessionCookie = Boolean(cookieStore.get(SESSION_COOKIE_NAME)?.value);
 
-  // Authenticated cookie path: verify DB session and route straight to dashboard or onboarding.
-  if (hasSessionCookie) {
-    const sessionUser = await getWellnessSession();
-    if (sessionUser) {
-      if (!isUserOnboardingComplete(sessionUser)) {
-        redirect("/onboarding");
-      }
-      redirect("/dashboard");
-    }
-  }
-
-  // Zero-DB instant path for unauthenticated / first-time visitors:
-  // Stream the static 3-step carousel or Sign-In gateway on Frame 1 with zero DB wait.
   const introCookieSeen = cookieStore.get(INTRO_SEEN_COOKIE)?.value === "1";
   const bypassIntro = shouldBypassIntroForSearchParams({
     auth: firstParam(resolvedSearch.auth),
@@ -48,6 +33,18 @@ export default async function HomePage({
   });
 
   const initialShowIntro = !hasSessionCookie && !introCookieSeen && !bypassIntro;
+
+  // Authenticated cookie path without landing/auth intent: render Dashboard directly on `/`
+  // (eliminating the 307 redirect hop to `/dashboard` and loading Home data in parallel).
+  if (hasSessionCookie && !bypassIntro) {
+    return (
+      <DashboardPageShell
+        unauthenticatedFallback={
+          <LandingClient sessionUser={null} initialShowIntro={initialShowIntro} />
+        }
+      />
+    );
+  }
 
   return <LandingClient sessionUser={null} initialShowIntro={initialShowIntro} />;
 }

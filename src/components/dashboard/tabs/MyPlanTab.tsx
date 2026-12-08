@@ -38,7 +38,6 @@ import {
   safeHttpUrl,
 } from "./shared";
 import { BodyChatHero } from "./my-plan/BodyChatHero";
-import { MyPlanNoPlanPage } from "./my-plan/MyPlanNoPlanPage";
 import { MyPlanHeader, type MyPlanSubView } from "./my-plan/MyPlanHeader";
 import {
   evaluateDayTaskState,
@@ -49,6 +48,11 @@ import {
   type PlanStats,
   type PlanTaskId,
 } from "./my-plan/myPlanUtils";
+
+const MyPlanNoPlanPage = dynamic(
+  () => import("./my-plan/MyPlanNoPlanPage").then((m) => m.MyPlanNoPlanPage),
+  { ssr: false }
+);
 
 const WellnessPerformanceCard = dynamic(
   () => import("./my-plan/WellnessPerformanceCard").then((m) => m.WellnessPerformanceCard),
