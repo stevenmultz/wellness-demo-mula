@@ -15,7 +15,6 @@ import { CaloriesWidget } from "./metrics/CaloriesWidget";
 import { HydrationWidget } from "./metrics/HydrationWidget";
 import { TrainingWidget } from "./metrics/TrainingWidget";
 import { SleepWidget } from "./metrics/SleepWidget";
-import { MacrosWidget } from "./metrics/MacrosWidget";
 import { buildMetricDetailData } from "./metrics/metricDetailBuilder";
 import type { MetricDetailKey } from "./metrics/MetricDetailModal";
 
@@ -256,12 +255,6 @@ export function WellnessPerformanceCard({
         deltaMins={sleepDeltaMins}
         currentDayNumber={todayDayNum}
         onClick={() => setSelectedMetricDetail("sleep")}
-      />
-
-      <MacrosWidget
-        days={sorted}
-        currentDayNumber={todayDayNum}
-        onClick={() => setSelectedMetricDetail("macros")}
       />
 
       {detailViewData && (

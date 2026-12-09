@@ -6,7 +6,6 @@ import { parseDayVideoLinks, parseWorkoutOptionGroups } from "@/wellness/utils/j
 import { evaluateStandardizedPlate } from "@/wellness/utils/food-catalog";
 import { extractWaterMl } from "@/wellness/utils/nutrition";
 import type { PlanDay } from "../MyPlanTab";
-import { HeaderBackButton } from "../shared";
 import {
   REFLECTION_DECLINED,
   TIME_24H_RE,
@@ -692,25 +691,12 @@ export function TaskForm({
 
   return (
     <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col">
-      <header
-        style={{ paddingTop: "env(safe-area-inset-top)" }}
-        className="sticky top-0 z-10 w-full bg-[#f6f6f4]/95 dark:bg-[#0e0e0e]/95 backdrop-blur-md"
-      >
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex items-center justify-between gap-3">
-          <HeaderBackButton
-            onClick={handleBack}
-            ariaLabel={isFirstSubStep ? "Back to dashboard" : "Previous question"}
-          />
-
-          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 tabular-nums truncate max-w-[60%]">
-            {taskTitle} · {safeSubIndex + 1} / {subSteps.length}
-          </span>
-        </div>
-      </header>
-
       <div
-        className="w-full max-w-xl mx-auto flex-1 flex flex-col px-4 sm:px-6 pt-6 sm:pt-8"
-        style={{ paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))" }}
+        className="w-full max-w-xl mx-auto flex-1 flex flex-col px-4 sm:px-6"
+        style={{
+          paddingTop: "calc(1.25rem + env(safe-area-inset-top))",
+          paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))",
+        }}
       >
         <div
           className="flex items-center gap-1.5 w-full"
@@ -838,12 +824,12 @@ export function TaskForm({
               </div>
             )}
 
-            <div className="flex items-center justify-between gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
                 onClick={handleBack}
                 disabled={busy}
-                className="h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
+                className="col-span-1 w-full h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>{isFirstSubStep ? "Back" : "Previous"}</span>
@@ -852,7 +838,7 @@ export function TaskForm({
               <button
                 type="submit"
                 disabled={busy}
-                className="group h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
+                className="col-span-2 w-full group h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
               >
                 {busy ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

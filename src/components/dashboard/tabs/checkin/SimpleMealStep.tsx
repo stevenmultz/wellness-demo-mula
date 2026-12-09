@@ -27,26 +27,16 @@ function parseSimpleFoodRows(mealDraft: MealDraft): SimpleFoodRow[] {
   return rows.length > 0 ? rows : [{ name: "", grams: "" }];
 }
 
-function estimateFoodRowNutrition(name: string, grams: number) {
+function estimateFoodRowCalories(name: string, grams: number): number {
   const q = name.trim().toLowerCase();
   const matched = FOOD_CATALOG.find(
     (item) => item.nameId.toLowerCase() === q || item.nameEn.toLowerCase() === q
   );
   const scale = grams / 100;
   if (matched) {
-    return {
-      calories: Math.round(matched.calories * scale),
-      carbsG: Math.round(matched.carbsG * scale),
-      proteinG: Math.round(matched.proteinG * scale),
-      fatG: Math.round(matched.fatG * scale),
-    };
+    return Math.round(matched.calories * scale);
   }
-  return {
-    calories: Math.round(grams * 1.5),
-    carbsG: Math.round(grams * 0.18),
-    proteinG: Math.round(grams * 0.09),
-    fatG: Math.round(grams * 0.05),
-  };
+  return Math.round(grams * 1.5);
 }
 
 export function SimpleMealStep({
@@ -75,9 +65,6 @@ export function SimpleMealStep({
     clearError();
 
     let totalCalories = 0;
-    let totalCarbs = 0;
-    let totalProtein = 0;
-    let totalFat = 0;
     const validEntries: MealDraft["mealEntries"] = [];
 
     for (const row of nextRows) {
@@ -85,11 +72,7 @@ export function SimpleMealStep({
       const gramsNum = Math.round(Number(row.grams));
       if (!cleanName || !Number.isFinite(gramsNum) || gramsNum <= 0) continue;
       const clampedGrams = Math.min(5000, gramsNum);
-      const macros = estimateFoodRowNutrition(cleanName, clampedGrams);
-      totalCalories += macros.calories;
-      totalCarbs += macros.carbsG;
-      totalProtein += macros.proteinG;
-      totalFat += macros.fatG;
+      totalCalories += estimateFoodRowCalories(cleanName, clampedGrams);
       validEntries.push({
         status: "followed",
         mealItem: `${cleanName} (${clampedGrams}g)`,
@@ -102,9 +85,9 @@ export function SimpleMealStep({
       mealsCount: Math.max(1, validEntries.length),
       mealEntries: validEntries,
       calories: totalCalories,
-      carbsG: totalCarbs,
-      proteinG: totalProtein,
-      fatG: totalFat,
+      carbsG: 0,
+      proteinG: 0,
+      fatG: 0,
     }));
   };
 
@@ -207,9 +190,7 @@ export function SimpleMealStep({
         <span className="text-zinc-400">
           {isId ? "Total" : "Total"} · {totalGrams}g
         </span>
-        <span>
-          {mealDraft.calories ?? 0} kcal · P {mealDraft.proteinG ?? 0}g · C {mealDraft.carbsG ?? 0}g
-        </span>
+        <span>{mealDraft.calories ?? 0} kcal</span>
       </div>
     </div>
   );
