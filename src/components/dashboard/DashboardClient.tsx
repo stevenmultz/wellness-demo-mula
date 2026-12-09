@@ -248,10 +248,13 @@ export function DashboardClient({
         <div
           aria-hidden="true"
           style={{
-            backgroundImage:
-              "linear-gradient(180deg, rgba(9,9,11,0.52) 0%, rgba(24,24,27,0.32) 46%, rgba(9,9,11,0.62) 100%), url('/home-bg.webp')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
+            backgroundColor: "#16171b",
+            backgroundImage: [
+              "radial-gradient(95% 55% at 50% -6%, rgba(229, 231, 235, 0.26) 0%, rgba(212, 168, 98, 0.18) 38%, transparent 74%)",
+              "radial-gradient(65% 45% at 88% 22%, rgba(245, 194, 107, 0.16) 0%, transparent 70%)",
+              "radial-gradient(60% 45% at 12% 35%, rgba(203, 213, 225, 0.14) 0%, transparent 70%)",
+              "linear-gradient(180deg, #1f2127 0%, #15161a 52%, #0d0e11 100%)",
+            ].join(", "),
           }}
           className="fixed inset-0 pointer-events-none z-0"
         />

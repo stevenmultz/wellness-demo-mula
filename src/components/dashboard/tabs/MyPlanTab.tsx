@@ -707,14 +707,6 @@ export function MyPlanOverview({
                     >
                       {slot.dayLabel}
                     </span>
-
-                    {/* Prominent Today indicator so Today is always unmistakable */}
-                    {slot.isToday && (
-                      <span
-                        aria-hidden="true"
-                        className="semantic-badge-box mt-1.5 w-1.5 h-1.5 rounded-full bg-[var(--semantic-green)]"
-                      />
-                    )}
                   </button>
                 </div>
               );
