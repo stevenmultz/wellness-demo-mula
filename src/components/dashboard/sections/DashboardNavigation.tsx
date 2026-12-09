@@ -102,11 +102,7 @@ export function DashboardTopHeaderAndDock({
             "linear-gradient(to top, black 0%, black 28%, rgba(0,0,0,0.82) 55%, rgba(0,0,0,0.36) 78%, transparent 100%)",
           transform: "translate3d(0, 0, 0)",
         }}
-        className={`pointer-events-none fixed inset-x-0 bottom-0 h-44 sm:h-48 z-40 ${
-          isHomeOverlay
-            ? "bg-gradient-to-t from-black/90 via-black/55 to-transparent"
-            : "bg-gradient-to-t from-[#0b0b0e] via-[#0b0b0e]/80 to-transparent"
-        }`}
+        className="pointer-events-none fixed inset-x-0 bottom-0 h-44 sm:h-48 z-40 bg-gradient-to-t from-[#0d0e11]/95 via-[#0d0e11]/60 to-transparent"
       />
 
       <div

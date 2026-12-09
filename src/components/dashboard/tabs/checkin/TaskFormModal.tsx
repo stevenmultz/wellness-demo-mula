@@ -213,7 +213,7 @@ export function TaskForm({
       return list;
     }
     if (step === 2) {
-      return ["meal_plate", "meal_mood"];
+      return ["meal_plate"];
     }
     if (step === 3) {
       return ["water_intake"];
@@ -396,13 +396,12 @@ export function TaskForm({
           ? null
           : "Please rate your session experience from 1 to 5 stars.";
       case "meal_plate": {
-        const evalPlate = evaluateStandardizedPlate(
-          mealDraft.plateSlots,
-          mealDraft.cookingBySlot
-        );
-        return evalPlate.totalPortions > 0 || (mealDraft.calories ?? 0) > 0
+        const hasValidMeal =
+          mealDraft.mealEntries.some((e) => (e.mealItem || "").trim().length > 0) &&
+          (mealDraft.calories ?? 0) > 0;
+        return hasValidMeal
           ? null
-          : "Please tap at least one food or drink item you had today.";
+          : "Please enter at least 1 food item and its weight (grams).";
       }
       case "meal_count":
         return mealDraft.mealsCount > 0
@@ -590,10 +589,10 @@ export function TaskForm({
         mealsCount: mealCount,
         mealEntries: activeEntries,
         mealFeeling: mealDraft.mealFeeling,
-        calories: totals.calories || mealDraft.calories || null,
-        carbsG: totals.carbsG || mealDraft.carbsG || null,
-        proteinG: totals.proteinG || mealDraft.proteinG || null,
-        fatG: totals.fatG || mealDraft.fatG || null,
+        calories: mealDraft.calories ?? (totals.calories || null),
+        carbsG: mealDraft.carbsG ?? (totals.carbsG || null),
+        proteinG: mealDraft.proteinG ?? (totals.proteinG || null),
+        fatG: mealDraft.fatG ?? (totals.fatG || null),
         waterMl: existingWater > 0 ? existingWater : null,
       };
       return (
