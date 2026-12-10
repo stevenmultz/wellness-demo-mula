@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Urbanist, JetBrains_Mono } from "next/font/google";
+import { Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -9,15 +9,15 @@ import { APPLE_SPLASH_LINKS } from "@/wellness/pwa/appleSplash";
 import { LocaleProvider } from "@/wellness/i18n/LocaleContext";
 import { getServerLocale } from "@/wellness/i18n/server";
 
-const urbanist = Urbanist({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-geometric",
+  variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-display",
   display: "swap",
 });
 
@@ -100,7 +100,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${urbanist.variable} ${jetbrainsMono.variable} font-sans min-h-screen text-zinc-900 relative overflow-x-clip antialiased`}
+        className={`${inter.variable} ${spaceGrotesk.variable} font-sans min-h-screen text-zinc-900 relative overflow-x-clip antialiased`}
       >
         <ThemeProvider>
           <LocaleProvider initialLocale={locale}>
