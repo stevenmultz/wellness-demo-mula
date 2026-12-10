@@ -23,7 +23,6 @@ import {
   computeMealAdherenceScore,
   computeSafeSleepMinutes,
   computeSleepScore,
-  computeStepsBurnedKcal,
   computeStepsScore,
   computeWaterScore,
 } from "@/wellness/utils/wellness-metrics";
@@ -38,7 +37,6 @@ import {
 } from "./shared";
 import { BodyChatHero } from "./my-plan/BodyChatHero";
 import { BodyAnatomyWidget } from "./my-plan/BodyAnatomyWidget";
-import { CalorieBurnModal } from "./my-plan/CalorieBurnModal";
 import { MyPlanHeader, type MyPlanSubView } from "./my-plan/MyPlanHeader";
 import {
   evaluateDayTaskState,
@@ -290,7 +288,6 @@ export function MyPlanOverview({
   const [widgetIndex, setWidgetIndex] = useState<0 | 1 | 2>(1);
   const [showCommunityModal, setShowCommunityModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
-  const [calorieBurnModalOpen, setCalorieBurnModalOpen] = useState(false);
   const [showHomeCalendarModal, setShowHomeCalendarModal] = useState(false);
   const [calendarViewMonth, setCalendarViewMonth] = useState<{ year: number; month: number }>(() => {
     const w = getWibCalendarDate(new Date());
@@ -964,72 +961,27 @@ export function MyPlanOverview({
                   <EmptyState title={t.myPlan.noTasksToday} description={t.myPlan.noTasksTodayDesc} />
                 )}
 
-                {/* 3. Side-by-side Active Coaching + Calorie Burn, Body Anatomy, and Training Metrics */}
+                {/* 3. Active Coaching, Body Metrics & Monthly Progress */}
                 {isStandalone && (
                   <div className="space-y-4">
-                    {(() => {
-                      const todayExtraWorkouts = activeSelectedDay?.userProgress?.extraWorkouts ?? [];
-                      const extraBurnKcal = todayExtraWorkouts.reduce(
-                        (sum, w) => sum + (w.estimatedKcal ?? 0),
-                        0
-                      );
-                      const stepsBurnKcal = computeStepsBurnedKcal(
-                        activeSelectedDay?.userProgress?.stepsCount ?? 0
-                      );
-                      const totalBurnKcal = extraBurnKcal + stepsBurnKcal;
-
-                      return (
-                        <>
-                          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                            <button
-                              type="button"
-                              onClick={() => setCalorieBurnModalOpen(true)}
-                              className="glass-widget w-full min-h-[84px] p-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
-                            >
-                              <div className="min-w-0 space-y-1">
-                                <span className="block text-sm font-semibold text-white leading-tight truncate">
-                                  Training
-                                </span>
-                                <span className="block text-[11px] font-mono text-zinc-400 leading-tight truncate tabular-nums">
-                                  {extraBurnKcal > 0
-                                    ? `${extraBurnKcal.toLocaleString("en-US")} kcal · Total ${totalBurnKcal.toLocaleString("en-US")}`
-                                    : `${totalBurnKcal.toLocaleString("en-US")} kcal lost`}
-                                </span>
-                              </div>
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                activeEnrolledPrograms.length > 0
-                                  ? (onOpenMyPrograms || onViewAllPrograms)?.()
-                                  : onExplore()
-                              }
-                              className="glass-widget w-full min-h-[84px] p-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
-                            >
-                              <div className="min-w-0 space-y-1">
-                                <span className="block text-sm font-semibold text-white leading-tight truncate">
-                                  Active Coaching
-                                </span>
-                                <span className="block text-[11px] font-mono text-zinc-400 leading-tight truncate tabular-nums">
-                                  {activeEnrolledPrograms.length} Coaching
-                                </span>
-                              </div>
-                            </button>
-                          </div>
-
-                          <CalorieBurnModal
-                            open={calorieBurnModalOpen}
-                            logDate={effectiveSelectedKey}
-                            workouts={todayExtraWorkouts}
-                            stepsBurnKcal={stepsBurnKcal}
-                            onClose={() => setCalorieBurnModalOpen(false)}
-                            onAddExtraWorkout={onAddExtraWorkout}
-                            onDeleteExtraWorkout={onDeleteExtraWorkout}
-                          />
-                        </>
-                      );
-                    })()}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        activeEnrolledPrograms.length > 0
+                          ? (onOpenMyPrograms || onViewAllPrograms)?.()
+                          : onExplore()
+                      }
+                      className="glass-widget w-full min-h-[76px] p-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <span className="block text-sm font-semibold text-white leading-tight truncate">
+                          Active Coaching
+                        </span>
+                        <span className="block text-[11px] font-mono text-zinc-400 leading-tight truncate tabular-nums">
+                          {activeEnrolledPrograms.length} Coaching
+                        </span>
+                      </div>
+                    </button>
 
                     <BodyAnatomyWidget
                       bodyMetricLogs={bodyMetricLogs}
