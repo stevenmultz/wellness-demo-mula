@@ -176,7 +176,7 @@ export function MyPlanOverview({
     urineColor?: string | null
   ) => Promise<void | boolean>;
   onSaveSteps?: (stepsCount: number, dayId: string) => Promise<void | boolean>;
-  onLogSelfBodyWeight?: (weightKg: number, waistCm?: number | null) => Promise<boolean>;
+  onLogSelfBodyWeight?: (weightKg: number, waistCm?: number | null, heightCm?: number | null) => Promise<boolean>;
   onAddExtraWorkout?: (payload: {
     logDate: string;
     activityType: "run" | "strength" | "hiit" | "mobility" | "cycling" | "swim" | "custom";
@@ -983,6 +983,24 @@ export function MyPlanOverview({
                           <div className="grid grid-cols-2 gap-3 sm:gap-4">
                             <button
                               type="button"
+                              onClick={() => setCalorieBurnModalOpen(true)}
+                              className="glass-widget w-full min-h-[84px] p-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
+                            >
+                              <div className="min-w-0 space-y-1">
+                                <span className="block text-sm font-semibold text-white leading-tight truncate">
+                                  Training
+                                </span>
+                                <span className="block text-[11px] font-mono text-zinc-400 leading-tight truncate tabular-nums">
+                                  {extraBurnKcal > 0
+                                    ? `${extraBurnKcal.toLocaleString("en-US")} kcal · Total ${totalBurnKcal.toLocaleString("en-US")}`
+                                    : `${totalBurnKcal.toLocaleString("en-US")} kcal lost`}
+                                </span>
+                              </div>
+                              <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                            </button>
+
+                            <button
+                              type="button"
                               onClick={() =>
                                 activeEnrolledPrograms.length > 0
                                   ? (onOpenMyPrograms || onViewAllPrograms)?.()
@@ -992,34 +1010,10 @@ export function MyPlanOverview({
                             >
                               <div className="min-w-0 space-y-1">
                                 <span className="block text-sm font-semibold text-white leading-tight truncate">
-                                  {activeEnrolledPrograms.length} Active Coaching
-                                </span>
-                                <span className="block text-[11px] font-mono text-zinc-400 leading-tight truncate">
-                                  {programTodayPendingTasks > 0
-                                    ? `${programTodayPendingTasks} ${isId ? "tertunda" : "pending"}`
-                                    : activeEnrolledPrograms.length > 0
-                                      ? isId
-                                        ? "Buka coaching"
-                                        : "Open coaching"
-                                      : isId
-                                        ? "Jelajahi"
-                                        : "Explore"}
-                                </span>
-                              </div>
-                              <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => setCalorieBurnModalOpen(true)}
-                              className="glass-widget w-full min-h-[84px] p-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
-                            >
-                              <div className="min-w-0 space-y-1">
-                                <span className="block text-sm font-semibold text-white leading-tight truncate">
-                                  Calorie Burn
+                                  Active Coaching
                                 </span>
                                 <span className="block text-[11px] font-mono text-zinc-400 leading-tight truncate tabular-nums">
-                                  {totalBurnKcal.toLocaleString("en-US")} kcal
+                                  {activeEnrolledPrograms.length} Coaching
                                 </span>
                               </div>
                               <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
@@ -1030,6 +1024,7 @@ export function MyPlanOverview({
                             open={calorieBurnModalOpen}
                             logDate={effectiveSelectedKey}
                             workouts={todayExtraWorkouts}
+                            stepsBurnKcal={stepsBurnKcal}
                             onClose={() => setCalorieBurnModalOpen(false)}
                             onAddExtraWorkout={onAddExtraWorkout}
                             onDeleteExtraWorkout={onDeleteExtraWorkout}

@@ -144,11 +144,13 @@ export function useDashboardActions({
 
   const handleLogSelfBodyWeight = async (
     weightKg: number,
-    waistCm?: number | null
+    waistCm?: number | null,
+    heightCm?: number | null
   ): Promise<boolean> => {
     const res = await wellnessLogSelfBodyMetric({
       weightKg,
       waistCm: waistCm ?? undefined,
+      heightCm: heightCm ?? undefined,
     });
     if (!res.success || !res.data) {
       setActionNotice(
@@ -180,9 +182,11 @@ export function useDashboardActions({
       {
         type: "success",
         text:
-          waistCm && waistCm > 0
-            ? `Saved ${weightKg.toFixed(1)} kg · Waist ${waistCm.toFixed(1)} cm`
-            : `Saved ${weightKg.toFixed(1)} kg`,
+          heightCm && heightCm > 0
+            ? `Saved ${weightKg.toFixed(1)} kg · ${Math.round(heightCm)} cm`
+            : waistCm && waistCm > 0
+              ? `Saved ${weightKg.toFixed(1)} kg · Waist ${waistCm.toFixed(1)} cm`
+              : `Saved ${weightKg.toFixed(1)} kg`,
       },
       3000
     );

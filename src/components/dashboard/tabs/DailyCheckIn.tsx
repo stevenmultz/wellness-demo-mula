@@ -511,6 +511,24 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     meter?: { activeBars: number; tone: "green" | "orange" | "red" | "muted" };
   }
 
+  const [bodyGoalId, setBodyGoalId] = useState<string>(() => {
+    if (typeof window === "undefined") return "ideal";
+    return localStorage.getItem("zera-body-goal-id") || "ideal";
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const syncGoal = () => {
+      setBodyGoalId(localStorage.getItem("zera-body-goal-id") || "ideal");
+    };
+    window.addEventListener("zera-body-goal-change", syncGoal);
+    window.addEventListener("storage", syncGoal);
+    return () => {
+      window.removeEventListener("zera-body-goal-change", syncGoal);
+      window.removeEventListener("storage", syncGoal);
+    };
+  }, []);
+
   type MeterTone = "green" | "orange" | "red" | "muted";
   const toneFromBarCount = (bars: number, forceRed = false): MeterTone => {
     if (bars <= 0) return "muted";
@@ -522,16 +540,17 @@ export function DailyCheckIn(props: DailyCheckInProps) {
   const getCoreMeter = (
     index: number
   ): { activeBars: number; tone: MeterTone } | undefined => {
-    // 10 bars = 100% of daily target. 1-4: Red (low/excess), 5-7: Orange (moderate), 8-10: Green (optimal).
+    // 10 bars = 100% of goal-adjusted target. 1-4: Red, 5-7: Orange, 8-10: Green.
     if (index === 0) {
       if (!selectedDone[0] || loggedSleepMinutes <= 0) return { activeBars: 0, tone: "muted" };
+      const optimalMin = bodyGoalId === "bulking" ? 450 : 420;
       let bars = 10;
       if (loggedSleepMinutes < 360) {
         bars = Math.max(1, Math.min(4, Math.round((loggedSleepMinutes / 360) * 4)));
-      } else if (loggedSleepMinutes < 420) {
+      } else if (loggedSleepMinutes < optimalMin) {
         bars = loggedSleepMinutes >= 390 ? 7 : 6;
       } else if (loggedSleepMinutes <= 540) {
-        bars = loggedSleepMinutes >= 450 ? 10 : 9;
+        bars = loggedSleepMinutes >= 460 ? 10 : 9;
       } else {
         bars = 7;
       }
@@ -540,27 +559,37 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     if (index === 2) {
       const kcal = nutritionSummary.calories;
       if (!selectedDone[2] || kcal <= 0) return { activeBars: 0, tone: "muted" };
-      if (kcal > 2600) {
+      const minOpt = bodyGoalId === "cutting" ? 1400 : bodyGoalId === "bulking" ? 2300 : 1700;
+      const maxOpt = bodyGoalId === "cutting" ? 1850 : bodyGoalId === "bulking" ? 2800 : 2250;
+      const midTarget = Math.round((minOpt + maxOpt) / 2);
+      const minLow = Math.round(minOpt * 0.65);
+
+      if (kcal > maxOpt + 300) {
         return { activeBars: 10, tone: toneFromBarCount(10, true) };
       }
-      if (kcal > 2300) {
+      if (kcal > maxOpt) {
         return { activeBars: 7, tone: toneFromBarCount(7) };
       }
-      if (kcal >= 1600) {
-        const bars = kcal >= 1800 && kcal <= 2200 ? 10 : 9;
+      if (kcal >= minOpt) {
+        const isSweetSpot = Math.abs(kcal - midTarget) <= (maxOpt - minOpt) * 0.35;
+        const bars = isSweetSpot ? 10 : 9;
         return { activeBars: bars, tone: toneFromBarCount(bars) };
       }
-      if (kcal >= 1000) {
-        const bars = Math.max(5, Math.min(7, Math.round((kcal / 2000) * 10)));
+      if (kcal >= minLow) {
+        const bars = Math.max(5, Math.min(7, Math.round((kcal / minOpt) * 8)));
         return { activeBars: bars, tone: toneFromBarCount(bars) };
       }
-      const bars = Math.max(1, Math.min(4, Math.round((kcal / 1000) * 4)));
+      const bars = Math.max(1, Math.min(4, Math.round((kcal / minLow) * 4)));
       return { activeBars: bars, tone: toneFromBarCount(bars) };
     }
     if (index === 3) {
       const ml = nutritionSummary.waterMl;
       if (!selectedDone[3] || ml <= 0) return { activeBars: 0, tone: "muted" };
-      const bars = Math.min(10, Math.max(1, Math.round((ml / 2000) * 10)));
+      const waterTarget =
+        latestWeightKg && latestWeightKg > 20
+          ? Math.max(1800, Math.min(3500, Math.round(latestWeightKg * 33)))
+          : 2000;
+      const bars = Math.min(10, Math.max(1, Math.round((ml / waterTarget) * 10)));
       return { activeBars: bars, tone: toneFromBarCount(bars) };
     }
     return undefined;
@@ -568,7 +597,9 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
   const getStepsMeter = (): { activeBars: number; tone: MeterTone } => {
     if (!stepsDone || steps <= 0) return { activeBars: 0, tone: "muted" };
-    const bars = Math.min(10, Math.max(1, Math.round((steps / 8000) * 10)));
+    const stepsTarget =
+      bodyGoalId === "cutting" ? 10000 : bodyGoalId === "bulking" ? 6500 : 8000;
+    const bars = Math.min(10, Math.max(1, Math.round((steps / stepsTarget) * 10)));
     return { activeBars: bars, tone: toneFromBarCount(bars) };
   };
 

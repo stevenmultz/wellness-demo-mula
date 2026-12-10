@@ -111,7 +111,7 @@ export function DashboardProgramOverview({
     urineColor?: string | null
   ) => Promise<boolean>;
   onSaveSteps: (stepsCount: number, dayId?: string, explicitDateKey?: string) => Promise<boolean>;
-  onLogSelfBodyWeight: (weightKg: number, waistCm?: number | null) => Promise<boolean>;
+  onLogSelfBodyWeight: (weightKg: number, waistCm?: number | null, heightCm?: number | null) => Promise<boolean>;
   onAddExtraWorkout: (payload: {
     logDate: string;
     activityType: "run" | "strength" | "hiit" | "mobility" | "cycling" | "swim" | "custom";
