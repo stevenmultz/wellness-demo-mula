@@ -830,7 +830,9 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                       className={`group relative w-full h-full min-h-[88px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
                         item.isDone
                           ? "glass-widget opacity-75"
-                          : "glass-widget hover:opacity-95"
+                          : isPending
+                            ? "glass-widget task-pending-glow hover:opacity-95"
+                            : "glass-widget hover:opacity-95"
                       }`}
                     >
                       <div className="w-full flex items-center justify-end">
@@ -892,7 +894,9 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                             ? "glass-widget opacity-75"
                             : item.isPastSkipped
                               ? "glass-widget opacity-80 hover:opacity-95"
-                              : "glass-widget hover:opacity-95"
+                              : isPending
+                                ? "glass-widget task-pending-glow hover:opacity-95"
+                                : "glass-widget hover:opacity-95"
                         }`}
                       >
                         <div className="w-full flex items-center justify-between gap-2">
@@ -957,7 +961,9 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 className={`group relative w-full h-full min-h-[88px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
                     ? "glass-widget opacity-75"
-                    : "glass-widget hover:opacity-95"
+                    : isPending
+                      ? "glass-widget task-pending-glow hover:opacity-95"
+                      : "glass-widget hover:opacity-95"
                 } ${isSelectedFuture ? "opacity-65" : "active:scale-[0.98]"}`}
               >
                 {/* Top: Status Indicator Only (no decorative task icon) */}

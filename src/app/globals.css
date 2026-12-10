@@ -625,6 +625,19 @@ body,
   color: #f4f4f5 !important;
 }
 
+.dashboard-dark-canvas .glass-widget.task-pending-glow {
+  background-image: radial-gradient(
+    95% 85% at 92% 96%,
+    rgba(255, 38, 68, 0.16) 0%,
+    rgba(239, 68, 68, 0.05) 48%,
+    transparent 76%
+  ) !important;
+  box-shadow:
+    6px 10px 22px -6px rgba(255, 36, 66, 0.52),
+    12px 14px 36px -8px rgba(239, 68, 68, 0.34),
+    0 10px 28px -12px rgba(0, 0, 0, 0.65) !important;
+}
+
 .dashboard-dark-canvas .skeleton-block {
   background-color: #1c1c21 !important;
 }
