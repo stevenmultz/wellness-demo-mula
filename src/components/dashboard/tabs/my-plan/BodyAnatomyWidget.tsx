@@ -193,103 +193,10 @@ export function BodyAnatomyWidget({
       <button
         type="button"
         onClick={handleOpenPage}
-        className="glass-widget w-full rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 text-left hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
+        className="glass-widget w-full rounded-2xl p-4 sm:p-5 text-left hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
       >
-        {/* Left: Detailed Athletic Anatomical Body Figure */}
-        <div className="shrink-0 w-20 h-32 rounded-xl bg-white/[0.03] flex items-center justify-center relative overflow-hidden">
-          <svg
-            viewBox="0 0 100 160"
-            className="w-16 h-28 text-zinc-200"
-            fill="none"
-            aria-hidden="true"
-          >
-            {/* Subtle biometric horizontal scan lines */}
-            <line x1="10" y1="36" x2="90" y2="36" stroke="rgba(255,255,255,0.06)" strokeWidth="0.7" />
-            <line x1="10" y1="68" x2="90" y2="68" stroke="rgba(255,255,255,0.06)" strokeWidth="0.7" />
-            <line x1="10" y1="104" x2="90" y2="104" stroke="rgba(255,255,255,0.06)" strokeWidth="0.7" />
-            <line x1="50" y1="10" x2="50" y2="150" stroke="rgba(255,255,255,0.08)" strokeWidth="0.8" strokeDasharray="2 3" />
-
-            {/* Sculpted Head & Jawline */}
-            <path
-              d="M50 8 C44.5 8 41.5 12.2 41.5 17 C41.5 21.5 44.8 25.5 50 25.5 C55.2 25.5 58.5 21.5 58.5 17 C58.5 12.2 55.5 8 50 8 Z"
-              fill="rgba(255,255,255,0.08)"
-              stroke="currentColor"
-              strokeWidth="1.4"
-            />
-            {/* Neck & Trapezius */}
-            <path
-              d="M45.5 25 L44.5 30 L32 34.5 M54.5 25 L55.5 30 L68 34.5"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Broad Deltoids, Pecs, Lats & Waist (V-Taper Torso) */}
-            <path
-              d="M32 34.5 C27 35.5 23.5 39.5 23 45.5 L26 57 L32.5 52 L34 73 C34.5 79 36.5 83 50 83 C63.5 83 65.5 79 66 73 L67.5 52 L74 57 L77 45.5 C76.5 39.5 73 35.5 68 34.5 L55.5 30.5 H44.5 Z"
-              fill="rgba(255,255,255,0.07)"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-            />
-            {/* Pectoral & Abdominal Muscle Contours */}
-            <path
-              d="M35 44.5 C39 48.5 45 48.5 49 46 M65 44.5 C61 48.5 55 48.5 51 46"
-              stroke="rgba(255,255,255,0.45)"
-              strokeWidth="1.1"
-              strokeLinecap="round"
-            />
-            <path
-              d="M43 54 H57 M44 61 H56 M45 68 H55"
-              stroke="rgba(255,255,255,0.28)"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-            <line x1="50" y1="47" x2="50" y2="75" stroke="rgba(255,255,255,0.3)" strokeWidth="1" />
-
-            {/* Left & Right Arms (Biceps -> Forearms -> Hands) */}
-            <path
-              d="M23 45.5 L18.5 62 L15 79 C14.5 81.5 16.5 83 18.5 82 L22.5 66 L26 57"
-              fill="rgba(255,255,255,0.05)"
-              stroke="currentColor"
-              strokeWidth="1.35"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M77 45.5 L81.5 62 L85 79 C85.5 81.5 83.5 83 81.5 82 L77.5 66 L74 57"
-              fill="rgba(255,255,255,0.05)"
-              stroke="currentColor"
-              strokeWidth="1.35"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-
-            {/* Pelvis, Quads, Knees & Calves */}
-            <path
-              d="M34 80 L31.5 108 L33.5 117 L32 138 L33.5 150 C33.5 152 38.5 152 39 149.5 L40.5 136 L42.5 116 L46.5 93 L50 88 L53.5 93 L57.5 116 L59.5 136 L61 149.5 C61.5 152 66.5 152 66.5 150 L68 138 L66.5 117 L68.5 108 L66 80"
-              fill="rgba(255,255,255,0.06)"
-              stroke="currentColor"
-              strokeWidth="1.4"
-              strokeLinejoin="round"
-            />
-            {/* Quad & Knee Detailing */}
-            <path
-              d="M38.5 95 C39.5 102 40 107 38.5 112 M61.5 95 C60.5 102 60 107 61.5 112"
-              stroke="rgba(255,255,255,0.3)"
-              strokeWidth="1"
-              strokeLinecap="round"
-            />
-
-            {/* Biometric Core & Heart Telemetry Nodes */}
-            <circle cx="54.5" cy="43" r="2" fill="var(--semantic-red-dot)" />
-            <circle cx="50" cy="61" r="2.2" fill="var(--semantic-green-dot)" />
-          </svg>
-        </div>
-
-        {/* Right: Weight, Height, Goal, Weight Goal & Last Measured */}
-        <div className="min-w-0 flex-1 space-y-2.5">
+        {/* Weight, Height, Goal & Weight Goal */}
+        <div className="w-full space-y-2.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
               <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">

@@ -142,11 +142,14 @@ export function TrainingWidget({
   };
 
   const trainingStatus = ratePercentageScore(pct, hasData);
+  const currentMonthTitle = `${new Intl.DateTimeFormat("en-US", {
+    month: "long",
+    timeZone: "Asia/Jakarta",
+  }).format(new Date())} Progress`;
 
   return (
     <FlippableMetricCard
-      title="Training"
-      periodLabel="/ mo"
+      title={currentMonthTitle}
       status={trainingStatus}
       frontClassName="space-y-3.5"
       onClick={onClick}

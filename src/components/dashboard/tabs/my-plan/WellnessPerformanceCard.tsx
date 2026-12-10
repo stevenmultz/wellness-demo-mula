@@ -253,7 +253,7 @@ export function WellnessPerformanceCard({
         currentDayNumber={todayDayNum}
         deltaPct={trainingDelta}
         hasData={hasTrainingData}
-        onClick={() => setSelectedMetricDetail("training")}
+        onClick={trainingOnly ? undefined : () => setSelectedMetricDetail("training")}
       />
 
       {!trainingOnly && (
