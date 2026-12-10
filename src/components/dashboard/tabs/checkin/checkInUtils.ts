@@ -167,13 +167,13 @@ export function getTasksForDay(dayType: string) {
             image: "/image.webp",
           },
     {
-      title: "Meal Control",
-      description: "Daily meal plan adherence & calories",
+      title: "Calorie Log",
+      description: "Daily calorie intake log",
       Icon: Utensils,
       image: "/pic.webp",
     },
     {
-      title: "Water Intake",
+      title: "Water Log",
       description: "Daily hydration log (resets daily)",
       Icon: Droplets,
       image: "/pic.webp",
