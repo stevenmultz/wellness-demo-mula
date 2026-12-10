@@ -98,7 +98,7 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
       </LocaleProvider>
     );
 
-    expect(container.querySelectorAll(".skeleton-block").length).toBeGreaterThanOrEqual(20);
+    expect(container.querySelectorAll(".skeleton-block").length).toBeGreaterThanOrEqual(19);
     expect(screen.queryByText("See all sports category")).toBeNull();
     expect(screen.queryByText("See all full online")).toBeNull();
   });
@@ -159,34 +159,23 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     expect(hybridCard?.textContent).toContain("Padel");
     expect(hybridCard?.textContent).not.toContain("Coach Dimas");
 
-    // Top Community card renders logo + community name only
-    const commBtn = screen.getByRole("button", { name: /ZERA Sanctuary/i });
-    expect(commBtn.querySelector("img")?.getAttribute("src")).toContain("/logo-zera.png");
-    expect(commBtn.textContent?.trim()).toBe("ZERA Sanctuary");
-
-    await waitFor(() => {
-      // Full-width section buttons span from heading text to ArrowUpRight
-      expect(screen.getByRole("button", { name: /^Explore All Programs$/i })).toBeDefined();
-      expect(screen.getByRole("button", { name: /^Online Programs$/i })).toBeDefined();
-      expect(screen.getByRole("button", { name: /^Hybrid Programs$/i })).toBeDefined();
-      expect(screen.getByRole("button", { name: /^Hybrid Programs Available In$/i })).toBeDefined();
-      expect(screen.getByRole("button", { name: /^Top Community$/i })).toBeDefined();
-      expect(screen.queryByText("See all sports category")).toBeNull();
-      expect(screen.queryByText("See all community")).toBeNull();
-    });
-
     // Hybrid available city pill shows only the city name (no icon, no count)
     const cityBtn = screen.getByRole("button", { name: /^Jakarta Selatan$/i });
     expect(cityBtn.textContent?.trim()).toBe("Jakarta Selatan");
 
-    // 1-column curated widgets at the bottom with NO "For Women & Kids" heading
-    expect(screen.queryByText("For Women & Kids")).toBeNull();
-    const curatedSection = screen.getByRole("region", { name: /Curated Programs/i });
-    expect(curatedSection.querySelector(".grid-cols-1")).not.toBeNull();
-    expect(screen.getByText("Women Summerbody")).toBeDefined();
-    expect(screen.getByText("Mom Stretch")).toBeDefined();
-    expect(screen.getByText("Gen Alpha Training")).toBeDefined();
-    expect(screen.getByText("Kids Active Play")).toBeDefined();
+    // Top Community and Curated Women/Kids widgets are removed
+    expect(screen.queryByRole("button", { name: /^Top Community$/i })).toBeNull();
+    expect(screen.queryByText("Women Summerbody")).toBeNull();
+    expect(screen.queryByText("Mom Stretch")).toBeNull();
+    expect(screen.queryByText("Gen Alpha Training")).toBeNull();
+    expect(screen.queryByText("Kids Active Play")).toBeNull();
+    // Full-width section buttons use Coaching naming
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /^Explore All Coaching$/i })).toBeDefined();
+      expect(screen.getByRole("button", { name: /^Online Coaching$/i })).toBeDefined();
+      expect(screen.getByRole("button", { name: /^Hybrid Coaching$/i })).toBeDefined();
+      expect(screen.getByRole("button", { name: /^Hybrid Coaching Available In$/i })).toBeDefined();
+    });
   });
 
   it("supports Sort by dropdown and Type, Sports, City (hidden for Online), and Community filter dropdowns in catalog mode", async () => {
@@ -224,8 +213,8 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     // Header notification & profile controls are centralized in DashboardNavigation
     expect(screen.queryByRole("button", { name: /Profile/i })).toBeNull();
 
-    // Open catalog via full-width Online Programs button
-    fireEvent.click(screen.getByRole("button", { name: /^Online Programs$/i }));
+    // Open catalog via full-width Online Coaching button
+    fireEvent.click(screen.getByRole("button", { name: /^Online Coaching$/i }));
 
     // Header has "Sort by" button instead of "Filters"
     const sortBtn = await screen.findByRole("button", { name: /Sort by/i });

@@ -9,7 +9,6 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Compass,
   ExternalLink,
   Shield,
   Users,
@@ -24,12 +23,12 @@ import {
   computeMealAdherenceScore,
   computeSafeSleepMinutes,
   computeSleepScore,
+  computeStepsBurnedKcal,
   computeStepsScore,
   computeWaterScore,
 } from "@/wellness/utils/wellness-metrics";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { DailyCheckIn } from "./DailyCheckIn";
-import { FillDumbbellIcon } from "./sharedFillIcons";
 import type { BodyMetricPoint } from "./BodyProgressWidget";
 import {
   EmptyState,
@@ -38,6 +37,8 @@ import {
   safeHttpUrl,
 } from "./shared";
 import { BodyChatHero } from "./my-plan/BodyChatHero";
+import { BodyAnatomyWidget } from "./my-plan/BodyAnatomyWidget";
+import { CalorieBurnModal } from "./my-plan/CalorieBurnModal";
 import { MyPlanHeader, type MyPlanSubView } from "./my-plan/MyPlanHeader";
 import {
   evaluateDayTaskState,
@@ -289,6 +290,7 @@ export function MyPlanOverview({
   const [widgetIndex, setWidgetIndex] = useState<0 | 1 | 2>(1);
   const [showCommunityModal, setShowCommunityModal] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
+  const [calorieBurnModalOpen, setCalorieBurnModalOpen] = useState(false);
   const [showHomeCalendarModal, setShowHomeCalendarModal] = useState(false);
   const [calendarViewMonth, setCalendarViewMonth] = useState<{ year: number; month: number }>(() => {
     const w = getWibCalendarDate(new Date());
@@ -962,51 +964,86 @@ export function MyPlanOverview({
                   <EmptyState title={t.myPlan.noTasksToday} description={t.myPlan.noTasksTodayDesc} />
                 )}
 
-                {/* 3. Home Bottom My Program CTA Button -> Simple single-row bar */}
+                {/* 3. Side-by-side Active Coaching + Calorie Burn, Body Anatomy, and Training Metrics */}
                 {isStandalone && (
                   <div className="space-y-4">
-                    {activeEnrolledPrograms.length > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => (onOpenMyPrograms || onViewAllPrograms)?.()}
-                        className="glass-widget w-full h-12 px-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <FillDumbbellIcon className="w-4 h-4 text-zinc-900 dark:text-white shrink-0" />
-                          <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
-                            My Program
-                          </span>
-                          {programTodayPendingTasks > 0 ? (
-                            <span className="semantic-badge-box shrink-0 px-2 py-0.5 rounded-full bg-[var(--semantic-red)] text-white text-[10px] font-mono font-semibold tabular-nums">
-                              {programTodayPendingTasks}
-                            </span>
-                          ) : (
-                            <span className="shrink-0 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                              {activeEnrolledPrograms.length} {isId ? "aktif" : "active"}
-                            </span>
-                          )}
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={onExplore}
-                        className="glass-widget w-full h-12 px-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-3 text-left transition active:scale-[0.99] cursor-pointer"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Compass className="w-4 h-4 text-zinc-600 dark:text-zinc-300 shrink-0" />
-                          <span className="text-xs sm:text-sm font-geometric font-medium text-zinc-700 dark:text-zinc-300 truncate">
-                            {isId
-                              ? "Belum ada program aktif · Explore"
-                              : "No active program · Explore"}
-                          </span>
-                        </div>
-                        <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-                      </button>
-                    )}
+                    {(() => {
+                      const todayExtraWorkouts = activeSelectedDay?.userProgress?.extraWorkouts ?? [];
+                      const extraBurnKcal = todayExtraWorkouts.reduce(
+                        (sum, w) => sum + (w.estimatedKcal ?? 0),
+                        0
+                      );
+                      const stepsBurnKcal = computeStepsBurnedKcal(
+                        activeSelectedDay?.userProgress?.stepsCount ?? 0
+                      );
+                      const totalBurnKcal = extraBurnKcal + stepsBurnKcal;
 
-                    {/* 4. Training Metrics only below Active Programs */}
+                      return (
+                        <>
+                          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                activeEnrolledPrograms.length > 0
+                                  ? (onOpenMyPrograms || onViewAllPrograms)?.()
+                                  : onExplore()
+                              }
+                              className="glass-widget w-full min-h-[84px] p-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
+                            >
+                              <div className="min-w-0 space-y-1">
+                                <span className="block text-sm font-semibold text-white leading-tight truncate">
+                                  {activeEnrolledPrograms.length} Active Coaching
+                                </span>
+                                <span className="block text-[11px] font-mono text-zinc-400 leading-tight truncate">
+                                  {programTodayPendingTasks > 0
+                                    ? `${programTodayPendingTasks} ${isId ? "tertunda" : "pending"}`
+                                    : activeEnrolledPrograms.length > 0
+                                      ? isId
+                                        ? "Buka coaching"
+                                        : "Open coaching"
+                                      : isId
+                                        ? "Jelajahi"
+                                        : "Explore"}
+                                </span>
+                              </div>
+                              <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setCalorieBurnModalOpen(true)}
+                              className="glass-widget w-full min-h-[84px] p-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
+                            >
+                              <div className="min-w-0 space-y-1">
+                                <span className="block text-sm font-semibold text-white leading-tight truncate">
+                                  Calorie Burn
+                                </span>
+                                <span className="block text-[11px] font-mono text-zinc-400 leading-tight truncate tabular-nums">
+                                  {totalBurnKcal.toLocaleString("en-US")} kcal
+                                </span>
+                              </div>
+                              <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                            </button>
+                          </div>
+
+                          <CalorieBurnModal
+                            open={calorieBurnModalOpen}
+                            logDate={effectiveSelectedKey}
+                            workouts={todayExtraWorkouts}
+                            onClose={() => setCalorieBurnModalOpen(false)}
+                            onAddExtraWorkout={onAddExtraWorkout}
+                            onDeleteExtraWorkout={onDeleteExtraWorkout}
+                          />
+                        </>
+                      );
+                    })()}
+
+                    <BodyAnatomyWidget
+                      bodyMetricLogs={bodyMetricLogs}
+                      activeCoachingTitle={activeEnrolledPrograms[0]?.title ?? null}
+                      onLogSelfBodyWeight={onLogSelfBodyWeight}
+                    />
+
                     <WellnessPerformanceCard
                       trainingOnly
                       days={fullProgramDays}

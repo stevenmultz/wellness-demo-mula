@@ -95,7 +95,7 @@ export function MyProgramsTab({
             className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
           >
             <h1 className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white leading-tight">
-              My Program
+              My Coaching
             </h1>
             <span className="shrink-0 h-8 px-3 rounded-full bg-white hover:bg-zinc-100 border border-zinc-200/80 text-xs font-geometric font-semibold text-zinc-900 inline-flex items-center gap-1 transition">
               <span>Explore</span>

@@ -139,7 +139,7 @@ export function DashboardTopHeaderAndDock({
             [
               { key: "my_plan", label: "Home", Icon: FillHomeIcon },
               { key: "all_plan", label: t.nav.explore, Icon: FillCompassIcon },
-              { key: "my_programs", label: "My Program", Icon: FillDumbbellIcon },
+              { key: "my_programs", label: "My Coaching", Icon: FillDumbbellIcon },
               { key: "profile", label: t.nav.profile, Icon: FillUserIcon },
             ] as const
           ).map(({ key, label, Icon }) => {

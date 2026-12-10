@@ -56,63 +56,6 @@ type ExploreSortBy =
   | "duration_desc"
   | "title_asc";
 
-const EXPLORE_WOMEN_AND_KIDS_CATEGORIES: ReadonlyArray<{
-  id: string;
-  badgeEn: string;
-  badgeId: string;
-  titleEn: string;
-  titleId: string;
-  subtitleEn: string;
-  subtitleId: string;
-  keyword: string;
-  image: string;
-}> = [
-  {
-    id: "women-summerbody",
-    badgeEn: "For Women",
-    badgeId: "Wanita",
-    titleEn: "Women Summerbody",
-    titleId: "Women Summerbody",
-    subtitleEn: "Sculpting, toning & lean conditioning",
-    subtitleId: "Pembentukan tubuh & kebugaran terarah",
-    keyword: "Summerbody",
-    image: "/pic.webp",
-  },
-  {
-    id: "mom-stretch",
-    badgeEn: "For Women",
-    badgeId: "Ibu & Wanita",
-    titleEn: "Mom Stretch",
-    titleId: "Mom Stretch",
-    subtitleEn: "Gentle mobility, posture & recovery",
-    subtitleId: "Mobilitas lembut, postur & pemulihan",
-    keyword: "Mom Stretch",
-    image: "/coach2.webp",
-  },
-  {
-    id: "gen-alpha-training",
-    badgeEn: "For Kids",
-    badgeId: "Anak & Remaja",
-    titleEn: "Gen Alpha Training",
-    titleId: "Gen Alpha Training",
-    subtitleEn: "Agility, coordination & active focus",
-    subtitleId: "Ketangkasan, koordinasi & fokus gerak",
-    keyword: "Gen Alpha",
-    image: "/image.webp",
-  },
-  {
-    id: "kids-active-play",
-    badgeEn: "For Kids",
-    badgeId: "Anak",
-    titleEn: "Kids Active Play",
-    titleId: "Kids Active Play",
-    subtitleEn: "Motor skills & joyful movement habits",
-    subtitleId: "Fondasi motorik & kebiasaan aktif",
-    keyword: "Kids",
-    image: "/test.webp",
-  },
-];
-
 export function ExplorePlanTab({
   headerVisible,
   isActive = true,
@@ -622,7 +565,7 @@ export function ExplorePlanTab({
                       id="explore-all-heading"
                       className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 leading-tight"
                     >
-                      Explore All Programs
+                      Explore All Coaching
                     </h1>
                     <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                       <ArrowUpRight className="w-4 h-4" />
@@ -695,7 +638,7 @@ export function ExplorePlanTab({
                       id="explore-online-heading"
                       className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
                     >
-                      Online Programs
+                      Online Coaching
                     </h2>
                     <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                       <ArrowUpRight className="w-4 h-4" />
@@ -780,7 +723,7 @@ export function ExplorePlanTab({
                       id="explore-hybrid-heading"
                       className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
                     >
-                      Hybrid Programs
+                      Hybrid Coaching
                     </h2>
                     <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                       <ArrowUpRight className="w-4 h-4" />
@@ -866,7 +809,7 @@ export function ExplorePlanTab({
                         id="explore-hybrid-cities-heading"
                         className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
                       >
-                        Hybrid Programs Available In
+                        Hybrid Coaching Available In
                       </h2>
                       <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                         <ArrowUpRight className="w-4 h-4" />
@@ -908,146 +851,6 @@ export function ExplorePlanTab({
                     </div>
                   </section>
                 )}
-
-                {/* =============================================================== */}
-                {/* SECTION 5: TOP COMMUNITY (MAX 5, LOGO + COMMUNITY NAME ONLY)    */}
-                {/* =============================================================== */}
-                <section aria-labelledby="explore-community-heading" className="space-y-3.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCommunitySearch("");
-                      setMode("communities");
-                    }}
-                    className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
-                  >
-                    <h2
-                      id="explore-community-heading"
-                      className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
-                    >
-                      Top Community
-                    </h2>
-                    <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
-                      <ArrowUpRight className="w-4 h-4" />
-                    </span>
-                  </button>
-
-                  <div
-                    className="flex items-stretch gap-2.5 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 scroll-px-4 sm:scroll-px-0 scroll-smooth"
-                    style={{ scrollbarWidth: "none" }}
-                  >
-                    {isIntroLoading ? (
-                      <>
-                        {Array.from({ length: 5 }).map((_, idx) => (
-                          <div
-                            key={idx}
-                            aria-hidden="true"
-                            className="w-[160px] h-12 shrink-0 snap-start rounded-xl skeleton-block"
-                          />
-                        ))}
-                      </>
-                    ) : (
-                      <>
-                        {availableCommunities.slice(0, 5).map((comm) => (
-                          <button
-                            key={comm.name}
-                            type="button"
-                            onClick={() => openCatalogWith({ community: comm.name })}
-                            className="h-12 px-3 shrink-0 snap-start rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200/80 inline-flex items-center gap-2.5 active:scale-[0.98] transition cursor-pointer"
-                          >
-                            {comm.logo ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={comm.logo}
-                                alt={comm.name}
-                                className="w-7 h-7 rounded-lg object-cover shrink-0 bg-zinc-200"
-                              />
-                            ) : (
-                              <span className="w-7 h-7 rounded-lg bg-zinc-900 text-white text-[10px] font-geometric font-bold tracking-wider flex items-center justify-center shrink-0">
-                                {communityMonogram(comm.name)}
-                              </span>
-                            )}
-                            <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 whitespace-nowrap">
-                              {comm.name}
-                            </span>
-                          </button>
-                        ))}
-                      </>
-                    )}
-                  </div>
-                </section>
-
-                {/* =============================================================== */}
-                {/* SECTION 6: CURATED WIDGETS — 1 COLUMN ONLY, NO SECTION HEADING  */}
-                {/* =============================================================== */}
-                <section aria-label="Curated Programs" className="space-y-3">
-                  <div className="grid grid-cols-1 gap-3">
-                    {isIntroLoading ? (
-                      <>
-                        {Array.from({ length: 4 }).map((_, idx) => (
-                          <div
-                            key={idx}
-                            aria-hidden="true"
-                            className="w-full h-[152px] sm:h-[178px] rounded-2xl skeleton-block"
-                          />
-                        ))}
-                      </>
-                    ) : (
-                      EXPLORE_WOMEN_AND_KIDS_CATEGORIES.map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => {
-                            const kwLower = item.keyword.toLowerCase();
-                            const matchingCat = sportsCategoriesWithCounts.find((c) =>
-                              c.name.toLowerCase().includes(kwLower)
-                            );
-                            if (matchingCat) {
-                              openCatalogWith({
-                                filters: { ...EMPTY, category: [matchingCat.name] },
-                              });
-                              return;
-                            }
-                            const hasTitleMatch = catalog.some((p) =>
-                              p.title.toLowerCase().includes(kwLower)
-                            );
-                            if (hasTitleMatch) {
-                              setSearch(item.keyword);
-                            }
-                            openCatalogWith();
-                          }}
-                          className="group relative w-full h-[156px] sm:h-[184px] rounded-2xl overflow-hidden bg-zinc-900 text-left block active:scale-[0.99] transition cursor-pointer"
-                        >
-                          <Image
-                            src={item.image}
-                            alt={isId ? item.titleId : item.titleEn}
-                            fill
-                            sizes="(max-width: 640px) 100vw, 680px"
-                            className="object-cover transition-transform duration-500 group-hover:scale-105"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
-
-                          <div className="relative z-10 h-full p-3.5 sm:p-4 flex flex-col justify-between">
-                            <div className="flex items-center justify-between gap-1.5">
-                              <span className="px-2 py-0.5 rounded-md bg-white/95 text-zinc-950 text-[10px] font-mono font-semibold uppercase tracking-wider shadow-2xs">
-                                {isId ? item.badgeId : item.badgeEn}
-                              </span>
-                            </div>
-
-                            <div className="space-y-0.5">
-                              <h3 className="text-sm sm:text-base font-geometric font-semibold text-white leading-snug line-clamp-2">
-                                {isId ? item.titleId : item.titleEn}
-                              </h3>
-                              <p className="text-[11px] text-white/80 line-clamp-1">
-                                {isId ? item.subtitleId : item.subtitleEn}
-                              </p>
-                            </div>
-                          </div>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                </section>
               </>
             )}
           </div>
