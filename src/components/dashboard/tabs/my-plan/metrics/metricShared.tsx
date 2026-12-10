@@ -125,6 +125,7 @@ export function FlippableMetricCard({
   status,
   frontClassName = "space-y-3",
   onClick,
+  hideArrow = false,
   children,
 }: {
   title: string;
@@ -135,6 +136,7 @@ export function FlippableMetricCard({
   status?: MetricRating;
   frontClassName?: string;
   onClick?: () => void;
+  hideArrow?: boolean;
   children?: ReactNode;
 }) {
 
@@ -202,7 +204,7 @@ export function FlippableMetricCard({
                 {periodLabel}
               </span>
             )}
-            {onClick && (
+            {onClick && !hideArrow && (
               <ChevronRight className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0 ml-auto" />
             )}
           </div>

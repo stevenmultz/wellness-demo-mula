@@ -996,7 +996,6 @@ export function MyPlanOverview({
                                     : `${totalBurnKcal.toLocaleString("en-US")} kcal lost`}
                                 </span>
                               </div>
-                              <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
                             </button>
 
                             <button
@@ -1016,7 +1015,6 @@ export function MyPlanOverview({
                                   {activeEnrolledPrograms.length} Coaching
                                 </span>
                               </div>
-                              <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
                             </button>
                           </div>
 

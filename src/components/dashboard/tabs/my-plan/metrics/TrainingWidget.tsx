@@ -150,6 +150,7 @@ export function TrainingWidget({
       status={trainingStatus}
       frontClassName="space-y-3.5"
       onClick={onClick}
+      hideArrow
       valueSlot={
         <MetricValueDisplay
           value={hasData ? String(pct) : "—"}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import type { BodyMetricPoint } from "../BodyProgressWidget";
@@ -112,14 +112,18 @@ export function BodyAnatomyWidget({
     [bodyMetricLogs]
   );
 
-  const { latestWeightKg, latestHeightCm } = useMemo(() => {
-    const w =
-      sortedLogs.find((m) => typeof m.weightKg === "number" && m.weightKg > 20 && m.weightKg < 300)
-        ?.weightKg ?? null;
-    const h =
-      sortedLogs.find((m) => typeof m.heightCm === "number" && m.heightCm >= 100 && m.heightCm <= 250)
-        ?.heightCm ?? null;
-    return { latestWeightKg: w, latestHeightCm: h };
+  const { latestWeightKg, latestHeightCm, lastMeasuredAt } = useMemo(() => {
+    const wLog = sortedLogs.find(
+      (m) => typeof m.weightKg === "number" && m.weightKg > 20 && m.weightKg < 300
+    );
+    const hLog = sortedLogs.find(
+      (m) => typeof m.heightCm === "number" && m.heightCm >= 100 && m.heightCm <= 250
+    );
+    return {
+      latestWeightKg: wLog?.weightKg ?? null,
+      latestHeightCm: hLog?.heightCm ?? null,
+      lastMeasuredAt: sortedLogs[0]?.recordedAt ?? null,
+    };
   }, [sortedLogs]);
 
   const activeGoal = useMemo(
@@ -132,13 +136,22 @@ export function BodyAnatomyWidget({
     return computeGoalRangeKg(latestHeightCm, activeGoal.minBmi, activeGoal.maxBmi);
   }, [latestHeightCm, activeGoal]);
 
-  const activeGoalLabel = useMemo(() => {
-    const base = isId ? activeGoal.idLabel : activeGoal.en;
-    if (cardGoalRange) {
-      return `${base} (${cardGoalRange.minKg}–${cardGoalRange.maxKg} kg)`;
-    }
-    return activeCoachingTitle?.trim() || base;
-  }, [activeGoal, isId, cardGoalRange, activeCoachingTitle]);
+  const activeGoalName = isId ? activeGoal.idLabel : activeGoal.en;
+  const activeWeightGoalText = cardGoalRange
+    ? `${cardGoalRange.minKg}–${cardGoalRange.maxKg} kg`
+    : activeCoachingTitle?.trim() || (isId ? "Isi tinggi badan" : "Set height");
+
+  const lastMeasuredText = useMemo(() => {
+    if (!lastMeasuredAt) return isId ? "Belum diukur" : "Not logged yet";
+    const dt = new Date(lastMeasuredAt);
+    if (Number.isNaN(dt.getTime())) return isId ? "Belum diukur" : "Not logged yet";
+    return new Intl.DateTimeFormat(isId ? "id-ID" : "en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "Asia/Jakarta",
+    }).format(dt);
+  }, [lastMeasuredAt, isId]);
 
   const handleOpenPage = () => {
     setWeightInput(latestWeightKg ? String(latestWeightKg) : "");
@@ -195,82 +208,145 @@ export function BodyAnatomyWidget({
         onClick={handleOpenPage}
         className="glass-widget w-full rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 text-left hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
       >
-        {/* Left: Minimalist Athletic Body Silhouette */}
-        <div className="shrink-0 w-16 h-24 rounded-xl bg-white/[0.04] flex items-center justify-center relative overflow-hidden">
+        {/* Left: Detailed Athletic Anatomical Body Figure */}
+        <div className="shrink-0 w-20 h-32 rounded-xl bg-white/[0.03] flex items-center justify-center relative overflow-hidden">
           <svg
-            viewBox="0 0 64 96"
-            className="w-12 h-20 text-zinc-200"
+            viewBox="0 0 100 160"
+            className="w-16 h-28 text-zinc-200"
             fill="none"
             aria-hidden="true"
           >
-            <circle cx="32" cy="11" r="6" stroke="currentColor" strokeWidth="1.6" />
+            {/* Subtle biometric horizontal scan lines */}
+            <line x1="10" y1="36" x2="90" y2="36" stroke="rgba(255,255,255,0.06)" strokeWidth="0.7" />
+            <line x1="10" y1="68" x2="90" y2="68" stroke="rgba(255,255,255,0.06)" strokeWidth="0.7" />
+            <line x1="10" y1="104" x2="90" y2="104" stroke="rgba(255,255,255,0.06)" strokeWidth="0.7" />
+            <line x1="50" y1="10" x2="50" y2="150" stroke="rgba(255,255,255,0.08)" strokeWidth="0.8" strokeDasharray="2 3" />
+
+            {/* Sculpted Head & Jawline */}
             <path
-              d="M17 26 C17 21 23 19 32 19 C41 19 47 21 47 26 L43 49 C42.5 52 40 54 32 54 C24 54 21.5 52 21 49 Z"
+              d="M50 8 C44.5 8 41.5 12.2 41.5 17 C41.5 21.5 44.8 25.5 50 25.5 C55.2 25.5 58.5 21.5 58.5 17 C58.5 12.2 55.5 8 50 8 Z"
+              fill="rgba(255,255,255,0.08)"
               stroke="currentColor"
-              strokeWidth="1.6"
-              fill="rgba(255,255,255,0.06)"
+              strokeWidth="1.4"
             />
+            {/* Neck & Trapezius */}
             <path
-              d="M17 25 L11 46 C10.5 48 12 49.5 14 48.5 L19 33"
+              d="M45.5 25 L44.5 30 L32 34.5 M54.5 25 L55.5 30 L68 34.5"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1.4"
               strokeLinecap="round"
-            />
-            <path
-              d="M47 25 L53 46 C53.5 48 52 49.5 50 48.5 L45 33"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <line
-              x1="32"
-              y1="22"
-              x2="32"
-              y2="51"
-              stroke="rgba(255,255,255,0.28)"
-              strokeWidth="1"
-              strokeDasharray="2 2"
-            />
-            <circle cx="32" cy="34" r="2.2" fill="var(--semantic-green-dot)" />
-            <path
-              d="M22 53 L20 86 C20 88 22.5 89 24.5 88 L29 61 L32 56 L35 61 L39.5 88 C41.5 89 44 88 44 86 L42 53"
-              stroke="currentColor"
-              strokeWidth="1.6"
               strokeLinejoin="round"
             />
+
+            {/* Broad Deltoids, Pecs, Lats & Waist (V-Taper Torso) */}
+            <path
+              d="M32 34.5 C27 35.5 23.5 39.5 23 45.5 L26 57 L32.5 52 L34 73 C34.5 79 36.5 83 50 83 C63.5 83 65.5 79 66 73 L67.5 52 L74 57 L77 45.5 C76.5 39.5 73 35.5 68 34.5 L55.5 30.5 H44.5 Z"
+              fill="rgba(255,255,255,0.07)"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            {/* Pectoral & Abdominal Muscle Contours */}
+            <path
+              d="M35 44.5 C39 48.5 45 48.5 49 46 M65 44.5 C61 48.5 55 48.5 51 46"
+              stroke="rgba(255,255,255,0.45)"
+              strokeWidth="1.1"
+              strokeLinecap="round"
+            />
+            <path
+              d="M43 54 H57 M44 61 H56 M45 68 H55"
+              stroke="rgba(255,255,255,0.28)"
+              strokeWidth="1"
+              strokeLinecap="round"
+            />
+            <line x1="50" y1="47" x2="50" y2="75" stroke="rgba(255,255,255,0.3)" strokeWidth="1" />
+
+            {/* Left & Right Arms (Biceps -> Forearms -> Hands) */}
+            <path
+              d="M23 45.5 L18.5 62 L15 79 C14.5 81.5 16.5 83 18.5 82 L22.5 66 L26 57"
+              fill="rgba(255,255,255,0.05)"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M77 45.5 L81.5 62 L85 79 C85.5 81.5 83.5 83 81.5 82 L77.5 66 L74 57"
+              fill="rgba(255,255,255,0.05)"
+              stroke="currentColor"
+              strokeWidth="1.35"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Pelvis, Quads, Knees & Calves */}
+            <path
+              d="M34 80 L31.5 108 L33.5 117 L32 138 L33.5 150 C33.5 152 38.5 152 39 149.5 L40.5 136 L42.5 116 L46.5 93 L50 88 L53.5 93 L57.5 116 L59.5 136 L61 149.5 C61.5 152 66.5 152 66.5 150 L68 138 L66.5 117 L68.5 108 L66 80"
+              fill="rgba(255,255,255,0.06)"
+              stroke="currentColor"
+              strokeWidth="1.4"
+              strokeLinejoin="round"
+            />
+            {/* Quad & Knee Detailing */}
+            <path
+              d="M38.5 95 C39.5 102 40 107 38.5 112 M61.5 95 C60.5 102 60 107 61.5 112"
+              stroke="rgba(255,255,255,0.3)"
+              strokeWidth="1"
+              strokeLinecap="round"
+            />
+
+            {/* Biometric Core & Heart Telemetry Nodes */}
+            <circle cx="54.5" cy="43" r="2" fill="var(--semantic-red-dot)" />
+            <circle cx="50" cy="61" r="2.2" fill="var(--semantic-green-dot)" />
           </svg>
         </div>
 
-        {/* Right: Weight, Height & Goal (no "Body Anatomy" title) */}
+        {/* Right: Weight, Height, Goal, Weight Goal & Last Measured */}
         <div className="min-w-0 flex-1 space-y-2.5">
-          <div className="flex items-start justify-between gap-2">
-            <div className="grid grid-cols-2 gap-3 flex-1">
-              <div>
-                <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-                  {isId ? "Berat Badan" : "Weight"}
-                </span>
-                <span className="block text-base sm:text-lg font-geometric font-semibold text-white tabular-nums">
-                  {latestWeightKg !== null ? `${latestWeightKg} kg` : "— kg"}
-                </span>
-              </div>
-              <div>
-                <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
-                  {isId ? "Tinggi Badan" : "Height"}
-                </span>
-                <span className="block text-base sm:text-lg font-geometric font-semibold text-white tabular-nums">
-                  {latestHeightCm !== null ? `${latestHeightCm} cm` : "— cm"}
-                </span>
-              </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                {isId ? "Berat Badan" : "Weight"}
+              </span>
+              <span className="block text-base sm:text-lg font-geometric font-semibold text-white tabular-nums">
+                {latestWeightKg !== null ? `${latestWeightKg} kg` : "— kg"}
+              </span>
             </div>
-            <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0 mt-1" />
+            <div>
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                {isId ? "Tinggi Badan" : "Height"}
+              </span>
+              <span className="block text-base sm:text-lg font-geometric font-semibold text-white tabular-nums">
+                {latestHeightCm !== null ? `${latestHeightCm} cm` : "— cm"}
+              </span>
+            </div>
           </div>
 
-          <div className="pt-0.5 flex items-center gap-2 min-w-0">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 shrink-0">
-              Goal:
+          <div className="grid grid-cols-2 gap-3">
+            <div className="min-w-0">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                Goal
+              </span>
+              <span className="block text-xs sm:text-sm font-geometric font-semibold text-white truncate">
+                {activeGoalName}
+              </span>
+            </div>
+            <div className="min-w-0">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+                Weight Goal
+              </span>
+              <span className="block text-xs sm:text-sm font-geometric font-semibold text-[var(--semantic-green)] truncate tabular-nums">
+                {activeWeightGoalText}
+              </span>
+            </div>
+          </div>
+
+          <div className="pt-0.5 flex items-center gap-1.5 min-w-0">
+            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 shrink-0">
+              {isId ? "Terakhir ukur:" : "Last measured:"}
             </span>
-            <span className="text-xs font-geometric font-semibold text-white truncate">
-              {activeGoalLabel}
+            <span className="text-[11px] font-mono text-zinc-300 truncate">
+              {lastMeasuredText}
             </span>
           </div>
         </div>
