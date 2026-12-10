@@ -112,7 +112,7 @@ export function BodyAnatomyWidget({
     [bodyMetricLogs]
   );
 
-  const { latestWeightKg, latestHeightCm, lastMeasuredAt } = useMemo(() => {
+  const { latestWeightKg, latestHeightCm } = useMemo(() => {
     const wLog = sortedLogs.find(
       (m) => typeof m.weightKg === "number" && m.weightKg > 20 && m.weightKg < 300
     );
@@ -122,7 +122,6 @@ export function BodyAnatomyWidget({
     return {
       latestWeightKg: wLog?.weightKg ?? null,
       latestHeightCm: hLog?.heightCm ?? null,
-      lastMeasuredAt: sortedLogs[0]?.recordedAt ?? null,
     };
   }, [sortedLogs]);
 
@@ -140,18 +139,6 @@ export function BodyAnatomyWidget({
   const activeWeightGoalText = cardGoalRange
     ? `${cardGoalRange.minKg}–${cardGoalRange.maxKg} kg`
     : activeCoachingTitle?.trim() || (isId ? "Isi tinggi badan" : "Set height");
-
-  const lastMeasuredText = useMemo(() => {
-    if (!lastMeasuredAt) return isId ? "Belum diukur" : "Not logged yet";
-    const dt = new Date(lastMeasuredAt);
-    if (Number.isNaN(dt.getTime())) return isId ? "Belum diukur" : "Not logged yet";
-    return new Intl.DateTimeFormat(isId ? "id-ID" : "en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      timeZone: "Asia/Jakarta",
-    }).format(dt);
-  }, [lastMeasuredAt, isId]);
 
   const handleOpenPage = () => {
     setWeightInput(latestWeightKg ? String(latestWeightKg) : "");
@@ -335,19 +322,10 @@ export function BodyAnatomyWidget({
               <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                 Weight Goal
               </span>
-              <span className="block text-xs sm:text-sm font-geometric font-semibold text-[var(--semantic-green)] truncate tabular-nums">
+              <span className="block text-xs sm:text-sm font-geometric font-semibold text-white truncate tabular-nums">
                 {activeWeightGoalText}
               </span>
             </div>
-          </div>
-
-          <div className="pt-0.5 flex items-center gap-1.5 min-w-0">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 shrink-0">
-              {isId ? "Terakhir ukur:" : "Last measured:"}
-            </span>
-            <span className="text-[11px] font-mono text-zinc-300 truncate">
-              {lastMeasuredText}
-            </span>
           </div>
         </div>
       </button>
