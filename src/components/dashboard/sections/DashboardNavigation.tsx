@@ -2,8 +2,15 @@
 
 import { AlertTriangle, CheckCircle, Loader2 } from "lucide-react";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
-import { MyPlanHeader, type MyPlanSubView } from "../tabs/my-plan/MyPlanHeader";
-import { type HeaderProfileMenuActions, PullToRefreshBanner } from "../tabs/shared";
+import type { MyPlanSubView } from "../tabs/my-plan/MyPlanHeader";
+import {
+  BrandWordmark,
+  FloatingHeader,
+  HeaderBackButton,
+  HeaderNotificationButton,
+  type HeaderProfileMenuActions,
+  PullToRefreshBanner,
+} from "../tabs/shared";
 import {
   FillCompassIcon,
   FillDumbbellIcon,
@@ -30,9 +37,11 @@ export function DashboardTopHeaderAndDock({
   profileMenuActions,
   onSelectProgram,
   onBackToIntro,
-  onBackToIndex,
-  onExplore,
-  onOpenProfile,
+  onBackToIndex: _onBackToIndex,
+  onBackExploreToIntro,
+  onBackProfileToRoot,
+  onExplore: _onExplore,
+  onOpenProfile: _onOpenProfile,
   onTabButtonClick,
 }: {
   user: UserProfile;
@@ -52,6 +61,8 @@ export function DashboardTopHeaderAndDock({
   onSelectProgram: (programId: string) => void;
   onBackToIntro: () => void;
   onBackToIndex: () => void;
+  onBackExploreToIntro: () => void;
+  onBackProfileToRoot: () => void;
   onExplore: () => void;
   onOpenProfile: () => void;
   onTabButtonClick: (
@@ -61,39 +72,48 @@ export function DashboardTopHeaderAndDock({
 }) {
   const { t } = useLocale();
   const isHomeOverlay = activeTab === "my_plan" && myPlanView === "intro";
+  const isMyPlanSubView =
+    activeTab === "my_plan" &&
+    (myPlanView === "all" ||
+      myPlanView === "ongoing" ||
+      myPlanView === "upcoming" ||
+      myPlanView === "done" ||
+      myPlanView === "detail");
+  const isProgramsDetail = activeTab === "my_programs" && myProgramsView === "detail";
+  const isExploreSubView = activeTab === "all_plan" && exploreView !== "intro";
+  const isProfileSubView = activeTab === "profile" && profileSubViewActive;
+
+  const backHandler =
+    isMyPlanSubView || isProgramsDetail
+      ? onBackToIntro
+      : isExploreSubView
+        ? onBackExploreToIntro
+        : isProfileSubView
+          ? onBackProfileToRoot
+          : null;
 
   return (
     <>
-      {(activeTab === "my_plan" ||
-        (activeTab === "my_programs" && myProgramsView === "detail")) && (
-        <MyPlanHeader
-          visible={isHeaderVisible}
-          overlay={isHomeOverlay}
-          mode={
-            activeTab === "my_programs"
-              ? "detail"
-              : allActiveEnrollments.length === 0
-                ? "empty"
-                : myPlanView
-          }
-          plans={planOptions}
-          selectedProgramId={overviewEnrollment?.programId ?? ""}
-          avatarUrl={user.avatarUrl}
-          userName={user.fullName}
-          userEmail={user.email}
-          onSelect={onSelectProgram}
-          onBackToIntro={onBackToIntro}
-          onBackToIndex={onBackToIndex}
-          onExplore={onExplore}
-          onOpenProfile={onOpenProfile}
-          profileMenuActions={profileMenuActions}
-        />
-      )}
+      <FloatingHeader visible={isHeaderVisible} transparent={isHomeOverlay}>
+        {backHandler ? (
+          <HeaderBackButton
+            overlay
+            onClick={backHandler}
+            ariaLabel={t.common.back}
+          />
+        ) : (
+          <BrandWordmark light />
+        )}
+
+        <HeaderNotificationButton light />
+      </FloatingHeader>
 
       {/* Bottom Edge Mask Blur Fade behind & above the floating dock */}
       <div
         aria-hidden="true"
         style={{
+          background:
+            "linear-gradient(to top, var(--app-bg) 0%, rgba(8, 9, 11, 0.65) 55%, transparent 100%)",
           backdropFilter: "blur(28px)",
           WebkitBackdropFilter: "blur(28px)",
           maskImage:
@@ -102,7 +122,7 @@ export function DashboardTopHeaderAndDock({
             "linear-gradient(to top, black 0%, black 28%, rgba(0,0,0,0.82) 55%, rgba(0,0,0,0.36) 78%, transparent 100%)",
           transform: "translate3d(0, 0, 0)",
         }}
-        className="pointer-events-none fixed inset-x-0 bottom-0 h-44 sm:h-48 z-40 bg-gradient-to-t from-[#0d0e11]/95 via-[#0d0e11]/60 to-transparent"
+        className="pointer-events-none fixed inset-x-0 bottom-0 h-44 sm:h-48 z-40"
       />
 
       <div

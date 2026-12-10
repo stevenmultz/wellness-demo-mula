@@ -4,6 +4,8 @@
 
 :root {
   color-scheme: only light;
+  /* Centralized Pure Dark App Background */
+  --app-bg: #08090b;
   /* 60% Primary Light Monochrome Canvas */
   --background: #fafafa;
   --surface-60: #fafafa;

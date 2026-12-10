@@ -4,10 +4,7 @@ import { useMemo, useState } from "react";
 import { ArrowUpRight, Check, Compass, History } from "lucide-react";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import {
-  BrandWordmark,
   EmptyState,
-  FloatingHeader,
-  HeaderNotificationButton,
   formatDateWib,
   type HeaderProfileMenuActions,
 } from "./shared";
@@ -16,7 +13,7 @@ import type { MyPlanIndexItem } from "./my-plan/myPlanUtils";
 type ProgramStatusTab = "all" | "active" | "upcoming" | "history";
 
 export function MyProgramsTab({
-  headerVisible,
+  headerVisible: _headerVisible,
   isLoading = false,
   enrolledPrograms,
   onOpenProgram,
@@ -89,11 +86,6 @@ export function MyProgramsTab({
 
   return (
     <>
-      <FloatingHeader visible={headerVisible}>
-        <BrandWordmark />
-        <HeaderNotificationButton />
-      </FloatingHeader>
-
       <div className="w-full flex-1 flex flex-col space-y-5 pb-16 pt-1">
         {/* Explore-Style Full-Width Heading + Explore Shortcut */}
         <section className="space-y-3.5">

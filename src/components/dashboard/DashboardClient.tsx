@@ -246,15 +246,7 @@ export function DashboardClient({
     >
       <div
         aria-hidden="true"
-        style={{
-          backgroundColor: "#16171b",
-          backgroundImage: [
-            "radial-gradient(95% 55% at 50% -6%, rgba(229, 231, 235, 0.26) 0%, rgba(212, 168, 98, 0.18) 38%, transparent 74%)",
-            "radial-gradient(65% 45% at 88% 22%, rgba(245, 194, 107, 0.16) 0%, transparent 70%)",
-            "radial-gradient(60% 45% at 12% 35%, rgba(203, 213, 225, 0.14) 0%, transparent 70%)",
-            "linear-gradient(180deg, #1f2127 0%, #15161a 52%, #0d0e11 100%)",
-          ].join(", "),
-        }}
+        style={{ backgroundColor: "var(--app-bg)" }}
         className="fixed inset-0 pointer-events-none z-0"
       />
       <DashboardTopHeaderAndDock
@@ -275,6 +267,8 @@ export function DashboardClient({
         onSelectProgram={selectProgram}
         onBackToIntro={() => handleBackNav("intro")}
         onBackToIndex={() => handleBackNav(lastMyPlanPage)}
+        onBackExploreToIntro={() => setExploreView("intro")}
+        onBackProfileToRoot={() => setProfileResetNonce((n) => n + 1)}
         onExplore={goToExploreCatalog}
         onOpenProfile={() => openProfileSection(null)}
         onTabButtonClick={handleTabDockClick}

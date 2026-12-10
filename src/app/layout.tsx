@@ -35,7 +35,7 @@ export default async function RootLayout({
     <html lang={locale} className={FONT_VARIABLES_CLASS} suppressHydrationWarning>
       <head>
         {/* Static first-byte PWA & Apple splash tags */}
-        <meta name="theme-color" content="#FAFAFA" />
+        <meta name="theme-color" content="#08090b" />
         <meta name="color-scheme" content="only light" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -59,7 +59,7 @@ export default async function RootLayout({
               html, body {
                 margin: 0;
                 padding: 0;
-                background-color: #FAFAFA;
+                background-color: #08090b;
                 color: #171717;
                 color-scheme: only light;
                 overflow-x: clip;

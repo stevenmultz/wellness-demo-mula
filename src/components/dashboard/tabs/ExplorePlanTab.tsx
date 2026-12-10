@@ -16,12 +16,8 @@ import {
 } from "lucide-react";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import {
-  BrandWordmark,
   EmptyState,
   ErrorState,
-  FloatingHeader,
-  HeaderBackButton,
-  HeaderNotificationButton,
   type HeaderProfileMenuActions,
   PullToRefreshBanner,
   formatIdr,
@@ -489,104 +485,72 @@ export function ExplorePlanTab({
 
   return (
     <>
-      <FloatingHeader visible={headerVisible}>
-        {mode === "intro" ? (
-          <>
-            <BrandWordmark />
-            <HeaderNotificationButton />
-          </>
-        ) : mode === "categories" ? (
-          <div className="w-full flex items-center gap-2">
-            <HeaderBackButton
-              onClick={() => setMode("intro")}
-              ariaLabel={t.common.back}
-            />
-            <div className="flex-1 flex items-center gap-2 rounded-xl bg-zinc-100 border border-zinc-200 px-3 h-9">
-              <Search className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-              <input
-                type="search"
-                inputMode="search"
-                value={categorySearch}
-                onChange={(e) => setCategorySearch(e.target.value)}
-                placeholder={isId ? "Cari cabang olahraga..." : "Search sports category..."}
-                aria-label={isId ? "Cari cabang olahraga" : "Search sports category"}
-                maxLength={100}
-                className="w-full bg-transparent outline-none text-xs sm:text-sm text-zinc-950 placeholder:text-xs placeholder:text-zinc-500"
-              />
-            </div>
-          </div>
-        ) : mode === "communities" ? (
-          <div className="w-full flex items-center gap-2">
-            <HeaderBackButton
-              onClick={() => setMode("intro")}
-              ariaLabel={t.common.back}
-            />
-            <div className="flex-1 flex items-center gap-2 rounded-xl bg-zinc-100 border border-zinc-200 px-3 h-9">
-              <Search className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-              <input
-                type="search"
-                inputMode="search"
-                value={communitySearch}
-                onChange={(e) => setCommunitySearch(e.target.value)}
-                placeholder={isId ? "Cari komunitas atau kota..." : "Search community or city..."}
-                aria-label={isId ? "Cari komunitas atau kota" : "Search community or city"}
-                maxLength={100}
-                className="w-full bg-transparent outline-none text-xs sm:text-sm text-zinc-950 placeholder:text-xs placeholder:text-zinc-500"
-              />
-            </div>
-          </div>
-        ) : mode === "coaches" ? (
-          <div className="w-full flex items-center gap-2">
-            <HeaderBackButton
-              onClick={() => setMode("intro")}
-              ariaLabel={t.common.back}
-            />
-            <div className="flex-1 flex items-center gap-2 rounded-xl bg-zinc-100 border border-zinc-200 px-3 h-9">
-              <Search className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-              <input
-                type="search"
-                inputMode="search"
-                value={coachSearch}
-                onChange={(e) => {
-                  setCoachSearch(e.target.value);
+      {mode !== "intro" && (
+        <div className="w-full mb-4 flex items-center gap-2">
+          <div className="flex-1 flex items-center gap-2 rounded-xl bg-white/[0.08] border border-white/10 px-3 h-10">
+            <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+            <input
+              type="search"
+              inputMode="search"
+              value={
+                mode === "categories"
+                  ? categorySearch
+                  : mode === "communities"
+                    ? communitySearch
+                    : mode === "coaches"
+                      ? coachSearch
+                      : search
+              }
+              onChange={(e) => {
+                const v = e.target.value;
+                if (mode === "categories") setCategorySearch(v);
+                else if (mode === "communities") setCommunitySearch(v);
+                else if (mode === "coaches") {
+                  setCoachSearch(v);
                   setCoachPage(1);
-                }}
-                placeholder={t.explore.searchCoachPlaceholder}
-                aria-label={t.explore.searchCoachPlaceholder}
-                maxLength={100}
-                className="w-full bg-transparent outline-none text-xs sm:text-sm text-zinc-950 placeholder:text-xs placeholder:text-zinc-500"
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="relative w-full flex items-center gap-2">
-            <HeaderBackButton
-              onClick={() => setMode("intro")}
-              ariaLabel={t.common.back}
+                } else setSearch(v);
+              }}
+              placeholder={
+                mode === "categories"
+                  ? isId
+                    ? "Cari cabang olahraga..."
+                    : "Search sports category..."
+                  : mode === "communities"
+                    ? isId
+                      ? "Cari komunitas atau kota..."
+                      : "Search community or city..."
+                    : mode === "coaches"
+                      ? t.explore.searchCoachPlaceholder
+                      : t.explore.searchPlanPlaceholder
+              }
+              aria-label={
+                mode === "categories"
+                  ? isId
+                    ? "Cari cabang olahraga"
+                    : "Search sports category"
+                  : mode === "communities"
+                    ? isId
+                      ? "Cari komunitas atau kota"
+                      : "Search community or city"
+                    : mode === "coaches"
+                      ? t.explore.searchCoachPlaceholder
+                      : t.explore.searchPlanPlaceholder
+              }
+              maxLength={100}
+              className="w-full bg-transparent outline-none text-xs sm:text-sm text-white placeholder:text-xs placeholder:text-zinc-400"
             />
-            <div className="flex-1 flex items-center gap-2 rounded-xl bg-zinc-100 border border-zinc-200 px-3 h-9">
-              <Search className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
-              <input
-                type="search"
-                inputMode="search"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t.explore.searchPlanPlaceholder}
-                aria-label={t.explore.searchPlanPlaceholder}
-                maxLength={100}
-                className="w-full bg-transparent outline-none text-xs sm:text-sm text-zinc-950 placeholder:text-xs placeholder:text-zinc-500"
-              />
-            </div>
+          </div>
+          {mode === "catalog" && (
             <div ref={sortMenuRef} className="relative shrink-0">
               <button
                 type="button"
                 onClick={() => setSortOpen((prev) => !prev)}
                 aria-haspopup="menu"
                 aria-expanded={sortOpen}
-                className={`shrink-0 h-9 px-3 rounded-full border text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition ${
+                className={`shrink-0 h-10 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition ${
                   sortBy !== "recommended"
-                    ? "border-zinc-950 bg-zinc-950 text-white"
-                    : "border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50"
+                    ? "border-white bg-white text-zinc-950"
+                    : "border-white/15 bg-white/[0.08] text-white hover:bg-white/[0.12]"
                 }`}
               >
                 <ArrowUpDown className="w-3.5 h-3.5" />
@@ -597,7 +561,7 @@ export function ExplorePlanTab({
                 <div
                   role="menu"
                   aria-label={isId ? "Urutkan program" : "Sort programs"}
-                  className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-52 rounded-2xl bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
+                  className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-52 rounded-2xl bg-[#18191e] border border-white/15 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
                 >
                   {sortOptions.map((opt) => {
                     const active = sortBy === opt.id;
@@ -614,21 +578,21 @@ export function ExplorePlanTab({
                         }}
                         className={`w-full px-3.5 py-2 text-left text-xs font-geometric flex items-center justify-between gap-2 transition ${
                           active
-                            ? "font-semibold text-zinc-950 bg-zinc-100/80"
-                            : "font-medium text-zinc-700 hover:bg-zinc-50"
+                            ? "font-semibold text-white bg-white/10"
+                            : "font-medium text-zinc-300 hover:bg-white/5"
                         }`}
                       >
                         <span>{opt.label}</span>
-                        {active && <Check className="w-3.5 h-3.5 text-zinc-950 shrink-0" />}
+                        {active && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
                       </button>
                     );
                   })}
                 </div>
               )}
             </div>
-          </div>
-        )}
-      </FloatingHeader>
+          )}
+        </div>
+      )}
 
       {mode === "intro" ? (
         <div className="relative flex-1 flex flex-col" aria-busy={isIntroLoading}>

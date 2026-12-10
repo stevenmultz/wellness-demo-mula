@@ -23,10 +23,6 @@ import {
 import { wellnessUpdateProfile } from "@/wellness/actions/account";
 import { calculateAgeFromDob } from "@/wellness/validators/auth";
 import {
-  BrandWordmark,
-  FloatingHeader,
-  HeaderBackButton,
-  HeaderNotificationButton,
   type HeaderProfileMenuActions,
 } from "./shared";
 import type { UserProfile } from "../types";
@@ -317,22 +313,6 @@ export function ProfileTab({
 
   return (
     <>
-      <FloatingHeader visible={headerVisible}>
-        {view ? (
-          <HeaderBackButton
-            onClick={() => {
-              setView(null);
-              setMsg(null);
-            }}
-          />
-        ) : (
-          <>
-            <BrandWordmark />
-            <HeaderNotificationButton />
-          </>
-        )}
-      </FloatingHeader>
-
       {!view ? (
         <div className="profile-detail-scope max-w-xl w-full mx-auto space-y-5 pt-1 pb-12">
           <Banner msg={msg} />
