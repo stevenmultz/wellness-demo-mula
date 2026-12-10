@@ -53,10 +53,10 @@ export default async function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content={BRAND.name} />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <link rel="manifest" href="/manifest.json?v=7" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="alternate icon" href="/favicon.ico" sizes="any" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png?v=5" />
+        <link rel="manifest" href="/manifest.json?v=8" />
+        <link rel="icon" href="/icon-v2-192.png?v=6" type="image/png" sizes="192x192" />
+        <link rel="alternate icon" href="/favicon.ico?v=6" sizes="any" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-v2.png?v=6" />
         {APPLE_SPLASH_LINKS.map((item) => (
           <link
             key={item.key}

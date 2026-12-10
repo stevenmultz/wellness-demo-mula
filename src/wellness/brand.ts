@@ -3,25 +3,29 @@
  * Update this file (and BrandLogo.tsx) to rebrand the entire application consistently.
  */
 export const BRAND = {
-  /** Primary short brand name (e.g. "zera.id") */
-  name: "zera.id",
+  /** Primary short brand name (e.g. "ZERA") */
+  name: "ZERA",
   /** Wordmark primary text */
-  wordmarkPrimary: "zera",
+  wordmarkPrimary: "ZERA",
   /** Wordmark accent symbol */
-  wordmarkAccent: ".id",
+  wordmarkAccent: "",
   /** Full platform brand name */
-  fullName: "zera.id",
+  fullName: "ZERA",
   /** Default page title */
-  title: "zera.id — Wellness & Movement Community",
+  title: "ZERA — Wellness & Movement Community",
   /** Platform label for exports/diagnostics */
-  platform: "zera.id PWA",
+  platform: "ZERA PWA",
+  /** Centralized PNG logo & icon paths */
+  logoLightSrc: "/zera-logo.png?v=6",
+  logoDarkSrc: "/zera-logo-dark.png?v=6",
+  iconPngSrc: "/icon-v2-192.png?v=6",
   /** Support email */
   supportEmail: "support@zera.id",
   /** Fallback coach & faculty labels */
-  coachFallback: "zera.id Coach",
-  facultyFallback: "zera.id Faculty",
+  coachFallback: "ZERA Coach",
+  facultyFallback: "ZERA Faculty",
   /** Copyright notice */
-  copyright: "© 2026 zera.id",
+  copyright: "© 2026 ZERA",
   /** Web Push notification tag prefix */
   notificationTagPrefix: "zera-cadence",
   /** Concierge WhatsApp phone number (E.164 digits without `+`) */

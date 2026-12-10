@@ -1,5 +1,5 @@
 // ZERA Wellness PWA Service Worker (Light Monochrome App Shell + Safe Chunk Cache + Web Push)
-const CACHE_NAME = "zera-wellness-pwa-v72";
+const CACHE_NAME = "zera-wellness-pwa-v73";
 const CHUNK_CACHE = "zera-next-chunks-v1";
 const MAX_CHUNK_CACHE_ENTRIES = 120;
 
@@ -7,12 +7,13 @@ const STATIC_ASSETS = [
   "/pwa-launch.html",
   "/offline.html",
   "/manifest.json",
-  "/manifest.json?v=7",
-  "/favicon.svg",
-  "/icon-v2-192.png?v=5",
-  "/icon-v2-512.png?v=5",
-  "/icon-maskable-v2-512.png?v=5",
-  "/apple-touch-icon-v2.png?v=5",
+  "/manifest.json?v=8",
+  "/zera-logo.png?v=6",
+  "/zera-logo-dark.png?v=6",
+  "/icon-v2-192.png?v=6",
+  "/icon-v2-512.png?v=6",
+  "/icon-maskable-v2-512.png?v=6",
+  "/apple-touch-icon-v2.png?v=6",
   "/splash/splash-1179x2556.png?v=5",
 ];
 
@@ -199,7 +200,7 @@ self.addEventListener("fetch", (event) => {
 // Web Push Notification Listener
 self.addEventListener("push", (event) => {
   const defaults = {
-    title: "zera.id",
+    title: "ZERA",
     body: "Waktunya melanjutkan rutinitas mindful wellness hari ini.",
     tag: undefined,
     url: "/dashboard",
