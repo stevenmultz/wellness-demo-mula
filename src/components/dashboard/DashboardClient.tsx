@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatWibDateKey } from "@/wellness/utils/timezone";
 import type { MyPlanSubView } from "./tabs/my-plan/MyPlanHeader";
@@ -234,15 +234,19 @@ export function DashboardClient({
   };
 
   const isFullBleedFirstPage = activeTab === "all_plan" && exploreView === "intro";
-  const isHomePhotoActive = activeTab === "my_plan" && myPlanView === "intro";
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const prevBg = html.style.backgroundColor;
+    html.style.backgroundColor = "#08090b";
+    return () => {
+      html.style.backgroundColor = prevBg;
+    };
+  }, []);
 
   return (
     <div
-      className={`member-dashboard-unboxed min-h-screen flex flex-col relative font-sans ${
-        isHomePhotoActive
-          ? "home-photo-canvas text-zinc-900"
-          : "dark dashboard-dark-canvas text-zinc-100"
-      }`}
+      className="member-dashboard-unboxed dark dashboard-dark-canvas min-h-screen flex flex-col relative font-sans text-zinc-100"
     >
       <div
         aria-hidden="true"

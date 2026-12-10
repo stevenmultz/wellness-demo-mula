@@ -71,7 +71,6 @@ export function DashboardTopHeaderAndDock({
   ) => void;
 }) {
   const { t } = useLocale();
-  const isHomeOverlay = activeTab === "my_plan" && myPlanView === "intro";
   const isMyPlanSubView =
     activeTab === "my_plan" &&
     (myPlanView === "all" ||
@@ -94,7 +93,7 @@ export function DashboardTopHeaderAndDock({
 
   return (
     <>
-      <FloatingHeader visible={isHeaderVisible} transparent={isHomeOverlay}>
+      <FloatingHeader visible={isHeaderVisible}>
         {backHandler ? (
           <HeaderBackButton
             overlay
