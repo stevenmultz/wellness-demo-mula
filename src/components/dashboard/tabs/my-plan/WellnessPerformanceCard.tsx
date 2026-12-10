@@ -35,6 +35,7 @@ export function WellnessPerformanceCard({
   programId,
   userGender,
   userAge,
+  trainingOnly = false,
 }: {
   days: PlanDay[];
   globalMonthlyDays?: PlanDay[];
@@ -45,6 +46,7 @@ export function WellnessPerformanceCard({
   programId?: string;
   userGender?: string | null;
   userAge?: number | null;
+  trainingOnly?: boolean;
 }) {
   const [mountNowMs] = useState(() => Date.now());
   const { locale } = useLocale();
@@ -212,34 +214,38 @@ export function WellnessPerformanceCard({
 
   return (
     <section className="w-full space-y-3 sm:space-y-4">
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <WeightWidget
-          days={sorted}
-          bodyMetricLogs={bodyMetricLogs}
-          programId={programId}
-          currentDayNumber={todayDayNum}
-          onClick={() => setSelectedMetricDetail("weight")}
-        />
-        <StepsWidget
-          days={dailyWidgetDays}
-          currentDayNumber={focusDayNum}
-          onClick={() => setSelectedMetricDetail("steps")}
-        />
-      </div>
+      {!trainingOnly && (
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <WeightWidget
+              days={sorted}
+              bodyMetricLogs={bodyMetricLogs}
+              programId={programId}
+              currentDayNumber={todayDayNum}
+              onClick={() => setSelectedMetricDetail("weight")}
+            />
+            <StepsWidget
+              days={dailyWidgetDays}
+              currentDayNumber={focusDayNum}
+              onClick={() => setSelectedMetricDetail("steps")}
+            />
+          </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4">
-        <CaloriesWidget
-          days={dailyWidgetDays}
-          currentDayNumber={focusDayNum}
-          calorieTarget={calorieTarget}
-          onClick={() => setSelectedMetricDetail("calories")}
-        />
-        <HydrationWidget
-          days={dailyWidgetDays}
-          currentDayNumber={focusDayNum}
-          onClick={() => setSelectedMetricDetail("water")}
-        />
-      </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <CaloriesWidget
+              days={dailyWidgetDays}
+              currentDayNumber={focusDayNum}
+              calorieTarget={calorieTarget}
+              onClick={() => setSelectedMetricDetail("calories")}
+            />
+            <HydrationWidget
+              days={dailyWidgetDays}
+              currentDayNumber={focusDayNum}
+              onClick={() => setSelectedMetricDetail("water")}
+            />
+          </div>
+        </>
+      )}
 
       <TrainingWidget
         days={sorted}
@@ -250,12 +256,14 @@ export function WellnessPerformanceCard({
         onClick={() => setSelectedMetricDetail("training")}
       />
 
-      <SleepWidget
-        days={sorted}
-        deltaMins={sleepDeltaMins}
-        currentDayNumber={todayDayNum}
-        onClick={() => setSelectedMetricDetail("sleep")}
-      />
+      {!trainingOnly && (
+        <SleepWidget
+          days={sorted}
+          deltaMins={sleepDeltaMins}
+          currentDayNumber={todayDayNum}
+          onClick={() => setSelectedMetricDetail("sleep")}
+        />
+      )}
 
       {detailViewData && (
         <MetricDetailModal

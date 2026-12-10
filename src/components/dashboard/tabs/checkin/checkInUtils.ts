@@ -141,7 +141,7 @@ export function getTasksForDay(dayType: string) {
 
   return [
     {
-      title: "Sleep Log",
+      title: "Sleep",
       description: "Bedtime, wake time & recovery",
       Icon: Moon,
       image: "/test.webp",
@@ -167,13 +167,13 @@ export function getTasksForDay(dayType: string) {
             image: "/image.webp",
           },
     {
-      title: "Calorie Log",
+      title: "Calorie",
       description: "Daily calorie intake log",
       Icon: Utensils,
       image: "/pic.webp",
     },
     {
-      title: "Water Log",
+      title: "Water",
       description: "Daily hydration log (resets daily)",
       Icon: Droplets,
       image: "/pic.webp",

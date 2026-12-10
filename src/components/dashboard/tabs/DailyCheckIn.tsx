@@ -579,7 +579,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
       ? [
           {
             key: "core-daily-steps",
-            title: "Steps Log",
+            title: "Steps",
             durationLabel:
               stepsDone && steps > 0
                 ? `${steps.toLocaleString("en-US")} ${isId ? "langkah" : "steps"}`
@@ -1062,7 +1062,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   ) : tile.meter ? (
                     <div
                       aria-hidden="true"
-                      className="flex items-center gap-[2.5px]"
+                      className="flex flex-col-reverse gap-[2.5px]"
                     >
                       {Array.from({ length: 10 }, (_, idx) => {
                         const isFilled = idx < (tile.meter?.activeBars ?? 0);
@@ -1074,7 +1074,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                                 ? { backgroundColor: meterToneColor }
                                 : undefined
                             }
-                            className={`w-[2.5px] h-4 rounded-full transition-colors ${
+                            className={`w-4 h-[2px] rounded-full transition-colors ${
                               isFilled ? "" : "bg-white/15"
                             }`}
                           />

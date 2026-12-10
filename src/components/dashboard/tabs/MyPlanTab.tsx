@@ -464,29 +464,10 @@ export function MyPlanOverview({
       ? 0
       : widgetIndex;
 
-  const [metricsVisited, setMetricsVisited] = useState(false);
   useEffect(() => {
-    if (activeWidget === 2) {
-      setMetricsVisited(true);
-    }
-  }, [activeWidget]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const warmMetrics = () => {
-      void import("./my-plan/WellnessPerformanceCard");
-    };
-    const w = window as unknown as {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-    if (typeof w.requestIdleCallback === "function") {
-      const id = w.requestIdleCallback(warmMetrics, { timeout: 2000 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(warmMetrics, 1400);
-    return () => window.clearTimeout(timer);
-  }, []);
+    if (!isStandalone) return;
+    onOpenMetricsSubtab?.();
+  }, [isStandalone, onOpenMetricsSubtab]);
 
   if (!program && !isStandalone) {
     return <MyPlanNoPlanPage onExplore={onExplore} />;
@@ -560,18 +541,13 @@ export function MyPlanOverview({
     }
   };
 
-  const showSubtabs = isStandalone || !!program;
-  const subtabs = isStandalone
-    ? ([
+  const showSubtabs = !isStandalone && !!program;
+  const subtabs = isUpcoming
+    ? ([{ index: 0 as const, label: "Info", count: 0 }] as const)
+    : ([
         { index: 1 as const, label: t.myPlan.subtabTasks, count: pendingTasksCount },
-        { index: 2 as const, label: isId ? "Progres" : "Progress", count: 0 },
-      ] as const)
-    : isUpcoming
-      ? ([{ index: 0 as const, label: "Info", count: 0 }] as const)
-      : ([
-          { index: 1 as const, label: t.myPlan.subtabTasks, count: pendingTasksCount },
-          { index: 0 as const, label: "Info", count: 0 },
-        ] as const);
+        { index: 0 as const, label: "Info", count: 0 },
+      ] as const);
 
   const bannerTodayFocusTitle =
     bannerRefDay?.title?.trim() ||
@@ -848,9 +824,6 @@ export function MyPlanOverview({
                   tabIndex={isFeatureLocked ? -1 : undefined}
                   onClick={() => {
                     if (isFeatureLocked) return;
-                    if (isStandalone && index === 2) {
-                      onOpenMetricsSubtab?.();
-                    }
                     setWidgetIndex(index);
                   }}
                   className={`relative h-10 px-3 rounded-xl border-0 text-xs font-geometric font-semibold uppercase tracking-[0.12em] flex flex-col items-center justify-center gap-1 transition active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed ${
@@ -991,7 +964,7 @@ export function MyPlanOverview({
 
                 {/* 3. Home Bottom My Program CTA Button -> Simple single-row bar */}
                 {isStandalone && (
-                  <div className="pt-1">
+                  <div className="space-y-4">
                     {activeEnrolledPrograms.length > 0 ? (
                       <button
                         type="button"
@@ -1032,25 +1005,24 @@ export function MyPlanOverview({
                         <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
                       </button>
                     )}
+
+                    {/* 4. Training Metrics only below Active Programs */}
+                    <WellnessPerformanceCard
+                      trainingOnly
+                      days={fullProgramDays}
+                      globalMonthlyDays={globalMonthlyDays}
+                      currentDayNumber={currentDayNumber}
+                      selectedDateKey={effectiveSelectedKey}
+                      selectedFocusDay={activeSelectedDay}
+                      bodyMetricLogs={bodyMetricLogs}
+                      programId={program?.id || "standalone-wellness"}
+                      userGender={userGender}
+                      userAge={userAge}
+                    />
                   </div>
                 )}
               </div>
 
-              {(activeWidget === 2 || metricsVisited) && (
-                <div className={activeWidget === 2 ? "block space-y-5" : "hidden"}>
-                  <WellnessPerformanceCard
-                    days={fullProgramDays}
-                    globalMonthlyDays={globalMonthlyDays}
-                    currentDayNumber={currentDayNumber}
-                    selectedDateKey={isStandalone ? effectiveSelectedKey : undefined}
-                    selectedFocusDay={isStandalone ? activeSelectedDay : undefined}
-                    bodyMetricLogs={bodyMetricLogs}
-                    programId={program?.id || "standalone-wellness"}
-                    userGender={userGender}
-                    userAge={userAge}
-                  />
-                </div>
-              )}
             </>
           )}
         </div>
