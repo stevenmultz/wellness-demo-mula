@@ -819,7 +819,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
             <ol className="w-full grid grid-cols-2 gap-3 sm:gap-4">
               {todayProgramTasks.map((item) => {
-                const ItemIcon = item.Icon;
                 const isPending = !item.isDone && !item.isPastSkipped;
                 return (
                   <li key={item.key} className="w-full">
@@ -828,33 +827,30 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                       disabled={isFeatureLocked}
                       onClick={item.onOpen}
                       aria-label={`Day ${item.dayNumber}: ${item.title} (${item.dateLabel})`}
-                      className={`group relative w-full h-full min-h-[108px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
+                      className={`group relative w-full h-full min-h-[88px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
                         item.isDone
                           ? "glass-widget opacity-75"
                           : "glass-widget hover:opacity-95"
                       }`}
                     >
-                      <div className="w-full flex items-start justify-between">
-                        <span className="relative inline-flex items-center justify-center shrink-0 text-zinc-900 dark:text-white">
-                          <ItemIcon className="w-6 h-6" />
-                          {isPending && (
-                            <span
-                              aria-label="Not completed"
-                              className="semantic-badge-box absolute -top-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)] ring-2 ring-[#ececea] dark:ring-[#18181b]"
-                            />
-                          )}
-                          {item.isDone && (
-                            <span
-                              aria-label="Completed"
-                              className="semantic-badge-box absolute -top-1 -right-1.5 w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white ring-2 ring-[#e4e4e1] dark:ring-[#18181b] flex items-center justify-center"
-                            >
-                              <Check className="w-2.5 h-2.5 stroke-[3]" />
-                            </span>
-                          )}
-                        </span>
+                      <div className="w-full flex items-center justify-end">
+                        {isPending && (
+                          <span
+                            aria-label="Not completed"
+                            className="semantic-badge-box w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)]"
+                          />
+                        )}
+                        {item.isDone && (
+                          <span
+                            aria-label="Completed"
+                            className="semantic-badge-box w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white flex items-center justify-center"
+                          >
+                            <Check className="w-2.5 h-2.5 stroke-[3]" />
+                          </span>
+                        )}
                       </div>
 
-                      <div className="pt-3 w-full min-w-0 space-y-0.5">
+                      <div className="pt-2 w-full min-w-0 space-y-0.5">
                         <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-normal truncate w-full">
                           {item.title}
                         </span>
@@ -883,7 +879,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
               <ol className="w-full grid grid-cols-2 gap-3 sm:gap-4">
                 {otherUnlockedProgramTasks.map((item) => {
-                  const ItemIcon = item.Icon;
                   const isPending = !item.isDone && !item.isPastSkipped;
                   return (
                     <li key={item.key} className="w-full">
@@ -892,7 +887,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                         disabled={isFeatureLocked}
                         onClick={item.onOpen}
                         aria-label={`Day ${item.dayNumber}: ${item.title} (${item.dateLabel})`}
-                        className={`group relative w-full h-full min-h-[108px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
+                        className={`group relative w-full h-full min-h-[88px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
                           item.isDone
                             ? "glass-widget opacity-75"
                             : item.isPastSkipped
@@ -900,33 +895,31 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                               : "glass-widget hover:opacity-95"
                         }`}
                       >
-                        <div className="w-full flex items-start justify-between gap-2">
-                          <span className="relative inline-flex items-center justify-center shrink-0 text-zinc-900 dark:text-white">
-                            <ItemIcon className="w-6 h-6" />
-                            {item.isDone && (
-                              <span
-                                aria-label="Completed"
-                                className="semantic-badge-box absolute -top-1 -right-1.5 w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white ring-2 ring-[#e4e4e1] dark:ring-[#18181b] flex items-center justify-center"
-                              >
-                                <Check className="w-2.5 h-2.5 stroke-[3]" />
-                              </span>
-                            )}
-                            {isPending && (
-                              <span
-                                aria-label="Not completed"
-                                className="semantic-badge-box absolute -top-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)] ring-2 ring-[#ececea] dark:ring-[#18181b]"
-                              />
-                            )}
-                          </span>
-
-                          {item.isPastSkipped && (
+                        <div className="w-full flex items-center justify-between gap-2">
+                          {item.isPastSkipped ? (
                             <span className="text-[10px] font-mono font-medium text-zinc-500 dark:text-zinc-400">
                               {isId ? "Terlewat" : "Missed"}
                             </span>
+                          ) : (
+                            <span />
+                          )}
+                          {item.isDone && (
+                            <span
+                              aria-label="Completed"
+                              className="semantic-badge-box w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white flex items-center justify-center"
+                            >
+                              <Check className="w-2.5 h-2.5 stroke-[3]" />
+                            </span>
+                          )}
+                          {isPending && (
+                            <span
+                              aria-label="Not completed"
+                              className="semantic-badge-box w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)]"
+                            />
                           )}
                         </div>
 
-                        <div className="pt-3 w-full min-w-0 space-y-0.5">
+                        <div className="pt-2 w-full min-w-0 space-y-0.5">
                           <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-normal truncate w-full">
                             {item.title}
                           </span>
@@ -949,10 +942,9 @@ export function DailyCheckIn(props: DailyCheckInProps) {
           )}
         </div>
       ) : (
-        /* Free-Order 2-Column Task Tiles Grid (Home Standalone Habits) */
+        /* Free-Order 2-Column Task Tiles Grid (Home Standalone Habits, Iconless) */
         <ol className="w-full grid grid-cols-2 gap-3 sm:gap-4">
         {taskTiles.map((tile) => {
-          const TileIcon = tile.Icon;
           const isPending = !tile.isDone && !tile.isOptional && !isSelectedFuture;
 
           return (
@@ -962,41 +954,33 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 disabled={tile.disabled}
                 onClick={tile.onOpen}
                 aria-label={tile.title}
-                className={`group relative w-full h-full min-h-[108px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default ${
+                className={`group relative w-full h-full min-h-[88px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
                     ? "glass-widget opacity-75"
                     : "glass-widget hover:opacity-95"
                 } ${isSelectedFuture ? "opacity-65" : "active:scale-[0.98]"}`}
               >
-                {/* Top: Clean Solid Fill Icon */}
-                <div className="w-full flex items-start">
-                  <span className="relative inline-flex items-center justify-center shrink-0 text-zinc-900 dark:text-white">
-                    {isSelectedFuture ? (
-                      <FillLockIcon className="w-6 h-6 text-zinc-400 dark:text-zinc-500" />
-                    ) : (
-                      <TileIcon className="w-6 h-6" />
-                    )}
-
-                    {isPending && (
-                      <span
-                        aria-label="Not completed"
-                        className="semantic-badge-box absolute -top-1 -right-1.5 w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)] ring-2 ring-[#ececea] dark:ring-[#18181b]"
-                      />
-                    )}
-
-                    {tile.isDone && (
-                      <span
-                        aria-label="Completed"
-                        className="semantic-badge-box absolute -top-1 -right-1.5 w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white ring-2 ring-[#e4e4e1] dark:ring-[#18181b] flex items-center justify-center"
-                      >
-                        <Check className="w-2.5 h-2.5 stroke-[3]" />
-                      </span>
-                    )}
-                  </span>
+                {/* Top: Status Indicator Only (no decorative task icon) */}
+                <div className="w-full flex items-center justify-end">
+                  {isSelectedFuture ? (
+                    <FillLockIcon className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />
+                  ) : isPending ? (
+                    <span
+                      aria-label="Not completed"
+                      className="semantic-badge-box w-2.5 h-2.5 rounded-full bg-[var(--semantic-red-dot)]"
+                    />
+                  ) : tile.isDone ? (
+                    <span
+                      aria-label="Completed"
+                      className="semantic-badge-box w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white flex items-center justify-center"
+                    >
+                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    </span>
+                  ) : null}
                 </div>
 
                 {/* Bottom: Task Name + Estimated Completion Time */}
-                <div className="pt-3 w-full min-w-0 space-y-0.5">
+                <div className="pt-2 w-full min-w-0 space-y-0.5">
                   <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-normal truncate w-full">
                     {tile.title}
                   </span>

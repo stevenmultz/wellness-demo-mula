@@ -38,13 +38,15 @@ describe("UI Components: Sequential Onboarding Wizard, First-Time App Tour & Whi
     vi.clearAllMocks();
   });
 
-  it("renders ZeraLogoLoading with clean white background, black zera.id logo, and no background image", () => {
+  it("renders ZeraLogoLoading with clean white background, black ZERA PNG logo, and no background image", () => {
     const { container } = render(<ZeraLogoLoading />);
     const loader = screen.getByRole("status", { name: /loading/i });
     expect(loader.className).toContain("bg-[#f6f6f4]");
     expect(loader.className).toContain("text-zinc-950");
-    expect(container.querySelector("img")).toBeNull();
-    expect(loader.textContent?.toLowerCase()).toContain("zera.id");
+    const logoImg = container.querySelector("img");
+    expect(logoImg).not.toBeNull();
+    expect(logoImg?.getAttribute("src")).toContain("/zera-logo-dark.png");
+    expect(loader.textContent?.toLowerCase()).toContain("zera");
   });
 
   it("walks a new member through all 5 single-field onboarding steps and redirects to /dashboard?welcome=1", async () => {

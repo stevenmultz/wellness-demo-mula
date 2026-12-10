@@ -19,23 +19,21 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isLightOnlyRoute =
-    (pathname?.startsWith("/dashboard") ?? false) ||
-    (pathname?.startsWith("/onboarding") ?? false);
+  const isDarkOnlyRoute = pathname?.startsWith("/dashboard") ?? false;
   const [theme, setThemeState] = useState<Theme>("light");
   const [mounted, setMounted] = useState(false);
 
   const syncThemeMeta = (next: Theme) => {
-    const color = next === "dark" ? "#0e0e0e" : "#FAFAFA";
+    const color = next === "dark" ? "#08090b" : "#FAFAFA";
     document.querySelectorAll('meta[name="theme-color"]').forEach((el) => {
       el.setAttribute("content", color);
     });
   };
 
   useEffect(() => {
-    if (isLightOnlyRoute) {
-      document.documentElement.classList.remove("dark");
-      syncThemeMeta("light");
+    if (isDarkOnlyRoute) {
+      document.documentElement.classList.add("dark");
+      syncThemeMeta("dark");
       setMounted(true);
       return;
     }
@@ -53,14 +51,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       syncThemeMeta("light");
     }
     setMounted(true);
-  }, [isLightOnlyRoute]);
+  }, [isDarkOnlyRoute]);
 
-  const effectiveTheme: Theme = isLightOnlyRoute ? "light" : theme;
+  const effectiveTheme: Theme = isDarkOnlyRoute ? "dark" : theme;
 
   const setTheme = (newTheme: Theme) => {
-    if (isLightOnlyRoute) {
-      document.documentElement.classList.remove("dark");
-      syncThemeMeta("light");
+    if (isDarkOnlyRoute) {
+      document.documentElement.classList.add("dark");
+      syncThemeMeta("dark");
       return;
     }
     setThemeState(newTheme);

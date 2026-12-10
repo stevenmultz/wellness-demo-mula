@@ -44,9 +44,9 @@ describe("UI Component: ThemeProvider & ThemeToggle", () => {
     expect(localStorage.getItem("wellness-theme")).toBe("light");
   });
 
-  it("enforces Light-only theme on /dashboard routes regardless of saved preference", async () => {
-    localStorage.setItem("wellness-theme", "dark");
-    document.documentElement.classList.add("dark");
+  it("enforces Dark-only theme on /dashboard routes regardless of saved preference", async () => {
+    localStorage.setItem("wellness-theme", "light");
+    document.documentElement.classList.remove("dark");
     mockUsePathname.mockReturnValue("/dashboard");
 
     const user = userEvent.setup();
@@ -57,11 +57,11 @@ describe("UI Component: ThemeProvider & ThemeToggle", () => {
     );
 
     const btn = screen.getByRole("button", { name: /toggle visual theme/i });
-    expect(document.documentElement.classList.contains("dark")).toBe(false);
-    expect(btn).toHaveTextContent("Dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(btn).toHaveTextContent("Light");
 
-    // Clicking on /dashboard must keep light mode enforced
+    // Clicking on /dashboard must keep dark mode enforced
     await user.click(btn);
-    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 });

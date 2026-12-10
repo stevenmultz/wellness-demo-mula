@@ -2,7 +2,6 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useEffect, useState } from "react";
-import { FONT_VARIABLES_CLASS } from "./fonts";
 import {
   isRecoverableNavigationError,
   markAutoReloadTriggered,
@@ -34,7 +33,7 @@ export default function GlobalError({
 
   if (autoReloading) {
     return (
-      <html lang="en" className={FONT_VARIABLES_CLASS}>
+      <html lang="en">
         <body className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] text-zinc-900 font-sans antialiased">
           <div role="status" aria-label="Updating" className="text-center space-y-2">
             <div className="w-5 h-5 mx-auto rounded-full border-2 border-zinc-300 border-t-zinc-900 animate-spin" />

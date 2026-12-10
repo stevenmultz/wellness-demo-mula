@@ -221,10 +221,8 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
       </LocaleProvider>
     );
 
-    // Header shows notification icon button instead of profile menu
+    // Header notification & profile controls are centralized in DashboardNavigation
     expect(screen.queryByRole("button", { name: /Profile/i })).toBeNull();
-    const notifTrigger = await screen.findByRole("button", { name: /Notifications/i });
-    expect(notifTrigger).toBeDefined();
 
     // Open catalog via full-width Online Programs button
     fireEvent.click(screen.getByRole("button", { name: /^Online Programs$/i }));

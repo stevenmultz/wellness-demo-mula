@@ -36,7 +36,7 @@ export default async function RootLayout({
       <head>
         {/* Static first-byte PWA & Apple splash tags */}
         <meta name="theme-color" content="#FAFAFA" />
-        <meta name="color-scheme" content="only light" />
+        <meta name="color-scheme" content="light dark" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content={BRAND.name} />
@@ -61,7 +61,6 @@ export default async function RootLayout({
                 padding: 0;
                 background-color: #FAFAFA;
                 color: #171717;
-                color-scheme: only light;
                 overflow-x: clip;
                 overscroll-behavior-x: none;
                 touch-action: pan-y;
@@ -83,7 +82,7 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{document.documentElement.classList.remove("dark");localStorage.setItem("wellness-theme","light");document.documentElement.removeAttribute("data-style-preset");document.documentElement.setAttribute("data-style-tone","light");}catch(e){}`,
+            __html: `try{var p=window.location.pathname||"";if(p.indexOf("/dashboard")===0){document.documentElement.classList.add("dark");document.documentElement.style.backgroundColor="#08090b";}else{var s=localStorage.getItem("wellness-theme");document.documentElement.classList.toggle("dark",s==="dark");}}catch(e){}`,
           }}
         />
       </head>
