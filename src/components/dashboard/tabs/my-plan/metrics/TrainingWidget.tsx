@@ -5,7 +5,6 @@ import { parseWorkoutOptionGroups } from "@/wellness/utils/json";
 import { getWibDayOfWeek } from "@/wellness/utils/timezone";
 import { computeTrainingDayRatio, ratePercentageScore } from "@/wellness/utils/wellness-metrics";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
-import { FillDumbbellIcon } from "../../sharedFillIcons";
 import {
   checkedList,
   isMovementChecked,
@@ -148,7 +147,6 @@ export function TrainingWidget({
     <FlippableMetricCard
       title="Training"
       periodLabel="/ mo"
-      icon={<FillDumbbellIcon />}
       status={trainingStatus}
       frontClassName="space-y-3.5"
       onClick={onClick}
@@ -171,13 +169,7 @@ export function TrainingWidget({
           ))}
         </div>
 
-        {/* 5 Distinct Grey Variants (None matching widget bg #ececea):
-            1. More Light Grey (#fcfcfb) -> Future / Upcoming
-            2. Light Grey (#d4d4d8)      -> Skipped
-            3. Grey (#a1a1aa)            -> Rest Day
-            4. Dark Grey (#52525b)       -> Partial Workout
-            5. More Dark Grey (#18181b)  -> Full Workout
-        */}
+        {/* Non-training days: solid black. Training days: grey / black with white border */}
         <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
           {Array.from({ length: totalSlots }, (_, i) => {
             const dayIndex = i - startDayOfWeek;
@@ -212,22 +204,20 @@ export function TrainingWidget({
                 aria-label={`Day ${d.dayNumber}`}
                 className={`aspect-square rounded-md sm:rounded-lg flex items-center justify-center transition-all cursor-pointer relative ${
                   isSelected
-                    ? "ring-2 ring-zinc-950 dark:ring-white ring-offset-1 ring-offset-[#ececea] dark:ring-offset-zinc-900 "
+                    ? "ring-2 ring-white ring-offset-1 ring-offset-[#08090b] "
                     : ""
                 }${
                   isToday && !isSelected
-                    ? "outline outline-1 outline-zinc-900/50 dark:outline-white/50 "
+                    ? "outline outline-1 outline-white/70 "
                     : ""
                 }${
                   status === "full"
-                    ? "bg-[#18181b] dark:bg-white text-white dark:text-zinc-950"
+                    ? "bg-zinc-400 dark:bg-zinc-400 ring-1 ring-white text-zinc-950"
                     : status === "partial"
-                    ? "bg-[#52525b] dark:bg-zinc-300 text-white dark:text-zinc-950"
-                    : status === "rest"
-                    ? "bg-[#a1a1aa] dark:bg-zinc-500"
-                    : status === "skipped"
-                    ? "bg-[#d4d4d8] dark:bg-zinc-700"
-                    : "bg-[#fcfcfb] dark:bg-zinc-800/60"
+                      ? "bg-zinc-600 dark:bg-zinc-600 ring-1 ring-white/80 text-white"
+                      : status === "pending" || status === "skipped"
+                        ? "bg-[#09090b] dark:bg-[#09090b] ring-1 ring-white/85 text-white"
+                        : "bg-[#09090b] dark:bg-[#09090b]"
                 }`}
               />
             );

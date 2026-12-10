@@ -343,65 +343,77 @@ export function HeaderNotificationButton({
       </button>
 
       {open && (
-        <div
-          role="dialog"
-          aria-label={t.alerts.notifications}
-          className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-72 sm:w-80 rounded-2xl bg-white border border-zinc-200/90 shadow-xl py-2 z-[70] animate-in fade-in zoom-in-95 duration-150"
-        >
-          <div className="px-3.5 py-2 border-b border-zinc-100 flex items-center justify-between gap-2">
-            <span className="text-xs font-geometric font-semibold uppercase tracking-wider text-zinc-950">
-              {t.alerts.notifications}
-            </span>
-            {unreadCount > 0 && (
-              <button
-                type="button"
-                onClick={handleMarkAllRead}
-                className="text-[11px] font-mono text-zinc-500 hover:text-zinc-950 transition cursor-pointer"
-              >
-                {isId ? "Tandai dibaca" : "Mark all read"}
-              </button>
-            )}
-          </div>
-
-          <div className="max-h-72 overflow-y-auto divide-y divide-zinc-100">
-            {loading && !loadedOnce ? (
-              <div className="px-4 py-6 text-center text-xs text-zinc-500">
-                {isId ? "Memuat notifikasi..." : "Loading notifications..."}
-              </div>
-            ) : items.length === 0 ? (
-              <div className="px-4 py-6 text-center text-xs text-zinc-500">
-                {isId ? "Belum ada notifikasi." : "No notifications yet."}
-              </div>
-            ) : (
-              items.slice(0, 8).map((n) => (
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            style={{ animation: "zeraNotifBackdropFade 220ms ease-out forwards" }}
+            className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-[65]"
+          />
+          <div
+            role="dialog"
+            aria-label={t.alerts.notifications}
+            style={{
+              transformOrigin: "top right",
+              animation: "zeraNotifSpread 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards",
+            }}
+            className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.6rem)] w-72 sm:w-80 rounded-2xl bg-[#121318]/95 backdrop-blur-xl border border-white/10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] py-2 z-[70] text-zinc-100"
+          >
+            <div className="px-3.5 py-2 border-b border-white/10 flex items-center justify-between gap-2">
+              <span className="text-xs font-geometric font-semibold uppercase tracking-wider text-white">
+                {t.alerts.notifications}
+              </span>
+              {unreadCount > 0 && (
                 <button
-                  key={n.id}
                   type="button"
-                  onClick={() => {
-                    if (!n.isRead) void handleMarkRead(n.id);
-                  }}
-                  className={`w-full px-3.5 py-2.5 text-left hover:bg-zinc-50 transition flex items-start gap-2.5 ${
-                    n.isRead ? "opacity-70" : ""
-                  }`}
+                  onClick={handleMarkAllRead}
+                  className="text-[11px] font-mono text-zinc-400 hover:text-white transition cursor-pointer"
                 >
-                  <span
-                    className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${
-                      n.isRead ? "bg-zinc-300" : "bg-zinc-950"
-                    }`}
-                  />
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <p className="text-xs font-semibold text-zinc-950 leading-snug line-clamp-1">
-                      {n.title}
-                    </p>
-                    <p className="text-[11px] text-zinc-600 leading-snug line-clamp-2">
-                      {n.body}
-                    </p>
-                  </div>
+                  {isId ? "Tandai dibaca" : "Mark all read"}
                 </button>
-              ))
-            )}
+              )}
+            </div>
+
+            <div className="max-h-72 overflow-y-auto divide-y divide-white/10">
+              {loading && !loadedOnce ? (
+                <div className="px-4 py-6 text-center text-xs text-zinc-400">
+                  {isId ? "Memuat notifikasi..." : "Loading notifications..."}
+                </div>
+              ) : items.length === 0 ? (
+                <div className="px-4 py-6 text-center text-xs text-zinc-400">
+                  {isId ? "Belum ada notifikasi." : "No notifications yet."}
+                </div>
+              ) : (
+                items.slice(0, 8).map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => {
+                      if (!n.isRead) void handleMarkRead(n.id);
+                    }}
+                    className={`w-full px-3.5 py-2.5 text-left hover:bg-white/[0.06] transition flex items-start gap-2.5 ${
+                      n.isRead ? "opacity-60" : ""
+                    }`}
+                  >
+                    <span
+                      className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${
+                        n.isRead ? "bg-zinc-600" : "bg-[var(--semantic-red-dot)]"
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1 space-y-0.5">
+                      <p className="text-xs font-semibold text-white leading-snug line-clamp-1">
+                        {n.title}
+                      </p>
+                      <p className="text-[11px] text-zinc-400 leading-snug line-clamp-2">
+                        {n.body}
+                      </p>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

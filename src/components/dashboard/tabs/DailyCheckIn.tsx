@@ -511,54 +511,65 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     meter?: { activeBars: number; tone: "green" | "orange" | "red" | "muted" };
   }
 
+  type MeterTone = "green" | "orange" | "red" | "muted";
+  const toneFromBarCount = (bars: number, forceRed = false): MeterTone => {
+    if (bars <= 0) return "muted";
+    if (forceRed || bars <= 4) return "red";
+    if (bars <= 7) return "orange";
+    return "green";
+  };
+
   const getCoreMeter = (
     index: number
-  ): { activeBars: number; tone: "green" | "orange" | "red" | "muted" } | undefined => {
+  ): { activeBars: number; tone: MeterTone } | undefined => {
+    // 10 bars = 100% of daily target. 1-4: Red (low/excess), 5-7: Orange (moderate), 8-10: Green (optimal).
     if (index === 0) {
       if (!selectedDone[0] || loggedSleepMinutes <= 0) return { activeBars: 0, tone: "muted" };
-      if (loggedSleepMinutes >= 420 && loggedSleepMinutes <= 540) {
-        return { activeBars: 10, tone: "green" };
+      let bars = 10;
+      if (loggedSleepMinutes < 360) {
+        bars = Math.max(1, Math.min(4, Math.round((loggedSleepMinutes / 360) * 4)));
+      } else if (loggedSleepMinutes < 420) {
+        bars = loggedSleepMinutes >= 390 ? 7 : 6;
+      } else if (loggedSleepMinutes <= 540) {
+        bars = loggedSleepMinutes >= 450 ? 10 : 9;
+      } else {
+        bars = 7;
       }
-      if (loggedSleepMinutes > 540) return { activeBars: 8, tone: "orange" };
-      if (loggedSleepMinutes >= 360) return { activeBars: 7, tone: "orange" };
-      return {
-        activeBars: Math.max(2, Math.round((loggedSleepMinutes / 420) * 10)),
-        tone: "red",
-      };
+      return { activeBars: bars, tone: toneFromBarCount(bars) };
     }
     if (index === 2) {
       const kcal = nutritionSummary.calories;
       if (!selectedDone[2] || kcal <= 0) return { activeBars: 0, tone: "muted" };
-      if (kcal >= 1400 && kcal <= 2300) return { activeBars: 9, tone: "green" };
-      if (kcal > 2700) return { activeBars: 10, tone: "red" };
-      if (kcal > 2300) return { activeBars: 10, tone: "orange" };
-      return { activeBars: Math.max(2, Math.round((kcal / 1800) * 10)), tone: "orange" };
+      if (kcal > 2600) {
+        return { activeBars: 10, tone: toneFromBarCount(10, true) };
+      }
+      if (kcal > 2300) {
+        return { activeBars: 7, tone: toneFromBarCount(7) };
+      }
+      if (kcal >= 1600) {
+        const bars = kcal >= 1800 && kcal <= 2200 ? 10 : 9;
+        return { activeBars: bars, tone: toneFromBarCount(bars) };
+      }
+      if (kcal >= 1000) {
+        const bars = Math.max(5, Math.min(7, Math.round((kcal / 2000) * 10)));
+        return { activeBars: bars, tone: toneFromBarCount(bars) };
+      }
+      const bars = Math.max(1, Math.min(4, Math.round((kcal / 1000) * 4)));
+      return { activeBars: bars, tone: toneFromBarCount(bars) };
     }
     if (index === 3) {
       const ml = nutritionSummary.waterMl;
       if (!selectedDone[3] || ml <= 0) return { activeBars: 0, tone: "muted" };
-      if (ml >= 2000) return { activeBars: 10, tone: "green" };
-      if (ml >= 1400) {
-        return { activeBars: Math.min(9, Math.round((ml / 2000) * 10)), tone: "orange" };
-      }
-      return {
-        activeBars: Math.max(2, Math.round((ml / 2000) * 10)),
-        tone: ml < 800 ? "red" : "orange",
-      };
+      const bars = Math.min(10, Math.max(1, Math.round((ml / 2000) * 10)));
+      return { activeBars: bars, tone: toneFromBarCount(bars) };
     }
     return undefined;
   };
 
-  const getStepsMeter = (): { activeBars: number; tone: "green" | "orange" | "red" | "muted" } => {
+  const getStepsMeter = (): { activeBars: number; tone: MeterTone } => {
     if (!stepsDone || steps <= 0) return { activeBars: 0, tone: "muted" };
-    if (steps >= 8000) return { activeBars: 10, tone: "green" };
-    if (steps >= 4500) {
-      return { activeBars: Math.min(9, Math.round((steps / 8000) * 10)), tone: "orange" };
-    }
-    return {
-      activeBars: Math.max(1, Math.round((steps / 8000) * 10)),
-      tone: steps < 2500 ? "red" : "orange",
-    };
+    const bars = Math.min(10, Math.max(1, Math.round((steps / 8000) * 10)));
+    return { activeBars: bars, tone: toneFromBarCount(bars) };
   };
 
   const taskTiles: DailyTaskTile[] = [

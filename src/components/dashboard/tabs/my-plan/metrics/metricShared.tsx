@@ -130,7 +130,7 @@ export function FlippableMetricCard({
   title: string;
   label?: ReactNode;
   periodLabel?: string;
-  icon: ReactNode;
+  icon?: ReactNode;
   valueSlot: ReactNode;
   status?: MetricRating;
   frontClassName?: string;
@@ -189,9 +189,11 @@ export function FlippableMetricCard({
       <div className={frontClassName}>
         <div className="space-y-2">
           <div className="flex items-center gap-1.5 min-w-0 pr-7" title={title}>
-            <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">
-              {icon}
-            </span>
+            {icon && (
+              <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">
+                {icon}
+              </span>
+            )}
             <span className="text-xs font-semibold text-zinc-950 dark:text-white truncate leading-normal py-[1px]">
               {label ?? title}
             </span>

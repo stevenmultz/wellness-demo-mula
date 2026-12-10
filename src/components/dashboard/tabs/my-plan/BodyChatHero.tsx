@@ -1,12 +1,9 @@
 "use client";
 
-import { Flame } from "lucide-react";
-
 export function BodyChatHero({
   isId,
   isLoading = false,
   healthPercent = 0,
-  streakDays = 0,
 }: {
   isId: boolean;
   isLoading?: boolean;
@@ -19,7 +16,6 @@ export function BodyChatHero({
   onOpenPrograms?: () => void;
 }) {
   const safePercent = Math.max(0, Math.min(100, Math.round(healthPercent)));
-  const hasStreak = streakDays > 0;
 
   // Compact 180-degree semi-circle monochrome bar speedometer geometry (180deg to 360deg)
   const cx = 110;
@@ -95,37 +91,6 @@ export function BodyChatHero({
               Wellness Score
             </span>
           </div>
-        </div>
-      )}
-
-      {/* Streak Pill: Gray when 0, Solar when > 0 */}
-      {isLoading ? (
-        <div className="flex items-center justify-center">
-          <div className="h-8 w-28 rounded-full skeleton-block opacity-35" />
-        </div>
-      ) : (
-        <div className="flex items-center justify-center">
-          <span
-            className={`streak-pill h-8 px-3.5 rounded-full border-0 backdrop-blur-md inline-flex items-center gap-1.5 text-xs font-geometric font-semibold transition-colors ${
-              hasStreak
-                ? "bg-gradient-to-r from-amber-400/25 via-orange-400/25 to-yellow-300/20 text-amber-100 shadow-[0_0_20px_-4px_rgba(251,191,36,0.5)]"
-                : "bg-white/15 text-zinc-300"
-            }`}
-          >
-            <Flame
-              className={`w-3.5 h-3.5 shrink-0 ${
-                hasStreak ? "text-amber-300 fill-amber-400" : "text-zinc-400"
-              }`}
-            />
-            <span className="font-mono tabular-nums">{streakDays}</span>
-            <span>
-              {isId
-                ? "Hari Streak"
-                : streakDays === 1
-                  ? "Day Streak"
-                  : "Days Streak"}
-            </span>
-          </span>
         </div>
       )}
     </section>

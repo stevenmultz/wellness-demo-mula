@@ -21,22 +21,22 @@
   --radius-card: 16px;
   --radius-control: 12px;
 
-  /* Global Semantic Colors (Red, Green & Orange) */
+  /* Global Semantic Colors — Sport Luxury Palette (Crimson Red, Emerald Green, Amber Orange) */
   /* Red */
-  --semantic-red: #dc2626;
-  --semantic-red-border: #b91c1c;
-  --semantic-red-dot: #ef4444;
-  --semantic-red-bg: rgba(220, 38, 38, 0.1);
+  --semantic-red: #be123c;
+  --semantic-red-border: #9f1239;
+  --semantic-red-dot: #e11d48;
+  --semantic-red-bg: rgba(225, 29, 72, 0.1);
   /* Green */
-  --semantic-green: #16a34a;
-  --semantic-green-border: #15803d;
-  --semantic-green-dot: #22c55e;
-  --semantic-green-bg: rgba(22, 163, 74, 0.1);
+  --semantic-green: #059669;
+  --semantic-green-border: #047857;
+  --semantic-green-dot: #10b981;
+  --semantic-green-bg: rgba(16, 185, 129, 0.1);
   /* Orange (mapped to both --semantic-orange and --semantic-yellow tokens) */
-  --semantic-orange: #ea580c;
-  --semantic-orange-border: #c2410c;
-  --semantic-orange-dot: #f97316;
-  --semantic-orange-bg: rgba(234, 88, 12, 0.1);
+  --semantic-orange: #d97706;
+  --semantic-orange-border: #b45309;
+  --semantic-orange-dot: #f59e0b;
+  --semantic-orange-bg: rgba(245, 158, 11, 0.1);
   --semantic-yellow: var(--semantic-orange);
   --semantic-yellow-border: var(--semantic-orange-border);
   --semantic-yellow-dot: var(--semantic-orange-dot);
@@ -73,19 +73,19 @@
   --muted-foreground: #a1a1aa;
   --card-shadow: none;
 
-  /* Dark Mode Semantic Colors (Red, Green & Orange on #08090b canvas) */
-  --semantic-red: #f87171;
-  --semantic-red-border: #ef4444;
-  --semantic-red-dot: #ef4444;
-  --semantic-red-bg: rgba(239, 68, 68, 0.16);
-  --semantic-green: #4ade80;
-  --semantic-green-border: #22c55e;
-  --semantic-green-dot: #22c55e;
-  --semantic-green-bg: rgba(34, 197, 94, 0.16);
-  --semantic-orange: #fb923c;
-  --semantic-orange-border: #f97316;
-  --semantic-orange-dot: #f97316;
-  --semantic-orange-bg: rgba(249, 115, 22, 0.16);
+  /* Dark Mode Semantic Colors — Sport Luxury Palette on #08090b canvas */
+  --semantic-red: #fb7185;
+  --semantic-red-border: #e11d48;
+  --semantic-red-dot: #f43f5e;
+  --semantic-red-bg: rgba(244, 63, 94, 0.16);
+  --semantic-green: #34d399;
+  --semantic-green-border: #059669;
+  --semantic-green-dot: #10b981;
+  --semantic-green-bg: rgba(16, 185, 129, 0.16);
+  --semantic-orange: #fbbf24;
+  --semantic-orange-border: #d97706;
+  --semantic-orange-dot: #f59e0b;
+  --semantic-orange-bg: rgba(245, 158, 11, 0.16);
   --semantic-yellow: var(--semantic-orange);
   --semantic-yellow-border: var(--semantic-orange-border);
   --semantic-yellow-dot: var(--semantic-orange-dot);
@@ -151,6 +151,28 @@ html {
   }
   100% {
     transform: translateX(260%);
+  }
+}
+
+@keyframes zeraNotifSpread {
+  0% {
+    opacity: 0;
+    transform: scale(0.16) translate3d(14px, -12px, 0);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+    filter: blur(0);
+  }
+}
+
+@keyframes zeraNotifBackdropFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
   }
 }
 
@@ -628,13 +650,13 @@ body,
 .dashboard-dark-canvas .glass-widget.task-pending-glow {
   background-image: radial-gradient(
     95% 85% at 92% 96%,
-    rgba(255, 38, 68, 0.16) 0%,
-    rgba(239, 68, 68, 0.05) 48%,
+    rgba(244, 63, 94, 0.16) 0%,
+    rgba(225, 29, 72, 0.05) 48%,
     transparent 76%
   ) !important;
   box-shadow:
-    6px 10px 22px -6px rgba(255, 36, 66, 0.52),
-    12px 14px 36px -8px rgba(239, 68, 68, 0.34),
+    6px 10px 22px -6px rgba(244, 63, 94, 0.48),
+    12px 14px 36px -8px rgba(225, 29, 72, 0.3),
     0 10px 28px -12px rgba(0, 0, 0, 0.65) !important;
 }
 
