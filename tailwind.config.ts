@@ -13,7 +13,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: [
-          "var(--font-geometric)",
+          "var(--font-sans)",
           "system-ui",
           "-apple-system",
           "BlinkMacSystemFont",
@@ -21,15 +21,18 @@ const config: Config = {
           "Roboto",
           "sans-serif",
         ],
-        geometric: ["var(--font-geometric)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
+        geometric: ["var(--font-display)", "var(--font-sans)", "system-ui", "sans-serif"],
         mono: [
-          "var(--font-mono)",
-          "ui-monospace",
-          "SFMono-Regular",
-          "Menlo",
-          "Monaco",
-          "Consolas",
-          "monospace",
+          "var(--font-display)",
+          "var(--font-sans)",
+          "system-ui",
+          "sans-serif",
+        ],
+        serif: [
+          "var(--font-sans)",
+          "system-ui",
+          "sans-serif",
         ],
       },
       colors: {

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { FONT_VARIABLES_CLASS } from "./fonts";
 import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -8,18 +8,6 @@ import { BRAND } from "@/wellness/brand";
 import { APPLE_SPLASH_LINKS } from "@/wellness/pwa/appleSplash";
 import { LocaleProvider } from "@/wellness/i18n/LocaleContext";
 import { getServerLocale } from "@/wellness/i18n/server";
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: BRAND.title,
@@ -44,7 +32,7 @@ export default async function RootLayout({
   const locale = await getServerLocale();
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html lang={locale} className={FONT_VARIABLES_CLASS} suppressHydrationWarning>
       <head>
         {/* Static first-byte PWA & Apple splash tags */}
         <meta name="theme-color" content="#FAFAFA" />
@@ -100,7 +88,7 @@ export default async function RootLayout({
         />
       </head>
       <body
-        className={`${inter.variable} ${spaceGrotesk.variable} font-sans min-h-screen text-zinc-900 relative overflow-x-clip antialiased`}
+        className="font-sans min-h-screen text-zinc-900 relative overflow-x-clip antialiased"
       >
         <ThemeProvider>
           <LocaleProvider initialLocale={locale}>
