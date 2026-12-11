@@ -470,8 +470,24 @@ html {
   }
 }
 
+@keyframes page-slide-out-right {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
 .page-slide-in-right {
   animation: page-slide-in-right 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+  backface-visibility: hidden;
+  contain: layout paint;
+}
+
+.page-slide-out-right {
+  animation: page-slide-out-right 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform;
   backface-visibility: hidden;
   contain: layout paint;
@@ -715,6 +731,61 @@ body,
   color: var(--ink-muted);
 }
 
+/* Unified Page, Section & Card Typography Tokens (2-Font System: Space Grotesk + Inter) */
+.page-title {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+@media (min-width: 640px) {
+  .page-title {
+    font-size: 1.875rem;
+  }
+}
+
+.section-title {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+@media (min-width: 640px) {
+  .section-title {
+    font-size: 1.5rem;
+  }
+}
+
+.card-title {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+@media (min-width: 640px) {
+  .card-title {
+    font-size: 1rem;
+  }
+}
+
+.card-meta {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.card-badge {
+  font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+}
+
 .home-photo-canvas .glass-widget {
   background-color: rgba(255, 255, 255, 0.2) !important;
   background-image: none !important;
@@ -758,10 +829,10 @@ body,
   color: #f4f4f5;
 }
 
-.dashboard-dark-canvas .text-zinc-950:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.bg-white):not(.bg-white *),
-.dashboard-dark-canvas .text-zinc-900:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.bg-white):not(.bg-white *),
-.dashboard-dark-canvas .text-zinc-800:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.bg-white):not(.bg-white *),
-.dashboard-dark-canvas .text-zinc-700:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.bg-white):not(.bg-white *) {
+.dashboard-dark-canvas .text-zinc-950:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *),
+.dashboard-dark-canvas .text-zinc-900:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *),
+.dashboard-dark-canvas .text-zinc-800:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *),
+.dashboard-dark-canvas .text-zinc-700:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *) {
   color: #f4f4f5 !important;
 }
 
@@ -779,9 +850,13 @@ body,
   border-color: rgba(255, 255, 255, 0.1) !important;
 }
 
+.dashboard-dark-canvas .bg-zinc-950:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *),
+.dashboard-dark-canvas .bg-zinc-950:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *) * {
+  color: #09090b !important;
+}
+
 .dashboard-dark-canvas .bg-zinc-950:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *) {
   background-color: #ffffff !important;
-  color: #09090b !important;
 }
 
 .dashboard-dark-canvas .glass-widget {

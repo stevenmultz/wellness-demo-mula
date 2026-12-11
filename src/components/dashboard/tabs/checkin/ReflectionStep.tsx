@@ -178,10 +178,10 @@ export function LockedTaskSummaryView({
   onClose: () => void;
 }) {
   return (
-    <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col">
+    <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col">
       <header
-        style={{ paddingTop: "env(safe-area-inset-top)" }}
-        className="sticky top-0 z-10 w-full bg-[#f6f6f4]/95 dark:bg-[#0e0e0e]/95 backdrop-blur-md"
+        style={{ paddingTop: "calc(4.25rem + env(safe-area-inset-top))" }}
+        className="sticky top-0 z-10 w-full bg-[#FAFAFA]/95 dark:bg-[#08090b]/95 backdrop-blur-md"
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex items-center justify-between gap-3">
           <HeaderBackButton onClick={onClose} />

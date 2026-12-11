@@ -228,10 +228,10 @@ export function BodyAnatomyWidget({
             ariaModal
             ariaLabel={isId ? "Catat Berat & Tinggi Badan" : "Body Metrics & Goal"}
             style={{
-              paddingTop: "max(1rem, env(safe-area-inset-top))",
+              paddingTop: "calc(4.5rem + env(safe-area-inset-top))",
               paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
             }}
-            className="fixed inset-0 z-[80] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
+            className="fixed inset-0 z-[45] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
           >
             {({ close }) => (
             <div className="w-full max-w-xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-between gap-6">
@@ -415,7 +415,7 @@ export function BodyAnatomyWidget({
                 <button
                   type="button"
                   onClick={close}
-                  className="w-1/3 h-12 bg-white/[0.08] text-xs font-geometric font-semibold text-zinc-200 cursor-pointer"
+                  className="w-1/3 h-12 bg-[#ECECEA] dark:bg-white/[0.08] text-xs font-geometric font-semibold text-zinc-900 dark:text-zinc-200 cursor-pointer"
                 >
                   {isId ? "Kembali" : "Back"}
                 </button>
@@ -423,7 +423,7 @@ export function BodyAnatomyWidget({
                   type="button"
                   disabled={busy}
                   onClick={handleSaveLog}
-                  className="w-2/3 h-12 bg-white text-zinc-950 text-xs font-geometric font-semibold cursor-pointer disabled:opacity-50"
+                  className="w-2/3 h-12 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {busy
                     ? isId

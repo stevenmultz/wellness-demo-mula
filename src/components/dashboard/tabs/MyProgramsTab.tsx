@@ -92,7 +92,7 @@ export function MyProgramsTab({
         {/* Header: My Coaching + Status Filter Dropdown on the right end */}
         <section className="space-y-3.5">
           <div className="w-full flex items-center justify-between gap-3 py-1">
-            <h1 className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white leading-tight">
+            <h1 className="page-title text-zinc-950 dark:text-white">
               My Coaching
             </h1>
 
@@ -170,7 +170,7 @@ export function MyProgramsTab({
                   <span>{tab.label}</span>
                   {tab.count > 0 && (
                     <span
-                      className={`text-[11px] font-mono tabular-nums ${
+                      className={`text-[11px] font-geometric tabular-nums tabular-nums ${
                         active ? "opacity-80" : "text-zinc-500 dark:text-zinc-400"
                       }`}
                     >
@@ -225,7 +225,7 @@ export function MyProgramsTab({
             </button>
           </div>
         ) : (
-          <div className="columns-2 gap-3 sm:gap-3.5 space-y-3 sm:space-y-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {filteredPrograms.map((prog) => {
               const isEnded = Boolean(prog.isCompleted);
               const locLabel =
@@ -291,35 +291,34 @@ export function MyProgramsTab({
                   key={prog.programId}
                   type="button"
                   onClick={() => onOpenProgram(prog.programId)}
-                  className="group break-inside-avoid relative w-full overflow-hidden bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
+                  className="group relative w-full h-[176px] sm:h-[192px] overflow-hidden bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
                 >
                   {prog.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={prog.coverImage}
                       alt={prog.title}
-                      loading="lazy"
-                      className="w-full h-auto block object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
-                    <div className="w-full aspect-[4/3] bg-gradient-to-br from-zinc-700 via-zinc-800 to-zinc-900" />
+                    <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 via-zinc-800 to-zinc-900" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15" />
 
                   {/* Top Badges — Matches Explore Card Aesthetic */}
                   <div className="absolute top-3 inset-x-3.5 flex items-center justify-between gap-2 z-10">
                     <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                      <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                      <span className="px-2 py-0.5 card-badge uppercase bg-white text-zinc-950 shadow-xs">
                         {locLabel}
                       </span>
                       {prog.category && (
-                        <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs truncate max-w-[120px]">
+                        <span className="px-2 py-0.5 card-badge bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs truncate max-w-[120px]">
                           {prog.category}
                         </span>
                       )}
                     </div>
 
-                    <span className="shrink-0 px-2 py-0.5 text-[10px] font-mono font-semibold bg-black/65 backdrop-blur-md text-white border border-white/20 inline-flex items-center gap-1">
+                    <span className="shrink-0 px-2 py-0.5 card-badge tabular-nums bg-black/65 backdrop-blur-md text-white border border-white/20 inline-flex items-center gap-1">
                       {hasPending && (
                         <span className="semantic-badge-box w-1.5 h-1.5 bg-[var(--semantic-red-dot)]" />
                       )}
@@ -330,10 +329,10 @@ export function MyProgramsTab({
 
                   {/* Bottom Title + Community/History Meta — Matches Explore Card Aesthetic */}
                   <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex flex-col justify-end gap-0.5 z-10">
-                    <h3 className="text-sm sm:text-base font-geometric font-semibold text-white leading-snug line-clamp-1">
+                    <h3 className="card-title text-white line-clamp-1">
                       {prog.title}
                     </h3>
-                    <span className="text-xs font-mono font-medium text-white/85 truncate">
+                    <span className="card-meta text-white/85 truncate">
                       {bottomMeta}
                     </span>
                   </div>

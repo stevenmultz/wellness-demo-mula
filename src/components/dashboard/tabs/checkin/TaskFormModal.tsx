@@ -715,7 +715,7 @@ export function TaskForm({
       <div
         className="w-full max-w-xl mx-auto flex-1 flex flex-col px-4 sm:px-6"
         style={{
-          paddingTop: "calc(1.25rem + env(safe-area-inset-top))",
+          paddingTop: "calc(4.5rem + env(safe-area-inset-top))",
           paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))",
         }}
       >
@@ -796,9 +796,9 @@ export function TaskForm({
             e.preventDefault();
             void handlePrimaryAction();
           }}
-          className="flex-1 flex flex-col justify-between gap-8 pt-6 min-w-0"
+          className="home-stack pt-4 min-w-0"
         >
-          <div className="my-auto py-4 space-y-6 min-w-0">
+          <div className="home-stack min-w-0">
             {step === 0 && (
               <SleepStepView
                 currentSubStep={currentSubStep}

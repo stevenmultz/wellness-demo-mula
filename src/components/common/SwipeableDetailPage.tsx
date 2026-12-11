@@ -138,7 +138,7 @@ export function SwipeableDetailPage({
 
   const computedStyle: React.CSSProperties = {
     ...style,
-    ...(isClosing
+    ...(isClosing && dragX > 0
       ? {
           transform: "translate3d(100%, 0, 0)",
           transition: `transform ${EXIT_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
@@ -158,7 +158,12 @@ export function SwipeableDetailPage({
           : undefined),
   };
 
-  const useSlideInClass = !isClosing && !isDragging && dragX === 0;
+  const animClass =
+    isClosing && dragX === 0
+      ? "page-slide-out-right "
+      : !isClosing && !isDragging && dragX === 0
+        ? "page-slide-in-right "
+        : "";
 
   return (
     <DetailPageCloseContext.Provider value={triggerSlideOutClose}>
@@ -171,7 +176,7 @@ export function SwipeableDetailPage({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         style={computedStyle}
-        className={`${useSlideInClass ? "page-slide-in-right " : ""}${className}`}
+        className={`${animClass}${className}`}
       >
         {typeof children === "function" ? children({ close: triggerSlideOutClose }) : children}
       </div>

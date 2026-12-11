@@ -1122,7 +1122,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 props.onBackToHome?.();
               }
             }}
-            className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
+            className="fixed inset-0 z-[45] h-[100dvh] w-full bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 overflow-hidden"
           >
             <TaskForm
               key={`${selectedDay.id}-${step}`}

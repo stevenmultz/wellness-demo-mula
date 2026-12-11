@@ -327,14 +327,14 @@ export function ProgramDetailView({
         </div>
       </header>
 
-      {/* TOP HERO BANNER (Pinterest Natural Aspect Ratio, Zero Crop) */}
-      <div className="relative w-full overflow-hidden bg-zinc-950 shrink-0">
+      {/* TOP HERO BANNER MATCHING GUIDE DETAIL */}
+      <div className="relative h-[340px] sm:h-[390px] w-full overflow-hidden bg-zinc-950 shrink-0">
         {program.coverImage ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={program.coverImage} alt={program.title} className="w-full h-auto block" />
+          <img src={program.coverImage} alt={program.title} className="w-full h-full object-cover" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src="/image.webp" alt="" className="w-full h-auto block" />
+          <img src="/programs/pilates.webp" alt="" className="w-full h-full object-cover" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
 

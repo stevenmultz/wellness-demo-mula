@@ -567,7 +567,7 @@ export function ExplorePlanTab({
                   >
                     <h1
                       id="explore-all-heading"
-                      className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 leading-tight"
+                      className="page-title text-zinc-950"
                     >
                       Explore All Coaching
                     </h1>
@@ -640,7 +640,7 @@ export function ExplorePlanTab({
                   >
                     <h2
                       id="explore-online-heading"
-                      className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
+                      className="section-title text-zinc-950"
                     >
                       Online Coaching
                     </h2>
@@ -676,7 +676,7 @@ export function ExplorePlanTab({
                             className="group relative w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
                           >
                             <Image
-                              src={p.coverImage ||"/test.webp"}
+                              src={p.coverImage ||"/programs/yoga.webp"}
                               alt={p.title}
                               fill
                               sizes="(max-width: 640px) 300px, 344px"
@@ -687,21 +687,21 @@ export function ExplorePlanTab({
 
                             {/* Top Badges: Online + Sport Category */}
                             <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
-                              <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                              <span className="px-2 py-0.5 card-badge uppercase bg-white text-zinc-950 shadow-xs">
                                 Online
                               </span>
                               {p.category && (
-                                <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
+                                <span className="px-2 py-0.5 card-badge bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
                                   {p.category}
                                 </span>
                               )}
                             </div>
 
                             <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex flex-col justify-end gap-0.5">
-                              <h3 className="text-sm sm:text-base font-geometric font-semibold text-white leading-snug line-clamp-1">
+                              <h3 className="card-title text-white line-clamp-1">
                                 {p.title}
                               </h3>
-                              <span className="text-xs font-mono font-medium text-white/90">
+                              <span className="card-meta text-white/90">
                                 {p.price > 0 ? formatIdr(p.price) : t.common.free}
                               </span>
                             </div>
@@ -725,7 +725,7 @@ export function ExplorePlanTab({
                   >
                     <h2
                       id="explore-hybrid-heading"
-                      className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
+                      className="section-title text-zinc-950"
                     >
                       Hybrid Coaching
                     </h2>
@@ -761,7 +761,7 @@ export function ExplorePlanTab({
                             className="group relative w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
                           >
                             <Image
-                              src={p.coverImage ||"/pic.webp"}
+                              src={p.coverImage ||"/programs/pilates.webp"}
                               alt={p.title}
                               fill
                               sizes="(max-width: 640px) 300px, 344px"
@@ -772,21 +772,21 @@ export function ExplorePlanTab({
 
                             {/* Top Badges: Hybrid + Sport Category */}
                             <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
-                              <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                              <span className="px-2 py-0.5 card-badge uppercase bg-white text-zinc-950 shadow-xs">
                                 Hybrid
                               </span>
                               {p.category && (
-                                <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
+                                <span className="px-2 py-0.5 card-badge bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
                                   {p.category}
                                 </span>
                               )}
                             </div>
 
                             <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex flex-col justify-end gap-0.5">
-                              <h3 className="text-sm sm:text-base font-geometric font-semibold text-white leading-snug line-clamp-1">
+                              <h3 className="card-title text-white line-clamp-1">
                                 {p.title}
                               </h3>
-                              <span className="text-xs font-mono font-medium text-white/90">
+                              <span className="card-meta text-white/90">
                                 {p.price > 0 ? formatIdr(p.price) : t.common.free}
                               </span>
                             </div>
@@ -810,7 +810,7 @@ export function ExplorePlanTab({
                   >
                     <h2
                       id="explore-onsite-heading"
-                      className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
+                      className="section-title text-zinc-950"
                     >
                       Onsite Coaching
                     </h2>
@@ -846,7 +846,7 @@ export function ExplorePlanTab({
                             className="group relative w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
                           >
                             <Image
-                              src={p.coverImage ||"/pic.webp"}
+                              src={p.coverImage ||"/programs/pilates.webp"}
                               alt={p.title}
                               fill
                               sizes="(max-width: 640px) 300px, 344px"
@@ -856,21 +856,21 @@ export function ExplorePlanTab({
                             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
 
                             <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
-                              <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                              <span className="px-2 py-0.5 card-badge uppercase bg-white text-zinc-950 shadow-xs">
                                 Onsite
                               </span>
                               {p.category && (
-                                <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
+                                <span className="px-2 py-0.5 card-badge bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
                                   {p.category}
                                 </span>
                               )}
                             </div>
 
                             <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex flex-col justify-end gap-0.5">
-                              <h3 className="text-sm sm:text-base font-geometric font-semibold text-white leading-snug line-clamp-1">
+                              <h3 className="card-title text-white line-clamp-1">
                                 {p.title}
                               </h3>
-                              <span className="text-xs font-mono font-medium text-white/90">
+                              <span className="card-meta text-white/90">
                                 {p.price > 0 ? formatIdr(p.price) : t.common.free}
                               </span>
                             </div>
@@ -908,7 +908,7 @@ export function ExplorePlanTab({
                     >
                       <h2
                         id="explore-hybrid-cities-heading"
-                        className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950"
+                        className="section-title text-zinc-950"
                       >
                         Hybrid Coaching Available In
                       </h2>
@@ -1453,7 +1453,7 @@ export function ExplorePlanTab({
 
         {state.status === "ready" && visible.length > 0 && (
           <>
-            <div className="columns-2 gap-3 sm:gap-4 space-y-3 sm:space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {visible.map((p) => {
                 const isOnline = p.locationType === "ONLINE";
 
@@ -1462,20 +1462,21 @@ export function ExplorePlanTab({
                     key={p.id}
                     type="button"
                     onClick={() => onViewDetails(p.id)}
-                    className="group break-inside-avoid relative w-full overflow-hidden bg-zinc-200 dark:bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
+                    className="group relative w-full h-[188px] sm:h-[200px] overflow-hidden bg-zinc-200 dark:bg-zinc-900 text-left active:scale-[0.98] transition cursor-pointer"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={p.coverImage || (isOnline ? "/test.webp" : "/pic.webp")}
+                    <Image
+                      src={p.coverImage || (isOnline ? "/programs/yoga.webp" : "/programs/pilates.webp")}
                       alt={p.title}
-                      loading="lazy"
-                      className="w-full h-auto block object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      fill
+                      sizes="(max-width: 640px) 100vw, 50vw"
+                      unoptimized={!!p.coverImage && /^https?:/i.test(p.coverImage)}
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
 
                     {/* Top Badges: Online / Hybrid + Sport Category */}
                     <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
-                      <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                      <span className="px-2 py-0.5 card-badge uppercase bg-white text-zinc-950 shadow-xs">
                         {p.locationType === "ONLINE"
                           ? "Online"
                           : p.locationType === "ONSITE"
@@ -1483,7 +1484,7 @@ export function ExplorePlanTab({
                             : "Hybrid"}
                       </span>
                       {p.category && (
-                        <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
+                        <span className="px-2 py-0.5 card-badge bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
                           {p.category}
                         </span>
                       )}
@@ -1491,10 +1492,10 @@ export function ExplorePlanTab({
 
                     {/* Bottom Content: Title & Price */}
                     <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex flex-col justify-end gap-0.5">
-                      <h3 className="text-sm sm:text-base font-geometric font-semibold text-white leading-snug line-clamp-1">
+                      <h3 className="card-title text-white line-clamp-1">
                         {p.title}
                       </h3>
-                      <span className="text-xs sm:text-sm font-mono font-medium text-white/95">
+                      <span className="card-meta text-white/95">
                         {p.price > 0 ? formatIdr(p.price) : t.common.free}
                       </span>
                     </div>

@@ -86,14 +86,14 @@ export function DailyQuickModals({
           <SwipeableDetailPage
             originRect={stepsOriginRect}
             onClose={onCloseStepsModal}
-            className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
+            className="fixed inset-0 z-[45] h-[100dvh] w-full bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 overflow-hidden"
           >
             {({ close }) => (
             <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col">
               <div
                 className="w-full max-w-xl mx-auto flex-1 flex flex-col px-4 sm:px-6"
                 style={{
-                  paddingTop: "calc(1.25rem + env(safe-area-inset-top))",
+                  paddingTop: "calc(4.5rem + env(safe-area-inset-top))",
                   paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))",
                 }}
               >
@@ -116,9 +116,9 @@ export function DailyQuickModals({
                     e.preventDefault();
                     void onSaveStepsModal();
                   }}
-                  className="flex-1 flex flex-col justify-between gap-8 pt-6 min-w-0"
+                  className="home-stack pt-4 min-w-0"
                 >
-                  <div className="pt-4 home-stack min-w-0">
+                  <div className="home-stack min-w-0">
                     {(() => {
                       const safeVal = Math.max(0, parsedDraftSteps);
                       const isReadOnly = selectedLocked && !isAnytime;
@@ -222,14 +222,14 @@ export function DailyQuickModals({
         createPortal(
           <SwipeableDetailPage
             onClose={onCloseWeightModal}
-            className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
+            className="fixed inset-0 z-[45] h-[100dvh] w-full bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 overflow-hidden"
           >
             {({ close }) => (
             <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col">
               <div
                 className="w-full max-w-xl mx-auto flex-1 flex flex-col px-4 sm:px-6"
                 style={{
-                  paddingTop: "calc(1.25rem + env(safe-area-inset-top))",
+                  paddingTop: "calc(4.5rem + env(safe-area-inset-top))",
                   paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))",
                 }}
               >

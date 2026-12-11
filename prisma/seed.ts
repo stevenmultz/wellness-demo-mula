@@ -414,7 +414,7 @@ async function main() {
       slug: "holistic-movement-spinal-longevity",
       description:
         "Structured progressive cohort regimen focusing on thoracic mobility, pelvic stability, core bracing, and anti-inflammatory restorative habits.",
-      coverImagePath: "/test.webp",
+      coverImagePath: "/programs/pilates.webp",
       introVideoUrl: "https://www.youtube.com/watch?v=sTANio_2E0Q",
       durationDays: 21,
       actualPrice: 450000,
@@ -523,7 +523,7 @@ async function main() {
       slug: "anti-inflammatory-nutrition-gut-reset",
       description:
         "Evidence-based whole-food nutritional protocols to balance gut microbiome, eliminate systemic bloating, and stabilize afternoon energy.",
-      coverImagePath: "/pic.webp",
+      coverImagePath: "/programs/woman-gym.webp",
       introVideoUrl: "https://www.youtube.com/watch?v=sTANio_2E0Q",
       durationDays: 14,
       actualPrice: 350000,
@@ -600,7 +600,7 @@ async function main() {
       slug: "executive-deep-sleep-parasympathetic-breathwork",
       description:
         "Intimate executive protocol strictly capped to preserve private coach feedback: circadian alignment, guided CO2 tolerance, and nervous system down-regulation.",
-      coverImagePath: "/image.webp",
+      coverImagePath: "/programs/yoga.webp",
       introVideoUrl: "https://www.youtube.com/watch?v=sTANio_2E0Q",
       durationDays: 7,
       actualPrice: 500000,
@@ -667,7 +667,7 @@ async function main() {
       slug: "hot-cold-thermogenesis-cellular-vitality",
       description:
         "Comprehensive cellular mitochondrial rejuvenation: contrast therapy, brown adipose activation, and advanced longevity biomarkers.",
-      coverImagePath: "/coach2.webp",
+      coverImagePath: "/programs/swim.webp",
       introVideoUrl: "https://www.youtube.com/watch?v=sTANio_2E0Q",
       durationDays: 30,
       actualPrice: 750000,
@@ -704,7 +704,7 @@ async function main() {
       slug: "mindful-reformer-pelvic-core-intensive",
       description:
         "High-precision rehabilitation and athletic reformer sequences for postpartum recovery and lower-back decompressive resilience.",
-      coverImagePath: "/coach.webp",
+      coverImagePath: "/programs/pro-pilates.webp",
       durationDays: 7,
       actualPrice: 400000,
       discountPercentage: 0,
@@ -735,7 +735,7 @@ async function main() {
       slug: "summer-posture-awakening-batch-1",
       description:
         "The inaugural cohort that helped 35 executives eliminate chronic lower back tightness through progressive myofascial decompressive routines.",
-      coverImagePath: "/test.webp",
+      coverImagePath: "/programs/fun-run.webp",
       durationDays: 21,
       actualPrice: 350000,
       discountPercentage: 0,
@@ -762,7 +762,7 @@ async function main() {
       slug: "hormonal-health-circadian-mastery",
       description:
         "Curriculum fully authored and complete: cortisol optimization, insulin sensitivity protocols, and chronobiology movement scheduling.",
-      coverImagePath: "/pic.webp",
+      coverImagePath: "/programs/pro-yoga.webp",
       introVideoUrl: "https://www.youtube.com/watch?v=sTANio_2E0Q",
       durationDays: 21,
       actualPrice: 450000,
@@ -790,7 +790,7 @@ async function main() {
       slug: "biohacking-intermittent-fasting-fundamentals",
       description:
         "Concept draft in development: exploration of cellular autophagy windows and ketone elevation strategies.",
-      coverImagePath: "/image.webp",
+      coverImagePath: "/programs/marathon.webp",
       durationDays: 2,
       actualPrice: 250000,
       discountPercentage: 0,
@@ -829,7 +829,7 @@ async function main() {
       title: "Legacy High-Intensity Core Bootcamp 2024",
       slug: "legacy-high-intensity-core-bootcamp-2024",
       description: "Archived legacy program from previous season. Preserved for historical database records.",
-      coverImagePath: "/coach.webp",
+      coverImagePath: "/programs/soccer.webp",
       durationDays: 14,
       actualPrice: 300000,
       discountPercentage: 0,
@@ -853,7 +853,7 @@ async function main() {
       slug: "core-bracing-desk-posture-reset",
       description:
         "Targeted daily biomechanical decompression for desk professionals: thoracic extension, deep core activation, and neck release.",
-      coverImagePath: "/coach3.webp",
+      coverImagePath: "/programs/volleyball.webp",
       introVideoUrl: "https://www.youtube.com/watch?v=sTANio_2E0Q",
       durationDays: 14,
       actualPrice: 320000,
@@ -886,7 +886,7 @@ async function main() {
       slug: "morning-mobility-joint-elasticity",
       description:
         "Progressive morning CARs, hip flexor opening, and scapular stability flow designed to elevate daily movement energy.",
-      coverImagePath: "/coach.webp",
+      coverImagePath: "/programs/hiking.webp",
       introVideoUrl: "https://www.youtube.com/watch?v=sTANio_2E0Q",
       durationDays: 21,
       actualPrice: 400000,
@@ -918,7 +918,7 @@ async function main() {
       slug: "parasympathetic-breathwork-sleep-hygiene",
       description:
         "Evening vagal toning, nasal CO2 tolerance drills, and digital sunset protocols for restorative deep sleep.",
-      coverImagePath: "/image.webp",
+      coverImagePath: "/programs/snow-hiking.webp",
       introVideoUrl: "https://www.youtube.com/watch?v=sTANio_2E0Q",
       durationDays: 14,
       actualPrice: 280000,
