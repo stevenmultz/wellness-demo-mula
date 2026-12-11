@@ -20,7 +20,6 @@ import { InfoPopupModal, getModalPortalRoot } from "./shared";
 import { SwipeableDetailPage, type OriginRect } from "@/components/common/SwipeableDetailPage";
 import {
   HabitProgressTickGauge,
-  HabitTaskStepGauge,
   HabitZoneTickGauge,
   type HabitMeterTone,
   type HabitTileIndicator,
@@ -916,17 +915,28 @@ export function DailyCheckIn(props: DailyCheckInProps) {
         </div>
       )}
 
-      {/* Standalone Task Progress Widget (Home only; hidden in Program Detail) */}
+      {/* Standalone Streak & Tasks Row (Side-by-Side below Wellness Score, no bars) */}
       {!isProgramOnly && (
-        <div className="w-full glass-widget p-4 sm:p-5 flex items-center justify-between gap-4">
-          <div className="space-y-2 min-w-0">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
-                TASKS
+        <div className="w-full grid grid-cols-2 gap-3 sm:gap-4">
+          <div className="glass-widget w-full p-4 space-y-2 min-w-0">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
+              STREAK
+            </span>
+            <div className="flex items-baseline gap-1 leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                {props.streakDays ?? 0}
+              </span>
+              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
+                {isId ? "Hari" : (props.streakDays ?? 0) === 1 ? "Day" : "Days"}
               </span>
             </div>
+          </div>
 
-            <div className="flex items-baseline gap-1">
+          <div className="glass-widget w-full p-4 space-y-2 min-w-0">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
+              TASKS
+            </span>
+            <div className="flex items-baseline gap-1 leading-none">
               <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                 {completedTasks}
               </span>
@@ -934,29 +944,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 / {totalTasks}
               </span>
             </div>
-          </div>
-
-          <div
-            role="progressbar"
-            aria-valuenow={completedTasks}
-            aria-valuemin={0}
-            aria-valuemax={totalTasks}
-            aria-label={`Daily Tasks ${completedTasks} of ${totalTasks}`}
-            className="shrink-0 flex items-center justify-center"
-          >
-            <HabitTaskStepGauge
-              completed={completedTasks}
-              total={totalTasks}
-              tone={
-                progressPct >= 85
-                  ? "green"
-                  : progressPct >= 40
-                    ? "orange"
-                    : progressPct > 0
-                      ? "red"
-                      : "muted"
-              }
-            />
           </div>
         </div>
       )}
@@ -1101,14 +1088,13 @@ export function DailyCheckIn(props: DailyCheckInProps) {
           )}
         </div>
       ) : (
-        /* Free-Order 2-Column Task Tiles Grid (Home Standalone Habits, Iconless + 10-Bar Meter) */
-        <ol className="w-full grid grid-cols-2 gap-3 sm:gap-4">
-        {taskTiles.map((tile) => {
-          const isPending = !tile.isDone && !tile.isOptional && !isSelectedFuture;
-
-          return (
-            <li key={tile.key} className="w-full">
+        /* Home Standalone Habits: Sleep (full) -> Water & Steps (2-col) -> Calorie (full) */
+        (() => {
+          const renderHabitTile = (tile: DailyTaskTile) => {
+            const isPending = !tile.isDone && !tile.isOptional && !isSelectedFuture;
+            return (
               <button
+                key={tile.key}
                 type="button"
                 disabled={tile.disabled}
                 onClick={(e) => tile.onOpen(captureRect(e.currentTarget))}
@@ -1126,7 +1112,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                     style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%)" }}
                   />
                 )}
-                {/* Top: Task Name + Optional Lock / Non-Meter Check */}
                 <div className="flex items-center justify-between gap-2 min-w-0">
                   <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
                     {tile.title}
@@ -1143,7 +1128,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   ) : null}
                 </div>
 
-                {/* Middle: Large Number + Small Unit */}
                 <div className="min-w-0">
                   {tile.valueParts ? (
                     <div className="flex items-baseline gap-1 flex-wrap leading-none">
@@ -1177,7 +1161,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   )}
                 </div>
 
-                {/* Bottom: Dial / Bar stacked below numbers so wide values never collide */}
                 {tile.meter?.mode === "zone" && !isSelectedFuture ? (
                   <div className="pt-0.5">
                     <HabitZoneTickGauge
@@ -1195,10 +1178,45 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   </div>
                 ) : null}
               </button>
-            </li>
+            );
+          };
+
+          const sleepTile = taskTiles.find((t) => t.title.toUpperCase() === "SLEEP");
+          const waterTile = taskTiles.find((t) => t.title.toUpperCase() === "WATER");
+          const stepsTile = taskTiles.find((t) => t.key === "core-daily-steps");
+          const calorieTile = taskTiles.find((t) => t.title.toUpperCase() === "CALORIE");
+          const placedKeys = new Set(
+            [sleepTile, waterTile, stepsTile, calorieTile]
+              .filter(Boolean)
+              .map((t) => t!.key)
           );
-        })}
-        </ol>
+          const otherTiles = taskTiles.filter((t) => !placedKeys.has(t.key));
+
+          return (
+            <div className="w-full space-y-3 sm:space-y-4">
+              {sleepTile && <div className="w-full">{renderHabitTile(sleepTile)}</div>}
+
+              {(waterTile || stepsTile) && (
+                <div className="w-full grid grid-cols-2 gap-3 sm:gap-4">
+                  {waterTile && renderHabitTile(waterTile)}
+                  {stepsTile && renderHabitTile(stepsTile)}
+                </div>
+              )}
+
+              {calorieTile && <div className="w-full">{renderHabitTile(calorieTile)}</div>}
+
+              {otherTiles.length > 0 && (
+                <ol className="w-full grid grid-cols-2 gap-3 sm:gap-4">
+                  {otherTiles.map((tile) => (
+                    <li key={tile.key} className="w-full">
+                      {renderHabitTile(tile)}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          );
+        })()
       )}
 
       {/* Community Group Chat Widget (moved to Info tab in Program Detail) */}

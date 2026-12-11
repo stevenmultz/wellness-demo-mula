@@ -78,6 +78,7 @@ export interface DailyCheckInProps {
   onSaveSteps?: (stepsCount: number, dayId: string) => SaveResult;
   onLogSelfBodyWeight?: (weightKg: number, waistCm?: number | null) => Promise<boolean>;
   latestWeightKg?: number | null;
+  streakDays?: number;
   onAddExtraWorkout?: (payload: {
     logDate: string;
     activityType: "run" | "strength" | "hiit" | "mobility" | "cycling" | "swim" | "custom";

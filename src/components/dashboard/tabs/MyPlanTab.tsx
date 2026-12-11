@@ -705,55 +705,6 @@ export function MyPlanOverview({
         </div>
       )}
 
-      {/* Streak Widget directly above Wellness Score */}
-      {isStandalone && (
-        <div className="glass-widget w-full p-4 sm:p-5 flex items-center justify-between gap-4">
-          <div className="space-y-2 min-w-0">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
-              STREAK
-            </span>
-            <div className="flex items-baseline gap-1 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                {streakDays}
-              </span>
-              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                {isId ? "Hari" : streakDays === 1 ? "Day" : "Days"}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-col items-end gap-1.5 shrink-0">
-            <div aria-hidden="true" className="flex items-end gap-1.5">
-              {Array.from({ length: 7 }, (_, idx) => {
-                const isLit = idx < Math.min(7, streakDays);
-                return (
-                  <span
-                    key={idx}
-                    style={
-                      isLit
-                        ? { backgroundColor: "var(--semantic-green-dot)" }
-                        : undefined
-                    }
-                    className={`w-[5px] transition-colors ${
-                      isLit
-                        ? "h-5 opacity-100"
-                        : "h-3 bg-zinc-950/15 dark:bg-white/15"
-                    }`}
-                  />
-                );
-              })}
-            </div>
-            {graceDaysRemaining > 0 && (
-              <span className="text-[10px] font-geometric font-medium text-[var(--ink-muted)] tabular-nums leading-none">
-                {isId
-                  ? `Grace: ${graceDaysRemaining} hari`
-                  : `Grace: ${graceDaysRemaining}d`}
-              </span>
-            )}
-          </div>
-        </div>
-      )}
-
       {/* 1. Hero Visual: Centered Wellness Score Widget */}
       {isStandalone ? (
         <BodyChatHero
@@ -961,6 +912,7 @@ export function MyPlanOverview({
                     isStandalone={isStandalone}
                     isProgramOnly={!isStandalone}
                     isFeatureLocked={isFeatureLocked}
+                    streakDays={streakDays}
                     extraTotalTasks={isStandalone ? programTodayTotalTasks : 0}
                     extraCompletedTasks={isStandalone ? programTodayCompletedTasks : 0}
                     autoOpenProgramTaskNonce={!isStandalone ? autoOpenTaskNonce : 0}
