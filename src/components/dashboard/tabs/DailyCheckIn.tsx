@@ -116,6 +116,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
   const [openCustomTaskId, setOpenCustomTaskId] = useState<string | null>(null);
   const lastAutoOpenNonceRef = useRef<number>(0);
   const lastAutoOpenHabitNonceRef = useRef<number>(0);
+  const detailSwipeRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1234,9 +1235,27 @@ export function DailyCheckIn(props: DailyCheckInProps) {
         typeof document !== "undefined" &&
         createPortal(
           <div
-            onTouchStart={(e) => e.stopPropagation()}
+            onTouchStart={(e) => {
+              e.stopPropagation();
+              const touch = e.touches[0];
+              if (touch) detailSwipeRef.current = { x: touch.clientX, y: touch.clientY };
+            }}
             onTouchMove={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => {
+              e.stopPropagation();
+              const start = detailSwipeRef.current;
+              detailSwipeRef.current = null;
+              const touch = e.changedTouches[0];
+              if (!start || !touch) return;
+              const deltaX = touch.clientX - start.x;
+              const deltaY = touch.clientY - start.y;
+              if (deltaX > 65 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+                setDetailOpen(false);
+                if (isProgramOnly) {
+                  props.onBackToHome?.();
+                }
+              }
+            }}
             className="page-slide-in-right fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
           >
             <TaskForm

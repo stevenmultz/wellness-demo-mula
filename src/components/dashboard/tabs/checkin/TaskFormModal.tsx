@@ -725,7 +725,7 @@ export function TaskForm({
           }}
           className="flex-1 flex flex-col justify-between gap-8 pt-6 min-w-0"
         >
-          <div className="space-y-6 min-w-0">
+          <div className="my-auto py-4 space-y-6 min-w-0">
             {step === 0 && (
               <SleepStepView
                 currentSubStep={currentSubStep}

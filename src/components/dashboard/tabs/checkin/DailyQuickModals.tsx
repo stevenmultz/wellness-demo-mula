@@ -1,6 +1,6 @@
 "use client";
 
-import type { ComponentType } from "react";
+import { useRef, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, Check, ChevronLeft, Loader2 } from "lucide-react";
 import { getModalPortalRoot } from "../shared";
@@ -63,6 +63,7 @@ export function DailyQuickModals({
   nextTaskPrompt,
   onDismissNextTaskPrompt,
 }: DailyQuickModalsProps) {
+  const stepsSwipeRef = useRef<{ x: number; y: number } | null>(null);
   if (typeof document === "undefined") return null;
 
   return (
@@ -70,9 +71,24 @@ export function DailyQuickModals({
       {stepsModalOpen &&
         createPortal(
           <div
-            onTouchStart={(e) => e.stopPropagation()}
+            onTouchStart={(e) => {
+              e.stopPropagation();
+              const touch = e.touches[0];
+              if (touch) stepsSwipeRef.current = { x: touch.clientX, y: touch.clientY };
+            }}
             onTouchMove={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => e.stopPropagation()}
+            onTouchEnd={(e) => {
+              e.stopPropagation();
+              const start = stepsSwipeRef.current;
+              stepsSwipeRef.current = null;
+              const touch = e.changedTouches[0];
+              if (!start || !touch) return;
+              const deltaX = touch.clientX - start.x;
+              const deltaY = touch.clientY - start.y;
+              if (deltaX > 65 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+                onCloseStepsModal();
+              }
+            }}
             className="page-slide-in-right fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
           >
             <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col">
@@ -94,7 +110,7 @@ export function DailyQuickModals({
                   }}
                   className="flex-1 flex flex-col justify-between gap-8 pt-6 min-w-0"
                 >
-                  <div className="space-y-6 min-w-0">
+                  <div className="my-auto py-4 space-y-6 min-w-0">
                     <div className="space-y-1.5">
                       <h2 className="text-xl sm:text-2xl font-geometric font-normal tracking-tight text-zinc-950 dark:text-white leading-snug">
                         {isId
@@ -231,7 +247,7 @@ export function DailyQuickModals({
                   }}
                   className="flex-1 flex flex-col justify-between gap-8 pt-6 min-w-0"
                 >
-                  <div className="space-y-6 min-w-0">
+                  <div className="my-auto py-4 space-y-6 min-w-0">
                     <div className="space-y-1.5">
                       <h2 className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white leading-tight">
                         {isId ? "Catat berat badan Anda" : "Log your body weight"}

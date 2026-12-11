@@ -1,11 +1,8 @@
 "use client";
 
 export function BodyChatHero({
-  isId,
   isLoading = false,
-  userName,
   healthPercent = 0,
-  streakDays = 0,
 }: {
   isId: boolean;
   isLoading?: boolean;
@@ -18,8 +15,6 @@ export function BodyChatHero({
   onOpenPrograms?: () => void;
 }) {
   const safePercent = Math.max(0, Math.min(100, Math.round(healthPercent)));
-  const safeStreak = Math.max(0, Math.round(streakDays));
-  const firstName = userName?.trim().split(/\s+/)[0] || "Member";
 
   // Compact 180-degree semi-circle monochrome bar speedometer geometry (180deg to 360deg)
   const cx = 110;
@@ -45,32 +40,12 @@ export function BodyChatHero({
           <div className="h-36 w-64 skeleton-block opacity-35" />
         </div>
       ) : (
-        <div className="relative w-full max-w-[340px] px-4 py-4 select-none text-zinc-950 dark:text-white space-y-5">
+        <div className="relative w-full max-w-[300px] px-4 py-6 select-none text-zinc-950 dark:text-white flex items-center justify-center">
           {/* Minimalist Corner Brackets */}
           <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-zinc-950/30 dark:border-white/30" />
           <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-zinc-950/30 dark:border-white/30" />
           <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-zinc-950/30 dark:border-white/30" />
           <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-zinc-950/30 dark:border-white/30" />
-
-          {/* Top-Left Greeting & Streak */}
-          <div className="text-left space-y-1.5">
-            <p className="text-xl sm:text-2xl font-geometric font-semibold uppercase tracking-[0.06em] text-zinc-950 dark:text-white leading-tight truncate">
-              HI, {firstName.toUpperCase()}
-            </p>
-            <div className="flex items-center justify-start gap-2 leading-none">
-              <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">
-                STREAK
-              </span>
-              <span className="inline-flex items-baseline gap-1">
-                <span className="text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums">
-                  {safeStreak}
-                </span>
-                <span className="text-[10px] font-geometric font-medium uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-                  {isId ? "HARI" : safeStreak === 1 ? "DAY" : "DAYS"}
-                </span>
-              </span>
-            </div>
-          </div>
 
           {/* Center Monochrome Speedometer Gauge */}
           <div
