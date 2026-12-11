@@ -19,7 +19,8 @@ import { computeSafeSleepMinutes } from "@/wellness/utils/wellness-metrics";
 import { InfoPopupModal, getModalPortalRoot } from "./shared";
 import { SwipeableDetailPage, type OriginRect } from "@/components/common/SwipeableDetailPage";
 import {
-  HabitBarometerSvg,
+  HabitProgressTickGauge,
+  HabitZoneTickGauge,
   type HabitMeterTone,
   type HabitTileIndicator,
   type HabitValueParts,
@@ -940,21 +941,20 @@ export function DailyCheckIn(props: DailyCheckInProps) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={`Daily Tasks Progress ${progressPct}%`}
-            className="w-full flex items-center gap-1.5"
+            className="w-full pt-0.5"
           >
-            {Array.from({ length: Math.max(1, totalTasks) }, (_, idx) => {
-              const isFilled = idx < completedTasks;
-              return (
-                <div
-                  key={idx}
-                  className={`h-1.5 flex-1 transition-all duration-300 ${
-                    isFilled
-                      ? "bg-zinc-950 dark:bg-white"
-                      : "bg-zinc-300/80 dark:bg-white/15"
-                  }`}
-                />
-              );
-            })}
+            <HabitProgressTickGauge
+              pct={progressPct}
+              tone={
+                progressPct >= 85
+                  ? "green"
+                  : progressPct >= 40
+                    ? "orange"
+                    : progressPct > 0
+                      ? "red"
+                      : "muted"
+              }
+            />
           </div>
         </div>
       )}
@@ -1093,14 +1093,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
         <ol className="w-full grid grid-cols-2 gap-3 sm:gap-4">
         {taskTiles.map((tile) => {
           const isPending = !tile.isDone && !tile.isOptional && !isSelectedFuture;
-          const meterToneColor =
-            tile.meter?.tone === "green"
-              ? "var(--semantic-green-dot)"
-              : tile.meter?.tone === "orange"
-                ? "var(--semantic-orange-dot)"
-                : tile.meter?.tone === "red"
-                  ? "var(--semantic-red-dot)"
-                  : undefined;
 
           return (
             <li key={tile.key} className="w-full">
@@ -1168,26 +1160,20 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   )}
                 </div>
 
-                {/* Bottom: Stacked Barometer (Sleep/Calorie) OR Progress Bar (Water/Steps) */}
+                {/* Bottom: Unified Precision Tick Indicators matching Wellness Score */}
                 {tile.meter?.mode === "zone" && !isSelectedFuture ? (
                   <div className="pt-0.5">
-                    <HabitBarometerSvg
+                    <HabitZoneTickGauge
                       zone={tile.meter.zone}
                       needlePos={tile.meter.needlePos}
                       tone={tile.meter.tone}
                     />
                   </div>
                 ) : tile.meter?.mode === "progress" && !isSelectedFuture ? (
-                  <div
-                    aria-hidden="true"
-                    className="w-full h-[3px] bg-zinc-950/15 dark:bg-white/15 overflow-hidden"
-                  >
-                    <div
-                      style={{
-                        width: `${tile.meter.pct}%`,
-                        backgroundColor: meterToneColor ?? "transparent",
-                      }}
-                      className="h-full transition-[width,background-color] duration-300"
+                  <div className="pt-0.5">
+                    <HabitProgressTickGauge
+                      pct={tile.meter.pct}
+                      tone={tile.meter.tone}
                     />
                   </div>
                 ) : null}

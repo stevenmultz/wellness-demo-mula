@@ -245,6 +245,8 @@ export function MyPlanOverview({
   const { locale, t } = useLocale();
   const isId = locale === "id";
   const activeEnrolledPrograms = enrolledPrograms.filter((p) => !p.isCompleted);
+  const activeHybridCount = activeEnrolledPrograms.filter((p) => p.locationType === "HYBRID").length;
+  const activeOnlineCount = activeEnrolledPrograms.filter((p) => p.locationType === "ONLINE").length;
   // Core daily wellness tracking (Sleep, Meal, Water, Steps) is free for all signed-in members.
   const isFeatureLocked = false;
   void [isSubscribed, trackingPassPlans, onSelectTrackingPass, checkoutLoadingPlanId];
@@ -985,17 +987,27 @@ export function MyPlanOverview({
                       }
                       className="glass-widget w-full min-h-[76px] p-4 hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
                     >
-                      <div className="min-w-0 space-y-2">
+                      <div className="w-full min-w-0 space-y-3">
                         <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
                           ACTIVE COACHING
                         </span>
-                        <div className="flex items-baseline gap-1 leading-none">
-                          <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
-                            {activeEnrolledPrograms.length}
-                          </span>
-                          <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                            Coaching
-                          </span>
+                        <div className="grid grid-cols-2 gap-4 pt-0.5">
+                          <div className="space-y-1.5">
+                            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
+                              HYBRID
+                            </span>
+                            <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
+                              {activeHybridCount}
+                            </span>
+                          </div>
+                          <div className="space-y-1.5 border-l border-zinc-200/70 dark:border-white/[0.08] pl-4">
+                            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
+                              ONLINE
+                            </span>
+                            <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
+                              {activeOnlineCount}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     </button>
