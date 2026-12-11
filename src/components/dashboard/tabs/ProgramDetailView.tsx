@@ -292,18 +292,19 @@ export function ProgramDetailView({
     <SwipeableDetailPage
       onClose={onClose}
       onScroll={handleScroll}
-      className="fixed inset-0 z-[60] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
+      style={{ paddingTop: "calc(3.75rem + env(safe-area-inset-top))" }}
+      className="fixed inset-0 z-[60] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
       {({ close }) => (
       <>
-      {/* FLOATING HEADER: CONSISTENT BORDERLESS BACK BUTTON */}
-      <header
-        style={{ paddingTop: "env(safe-area-inset-top)" }}
-        className={`fixed top-0 left-0 right-0 z-[70] w-full pointer-events-none transition-all duration-300 ${
-          headerVisible ? "translate-y-0 opacity-100" : "-translate-y-20 opacity-0"
-        }`}
-      >
-        <div className="max-w-5xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex items-center justify-between gap-3">
+      {/* TOP HERO BANNER MATCHING GUIDE DETAIL */}
+      <div className="relative h-[340px] sm:h-[390px] w-full overflow-hidden bg-zinc-950 shrink-0">
+        {/* Back + Concierge action bar cleanly positioned inside Hero below Global Header */}
+        <div
+          className={`absolute top-3 inset-x-0 z-20 max-w-5xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-3 transition-opacity duration-200 ${
+            headerVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
+        >
           <HeaderBackButton
             onClick={close}
             overlay={overHero}
@@ -315,20 +316,12 @@ export function ProgramDetailView({
               href={conciergeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className={`pointer-events-auto py-1.5 text-xs sm:text-sm font-medium active:scale-95 transition inline-flex items-center justify-center ${
-                overHero
-                  ? "text-white hover:text-white/80 drop-shadow-xs"
-                  : "text-zinc-900 hover:text-zinc-600 dark:text-white dark:hover:text-white/75"
-              }`}
+              className="pointer-events-auto py-1.5 text-xs sm:text-sm font-medium text-white hover:text-white/80 drop-shadow-xs active:scale-95 transition inline-flex items-center justify-center"
             >
               <span>{community ? "Community" : "Concierge"}</span>
             </a>
           )}
         </div>
-      </header>
-
-      {/* TOP HERO BANNER MATCHING GUIDE DETAIL */}
-      <div className="relative h-[340px] sm:h-[390px] w-full overflow-hidden bg-zinc-950 shrink-0">
         {program.coverImage ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={program.coverImage} alt={program.title} className="w-full h-full object-cover" />

@@ -763,14 +763,19 @@ export function MyPlanOverview({
               <div className={activeWidget === 1 ? "block space-y-5" : "hidden"}>
                 {/* 1 & 2. Daily Tasks Progress / day + Sleep, Meal, Water, Steps (or Program-only tasks in detail view) */}
                 {isStandalone && isHomeLoading ? (
-                  <div className="space-y-4" role="status" aria-label="Loading daily check-in">
-                    <div className="grid grid-cols-2 gap-3">
-                      <div className="h-28 skeleton-block" />
-                      <div className="h-28 skeleton-block" />
-                      <div className="h-28 skeleton-block" />
-                      <div className="h-28 skeleton-block" />
+                  <div className="home-stack" role="status" aria-label="Loading daily check-in">
+                    <div className="home-grid-2">
+                      <div className="h-[80px] skeleton-block" />
+                      <div className="h-[80px] skeleton-block" />
                     </div>
-                    <div className="h-20 skeleton-block" />
+                    <div className="h-[92px] w-full skeleton-block" />
+                    <div className="home-grid-2">
+                      <div className="h-[104px] skeleton-block" />
+                      <div className="h-[104px] skeleton-block" />
+                    </div>
+                    <div className="h-[92px] w-full skeleton-block" />
+                    <div className="h-[74px] w-full skeleton-block" />
+                    <div className="h-[78px] w-full skeleton-block" />
                   </div>
                 ) : day ? (
                   <DailyCheckIn

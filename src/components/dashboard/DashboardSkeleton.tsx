@@ -2,7 +2,7 @@ import { BrandLogo } from "@/components/common/BrandLogo";
 
 /**
  * Instant zero-blocking skeleton shell rendered while /dashboard streams SSR data.
- * Carries inline critical geometry so Frame 1 paints visibly before external CSS arrives.
+ * Matches the current Home tab layout and adapts cleanly to Dark/Light theme.
  */
 export function DashboardSkeleton() {
   return (
@@ -26,12 +26,12 @@ export function DashboardSkeleton() {
           top: 0,
           left: 0,
           right: 0,
-          zIndex: 40,
+          zIndex: 90,
           width: "100%",
           paddingTop: "env(safe-area-inset-top, 0px)",
           backgroundColor: "transparent",
         }}
-        className="fixed top-0 left-0 right-0 z-40 w-full bg-transparent"
+        className="fixed top-0 left-0 right-0 z-[90] w-full bg-transparent"
       >
         <div
           style={{
@@ -47,18 +47,15 @@ export function DashboardSkeleton() {
           className="max-w-5xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex items-center justify-between gap-3"
         >
           <BrandLogo size="md" tone="auto" />
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }} className="flex items-center gap-2">
-            <div style={{ height: "32px", width: "80px" }} className="h-8 w-20 skeleton-block" />
-            <div style={{ height: "32px", width: "32px" }} className="h-8 w-8 skeleton-block" />
-          </div>
+          <div className="h-8 w-8 skeleton-block" />
         </div>
       </header>
 
-      {/* Main Content Skeleton */}
+      {/* Main Content Skeleton matching current Home widget hierarchy */}
       <main
         style={{
           paddingTop: "calc(4.5rem + env(safe-area-inset-top, 0px))",
-          paddingBottom: "calc(4rem + env(safe-area-inset-bottom, 0px))",
+          paddingBottom: "calc(5.25rem + env(safe-area-inset-bottom, 0px))",
           paddingLeft: "16px",
           paddingRight: "16px",
           maxWidth: "64rem",
@@ -67,74 +64,49 @@ export function DashboardSkeleton() {
           flex: "1 1 0%",
           display: "flex",
           flexDirection: "column",
-          gap: "20px",
+          gap: "14px",
         }}
-        className="max-w-5xl mx-auto px-4 sm:px-8 flex-1 w-full flex flex-col space-y-5"
+        className="max-w-5xl mx-auto px-4 sm:px-8 flex-1 w-full flex flex-col home-stack"
       >
         {/* 5-Date Strip Skeleton */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
-            gap: "8px",
-          }}
-          className="grid grid-cols-5 gap-2"
-        >
+        <div className="grid grid-cols-5 gap-2">
           {Array.from({ length: 5 }).map((_, idx) => (
-            <div
-              key={idx}
-              style={{ height: "56px" }}
-              className="h-14 skeleton-block"
-            />
+            <div key={idx} className="h-14 skeleton-block" />
           ))}
         </div>
 
-        {/* Greeting + Centered Health Percentage + Profile & Streak Skeleton */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: "12px",
-            padding: "12px 4px",
-          }}
-          className="flex flex-col items-center gap-3 py-3 px-1"
-        >
-          <div style={{ height: "20px", width: "128px" }} className="h-5 w-32 skeleton-block" />
-          <div style={{ height: "52px", width: "112px" }} className="h-13 w-28 skeleton-block" />
-          <div style={{ height: "6px", width: "144px" }} className="h-1.5 w-36 skeleton-block" />
-          <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingTop: "2px" }} className="flex items-center gap-2 pt-0.5">
-            <div style={{ height: "28px", width: "104px" }} className="h-7 w-26 skeleton-block" />
-            <div style={{ height: "28px", width: "112px" }} className="h-7 w-28 skeleton-block" />
-          </div>
+        {/* Greeting Widget Skeleton */}
+        <div className="h-[74px] w-full skeleton-block" />
+
+        {/* Centered Wellness Score Widget Skeleton */}
+        <div className="w-full p-5 sm:p-6 skeleton-block flex flex-col items-center justify-center">
+          <div className="h-44 w-44 skeleton-block opacity-45" />
         </div>
 
-        {/* Segmented Subtab Skeleton */}
-        <div style={{ height: "40px", width: "100%" }} className="h-10 w-full skeleton-block" />
-
-        {/* Daily Check-In Habit Tiles Skeleton */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
-            gap: "12px",
-          }}
-          className="grid grid-cols-2 gap-3"
-        >
-          {Array.from({ length: 4 }).map((_, idx) => (
-            <div
-              key={idx}
-              style={{ height: "112px" }}
-              className="h-28 skeleton-block"
-            />
-          ))}
+        {/* Streak & Tasks Side-by-Side Skeleton */}
+        <div className="home-grid-2">
+          <div className="h-[80px] skeleton-block" />
+          <div className="h-[80px] skeleton-block" />
         </div>
 
-        {/* Bottom My Program Row Skeleton */}
-        <div style={{ height: "48px", width: "100%" }} className="h-12 w-full skeleton-block" />
+        {/* Calories Full-Width Skeleton */}
+        <div className="h-[92px] w-full skeleton-block" />
+
+        {/* Water & Steps Side-by-Side Skeleton */}
+        <div className="home-grid-2">
+          <div className="h-[104px] skeleton-block" />
+          <div className="h-[104px] skeleton-block" />
+        </div>
+
+        {/* Sleep Full-Width Skeleton */}
+        <div className="h-[92px] w-full skeleton-block" />
+
+        {/* Coaching CTA & Body Metrics Skeleton */}
+        <div className="h-[74px] w-full skeleton-block" />
+        <div className="h-[78px] w-full skeleton-block" />
       </main>
 
-      {/* Bottom 4-Tab Dock Skeleton */}
+      {/* Bottom 4-Tab Dock Skeleton (Theme-aware dark/light) */}
       <div
         aria-hidden="true"
         style={{
@@ -143,18 +115,17 @@ export function DashboardSkeleton() {
           left: 0,
           right: 0,
           zIndex: 40,
-          backgroundColor: "rgba(255, 255, 255, 0.92)",
-          borderTop: "1px solid rgba(228, 228, 231, 0.7)",
+          backgroundColor: "var(--app-bg, #08090b)",
           paddingBottom: "max(calc(env(safe-area-inset-bottom, 0px) - 16px), 2px)",
         }}
-        className="dashboard-nav-boxed fixed bottom-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-md border-t border-zinc-200/70"
+        className="dashboard-nav-boxed fixed bottom-0 left-0 right-0 z-40 bg-[#FAFAFA]/95 dark:bg-[#08090b]/95 backdrop-blur-md border-t border-zinc-200/70 dark:border-white/10"
       >
-        <div style={{ maxWidth: "28rem", margin: "0 auto", padding: "6px 16px 2px" }} className="max-w-md mx-auto px-4 pt-1.5 pb-0.5">
-          <div style={{ height: "40px", display: "flex", alignItems: "center", gap: "6px" }} className="h-10 flex items-center gap-1.5">
-            <div style={{ flex: 1.6, height: "36px" }} className="flex-[1.6] h-9 skeleton-block" />
-            <div style={{ flex: 1, height: "36px", opacity: 0.5 }} className="flex-1 h-9 skeleton-block opacity-50" />
-            <div style={{ flex: 1, height: "36px", opacity: 0.5 }} className="flex-1 h-9 skeleton-block opacity-50" />
-            <div style={{ flex: 1, height: "36px", opacity: 0.5 }} className="flex-1 h-9 skeleton-block opacity-50" />
+        <div className="max-w-md mx-auto px-4 pt-1.5 pb-0.5">
+          <div className="h-10 flex items-center gap-1.5">
+            <div className="flex-[1.6] h-9 skeleton-block" />
+            <div className="flex-1 h-9 skeleton-block opacity-50" />
+            <div className="flex-1 h-9 skeleton-block opacity-50" />
+            <div className="flex-1 h-9 skeleton-block opacity-50" />
           </div>
         </div>
       </div>

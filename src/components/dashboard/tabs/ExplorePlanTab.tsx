@@ -434,6 +434,14 @@ export function ExplorePlanTab({
     <>
       {mode !== "intro" && (
         <div className="w-full mb-4 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMode("intro")}
+            aria-label={t.common.back}
+            className="h-10 w-10 shrink-0 bg-white dark:bg-white/[0.08] border border-zinc-200/80 dark:border-white/10 text-zinc-900 dark:text-white inline-flex items-center justify-center active:scale-95 transition cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
           <div className="flex-1 flex items-center gap-2 bg-white/[0.08] border border-white/10 px-3 h-10">
             <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
             <input

@@ -82,31 +82,13 @@ export function DashboardTopHeaderAndDock({
       myPlanView === "done" ||
       myPlanView === "detail");
   const isProgramsDetail = activeTab === "my_programs" && myProgramsView === "detail";
-  const isExploreSubView = activeTab === "all_plan" && exploreView !== "intro";
   const isProfileSubView = activeTab === "profile" && profileSubViewActive;
-
-  const backHandler =
-    isMyPlanSubView || isProgramsDetail
-      ? onBackToIntro
-      : isExploreSubView
-        ? onBackExploreToIntro
-        : isProfileSubView
-          ? onBackProfileToRoot
-          : null;
+  void [isMyPlanSubView, isProgramsDetail, isProfileSubView, onBackToIntro, onBackExploreToIntro, onBackProfileToRoot];
 
   return (
     <>
       <FloatingHeader visible={isHeaderVisible}>
-        {backHandler ? (
-          <HeaderBackButton
-            overlay={isDark}
-            onClick={backHandler}
-            ariaLabel={t.common.back}
-          />
-        ) : (
-          <BrandWordmark light={isDark} />
-        )}
-
+        <BrandWordmark light={isDark} />
         <HeaderNotificationButton light={isDark} />
       </FloatingHeader>
 

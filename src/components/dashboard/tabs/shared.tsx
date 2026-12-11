@@ -483,9 +483,9 @@ export function FloatingHeader({
     <header
       data-scrolled={useGlassBackdrop ? "true" : "false"}
       style={{ paddingTop: "env(safe-area-inset-top)" }}
-      className={`fixed top-0 left-0 right-0 z-50 w-full transition-[transform,opacity,background-color] duration-300 border-0 shadow-none ${
+      className={`fixed top-0 left-0 right-0 z-[90] w-full transition-[transform,opacity,background-color] duration-300 border-0 shadow-none ${
         useGlassBackdrop
-          ? "bg-[#FAFAFA]/90 dark:bg-[#08090b]/88 backdrop-blur-md"
+          ? "bg-[#FAFAFA]/95 dark:bg-[#08090b] backdrop-blur-md"
           : "bg-transparent"
       } ${
         visible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"

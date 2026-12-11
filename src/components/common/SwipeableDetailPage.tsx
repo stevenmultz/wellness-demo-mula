@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useTheme } from "@/components/theme/ThemeProvider";
 
 export interface OriginRect {
   left: number;
@@ -66,6 +67,8 @@ export function SwipeableDetailPage({
   style,
 }: SwipeableDetailPageProps) {
   void _originRect;
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const touchStartRef = useRef<{ x: number; y: number; locked?: "h" | "v" } | null>(null);
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -176,7 +179,7 @@ export function SwipeableDetailPage({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         style={computedStyle}
-        className={`${animClass}${className}`}
+        className={`${isDark ? "dark dashboard-dark-canvas " : ""}${animClass}${className}`}
       >
         {typeof children === "function" ? children({ close: triggerSlideOutClose }) : children}
       </div>
