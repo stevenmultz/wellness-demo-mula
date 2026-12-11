@@ -78,13 +78,13 @@ export interface DetailProgram {
 }
 
 function difficultyLabel(level?: string) {
-  const value = (level || "").toUpperCase();
+  const value = (level ||"").toUpperCase();
   if (value.includes("HIGH") || value === "HIGH_INTENSITY") return "High Intensity";
   if (value === "ADVANCED") return "Advanced";
   if (value === "INTERMEDIATE") return "Intermediate";
   if (value === "MODERATE") return "Moderate";
   if (value === "BEGINNER") return "Beginner";
-  return level || "All Levels";
+  return level ||"All Levels";
 }
 
 function formatLabel(type?: string) {
@@ -152,13 +152,13 @@ export function ProgramDetailView({
   onEnroll,
 }: {
   program: DetailProgram;
-  enrollmentStatus: "ACTIVE" | "PENDING" | null;
+  enrollmentStatus: "ACTIVE" |"PENDING" | null;
   hideHeaderAction?: boolean;
   onClose: () => void;
   onOpenPlan: () => void;
   onEnroll: () => void;
 }) {
-  const isOnline = (program.locationType || "ONLINE").toUpperCase() === "ONLINE";
+  const isOnline = (program.locationType ||"ONLINE").toUpperCase() === "ONLINE";
   const badge =
     resolvePublicBadge({
       status: program.status,
@@ -169,7 +169,7 @@ export function ProgramDetailView({
       endDate: program.endDate,
       maxQuota: program.maxQuota,
       enrolledCount: program.enrolledCount,
-    }) || "Open Registration";
+    }) ||"Open Registration";
 
   const totalDays = program.durationDays || program.dayCount || program.days.length;
   const trainingDaysCount = program.days.filter((d) => d.dayType === "TRAINING_DAY").length;
@@ -197,7 +197,7 @@ export function ProgramDetailView({
       Boolean(d.eventTitle)
   );
 
-  const equipmentList = splitLines(program.equipment || "Movement Mat, Hydration Flask");
+  const equipmentList = splitLines(program.equipment ||"Movement Mat, Hydration Flask");
   const baseTime = program.startDate ? new Date(program.startDate).getTime() : NaN;
 
   let action: React.ReactNode = null;
@@ -206,7 +206,7 @@ export function ProgramDetailView({
       <button
         type="button"
         onClick={onOpenPlan}
-        className="px-5 py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 text-xs font-medium tracking-wide active:scale-95 transition shadow-sm"
+        className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 text-xs font-medium tracking-wide active:scale-95 transition shadow-sm"
       >
         Open Program
       </button>
@@ -216,7 +216,7 @@ export function ProgramDetailView({
       <button
         type="button"
         onClick={onEnroll}
-        className="px-5 py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 text-xs font-medium tracking-wide active:scale-95 transition shadow-sm"
+        className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 text-xs font-medium tracking-wide active:scale-95 transition shadow-sm"
       >
         {enrollmentStatus === "PENDING" ? "Complete Payment" : program.price > 0 ? "Enroll Now" : "Join Program"}
       </button>
@@ -227,7 +227,7 @@ export function ProgramDetailView({
         href={buildConciergeWhatsAppUrl(`Hello Concierge, I would like to join the waitlist for: ${program.title}`)}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-5 py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 text-xs font-medium tracking-wide inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition"
+        className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 text-xs font-medium tracking-wide inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition"
       >
         Join Waitlist
       </a>
@@ -236,7 +236,7 @@ export function ProgramDetailView({
     action = <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Closed</span>;
   }
 
-  type SectionKey = "overview" | "coach" | "timeline" | "sessions" | "meals" | "equipment" | "blueprint" | "terms";
+  type SectionKey ="overview" |"coach" |"timeline" |"sessions" |"meals" |"equipment" |"blueprint" |"terms";
   const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({
     overview: true,
     coach: true,
@@ -340,22 +340,22 @@ export function ProgramDetailView({
         <div className="absolute inset-x-0 bottom-14 sm:bottom-16 z-0">
           <div className="max-w-2xl mx-auto w-full px-6 sm:px-10 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-medium tracking-[0.03em] text-white">
+              <span className="inline-block px-2.5 py-0.5 bg-white/15 backdrop-blur-md text-[10px] font-medium tracking-[0.03em] text-white">
                 {enrolled ? "Enrolled" : badge}
               </span>
               {program.batchNumber ? (
-                <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-mono font-semibold uppercase tracking-wider text-white">
+                <span className="inline-block px-2.5 py-0.5 bg-white/20 backdrop-blur-md text-[10px] font-mono font-semibold uppercase tracking-wider text-white">
                   Batch {program.batchNumber}
                 </span>
               ) : null}
               {program.organizationName && (
-                <span className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-white/95">
+                <span className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 bg-black/50 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-white/95">
                   {program.organizationLogo && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={program.organizationLogo}
                       alt={program.organizationName}
-                      className="w-4 h-4 rounded-full object-contain bg-white shrink-0"
+                      className="w-4 h-4 object-contain bg-white shrink-0"
                     />
                   )}
                   <span>{program.organizationName}</span>
@@ -369,14 +369,14 @@ export function ProgramDetailView({
 
             <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-lg">
               {program.organizationName ? `${program.organizationName} · ` : ""}
-              Coach {program.coachName} · {isOnline ? `${totalDays} modules` : `${totalDays} days`} · {program.dailyCommitment || "20–30 mins/day"}
+              Coach {program.coachName} · {isOnline ? `${totalDays} modules` : `${totalDays} days`} · {program.dailyCommitment ||"20–30 mins/day"}
             </p>
           </div>
         </div>
       </div>
 
       {/* CURVED SHEET CONTAINER MATCHING GUIDE DETAIL */}
-      <div className="relative -mt-8 sm:-mt-10 z-10 rounded-t-[32px] sm:rounded-t-[36px] border-t border-x border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] shadow-2xl pt-8 sm:pt-10 px-6 sm:px-10 pb-36 max-w-2xl mx-auto w-full flex-1 space-y-4">
+      <div className="relative -mt-8 sm:-mt-10 z-10 border-t border-x border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] shadow-2xl pt-8 sm:pt-10 px-6 sm:px-10 pb-36 max-w-2xl mx-auto w-full flex-1 space-y-4">
         <div className="flex items-center justify-between pb-1">
           <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
             Program Overview &amp; Curriculum
@@ -419,7 +419,7 @@ export function ProgramDetailView({
                 <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                   <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Commitment</dt>
                   <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                    {program.dailyCommitment || "20–30 mins/day"}
+                    {program.dailyCommitment ||"20–30 mins/day"}
                   </dd>
                 </div>
                 <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
@@ -431,7 +431,7 @@ export function ProgramDetailView({
                 <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                   <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Location</dt>
                   <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                    {isOnline ? "Global · Anytime Access" : program.city || "Jakarta"}
+                    {isOnline ? "Global · Anytime Access" : program.city ||"Jakarta"}
                   </dd>
                 </div>
                 {!isOnline && program.venueAddress && (
@@ -464,14 +464,14 @@ export function ProgramDetailView({
                         : "/coach.webp"
                   }
                   alt={program.coachName}
-                  className="w-16 h-16 rounded-2xl object-cover object-top shrink-0 bg-zinc-200 dark:bg-zinc-800"
+                  className="w-16 h-16 object-cover object-top shrink-0 bg-zinc-200 dark:bg-zinc-800"
                 />
                 <div className="min-w-0 flex-1 space-y-1">
                   <h3 className="text-sm sm:text-base font-geometric font-medium text-zinc-950 dark:text-white">
                     Coach {program.coachName}
                   </h3>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {program.coachTitle || "Lead Coach"}
+                    {program.coachTitle ||"Lead Coach"}
                   </p>
                   <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed pt-1">
                     Leads daily training sessions, technique feedback, and structured progression across this cohort.
@@ -575,7 +575,7 @@ export function ProgramDetailView({
                               {sessionDate ? ` · ${formatDateWib(sessionDate)}` : ""}
                             </span>
                             <h3 className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                              {session.eventTitle || session.title || "Live Cohort Session"}
+                              {session.eventTitle || session.title ||"Live Cohort Session"}
                             </h3>
                           </div>
 
@@ -672,7 +672,7 @@ export function ProgramDetailView({
                       <ul className="space-y-1 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                         {mealLines.map((line, idx) => (
                           <li key={idx} className="flex items-start gap-2">
-                            <span className="w-1 h-1 rounded-full bg-zinc-400 mt-2 shrink-0" />
+                            <span className="w-1 h-1 bg-zinc-400 mt-2 shrink-0" />
                             <span>{line}</span>
                           </li>
                         ))}
@@ -720,7 +720,7 @@ export function ProgramDetailView({
                     Target State
                   </span>
                   <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    {program.targetState || "Establish deep somatic stability, circadian alignment, and elevated metabolic stamina."}
+                    {program.targetState ||"Establish deep somatic stability, circadian alignment, and elevated metabolic stamina."}
                   </p>
                 </div>
 
@@ -729,7 +729,7 @@ export function ProgramDetailView({
                     Methodology
                   </span>
                   <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    {program.methodology || "Micro-dosed resistance stimulus coupled with restorative parasympathetic protocols."}
+                    {program.methodology ||"Micro-dosed resistance stimulus coupled with restorative parasympathetic protocols."}
                   </p>
                 </div>
               </div>
@@ -869,7 +869,7 @@ export function ProgramDetailView({
 
       {/* FLOATING STICKY BOTTOM DOCK */}
       <div className="fixed bottom-3 sm:bottom-4 inset-x-0 z-[61] px-4 pointer-events-none">
-        <div className="max-w-xl mx-auto rounded-2xl border border-zinc-200/80 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-2xl shadow-xl p-3.5 sm:px-5 flex items-center justify-between gap-3 pointer-events-auto">
+        <div className="max-w-xl mx-auto border border-zinc-200/80 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-2xl shadow-xl p-3.5 sm:px-5 flex items-center justify-between gap-3 pointer-events-auto">
           <div className="min-w-0">
             <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
               {enrolled ? "Active Member" : badge} · {seatsLeft} slots left

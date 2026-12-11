@@ -9,7 +9,7 @@ export function MetricValueDisplay({
   value,
   unit,
   delta,
-  deltaUnit = "%",
+  deltaUnit ="%",
   showDelta = true,
   neutralDelta = false,
 }: {
@@ -22,12 +22,12 @@ export function MetricValueDisplay({
 }) {
   return (
     <div className="flex items-end gap-2 flex-wrap">
-      <div className="flex items-baseline gap-1">
-        <span className="text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1]">
+      <div className="flex items-baseline gap-0.5">
+        <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
           {value}
         </span>
         {unit && (
-          <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 leading-normal">
+          <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
             {unit}
           </span>
         )}
@@ -42,7 +42,7 @@ export function MetricValueDisplay({
 // ─── MetricDeltaBadge (Small label-sized indicator, bottom-aligned next to value) ─
 export function MetricDeltaBadge({
   delta,
-  unit = "%",
+  unit ="%",
   neutral = false,
 }: {
   delta: number;
@@ -54,7 +54,7 @@ export function MetricDeltaBadge({
 
   if (neutral) {
     return (
-      <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2.5px] rounded-md border border-zinc-300 dark:border-white/15 bg-white/75 dark:bg-white/[0.06] text-[10px] font-mono font-semibold text-zinc-700 dark:text-zinc-200 leading-[1.25] mb-[2px]">
+      <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2.5px] border border-zinc-300 dark:border-white/15 bg-white/75 dark:bg-white/[0.06] text-[10px] font-mono font-semibold text-zinc-700 dark:text-zinc-200 leading-[1.25] mb-[2px]">
         {delta > 0 && <ArrowUp className="w-2.5 h-2.5 stroke-[2.5] shrink-0" />}
         {delta < 0 && <ArrowDown className="w-2.5 h-2.5 stroke-[2.5] shrink-0" />}
         <span>{delta === 0 ? `0${unit}` : label}</span>
@@ -64,7 +64,7 @@ export function MetricDeltaBadge({
 
   if (delta > 0) {
     return (
-      <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2.5px] rounded-md border border-[var(--semantic-green-border)] bg-[var(--semantic-green)] text-[10px] font-mono font-semibold text-white leading-[1.25] mb-[2px]">
+      <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2.5px] border border-[var(--semantic-green-border)] bg-[var(--semantic-green)] text-[10px] font-mono font-semibold text-white leading-[1.25] mb-[2px]">
         <ArrowUp className="w-2.5 h-2.5 stroke-[2.5] text-white shrink-0" />
         <span>{label}</span>
       </span>
@@ -72,14 +72,14 @@ export function MetricDeltaBadge({
   }
   if (delta < 0) {
     return (
-      <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2.5px] rounded-md border border-[var(--semantic-red-border)] bg-[var(--semantic-red)] text-[10px] font-mono font-semibold text-white leading-[1.25] mb-[2px]">
+      <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2.5px] border border-[var(--semantic-red-border)] bg-[var(--semantic-red)] text-[10px] font-mono font-semibold text-white leading-[1.25] mb-[2px]">
         <ArrowDown className="w-2.5 h-2.5 stroke-[2.5] text-white shrink-0" />
         <span>{label}</span>
       </span>
     );
   }
   return (
-    <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2.5px] rounded-md border border-zinc-300 dark:border-white/15 bg-white/70 dark:bg-white/[0.06] text-[10px] font-mono font-medium text-zinc-600 dark:text-zinc-300 leading-[1.25] mb-[2px]">
+    <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2.5px] border border-zinc-300 dark:border-white/15 bg-white/70 dark:bg-white/[0.06] text-[10px] font-mono font-medium text-zinc-600 dark:text-zinc-300 leading-[1.25] mb-[2px]">
       <span>0{unit}</span>
     </span>
   );
@@ -123,7 +123,7 @@ export function FlippableMetricCard({
   icon,
   valueSlot,
   status,
-  frontClassName = "space-y-3",
+  frontClassName ="space-y-3",
   onClick,
   hideArrow = false,
   children,
@@ -157,14 +157,14 @@ export function FlippableMetricCard({
       onKeyDown={
         onClick
           ? (e) => {
-              if (e.key === "Enter" || e.key === " ") {
+              if (e.key === "Enter" || e.key === "") {
                 e.preventDefault();
                 onClick();
               }
             }
           : undefined
       }
-      className={`glass-widget relative overflow-hidden w-full h-full rounded-2xl p-4 sm:p-5 ${
+      className={`glass-widget relative overflow-hidden w-full h-full p-4 sm:p-5 ${
         onClick
           ? "cursor-pointer hover:opacity-95 active:scale-[0.99] transition select-none"
           : ""
@@ -196,7 +196,7 @@ export function FlippableMetricCard({
                 {icon}
               </span>
             )}
-            <span className="text-xs font-semibold text-zinc-950 dark:text-white truncate leading-normal py-[1px]">
+            <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 truncate leading-none">
               {label ?? title}
             </span>
             {periodLabel && (

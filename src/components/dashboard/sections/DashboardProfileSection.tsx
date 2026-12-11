@@ -29,8 +29,8 @@ export function DashboardProfileSection({
   isActive: boolean;
   user: UserProfile;
   isHeaderVisible: boolean;
-  profileViewMode: "intro" | "menu";
-  onChangeViewMode: (mode: "intro" | "menu") => void;
+  profileViewMode: "intro" |"menu";
+  onChangeViewMode: (mode: "intro" |"menu") => void;
   profileResetNonce: number;
   onSubViewChange: (active: boolean) => void;
   profileTargetSection: { view: ProfileView; nonce: number } | null;

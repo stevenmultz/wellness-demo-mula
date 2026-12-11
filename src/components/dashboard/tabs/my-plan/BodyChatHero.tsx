@@ -39,7 +39,7 @@ export function BodyChatHero({
       {/* Compact Monochrome Segmented Bar Speedometer Gauge (0-100%) */}
       {isLoading ? (
         <div className="space-y-3 py-3 flex flex-col items-center" role="status" aria-label="Loading wellness score">
-          <div className="h-32 w-52 rounded-3xl skeleton-block opacity-35" />
+          <div className="h-32 w-52 skeleton-block opacity-35" />
         </div>
       ) : (
         <div

@@ -7,13 +7,13 @@ import { useLocale } from "@/wellness/i18n/LocaleContext";
 import type { Locale } from "@/wellness/i18n/types";
 
 export function LocaleToggle({
-  className = "",
+  className ="",
   confirmReload = false,
-  variant = "link",
+  variant ="link",
 }: {
   className?: string;
   confirmReload?: boolean;
-  variant?: "link" | "pill";
+  variant?: "link" |"pill";
 }) {
   const { locale, setLocale, isUpdating } = useLocale();
   const [pendingLocale, setPendingLocale] = useState<Locale | null>(null);
@@ -40,9 +40,9 @@ export function LocaleToggle({
         <div
           role="group"
           aria-label="Language switcher"
-          className={`inline-flex items-center p-0.5 rounded-full bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/15 ${className}`}
+          className={`inline-flex items-center p-0.5 bg-zinc-100 dark:bg-white/10 border border-zinc-200/80 dark:border-white/15 ${className}`}
         >
-          {(["id", "en"] as const).map((code) => {
+          {(["id","en"] as const).map((code) => {
             const active = locale === code;
             return (
               <button
@@ -50,7 +50,7 @@ export function LocaleToggle({
                 type="button"
                 disabled={isUpdating || reloading}
                 onClick={() => handleSelect(code)}
-                className={`px-3 py-1 rounded-full text-[11px] font-mono uppercase tracking-wider transition active:scale-95 ${
+                className={`px-3 py-1 text-[11px] font-mono uppercase tracking-wider transition active:scale-95 ${
                   active
                     ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold shadow-2xs"
                     : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
@@ -107,8 +107,8 @@ export function LocaleToggle({
             aria-labelledby="locale-reload-title"
             className="fixed inset-0 z-[110] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150"
           >
-            <div className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 p-6 shadow-2xl space-y-5">
-              <div className="w-11 h-11 rounded-2xl bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/15 flex items-center justify-center mx-auto text-zinc-950 dark:text-white">
+            <div className="w-full max-w-sm bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 p-6 shadow-2xl space-y-5">
+              <div className="w-11 h-11 bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/15 flex items-center justify-center mx-auto text-zinc-950 dark:text-white">
                 <RefreshCw className={`w-5 h-5 ${reloading ? "animate-spin" : ""}`} />
               </div>
 
@@ -118,8 +118,8 @@ export function LocaleToggle({
                   className="text-base font-geometric font-semibold text-zinc-950 dark:text-white"
                 >
                   {pendingLocale === "id"
-                    ? "Ganti ke Bahasa Indonesia?"
-                    : "Switch to English?"}
+                    ? "Ganti ke Bahasa Indonesia? "
+                    : "Switch to English? "}
                 </h3>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                   {pendingLocale === "id"
@@ -133,7 +133,7 @@ export function LocaleToggle({
                   type="button"
                   disabled={reloading}
                   onClick={() => setPendingLocale(null)}
-                  className="flex-1 h-10 rounded-xl border border-zinc-200 dark:border-white/15 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-white/5 disabled:opacity-50 transition"
+                  className="flex-1 h-10 border border-zinc-200 dark:border-white/15 text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-white/5 disabled:opacity-50 transition"
                 >
                   {pendingLocale === "id" ? "Batal" : "Cancel"}
                 </button>
@@ -141,7 +141,7 @@ export function LocaleToggle({
                   type="button"
                   disabled={reloading}
                   onClick={handleConfirmReload}
-                  className="flex-1 h-10 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-60 active:scale-[0.98] transition"
+                  className="flex-1 h-10 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-1.5 disabled:opacity-60 active:scale-[0.98] transition"
                 >
                   {reloading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>

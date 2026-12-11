@@ -39,7 +39,7 @@ export function DashboardProgramsSection({
 }: {
   visitedOrActive: boolean;
   isActive: boolean;
-  myProgramsView: "list" | "detail";
+  myProgramsView: "list" |"detail";
   isHeaderVisible: boolean;
   isProgramsLoading: boolean;
   myPlanIndexItems: MyPlanIndexItem[];

@@ -84,8 +84,8 @@ export function ProfileTab({
 }: {
   user: ProfileUser;
   headerVisible: boolean;
-  viewMode?: "intro" | "menu";
-  onChangeViewMode?: (next: "intro" | "menu") => void;
+  viewMode?: "intro" |"menu";
+  onChangeViewMode?: (next: "intro" |"menu") => void;
   resetNonce?: number;
   onSubViewChange?: (active: boolean) => void;
   targetSection?: { view: ProfileView; nonce: number } | null;
@@ -129,16 +129,16 @@ export function ProfileTab({
   }, [targetSection]);
 
   const [form, setForm] = useState({
-    fullName: user.fullName || "",
-    phone: user.phone || "",
-    dateOfBirth: user.dateOfBirth || "",
-    gender: user.gender || "",
-    occupation: user.occupation || "",
-    address: user.address || "",
-    city: user.city || "",
-    province: user.province || "",
-    emergencyContactName: user.emergencyContactName || "",
-    emergencyContactPhone: user.emergencyContactPhone || "",
+    fullName: user.fullName ||"",
+    phone: user.phone ||"",
+    dateOfBirth: user.dateOfBirth ||"",
+    gender: user.gender ||"",
+    occupation: user.occupation ||"",
+    address: user.address ||"",
+    city: user.city ||"",
+    province: user.province ||"",
+    emergencyContactName: user.emergencyContactName ||"",
+    emergencyContactPhone: user.emergencyContactPhone ||"",
   });
 
   const [saving, setSaving] = useState(false);
@@ -165,8 +165,8 @@ export function ProfileTab({
       const res = await wellnessUpdateProfile({
         fullName: name,
         phone: form.phone.trim(),
-        dateOfBirth: form.dateOfBirth || "",
-        gender: form.gender || "",
+        dateOfBirth: form.dateOfBirth ||"",
+        gender: form.gender ||"",
         occupation: form.occupation.trim(),
         address: form.address.trim(),
         city: form.city.trim(),
@@ -175,7 +175,7 @@ export function ProfileTab({
         emergencyContactPhone: form.emergencyContactPhone.trim(),
       });
       if (!res.success) {
-        setMsg({ type: "error", text: res.message || "Failed to save." });
+        setMsg({ type: "error", text: res.message ||"Failed to save." });
         return;
       }
       setMsg({ type: "success", text: "Changes saved successfully." });
@@ -198,11 +198,11 @@ export function ProfileTab({
       const dataUrl = await resizeToAvatar(file);
       const res = await fetch("/api/profile/avatar", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         body: JSON.stringify({ dataUrl }),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message || "Upload failed.");
+      if (!res.ok || !json?.success) throw new Error(json?.message ||"Upload failed.");
       setAvatarUrl(json.avatarUrl);
       setMsg({ type: "success", text: "Profile picture updated." });
       router.refresh();
@@ -219,7 +219,7 @@ export function ProfileTab({
     try {
       const res = await fetch("/api/profile/avatar", { method: "DELETE" });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message || "Failed to remove picture.");
+      if (!res.ok || !json?.success) throw new Error(json?.message ||"Failed to remove picture.");
       setAvatarUrl(null);
       setMsg({ type: "success", text: "Profile picture removed." });
       router.refresh();
@@ -313,15 +313,15 @@ export function ProfileTab({
           <Banner msg={msg} />
 
           {/* Clean Standard App Profile Header */}
-          <section className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/60 dark:border-white/10 flex items-center justify-between gap-4">
+          <section className="bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/60 dark:border-white/10 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
               <div className="relative shrink-0">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full overflow-hidden bg-zinc-200 dark:bg-zinc-800 border border-zinc-300/70 dark:border-white/15 flex items-center justify-center">
+                <div className="w-14 h-14 sm:w-16 sm:h-16 overflow-hidden bg-zinc-200 dark:bg-zinc-800 border border-zinc-300/70 dark:border-white/15 flex items-center justify-center">
                   {avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={avatarUrl}
-                      alt={form.fullName || "Profile"}
+                      alt={form.fullName ||"Profile"}
                       className="w-full h-full object-cover"
                     />
                   ) : (
@@ -335,7 +335,7 @@ export function ProfileTab({
                   className="hidden"
                   onChange={(e) => {
                     void onPickAvatar(e.target.files?.[0]);
-                    e.currentTarget.value = "";
+                    e.currentTarget.value ="";
                   }}
                 />
                 <button
@@ -344,7 +344,7 @@ export function ProfileTab({
                   onClick={() => quickAvatarRef.current?.click()}
                   aria-label="Update profile picture"
                   title="Update profile picture"
-                  className="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full bg-zinc-950 text-white border border-white/80 flex items-center justify-center active:scale-95 transition cursor-pointer disabled:opacity-50"
+                  className="absolute -bottom-0.5 -right-0.5 w-6 h-6 bg-zinc-950 text-white border border-white/80 flex items-center justify-center active:scale-95 transition cursor-pointer disabled:opacity-50"
                 >
                   <Camera className="w-3 h-3" />
                 </button>
@@ -359,7 +359,7 @@ export function ProfileTab({
                 </p>
                 {(form.city || form.phone) && (
                   <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                    {[form.city, form.phone].filter(Boolean).join(" · ")}
+                    {[form.city, form.phone].filter(Boolean).join(" ·")}
                   </p>
                 )}
               </div>
@@ -371,14 +371,14 @@ export function ProfileTab({
                 setMsg(null);
                 setView("basic");
               }}
-              className="shrink-0 h-8 px-3.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-semibold active:scale-95 transition cursor-pointer"
+              className="shrink-0 h-8 px-3.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-semibold active:scale-95 transition cursor-pointer"
             >
               {isId ? "Edit" : "Edit"}
             </button>
           </section>
 
           {/* Language Row */}
-          <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+          <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
               <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
@@ -393,7 +393,7 @@ export function ProfileTab({
             <h2 className="px-1 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
               {t.profile.notificationsTitle}
             </h2>
-            <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3.5 flex items-center justify-between gap-3">
+            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3.5 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <Bell className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
                 <div className="min-w-0">
@@ -421,12 +421,12 @@ export function ProfileTab({
                     push.enable();
                   }
                 }}
-                className={`w-12 h-7 rounded-full p-1 transition-colors duration-200 ease-in-out shrink-0 cursor-pointer ${
+                className={`w-12 h-7 p-1 transition-colors duration-200 ease-in-out shrink-0 cursor-pointer ${
                   isPushOn ? "bg-zinc-950 dark:bg-white" : "bg-zinc-300 dark:bg-zinc-700"
                 } ${push.busy ? "opacity-50" : ""}`}
               >
                 <div
-                  className={`w-5 h-5 rounded-full bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
+                  className={`w-5 h-5 bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
                     isPushOn ? "translate-x-5" : "translate-x-0"
                   }`}
                 />
@@ -444,7 +444,7 @@ export function ProfileTab({
             <h2 className="px-1 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
               {isId ? "Tema" : "Theme"}
             </h2>
-            <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 {theme === "dark" ? (
                   <Moon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
@@ -458,13 +458,13 @@ export function ProfileTab({
               <div
                 role="group"
                 aria-label={isId ? "Pilih tema tampilan" : "Choose appearance theme"}
-                className="inline-flex items-center rounded-full p-0.5 bg-black/5 dark:bg-white/10 shrink-0"
+                className="inline-flex items-center p-0.5 bg-black/5 dark:bg-white/10 shrink-0"
               >
                 <button
                   type="button"
                   onClick={() => setTheme("dark")}
                   aria-pressed={theme === "dark"}
-                  className={`px-3 py-1 rounded-full text-xs font-geometric font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
                     theme === "dark"
                       ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
                       : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
@@ -476,7 +476,7 @@ export function ProfileTab({
                   type="button"
                   onClick={() => setTheme("light")}
                   aria-pressed={theme === "light"}
-                  className={`px-3 py-1 rounded-full text-xs font-geometric font-semibold transition cursor-pointer ${
+                  className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
                     theme === "light"
                       ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
                       : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
@@ -494,7 +494,7 @@ export function ProfileTab({
               <h2 className="px-1 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
                 {group.title}
               </h2>
-              <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
+              <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
                 {group.items.map(({ id, label, Icon }) => (
                   <button
                     key={id}
@@ -522,7 +522,7 @@ export function ProfileTab({
           <button
             type="button"
             onClick={onLogout}
-            className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3.5 flex items-center justify-center gap-2 text-sm font-geometric font-semibold text-[var(--semantic-red)] hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
+            className="w-full bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3.5 flex items-center justify-center gap-2 text-sm font-geometric font-semibold text-[var(--semantic-red)] hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>{isId ? "Keluar Akun" : "Log Out"}</span>

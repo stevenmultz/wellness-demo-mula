@@ -66,7 +66,7 @@ export function ExploreCoachesView({
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              className="aspect-[3/4] w-full rounded-2xl skeleton-block"
+              className="aspect-[3/4] w-full skeleton-block"
               aria-hidden="true"
             />
           ))}
@@ -79,7 +79,7 @@ export function ExploreCoachesView({
             <button
               type="button"
               onClick={onResetSearch}
-              className="px-5 py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold"
+              className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold"
             >
               {t.common.clearSearch}
             </button>
@@ -99,7 +99,7 @@ export function ExploreCoachesView({
                   key={name}
                   type="button"
                   onClick={() => onSelectCoach(name)}
-                  className="group relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-zinc-900 text-left transition active:scale-[0.99]"
+                  className="group relative aspect-[3/4] w-full overflow-hidden bg-zinc-900 text-left transition active:scale-[0.99]"
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -128,7 +128,7 @@ export function ExploreCoachesView({
                 type="button"
                 disabled={safeCoachPage === 1}
                 onClick={() => onChangeCoachPage(safeCoachPage - 1)}
-                className="h-9 px-3 rounded-full border border-zinc-200 dark:border-white/15 text-xs disabled:opacity-40 inline-flex items-center gap-1"
+                className="h-9 px-3 border border-zinc-200 dark:border-white/15 text-xs disabled:opacity-40 inline-flex items-center gap-1"
               >
                 <ChevronLeft className="w-3.5 h-3.5" /> {t.common.previous}
               </button>
@@ -138,7 +138,7 @@ export function ExploreCoachesView({
                   type="button"
                   aria-current={n === safeCoachPage ? "page" : undefined}
                   onClick={() => onChangeCoachPage(n)}
-                  className={`w-9 h-9 rounded-full text-xs font-semibold ${
+                  className={`w-9 h-9 text-xs font-semibold ${
                     n === safeCoachPage
                       ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
                       : "border border-zinc-200 dark:border-white/15"
@@ -151,7 +151,7 @@ export function ExploreCoachesView({
                 type="button"
                 disabled={safeCoachPage === coachPages}
                 onClick={() => onChangeCoachPage(safeCoachPage + 1)}
-                className="h-9 px-3 rounded-full border border-zinc-200 dark:border-white/15 text-xs disabled:opacity-40 inline-flex items-center gap-1"
+                className="h-9 px-3 border border-zinc-200 dark:border-white/15 text-xs disabled:opacity-40 inline-flex items-center gap-1"
               >
                 {t.common.next} <ChevronRight className="w-3.5 h-3.5" />
               </button>

@@ -7,7 +7,7 @@ import { formatDayTypeLabel, type MyPlanIndexItem } from "./myPlanUtils";
 import { MyPlanPageEmpty, MyPlanPageShell, PlanCardMedia } from "./MyPlanPageShell";
 
 /**
- * Dedicated "On Going" plans page focused on active daily sessions and task progress.
+ * Dedicated"On Going" plans page focused on active daily sessions and task progress.
  */
 export function MyPlanOngoingPage({
   plans,
@@ -47,20 +47,20 @@ export function MyPlanOngoingPage({
                 <button
                   type="button"
                   onClick={() => onSelectPlan(p.programId)}
-                  className="group w-full text-left rounded-2xl overflow-hidden bg-white dark:bg-[#141414] border border-zinc-200/90 dark:border-white/15 hover:border-zinc-400 dark:hover:border-white/30 shadow-xs transition flex flex-col h-full"
+                  className="group w-full text-left overflow-hidden bg-white dark:bg-[#141414] border border-zinc-200/90 dark:border-white/15 hover:border-zinc-400 dark:hover:border-white/30 shadow-xs transition flex flex-col h-full"
                 >
                   <PlanCardMedia
                     coverImage={p.coverImage}
                     title={p.title}
                     topLeftBadge={
-                      <span className="px-2.5 py-1 rounded-full bg-white text-zinc-950 text-[10px] font-semibold shadow-sm">
+                      <span className="px-2.5 py-1 bg-white text-zinc-950 text-[10px] font-semibold shadow-sm">
                         {t.myPlan.dayLabel} {p.currentDayNumber || 1} {t.myPlan.ofLabel} {total}
                         {todayType ? ` · ${todayType}` : ""}
                       </span>
                     }
                     topRightBadge={
                       p.dailyCommitment ? (
-                        <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-mono text-white inline-flex items-center gap-1">
+                        <span className="px-2.5 py-1 bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-mono text-white inline-flex items-center gap-1">
                           <Clock className="w-2.5 h-2.5" />
                           <span>{p.dailyCommitment}</span>
                         </span>
@@ -79,14 +79,14 @@ export function MyPlanOngoingPage({
                                 <img
                                   src={p.organizationLogo}
                                   alt={p.organizationName}
-                                  className="w-4 h-4 rounded-full object-contain bg-white border border-zinc-200/80 shrink-0"
+                                  className="w-4 h-4 object-contain bg-white border border-zinc-200/80 shrink-0"
                                 />
                               )}
                               <span>{p.organizationName}</span>
                             </span>
                           )}
                           {p.batchNumber ? (
-                            <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/10 text-[9px] font-mono font-semibold uppercase text-zinc-700 dark:text-zinc-200">
+                            <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-white/10 text-[9px] font-mono font-semibold uppercase text-zinc-700 dark:text-zinc-200">
                               Batch {p.batchNumber}
                             </span>
                           ) : null}
@@ -109,9 +109,9 @@ export function MyPlanOngoingPage({
                           {pct}%
                         </span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-white/10 overflow-hidden">
+                      <div className="h-1.5 bg-zinc-100 dark:bg-white/10 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-zinc-950 dark:bg-white transition-all duration-500"
+                          className="h-full bg-zinc-950 dark:bg-white transition-all duration-500"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -119,7 +119,7 @@ export function MyPlanOngoingPage({
 
                     <div className="pt-3 border-t border-zinc-200/70 dark:border-white/10 flex items-center justify-between gap-2 text-xs">
                       {pendingTasks > 0 ? (
-                        <span className="px-2.5 py-1 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[10px] font-semibold tabular-nums">
+                        <span className="px-2.5 py-1 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[10px] font-semibold tabular-nums">
                           {pendingTasks}{" "}
                           {pendingTasks === 1
                             ? t.myPlan.taskSingular

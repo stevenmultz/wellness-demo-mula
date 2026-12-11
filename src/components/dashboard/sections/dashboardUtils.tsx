@@ -30,11 +30,11 @@ export function DashboardTabChunkSkeleton() {
       aria-label="Loading section"
       className="flex-1 w-full space-y-4 pt-2 pb-16"
     >
-      <div className="h-8 w-44 rounded-xl skeleton-block" />
-      <div className="h-36 w-full rounded-2xl skeleton-block" />
+      <div className="h-8 w-44 skeleton-block" />
+      <div className="h-36 w-full skeleton-block" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div className="h-40 rounded-2xl skeleton-block" />
-        <div className="h-40 rounded-2xl skeleton-block" />
+        <div className="h-40 skeleton-block" />
+        <div className="h-40 skeleton-block" />
       </div>
     </div>
   );
@@ -114,7 +114,7 @@ export class TabSafeBoundary extends Component<
           <button
             type="button"
             onClick={() => this.setState({ hasError: false })}
-            className="h-9 px-4 rounded-full bg-zinc-950 text-white text-xs font-semibold active:scale-95 transition cursor-pointer"
+            className="h-9 px-4 bg-zinc-950 text-white text-xs font-semibold active:scale-95 transition cursor-pointer"
           >
             Retry
           </button>

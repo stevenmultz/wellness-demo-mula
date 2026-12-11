@@ -50,7 +50,7 @@ function MiniSparkline({ values }: { values: number[] }) {
       const y = height - pad - ((v - min) / span) * (height - pad * 2);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
-    .join(" ");
+    .join("");
 
   return (
     <svg
@@ -93,7 +93,7 @@ export function BodyProgressWidget({
 
   if (!weight && !waist && !bodyFat) {
     return (
-      <div className="rounded-3xl p-5 bg-white/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/10 space-y-2">
+      <div className="p-5 bg-white/80 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/10 space-y-2">
         <div className="flex items-center gap-2 text-zinc-500 dark:text-zinc-400">
           <Ruler className="w-3.5 h-3.5" />
           <span className="text-[10px] font-mono uppercase tracking-[0.2em]">
@@ -134,7 +134,7 @@ export function BodyProgressWidget({
   }>;
 
   return (
-    <div className="rounded-3xl p-5 bg-white/85 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/10 space-y-4">
+    <div className="p-5 bg-white/85 dark:bg-white/[0.03] border border-zinc-200/80 dark:border-white/10 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <Ruler className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
@@ -160,7 +160,7 @@ export function BodyProgressWidget({
           return (
             <div
               key={key}
-              className="rounded-2xl p-3.5 bg-zinc-50/90 dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/[0.07] space-y-1.5"
+              className="p-3.5 bg-zinc-50/90 dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/[0.07] space-y-1.5"
             >
               <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
                 {label}

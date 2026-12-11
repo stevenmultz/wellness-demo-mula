@@ -29,7 +29,7 @@ export function ProgramIntroVideoPlayer({
   const embed = normalizeVideoEmbed(videoUrl);
   if (!embed.embedUrl) return null;
   const safeUrl = safeHttpUrl(videoUrl);
-  const thumb = extractVideoThumbnail(videoUrl, fallbackImage || "/image.webp");
+  const thumb = extractVideoThumbnail(videoUrl, fallbackImage ||"/image.webp");
   const isProtected = isProtectedStreamProvider(embed.provider);
   const isEmbeddable =
     embed.provider === "BUNNY_STREAM" ||
@@ -38,7 +38,7 @@ export function ProgramIntroVideoPlayer({
     embed.provider === "YOUTUBE";
 
   return (
-    <div className="rounded-2xl border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] overflow-hidden">
+    <div className="border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] overflow-hidden">
       <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-zinc-200/80 dark:border-white/10">
         <div className="flex items-center gap-2 min-w-0">
           <Video className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
@@ -71,7 +71,7 @@ export function ProgramIntroVideoPlayer({
                 embed.provider === "YOUTUBE" && !embed.embedUrl.includes("autoplay=1")
                   ? `${embed.embedUrl}&autoplay=1`
                   : embed.provider === "BUNNY_STREAM"
-                    ? embed.embedUrl.replace("autoplay=false", "autoplay=true")
+                    ? embed.embedUrl.replace("autoplay=false","autoplay=true")
                     : embed.embedUrl
               }
               title={
@@ -113,7 +113,7 @@ export function ProgramIntroVideoPlayer({
               className="w-full h-full object-cover transition duration-300 group-hover:scale-[1.02]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10 flex flex-col items-center justify-center p-4">
-              <span className="w-12 h-12 rounded-full bg-white text-zinc-950 shadow-xl flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
+              <span className="w-12 h-12 bg-white text-zinc-950 shadow-xl flex items-center justify-center transition-transform duration-200 group-hover:scale-110">
                 <Play className="w-5 h-5 fill-current ml-0.5" />
               </span>
               <span className="mt-2.5 text-xs font-medium text-white drop-shadow">

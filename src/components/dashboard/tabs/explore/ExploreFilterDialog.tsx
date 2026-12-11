@@ -28,7 +28,7 @@ function ChipGroup({
 }) {
   if (options.length === 0) return null;
   return (
-    <fieldset className="space-y-2 rounded-[2px] border border-zinc-200 dark:border-white/10 p-3">
+    <fieldset className="space-y-2 border border-zinc-200 dark:border-white/10 p-3">
       <legend className="px-1 text-[11px] font-semibold text-zinc-950 dark:text-white">
         {label}
       </legend>
@@ -41,7 +41,7 @@ function ChipGroup({
               type="button"
               aria-pressed={on}
               onClick={() => onToggle(opt)}
-              className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border transition active:scale-95 ${
+              className={`px-3 py-1.5 text-[11px] font-semibold border transition active:scale-95 ${
                 on
                   ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950"
                   : "border-zinc-300 dark:border-white/15 text-zinc-700 dark:text-zinc-200"
@@ -105,7 +105,7 @@ export function ExploreFilterDialog({
         className="fx-fade absolute inset-0 bg-black/50 backdrop-blur-[2px]"
         onClick={onClose}
       />
-      <div className="fx-sheet relative w-full md:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl md:rounded-[2px] bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/15 shadow-2xl font-sans">
+      <div className="fx-sheet relative w-full md:max-w-lg max-h-[88vh] flex flex-col bg-white dark:bg-[#121215] border border-zinc-200 dark:border-white/15 shadow-2xl font-sans">
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
           <div>
             <p className="text-sm font-semibold text-zinc-950 dark:text-white">
@@ -121,7 +121,7 @@ export function ExploreFilterDialog({
             type="button"
             onClick={onClose}
             aria-label={t.common.close}
-            className="w-9 h-9 rounded-[2px] hover:bg-zinc-100 dark:hover:bg-white/10 flex items-center justify-center"
+            className="w-9 h-9 hover:bg-zinc-100 dark:hover:bg-white/10 flex items-center justify-center"
           >
             <X className="w-4 h-4" />
           </button>
@@ -202,14 +202,14 @@ export function ExploreFilterDialog({
             type="button"
             disabled={countActive(draft) === 0}
             onClick={onReset}
-            className="px-4 py-2.5 rounded-[2px] border border-zinc-300 dark:border-white/20 text-xs font-semibold disabled:opacity-40 active:scale-95 transition"
+            className="px-4 py-2.5 border border-zinc-300 dark:border-white/20 text-xs font-semibold disabled:opacity-40 active:scale-95 transition"
           >
             {t.common.reset}
           </button>
           <button
             type="button"
             onClick={onApply}
-            className="flex-1 px-4 py-2.5 rounded-[2px] bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-bold uppercase tracking-wider active:scale-95 transition"
+            className="flex-1 px-4 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-bold uppercase tracking-wider active:scale-95 transition"
           >
             {t.common.apply} · {previewMatchesCount}{" "}
             {previewMatchesCount === 1 ? t.common.resultSingular : t.common.results}

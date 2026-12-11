@@ -154,7 +154,7 @@ export function MaintenanceWellnessView({
 
   // Editors visibility
   const [openEditor, setOpenEditor] = useState<
-    null | "sleep" | "water" | "steps" | "meal" | "workout" | "weight"
+    null |"sleep" |"water" |"steps" |"meal" |"workout" |"weight"
   >(null);
   const [saving, setSaving] = useState(false);
 
@@ -224,7 +224,7 @@ export function MaintenanceWellnessView({
     [currentLog]
   );
 
-  const openPanel = (panel: "sleep" | "water" | "steps" | "meal" | "workout" | "weight") => {
+  const openPanel = (panel: "sleep" |"water" |"steps" |"meal" |"workout" |"weight") => {
     // Weight is always logged for today; daily logs (sleep/water/steps/meal/workout) only editable for Today & Yesterday (H-1)
     if (!canWrite) return;
     if (panel !== "weight" && !isSelectedDateEditable) return;
@@ -233,9 +233,9 @@ export function MaintenanceWellnessView({
       return;
     }
     if (panel === "sleep") {
-      setBedtime(currentLog?.bedtime || "22:30");
-      setWakeTime(currentLog?.wakeTime || "06:00");
-      setSleepFeeling(currentLog?.sleepFeeling || "Fresh & Energized");
+      setBedtime(currentLog?.bedtime ||"22:30");
+      setWakeTime(currentLog?.wakeTime ||"06:00");
+      setSleepFeeling(currentLog?.sleepFeeling ||"Fresh & Energized");
     } else if (panel === "water") {
       setWaterDraftMl(currentLog?.waterMl || 0);
     } else if (panel === "steps") {
@@ -246,7 +246,7 @@ export function MaintenanceWellnessView({
       setProteinG(currentLog?.proteinG ? String(currentLog.proteinG) : "");
       setFatG(currentLog?.fatG ? String(currentLog.fatG) : "");
       setCaloriesManual(currentLog?.caloriesKcal ? String(currentLog.caloriesKcal) : "");
-      setMealFeeling(currentLog?.mealFeeling || "Satisfied & Energized");
+      setMealFeeling(currentLog?.mealFeeling ||"Satisfied & Energized");
     } else if (panel === "weight") {
       setWeightInput(latestWeight ? String(latestWeight) : "");
       setWaistInput("");
@@ -333,7 +333,7 @@ export function MaintenanceWellnessView({
       const ok = await onAddExtraWorkout({
         logDate: selectedDateKey,
         activityType: woType,
-        title: woTitle.trim() || "Extra Workout",
+        title: woTitle.trim() ||"Extra Workout",
         durationMinutes: mins,
         customKcal: customKcalNum && customKcalNum > 0 ? customKcalNum : null,
         excludeFromNetBurn: woExcludeNet,
@@ -377,10 +377,10 @@ export function MaintenanceWellnessView({
   return (
     <div className="w-full space-y-5 pb-16">
       {/* 1. Status Hero Banner */}
-      <section className="rounded-3xl p-5 sm:p-6 bg-zinc-950 text-white dark:bg-zinc-900 border border-zinc-800 dark:border-white/10 shadow-sm space-y-4">
+      <section className="p-5 sm:p-6 bg-zinc-950 text-white dark:bg-zinc-900 border border-zinc-800 dark:border-white/10 shadow-sm space-y-4">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-1">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono uppercase tracking-wider bg-white/10 text-white/90">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[10px] font-mono uppercase tracking-wider bg-white/10 text-white/90">
               {isExpired ? (
                 <>
                   <Lock className="w-3 h-3 text-amber-400" />
@@ -426,7 +426,7 @@ export function MaintenanceWellnessView({
           <button
             type="button"
             onClick={onOpenGrowthAnalytics}
-            className="px-4 py-2 rounded-full bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+            className="px-4 py-2 bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
           >
             <TrendingUp className="w-3.5 h-3.5" />
             <span>{isId ? "Analitik 1 Tahun" : "1-Year Growth Analytics"}</span>
@@ -434,7 +434,7 @@ export function MaintenanceWellnessView({
           <button
             type="button"
             onClick={onOpenExplore}
-            className="px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+            className="px-4 py-2 bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
           >
             <Compass className="w-3.5 h-3.5" />
             <span>{isId ? "Lihat Program Coach" : "Explore Coach Programs"}</span>
@@ -450,10 +450,10 @@ export function MaintenanceWellnessView({
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* Option 1: Guided Coach Program (BEST VALUE) */}
-            <div className="p-5 rounded-3xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-zinc-800 dark:border-zinc-200 shadow-md flex flex-col justify-between gap-4">
+            <div className="p-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 border border-zinc-800 dark:border-zinc-200 shadow-md flex flex-col justify-between gap-4">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 dark:bg-emerald-600/15 dark:text-emerald-700 text-[10px] font-mono font-semibold uppercase tracking-wider">
+                  <span className="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 dark:bg-emerald-600/15 dark:text-emerald-700 text-[10px] font-mono font-semibold uppercase tracking-wider">
                     BEST VALUE
                   </span>
                   <span className="text-xs font-mono opacity-80">14D + 2 Mo App</span>
@@ -477,7 +477,7 @@ export function MaintenanceWellnessView({
                 <button
                   type="button"
                   onClick={onOpenExplore}
-                  className="w-full py-2.5 rounded-full bg-white text-zinc-950 dark:bg-zinc-950 dark:text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
+                  className="w-full py-2.5 bg-white text-zinc-950 dark:bg-zinc-950 dark:text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition cursor-pointer"
                 >
                   <span>{isId ? "Pilih Program Coach" : "Browse Coach Programs"}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -487,10 +487,10 @@ export function MaintenanceWellnessView({
 
             {/* Option 2: Standalone 6-Month Tracking Pass */}
             {primaryPassPlan && (
-              <div className="p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 shadow-2xs flex flex-col justify-between gap-4">
+              <div className="p-5 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 shadow-2xs flex flex-col justify-between gap-4">
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300 text-[10px] font-mono font-semibold uppercase tracking-wider">
+                    <span className="px-2.5 py-0.5 bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300 text-[10px] font-mono font-semibold uppercase tracking-wider">
                       {isId ? "MANDIRI" : "INDEPENDENT"}
                     </span>
                     <span className="text-xs font-mono text-zinc-500">
@@ -520,7 +520,7 @@ export function MaintenanceWellnessView({
                     type="button"
                     disabled={checkoutLoadingPlanId === primaryPassPlan.id}
                     onClick={() => onSelectTrackingPass(primaryPassPlan.id)}
-                    className="w-full py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition disabled:opacity-50 cursor-pointer"
+                    className="w-full py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition disabled:opacity-50 cursor-pointer"
                   >
                     {checkoutLoadingPlanId === primaryPassPlan.id ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -551,7 +551,7 @@ export function MaintenanceWellnessView({
                     setSelectedDateKey(dk);
                     setOpenEditor(null);
                   }}
-                  className={`px-3 py-1.5 rounded-full text-[11px] font-mono whitespace-nowrap transition cursor-pointer inline-flex items-center gap-1 ${
+                  className={`px-3 py-1.5 text-[11px] font-mono whitespace-nowrap transition cursor-pointer inline-flex items-center gap-1 ${
                     active
                       ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold"
                       : editable
@@ -569,7 +569,7 @@ export function MaintenanceWellnessView({
           </div>
 
           {!isSelectedDateEditable && (
-            <div className="px-3.5 py-2 rounded-2xl bg-zinc-100/90 dark:bg-white/[0.05] border border-zinc-200/70 dark:border-white/10 flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
+            <div className="px-3.5 py-2 bg-zinc-100/90 dark:bg-white/[0.05] border border-zinc-200/70 dark:border-white/10 flex items-center gap-2 text-[11px] text-zinc-600 dark:text-zinc-400">
               <Lock className="w-3.5 h-3.5 shrink-0" />
               <span>
                 {isId
@@ -580,9 +580,9 @@ export function MaintenanceWellnessView({
           )}
 
           {/* Net Calories & Target Strip */}
-          <div className="p-4 rounded-2xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <div className="w-9 h-9 bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
                 <Flame className="w-4 h-4" />
               </div>
               <div>
@@ -611,7 +611,7 @@ export function MaintenanceWellnessView({
             <button
               type="button"
               onClick={() => openPanel("sleep")}
-              className={`p-4 rounded-2xl border text-left transition cursor-pointer ${
+              className={`p-4 border text-left transition cursor-pointer ${
                 openEditor === "sleep"
                   ? "border-zinc-950 dark:border-white bg-white dark:bg-[#1a1a1a] shadow-sm"
                   : "border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#161616]"
@@ -633,7 +633,7 @@ export function MaintenanceWellnessView({
             <button
               type="button"
               onClick={() => openPanel("water")}
-              className={`p-4 rounded-2xl border text-left transition cursor-pointer ${
+              className={`p-4 border text-left transition cursor-pointer ${
                 openEditor === "water"
                   ? "border-zinc-950 dark:border-white bg-white dark:bg-[#1a1a1a] shadow-sm"
                   : "border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#161616]"
@@ -655,7 +655,7 @@ export function MaintenanceWellnessView({
             <button
               type="button"
               onClick={() => openPanel("steps")}
-              className={`p-4 rounded-2xl border text-left transition cursor-pointer ${
+              className={`p-4 border text-left transition cursor-pointer ${
                 openEditor === "steps"
                   ? "border-zinc-950 dark:border-white bg-white dark:bg-[#1a1a1a] shadow-sm"
                   : "border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#161616]"
@@ -677,7 +677,7 @@ export function MaintenanceWellnessView({
             <button
               type="button"
               onClick={() => openPanel("meal")}
-              className={`p-4 rounded-2xl border text-left transition cursor-pointer ${
+              className={`p-4 border text-left transition cursor-pointer ${
                 openEditor === "meal"
                   ? "border-zinc-950 dark:border-white bg-white dark:bg-[#1a1a1a] shadow-sm"
                   : "border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#161616]"
@@ -699,7 +699,7 @@ export function MaintenanceWellnessView({
             <button
               type="button"
               onClick={() => openPanel("workout")}
-              className={`p-4 rounded-2xl border text-left transition cursor-pointer ${
+              className={`p-4 border text-left transition cursor-pointer ${
                 openEditor === "workout"
                   ? "border-zinc-950 dark:border-white bg-white dark:bg-[#1a1a1a] shadow-sm"
                   : "border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#161616]"
@@ -722,7 +722,7 @@ export function MaintenanceWellnessView({
             <button
               type="button"
               onClick={() => openPanel("weight")}
-              className={`p-4 rounded-2xl border text-left transition cursor-pointer ${
+              className={`p-4 border text-left transition cursor-pointer ${
                 openEditor === "weight"
                   ? "border-zinc-950 dark:border-white bg-white dark:bg-[#1a1a1a] shadow-sm"
                   : "border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#161616]"
@@ -741,7 +741,7 @@ export function MaintenanceWellnessView({
 
           {/* Inline Active Editor Drawer */}
           {openEditor === "sleep" && (
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
+            <div className="p-5 bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
               <h3 className="text-sm font-semibold">{isId ? "Catat Waktu Tidur" : "Log Sleep"}</h3>
               <div className="grid grid-cols-2 gap-3">
                 <label className="space-y-1 text-xs">
@@ -750,7 +750,7 @@ export function MaintenanceWellnessView({
                     type="time"
                     value={bedtime}
                     onChange={(e) => setBedtime(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2.5 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
                 <label className="space-y-1 text-xs">
@@ -759,7 +759,7 @@ export function MaintenanceWellnessView({
                     type="time"
                     value={wakeTime}
                     onChange={(e) => setWakeTime(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2.5 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
               </div>
@@ -773,7 +773,7 @@ export function MaintenanceWellnessView({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleSleepSubmit()}
-                className="w-full py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {saving ? "Saving..." : isId ? "Simpan Tidur" : "Save Sleep"}
               </button>
@@ -781,7 +781,7 @@ export function MaintenanceWellnessView({
           )}
 
           {openEditor === "water" && (
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
+            <div className="p-5 bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">{isId ? "Catat Air Minum" : "Log Hydration"}</h3>
                 <span className="text-sm font-mono font-bold">
@@ -794,7 +794,7 @@ export function MaintenanceWellnessView({
                     key={delta}
                     type="button"
                     onClick={() => setWaterDraftMl((v) => Math.max(0, Math.min(15000, v + delta)))}
-                    className="py-2 rounded-xl border border-zinc-200 dark:border-white/15 text-xs font-mono font-semibold hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer"
+                    className="py-2 border border-zinc-200 dark:border-white/15 text-xs font-mono font-semibold hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer"
                   >
                     {delta > 0 ? `+${delta}ml` : `${delta}ml`}
                   </button>
@@ -804,7 +804,7 @@ export function MaintenanceWellnessView({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleWaterSubmit(waterDraftMl)}
-                className="w-full py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {saving ? "Saving..." : isId ? "Simpan Air Minum" : "Save Hydration"}
               </button>
@@ -812,7 +812,7 @@ export function MaintenanceWellnessView({
           )}
 
           {openEditor === "steps" && (
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
+            <div className="p-5 bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold">{isId ? "Catat Langkah Harian" : "Log Daily Steps"}</h3>
                 <span className="text-xs font-mono text-zinc-500">
@@ -825,7 +825,7 @@ export function MaintenanceWellnessView({
                 max={100000}
                 value={stepsDraft}
                 onChange={(e) => setStepsDraft(Math.max(0, Number(e.target.value) || 0))}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                className="w-full px-3.5 py-2.5 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
               />
               <div className="grid grid-cols-3 gap-2">
                 {[1000, 2500, 5000].map((inc) => (
@@ -833,7 +833,7 @@ export function MaintenanceWellnessView({
                     key={inc}
                     type="button"
                     onClick={() => setStepsDraft((s) => Math.min(100000, s + inc))}
-                    className="py-2 rounded-xl border border-zinc-200 dark:border-white/15 text-xs font-mono font-semibold hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer"
+                    className="py-2 border border-zinc-200 dark:border-white/15 text-xs font-mono font-semibold hover:bg-zinc-100 dark:hover:bg-white/10 cursor-pointer"
                   >
                     +{inc.toLocaleString()}
                   </button>
@@ -843,7 +843,7 @@ export function MaintenanceWellnessView({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleStepsSubmit(stepsDraft)}
-                className="w-full py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {saving ? "Saving..." : isId ? "Simpan Langkah" : "Save Steps"}
               </button>
@@ -851,21 +851,21 @@ export function MaintenanceWellnessView({
           )}
 
           {openEditor === "meal" && (
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
+            <div className="p-5 bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <h3 className="text-sm font-semibold">
                   {isId ? "Catat Nutrisi Mandiri" : "Self-Guided Nutrition Log"}
                 </h3>
                 <div className="flex items-center gap-1">
                   <span className="text-[11px] font-mono text-zinc-500 mr-1">
-                    {isId ? "Makan:" : "Meals:"}
+                    {isId ? "Makan: " : "Meals: "}
                   </span>
                   {[1, 2, 3, 4, 5, 6].map((cnt) => (
                     <button
                       key={cnt}
                       type="button"
                       onClick={() => setMealsCount(cnt)}
-                      className={`w-6 h-6 rounded-full text-[11px] font-mono font-semibold transition cursor-pointer ${
+                      className={`w-6 h-6 text-[11px] font-mono font-semibold transition cursor-pointer ${
                         mealsCount === cnt
                           ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
                           : "bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300"
@@ -886,7 +886,7 @@ export function MaintenanceWellnessView({
                     placeholder="180"
                     value={carbsG}
                     onChange={(e) => setCarbsG(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
                 <label className="space-y-1 text-xs">
@@ -898,7 +898,7 @@ export function MaintenanceWellnessView({
                     placeholder="110"
                     value={proteinG}
                     onChange={(e) => setProteinG(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
                 <label className="space-y-1 text-xs">
@@ -910,7 +910,7 @@ export function MaintenanceWellnessView({
                     placeholder="55"
                     value={fatG}
                     onChange={(e) => setFatG(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
                 <label className="space-y-1 text-xs">
@@ -928,7 +928,7 @@ export function MaintenanceWellnessView({
                     )}
                     value={caloriesManual}
                     onChange={(e) => setCaloriesManual(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
               </div>
@@ -942,7 +942,7 @@ export function MaintenanceWellnessView({
                     (Number(caloriesManual) || 0) <= 0)
                 }
                 onClick={() => void handleMealSubmit()}
-                className="w-full py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {saving ? "Saving..." : isId ? "Simpan Nutrisi" : "Save Nutrition"}
               </button>
@@ -950,7 +950,7 @@ export function MaintenanceWellnessView({
           )}
 
           {openEditor === "workout" && (
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
+            <div className="p-5 bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
               <h3 className="text-sm font-semibold">
                 {isId ? "Latihan Tambahan / Mandiri" : "Log Extra Training"}
               </h3>
@@ -961,7 +961,7 @@ export function MaintenanceWellnessView({
                   {currentLog!.extraWorkouts.map((w) => (
                     <div
                       key={w.id}
-                      className="flex items-center justify-between gap-2 p-3 rounded-xl bg-zinc-100/70 dark:bg-white/[0.04] text-xs"
+                      className="flex items-center justify-between gap-2 p-3 bg-zinc-100/70 dark:bg-white/[0.04] text-xs"
                     >
                       <div className="min-w-0">
                         <p className="font-semibold truncate">{w.title}</p>
@@ -974,7 +974,7 @@ export function MaintenanceWellnessView({
                         type="button"
                         onClick={() => void onDeleteExtraWorkout(w.id, selectedDateKey)}
                         aria-label="Remove workout"
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-red-500 cursor-pointer"
+                        className="p-1.5 text-zinc-400 hover:text-red-500 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -992,7 +992,7 @@ export function MaintenanceWellnessView({
                       setWoType(t.id);
                       setWoTitle(t.label);
                     }}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-medium cursor-pointer ${
+                    className={`px-3 py-1.5 text-[11px] font-medium cursor-pointer ${
                       woType === t.id
                         ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
                         : "bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300"
@@ -1011,7 +1011,7 @@ export function MaintenanceWellnessView({
                     max={360}
                     value={woMins}
                     onChange={(e) => setWoMins(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
                 <label className="space-y-1 text-xs">
@@ -1025,7 +1025,7 @@ export function MaintenanceWellnessView({
                     placeholder={String(computeExtraWorkoutKcal(woType, Number(woMins) || 30, null))}
                     value={woCustomKcal}
                     onChange={(e) => setWoCustomKcal(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
               </div>
@@ -1034,7 +1034,7 @@ export function MaintenanceWellnessView({
                   type="checkbox"
                   checked={woExcludeNet}
                   onChange={(e) => setWoExcludeNet(e.target.checked)}
-                  className="rounded accent-zinc-900 dark:accent-white"
+                  className="accent-zinc-900 dark:accent-white"
                 />
                 <span>
                   {isId
@@ -1046,7 +1046,7 @@ export function MaintenanceWellnessView({
                 type="button"
                 disabled={saving}
                 onClick={() => void handleWorkoutSubmit()}
-                className="w-full py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {saving ? "Saving..." : isId ? "Tambah Latihan" : "Add Workout"}
               </button>
@@ -1054,7 +1054,7 @@ export function MaintenanceWellnessView({
           )}
 
           {openEditor === "weight" && (
-            <div className="p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
+            <div className="p-5 bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/15 space-y-4">
               <h3 className="text-sm font-semibold">
                 {isId ? "Catat Berat & Lingkar Pinggang" : "Log Body Weight"}
               </h3>
@@ -1069,7 +1069,7 @@ export function MaintenanceWellnessView({
                     placeholder="65.5"
                     value={weightInput}
                     onChange={(e) => setWeightInput(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
                 <label className="space-y-1 text-xs">
@@ -1084,7 +1084,7 @@ export function MaintenanceWellnessView({
                     placeholder="78"
                     value={waistInput}
                     onChange={(e) => setWaistInput(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
+                    className="w-full px-3 py-2 border border-zinc-200 dark:border-white/15 bg-transparent font-mono text-sm"
                   />
                 </label>
               </div>
@@ -1092,7 +1092,7 @@ export function MaintenanceWellnessView({
                 type="button"
                 disabled={saving || !weightInput}
                 onClick={() => void handleWeightSubmit()}
-                className="w-full py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="w-full py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold cursor-pointer disabled:opacity-50"
               >
                 {saving ? "Saving..." : isId ? "Simpan Pengukuran" : "Save Measurement"}
               </button>
@@ -1113,7 +1113,7 @@ export function MaintenanceWellnessView({
                 key={p.programId}
                 type="button"
                 onClick={() => onOpenPastProgram?.(p.programId)}
-                className="p-4 rounded-2xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 text-left flex items-center justify-between gap-3 hover:border-zinc-400 dark:hover:border-white/25 transition cursor-pointer"
+                className="p-4 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 text-left flex items-center justify-between gap-3 hover:border-zinc-400 dark:hover:border-white/25 transition cursor-pointer"
               >
                 <div className="min-w-0">
                   <p className="text-sm font-geometric font-semibold truncate">{p.title}</p>

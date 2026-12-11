@@ -10,7 +10,7 @@ import {
 } from "./shared";
 import type { MyPlanIndexItem } from "./my-plan/myPlanUtils";
 
-type ProgramStatusTab = "all" | "active" | "upcoming" | "history";
+type ProgramStatusTab ="all" |"active" |"upcoming" |"history";
 
 export function MyProgramsTab({
   headerVisible: _headerVisible,
@@ -42,7 +42,7 @@ export function MyProgramsTab({
   const isId = locale === "id";
 
   const [statusTab, setStatusTab] = useState<ProgramStatusTab>("all");
-  const [formatFilter, setFormatFilter] = useState<"all" | "online" | "hybrid">("all");
+  const [formatFilter, setFormatFilter] = useState<"all" |"online" |"hybrid">("all");
 
   const counts = useMemo(() => {
     let active = 0;
@@ -64,7 +64,7 @@ export function MyProgramsTab({
   const filteredPrograms = useMemo(() => {
     return enrolledPrograms.filter((prog) => {
       if (formatFilter !== "all") {
-        const loc = (prog.locationType || "ONLINE").toUpperCase();
+        const loc = (prog.locationType ||"ONLINE").toUpperCase();
         if (formatFilter === "online" && loc !== "ONLINE") return false;
         if (formatFilter === "hybrid" && loc !== "HYBRID" && loc !== "ONSITE") return false;
       }
@@ -97,7 +97,7 @@ export function MyProgramsTab({
             <h1 className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white leading-tight">
               My Coaching
             </h1>
-            <span className="shrink-0 h-8 px-3 rounded-full bg-white hover:bg-zinc-100 border border-zinc-200/80 text-xs font-geometric font-semibold text-zinc-900 inline-flex items-center gap-1 transition">
+            <span className="shrink-0 h-8 px-3 bg-white hover:bg-zinc-100 border border-zinc-200/80 text-xs font-geometric font-semibold text-zinc-900 inline-flex items-center gap-1 transition">
               <span>Explore</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </span>
@@ -115,7 +115,7 @@ export function MyProgramsTab({
                   key={chip.key}
                   type="button"
                   onClick={() => setStatusTab(chip.key)}
-                  className={`h-10 px-4 shrink-0 rounded-xl inline-flex items-center gap-1.5 text-xs sm:text-sm font-geometric font-semibold whitespace-nowrap active:scale-[0.98] transition cursor-pointer ${
+                  className={`h-10 px-4 shrink-0 inline-flex items-center gap-1.5 text-xs sm:text-sm font-geometric font-semibold whitespace-nowrap active:scale-[0.98] transition cursor-pointer ${
                     active
                       ? "bg-zinc-950 text-white shadow-xs"
                       : "bg-white hover:bg-zinc-100 text-zinc-950 border border-zinc-200/80"
@@ -136,7 +136,7 @@ export function MyProgramsTab({
               );
             })}
 
-            {(["online", "hybrid"] as const).map((fmt) => {
+            {(["online","hybrid"] as const).map((fmt) => {
               const active = formatFilter === fmt;
               const label = fmt === "online" ? "Online" : "Hybrid";
               return (
@@ -144,7 +144,7 @@ export function MyProgramsTab({
                   key={fmt}
                   type="button"
                   onClick={() => setFormatFilter((prev) => (prev === fmt ? "all" : fmt))}
-                  className={`h-10 px-3.5 shrink-0 rounded-xl inline-flex items-center text-xs sm:text-sm font-geometric font-semibold whitespace-nowrap active:scale-[0.98] transition cursor-pointer ${
+                  className={`h-10 px-3.5 shrink-0 inline-flex items-center text-xs sm:text-sm font-geometric font-semibold whitespace-nowrap active:scale-[0.98] transition cursor-pointer ${
                     active
                       ? "bg-zinc-950 text-white shadow-xs"
                       : "bg-white hover:bg-zinc-100 text-zinc-950 border border-zinc-200/80"
@@ -160,8 +160,8 @@ export function MyProgramsTab({
         {/* Explore-Style Program Banner Cards */}
         {isLoading && enrolledPrograms.length === 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4" role="status" aria-label="Loading programs">
-            <div className="h-64 rounded-2xl skeleton-block" />
-            <div className="h-64 rounded-2xl skeleton-block" />
+            <div className="h-64 skeleton-block" />
+            <div className="h-64 skeleton-block" />
           </div>
         ) : enrolledPrograms.length === 0 ? (
           <EmptyState
@@ -171,7 +171,7 @@ export function MyProgramsTab({
               <button
                 type="button"
                 onClick={onExplore}
-                className="px-4 py-2.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
+                className="px-4 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
               >
                 <Compass className="w-3.5 h-3.5" />
                 <span>{isId ? "Jelajahi Program" : "Explore Programs"}</span>
@@ -179,7 +179,7 @@ export function MyProgramsTab({
             }
           />
         ) : filteredPrograms.length === 0 ? (
-          <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-8 text-center space-y-2">
+          <div className="w-full bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-8 text-center space-y-2">
             <p className="text-sm font-geometric font-medium text-zinc-900 dark:text-white">
               {statusTab === "history"
                 ? isId
@@ -204,12 +204,12 @@ export function MyProgramsTab({
             {filteredPrograms.map((prog) => {
               const isEnded = Boolean(prog.isCompleted);
               const locLabel =
-                (prog.locationType || "ONLINE").toUpperCase() === "HYBRID"
+                (prog.locationType ||"ONLINE").toUpperCase() === "HYBRID"
                   ? "Hybrid"
-                  : (prog.locationType || "").toUpperCase() === "ONSITE"
+                  : (prog.locationType ||"").toUpperCase() === "ONSITE"
                     ? "Onsite"
                     : "Online";
-              const orgLabel = prog.organizationName || prog.coachName || "Community";
+              const orgLabel = prog.organizationName || prog.coachName ||"Community";
               const totalDays = Math.max(
                 prog.totalDays || prog.dayCount || 1,
                 prog.currentDayNumber || 1
@@ -236,7 +236,7 @@ export function MyProgramsTab({
                       : `${prog.completedDays || totalDays}/${totalDays} ${isId ? "Hari" : "Days"}`,
                   ]
                     .filter(Boolean)
-                    .join(" · ")
+                    .join(" ·")
                 : prog.isUpcoming
                   ? [
                       orgLabel,
@@ -245,7 +245,7 @@ export function MyProgramsTab({
                         : null,
                     ]
                       .filter(Boolean)
-                      .join(" · ")
+                      .join(" ·")
                   : [
                       orgLabel,
                       hasPending
@@ -259,14 +259,14 @@ export function MyProgramsTab({
                           : `${prog.completedDays}/${totalDays} ${isId ? "Hari" : "Days"}`,
                     ]
                       .filter(Boolean)
-                      .join(" · ");
+                      .join(" ·");
 
               return (
                 <button
                   key={prog.programId}
                   type="button"
                   onClick={() => onOpenProgram(prog.programId)}
-                  className="group relative w-full h-[176px] sm:h-[192px] rounded-2xl overflow-hidden bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
+                  className="group relative w-full h-[176px] sm:h-[192px] overflow-hidden bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
                 >
                   {prog.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
@@ -283,19 +283,19 @@ export function MyProgramsTab({
                   {/* Top Badges — Matches Explore Card Aesthetic */}
                   <div className="absolute top-3 inset-x-3.5 flex items-center justify-between gap-2 z-10">
                     <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                      <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
                         {locLabel}
                       </span>
                       {prog.category && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs truncate max-w-[120px]">
+                        <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs truncate max-w-[120px]">
                           {prog.category}
                         </span>
                       )}
                     </div>
 
-                    <span className="shrink-0 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-black/65 backdrop-blur-md text-white border border-white/20 inline-flex items-center gap-1">
+                    <span className="shrink-0 px-2 py-0.5 text-[10px] font-mono font-semibold bg-black/65 backdrop-blur-md text-white border border-white/20 inline-flex items-center gap-1">
                       {hasPending && (
-                        <span className="semantic-badge-box w-1.5 h-1.5 rounded-full bg-[var(--semantic-red-dot)]" />
+                        <span className="semantic-badge-box w-1.5 h-1.5 bg-[var(--semantic-red-dot)]" />
                       )}
                       {isDoneToday && <Check className="w-2.5 h-2.5 stroke-[3] text-emerald-400" />}
                       <span>{statusBadgeText}</span>

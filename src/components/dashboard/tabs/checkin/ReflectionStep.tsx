@@ -35,7 +35,7 @@ export function ReflectionStepView({
     return (
       <div className="space-y-6 min-w-0">
         <StepHeader
-          title="What is on your mind today?"
+          title="What is on your mind today? "
         />
 
         <textarea
@@ -56,7 +56,7 @@ export function ReflectionStepView({
         <button
           type="button"
           onClick={() => onChangeReview(preferNotAnswer ? "" : REFLECTION_DECLINED)}
-          className={`w-full p-4 rounded-2xl border text-left transition select-none flex items-center justify-between gap-3 ${
+          className={`w-full p-4 border text-left transition select-none flex items-center justify-between gap-3 ${
             preferNotAnswer
               ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm"
               : "border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-zinc-900 dark:text-zinc-100 hover:border-zinc-300 dark:hover:border-white/25"
@@ -91,7 +91,7 @@ export function ReflectionStepView({
   return (
     <div className="space-y-6 min-w-0">
       <StepHeader
-        title="How was your mood & energy today?"
+        title="How was your mood & energy today? "
       />
       <div
         className="grid grid-cols-5 gap-2 sm:gap-2.5 pt-1 min-w-0"
@@ -108,7 +108,7 @@ export function ReflectionStepView({
               aria-checked={active}
               aria-label={label}
               onClick={() => onSelectScore(n)}
-              className={`min-w-0 py-3.5 px-1 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition active:scale-95 ${
+              className={`min-w-0 py-3.5 px-1 border flex flex-col items-center justify-center gap-1.5 transition active:scale-95 ${
                 active
                   ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white shadow-sm"
                   : "border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-zinc-800 dark:text-zinc-200 hover:border-zinc-300 dark:hover:border-white/25"
@@ -167,7 +167,7 @@ export function LockedTaskSummaryView({
   checkedCount: number;
   movementsCount: number;
   trainingFeeling: string;
-  connectAttendance: "attend" | "cannot_attend" | null;
+  connectAttendance: "attend" |"cannot_attend" | null;
   connectRating: number;
   mealDraft: MealDraft;
   waterMl?: number;
@@ -186,7 +186,7 @@ export function LockedTaskSummaryView({
         <div className="max-w-5xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex items-center justify-between gap-3">
           <HeaderBackButton onClick={onClose} />
           <span
-            className={`text-[10px] font-mono font-semibold uppercase tracking-wider px-3 py-1 rounded-full ${
+            className={`text-[10px] font-mono font-semibold uppercase tracking-wider px-3 py-1 ${
               isTaskDone
                 ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
                 : "bg-zinc-200/70 dark:bg-white/10 text-zinc-700 dark:text-zinc-300"
@@ -217,7 +217,7 @@ export function LockedTaskSummaryView({
           />
 
           {!isTaskDone && isPast ? (
-            <div className="py-10 px-5 rounded-2xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-center space-y-2">
+            <div className="py-10 px-5 border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-center space-y-2">
               <Clock className="w-5 h-5 mx-auto text-zinc-400" />
               <p className="text-sm font-semibold text-zinc-900 dark:text-white">
                 Task Marked as Skipped
@@ -235,7 +235,7 @@ export function LockedTaskSummaryView({
                       Wake Time
                     </dt>
                     <dd className="font-mono font-semibold text-zinc-950 dark:text-white">
-                      {wake || "—"}
+                      {wake ||"—"}
                     </dd>
                   </div>
                   <div className="py-4 flex items-center justify-between gap-4">
@@ -243,7 +243,7 @@ export function LockedTaskSummaryView({
                       Bedtime
                     </dt>
                     <dd className="font-mono font-semibold text-zinc-950 dark:text-white">
-                      {bed || "—"}
+                      {bed ||"—"}
                     </dd>
                   </div>
                   <div className="py-4 flex items-center justify-between gap-4">
@@ -259,7 +259,7 @@ export function LockedTaskSummaryView({
                       Morning Feeling
                     </dt>
                     <dd className="font-medium text-zinc-950 dark:text-white text-right">
-                      {sleepFeeling || "—"}
+                      {sleepFeeling ||"—"}
                     </dd>
                   </div>
                 </>
@@ -290,7 +290,7 @@ export function LockedTaskSummaryView({
                       Post-Session Mood
                     </dt>
                     <dd className="font-medium text-zinc-950 dark:text-white text-right">
-                      {trainingFeeling || "—"}
+                      {trainingFeeling ||"—"}
                     </dd>
                   </div>
                 </>
@@ -311,7 +311,7 @@ export function LockedTaskSummaryView({
                       Body Condition
                     </dt>
                     <dd className="font-medium text-zinc-950 dark:text-white text-right">
-                      {trainingFeeling || "—"}
+                      {trainingFeeling ||"—"}
                     </dd>
                   </div>
                 </>
@@ -352,7 +352,7 @@ export function LockedTaskSummaryView({
                             href={safeHttpUrl(day.meetupLink)!}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="h-8 px-3 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5"
+                            className="h-8 px-3 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5"
                           >
                             <Video className="w-3.5 h-3.5" />
                             <span>Meeting Link</span>
@@ -364,7 +364,7 @@ export function LockedTaskSummaryView({
                             href={safeHttpUrl(day.mapLink)!}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="h-8 px-3 rounded-full border border-zinc-200 dark:border-white/15 text-xs font-semibold text-zinc-900 dark:text-zinc-100 inline-flex items-center gap-1.5"
+                            className="h-8 px-3 border border-zinc-200 dark:border-white/15 text-xs font-semibold text-zinc-900 dark:text-zinc-100 inline-flex items-center gap-1.5"
                           >
                             <MapPin className="w-3.5 h-3.5" />
                             <span>Maps</span>
@@ -446,7 +446,7 @@ export function LockedTaskSummaryView({
                       Digestion &amp; Satiety
                     </dt>
                     <dd className="font-medium text-zinc-950 dark:text-white text-right">
-                      {mealDraft.mealFeeling || "—"}
+                      {mealDraft.mealFeeling ||"—"}
                     </dd>
                   </div>
                 </>

@@ -52,19 +52,19 @@ export function TaskForm({
 }) {
   const progress = day.userProgress;
   const [bed, setBed] = useState(
-    progress?.bedtime === "SKIPPED" ? "" : progress?.bedtime || ""
+    progress?.bedtime === "SKIPPED" ? "" : progress?.bedtime ||""
   );
   const [wake, setWake] = useState(
-    progress?.wakeTime === "SKIPPED" ? "" : progress?.wakeTime || ""
+    progress?.wakeTime === "SKIPPED" ? "" : progress?.wakeTime ||""
   );
   const [sleepFeeling, setSleepFeeling] = useState<string>(() => {
-    const raw = progress?.assessmentResponse || "";
+    const raw = progress?.assessmentResponse ||"";
     const match = raw.match(/Sleep Feeling:\s*(.+)/i);
     return match ? normalizeSleepFeelingLabel(match[1]) : "";
   });
 
   const [workout, setWorkout] = useState(
-    progress?.selectedWorkout === "SKIPPED" ? "" : progress?.selectedWorkout || ""
+    progress?.selectedWorkout === "SKIPPED" ? "" : progress?.selectedWorkout ||""
   );
   const [pendingSwitchWorkout, setPendingSwitchWorkout] = useState<string | null>(null);
   const existingWorkoutNote = useMemo(
@@ -77,17 +77,17 @@ export function TaskForm({
   );
 
   const [trainingFeeling, setTrainingFeeling] = useState<string>(() => {
-    const raw = progress?.workoutNotes || "";
-    if (raw.includes("Feeling:")) {
-      return raw.split("Feeling:")[1]?.split("·")[0]?.trim() || "";
+    const raw = progress?.workoutNotes ||"";
+    if (raw.includes("Feeling: ")) {
+      return raw.split("Feeling: ")[1]?.split("·")[0]?.trim() ||"";
     }
     return "";
   });
 
   const [connectAttendance, setConnectAttendance] = useState<
-    "attend" | "cannot_attend" | null
+   "attend" |"cannot_attend" | null
   >(() => {
-    const fb = progress?.eventFeedback || "";
+    const fb = progress?.eventFeedback ||"";
     if (!fb || fb === "SKIPPED") return null;
     if (fb.toLowerCase().includes("cannot attend") || fb.toLowerCase().includes("not attend")) {
       return "cannot_attend";
@@ -96,7 +96,7 @@ export function TaskForm({
     return null;
   });
   const [connectRating, setConnectRating] = useState<number>(() => {
-    const fb = progress?.eventFeedback || "";
+    const fb = progress?.eventFeedback ||"";
     const match = fb.match(/(\d)\s*(?:stars?|\/5)/i);
     return match ? parseInt(match[1], 10) : 0;
   });
@@ -105,9 +105,9 @@ export function TaskForm({
     const parsed = parseLines(day.mealRecommendation);
     if (parsed.length > 0) return parsed;
     return [
-      "Nutrient-dense breakfast with clean protein",
-      "Balanced lunch with greens & complex carbohydrates",
-      "Light evening dinner for restorative recovery",
+     "Nutrient-dense breakfast with clean protein",
+     "Balanced lunch with greens & complex carbohydrates",
+     "Light evening dinner for restorative recovery",
     ];
   }, [day.mealRecommendation]);
 
@@ -124,7 +124,7 @@ export function TaskForm({
     progress?.dailyReflection === "Skipped reflection journal today." ||
       progress?.dailyReflection === "SKIPPED"
       ? ""
-      : progress?.dailyReflection || ""
+      : progress?.dailyReflection ||""
   );
   const [score] = useState(
     progress?.dailyReflection === "SKIPPED"
@@ -185,7 +185,7 @@ export function TaskForm({
     if (videos[activeOptionIdx]) return videos[activeOptionIdx];
     if (videos[0]) {
       return {
-        title: `${activeWorkout || "Movement"} • Guided Session`,
+        title: `${activeWorkout ||"Movement"} • Guided Session`,
         url: videos[0].url,
       };
     }
@@ -193,15 +193,15 @@ export function TaskForm({
   }, [isTraining, hasMultipleOptions, videos, activeOptionIdx, activeWorkout]);
 
   const subSteps = useMemo<SubStepId[]>(() => {
-    if (step === 0) return ["bed", "wake", "sleep_mood"];
+    if (step === 0) return ["bed","wake","sleep_mood"];
     if (step === 1) {
       if (isConnect) {
         return connectAttendance === "cannot_attend"
           ? ["connect_attendance"]
-          : ["connect_attendance", "connect_rating"];
+          : ["connect_attendance","connect_rating"];
       }
       if (isRest) {
-        return restLines.length > 0 ? ["rest_checklist", "rest_mood"] : ["rest_mood"];
+        return restLines.length > 0 ? ["rest_checklist","rest_mood"] : ["rest_mood"];
       }
       const list: SubStepId[] = [];
       if (groups.length > 0) list.push("training_option");
@@ -396,7 +396,7 @@ export function TaskForm({
           : "Please rate your session experience from 1 to 5 stars.";
       case "meal_plate": {
         const hasValidMeal =
-          mealDraft.mealEntries.some((e) => (e.mealItem || "").trim().length > 0) &&
+          mealDraft.mealEntries.some((e) => (e.mealItem ||"").trim().length > 0) &&
           (mealDraft.calories ?? 0) > 0;
         return hasValidMeal
           ? null
@@ -449,7 +449,7 @@ export function TaskForm({
       case "reflection_journal":
         return review === REFLECTION_DECLINED || review.trim().length >= 3
           ? null
-          : 'Please write a brief reflection or select "Prefer not to answer".';
+          : 'Please write a brief reflection or select"Prefer not to answer".';
       case "reflection_mood":
         return score > 0 ? null : "Please select your overall mood & energy rating.";
       default:
@@ -520,7 +520,7 @@ export function TaskForm({
         const standardizedEntries = evalPlate.slots.map((s) => ({
           status: s.status,
           slot: s.slot,
-          cooking: mealDraft.cookingBySlot?.[s.slot] || "stir_fry",
+          cooking: mealDraft.cookingBySlot?.[s.slot] ||"stir_fry",
           items: mealDraft.plateSlots?.[s.slot] || {},
           mealItem: s.summaryText,
           calories: s.calories,
@@ -709,7 +709,7 @@ export function TaskForm({
           {subSteps.map((s, idx) => (
             <div
               key={s}
-              className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
+              className={`h-1 flex-1 transition-colors duration-300 ${
                 idx <= safeSubIndex
                   ? "bg-zinc-950 dark:bg-white"
                   : "bg-zinc-200/80 dark:bg-white/10"
@@ -819,7 +819,7 @@ export function TaskForm({
 
           <div className="space-y-3 pt-2">
             {error && (
-              <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 font-sans font-medium leading-relaxed">
+              <div className="p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 font-sans font-medium leading-relaxed">
                 {error}
               </div>
             )}
@@ -829,7 +829,7 @@ export function TaskForm({
                 type="button"
                 onClick={handleBack}
                 disabled={busy}
-                className="col-span-1 w-full h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
+                className="col-span-1 w-full h-11 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>{isFirstSubStep ? "Back" : "Previous"}</span>
@@ -838,7 +838,7 @@ export function TaskForm({
               <button
                 type="submit"
                 disabled={busy}
-                className="col-span-2 w-full group h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
+                className="col-span-2 w-full group h-11 px-6 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 transition disabled:opacity-40 cursor-pointer"
               >
                 {busy ? (
                   <Loader2 className="w-4 h-4 animate-spin" />
@@ -856,7 +856,7 @@ export function TaskForm({
 
         {pendingSwitchWorkout && (
           <div className="fixed inset-0 z-[95] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 p-5 space-y-4 shadow-2xl">
+            <div className="w-full max-w-sm bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 p-5 space-y-4 shadow-2xl">
               <div className="space-y-1.5">
                 <h3 className="text-sm font-semibold text-zinc-950 dark:text-white">
                   Change Training Variation?
@@ -875,14 +875,14 @@ export function TaskForm({
                 <button
                   type="button"
                   onClick={() => setPendingSwitchWorkout(null)}
-                  className="h-9 px-4 rounded-full border border-zinc-300 dark:border-white/20 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 transition"
+                  className="h-9 px-4 border border-zinc-300 dark:border-white/20 text-xs font-semibold text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/5 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="button"
                   onClick={() => void confirmSwitchWorkout()}
-                  className="h-9 px-4 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold transition active:scale-95"
+                  className="h-9 px-4 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold transition active:scale-95"
                 >
                   Switch Variation
                 </button>

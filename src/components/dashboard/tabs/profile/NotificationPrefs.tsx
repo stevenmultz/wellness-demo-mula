@@ -13,8 +13,8 @@ import {
 import { formatDateTimeWib, formatIdr } from "../shared";
 import { usePushNotifications } from "../usePushNotifications";
 
-const PREFS_STORAGE_KEY = "wellness_notif_prefs_v1";
-const PREFS_CHANGE_EVENT = "wellness:notif-prefs-change";
+const PREFS_STORAGE_KEY ="wellness_notif_prefs_v1";
+const PREFS_CHANGE_EVENT ="wellness:notif-prefs-change";
 
 interface NotificationCategoryPrefs {
   dailyReminders: boolean;
@@ -63,7 +63,7 @@ function parsePrefs(serialized: string): NotificationCategoryPrefs {
 
 function PreferenceSwitchRow({
   icon,
-  iconTone = "muted",
+  iconTone ="muted",
   title,
   description,
   checked,
@@ -71,7 +71,7 @@ function PreferenceSwitchRow({
   onToggle,
 }: {
   icon: ReactNode;
-  iconTone?: "primary" | "muted";
+  iconTone?: "primary" |"muted";
   title: string;
   description: string;
   checked: boolean;
@@ -82,7 +82,7 @@ function PreferenceSwitchRow({
     <div className="p-4 flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
         <div
-          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+          className={`w-9 h-9 flex items-center justify-center shrink-0 ${
             iconTone === "primary"
               ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
               : "bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300"
@@ -104,12 +104,12 @@ function PreferenceSwitchRow({
         aria-checked={checked}
         aria-label={title}
         role="switch"
-        className={`w-12 h-7 rounded-full p-1 transition-colors duration-200 ease-in-out shrink-0 ${
+        className={`w-12 h-7 p-1 transition-colors duration-200 ease-in-out shrink-0 ${
           checked ? "bg-zinc-950 dark:bg-white" : "bg-zinc-200 dark:bg-zinc-700"
         } ${disabled ? "opacity-50" : ""}`}
       >
         <div
-          className={`w-5 h-5 rounded-full bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
+          className={`w-5 h-5 bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
             checked ? "translate-x-5" : "translate-x-0"
           }`}
         />
@@ -155,7 +155,7 @@ export function NotificationPrefs() {
 
   return (
     <div className="space-y-2.5">
-      <div className="rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
+      <div className="bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
         <PreferenceSwitchRow
           icon={<Bell className="w-4 h-4" />}
           iconTone="primary"
@@ -204,7 +204,7 @@ export function NotificationPrefs() {
 }
 
 export function InboxAndHistorySection() {
-  const [subtab, setSubtab] = useState<"inbox" | "payments">("inbox");
+  const [subtab, setSubtab] = useState<"inbox" |"payments">("inbox");
   const [loading, setLoading] = useState(true);
   const [markingAll, setMarkingAll] = useState(false);
   const [items, setItems] = useState<InboxNotification[]>([]);
@@ -259,11 +259,11 @@ export function InboxAndHistorySection() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="inline-flex items-center gap-1 rounded-xl p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10">
+        <div className="inline-flex items-center gap-1 p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10">
           <button
             type="button"
             onClick={() => setSubtab("inbox")}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
+            className={`h-8 px-3 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
               subtab === "inbox"
                 ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
                 : "text-zinc-600 dark:text-zinc-400"
@@ -272,7 +272,7 @@ export function InboxAndHistorySection() {
             <Bell className="w-3.5 h-3.5" />
             <span>Inbox</span>
             {unreadCount > 0 && (
-              <span className="semantic-badge-box px-1.5 py-0.2 rounded-full bg-[var(--semantic-red)] text-white text-[10px] font-mono">
+              <span className="semantic-badge-box px-1.5 py-0.2 bg-[var(--semantic-red)] text-white text-[10px] font-mono">
                 {unreadCount}
               </span>
             )}
@@ -280,7 +280,7 @@ export function InboxAndHistorySection() {
           <button
             type="button"
             onClick={() => setSubtab("payments")}
-            className={`h-8 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
+            className={`h-8 px-3 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
               subtab === "payments"
                 ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
                 : "text-zinc-600 dark:text-zinc-400"
@@ -310,11 +310,11 @@ export function InboxAndHistorySection() {
         </div>
       ) : subtab === "inbox" ? (
         items.length === 0 ? (
-          <div className="p-6 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 text-center text-xs text-zinc-500">
+          <div className="p-6 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 text-center text-xs text-zinc-500">
             No notifications yet.
           </div>
         ) : (
-          <div className="rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
+          <div className="bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
             {items.map((n) => (
               <button
                 key={n.id}
@@ -327,7 +327,7 @@ export function InboxAndHistorySection() {
                     {n.title}
                   </span>
                   {!n.isRead && (
-                    <span className="semantic-badge-box w-2 h-2 rounded-full bg-[var(--semantic-red-dot)] shrink-0" />
+                    <span className="semantic-badge-box w-2 h-2 bg-[var(--semantic-red-dot)] shrink-0" />
                   )}
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
@@ -341,11 +341,11 @@ export function InboxAndHistorySection() {
           </div>
         )
       ) : payments.length === 0 ? (
-        <div className="p-6 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 text-center text-xs text-zinc-500">
+        <div className="p-6 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 text-center text-xs text-zinc-500">
           No payment transactions recorded yet.
         </div>
       ) : (
-        <div className="rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
+        <div className="bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
           {payments.map((p) => (
             <div key={p.enrollmentId} className="p-4 flex items-center justify-between gap-3">
               <div className="min-w-0 space-y-0.5">

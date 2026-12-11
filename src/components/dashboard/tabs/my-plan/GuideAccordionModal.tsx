@@ -22,7 +22,7 @@ import {
   type PlanProgramInfo,
 } from "./myPlanUtils";
 
-export type GuidePageKey = "meal" | "meetup" | "overview" | "rules" | "coach";
+export type GuidePageKey ="meal" |"meetup" |"overview" |"rules" |"coach";
 
 export interface GuideCoachItem {
   id: string;
@@ -92,13 +92,13 @@ function renderMealRows(list: PlanDay[], dimmed: boolean) {
     <div className="divide-y divide-zinc-200/80 dark:divide-white/10 border-b border-zinc-200/80 dark:border-white/10">
       {list.map((d) => {
         const rawLines = splitActivities(d.mealRecommendation).map((l) =>
-          l.replace(/^meal\s*\d+\s*:\s*/i, "").trim()
+          l.replace(/^meal\s*\d+\s*:\s*/i,"").trim()
         );
         const complianceLabel = d.userProgress?.mealCompliance
           ? COMPLIANCE_LABELS[d.userProgress.mealCompliance] ?? null
           : null;
         const mealNotes = formatMealNoteSummary(d.userProgress?.mealNotes);
-        const cleanTitle = d.title ? d.title.replace(/^day\s*\d+\s*:\s*/i, "").trim() : "";
+        const cleanTitle = d.title ? d.title.replace(/^day\s*\d+\s*:\s*/i,"").trim() : "";
 
         return (
           <div key={d.id} className={`py-5 space-y-2.5 ${dimmed ? "opacity-80" : ""}`}>
@@ -126,7 +126,7 @@ function renderMealRows(list: PlanDay[], dimmed: boolean) {
                     className="text-xs sm:text-sm flex items-start gap-2.5 leading-relaxed text-zinc-600 dark:text-zinc-300"
                   >
                     <span className="text-[10px] font-mono text-zinc-400 dark:text-zinc-500 mt-1 shrink-0">
-                      {String(idx + 1).padStart(2, "0")}
+                      {String(idx + 1).padStart(2,"0")}
                     </span>
                     <span>{line}</span>
                   </li>
@@ -157,8 +157,8 @@ function renderMeetupRows(list: PlanDay[], isPast: boolean, program: PlanProgram
         const meetUrl = safeHttpUrl(d.meetupLink);
         const mapUrl = safeHttpUrl(d.mapLink);
         const hostName = d.eventHost || d.coachName || program.coachName;
-        const rawSessionTitle = d.eventTitle || d.title || "Live Coaching Session";
-        const cleanSessionTitle = rawSessionTitle.replace(/^day\s*\d+\s*:\s*/i, "").trim();
+        const rawSessionTitle = d.eventTitle || d.title ||"Live Coaching Session";
+        const cleanSessionTitle = rawSessionTitle.replace(/^day\s*\d+\s*:\s*/i,"").trim();
 
         return (
           <div key={d.id} className={`py-5 space-y-3 ${isPast ? "opacity-80" : ""}`}>
@@ -173,7 +173,7 @@ function renderMeetupRows(list: PlanDay[], isPast: boolean, program: PlanProgram
                 </p>
               </div>
               {d.onsiteSchedule && (
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 bg-zinc-200/70 dark:bg-white/10 px-2.5 py-1 rounded-lg shrink-0 self-start">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 bg-zinc-200/70 dark:bg-white/10 px-2.5 py-1 shrink-0 self-start">
                   <Clock className="w-3 h-3 text-zinc-500 dark:text-zinc-400" />
                   <span>{d.onsiteSchedule}</span>
                 </div>
@@ -200,7 +200,7 @@ function renderMeetupRows(list: PlanDay[], isPast: boolean, program: PlanProgram
                     href={meetUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className={`h-9 px-4 rounded-xl text-xs font-medium inline-flex items-center justify-center gap-1.5 active:scale-95 transition ${
+                    className={`h-9 px-4 text-xs font-medium inline-flex items-center justify-center gap-1.5 active:scale-95 transition ${
                       isPast
                         ? "bg-zinc-200/80 dark:bg-white/10 text-zinc-700 dark:text-zinc-300"
                         : "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
@@ -216,7 +216,7 @@ function renderMeetupRows(list: PlanDay[], isPast: boolean, program: PlanProgram
                     href={mapUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-9 px-4 rounded-xl border border-zinc-200 dark:border-white/20 text-xs font-medium text-zinc-700 dark:text-zinc-200 inline-flex items-center justify-center gap-1.5 active:scale-95 transition hover:bg-zinc-50 dark:hover:bg-white/5"
+                    className="h-9 px-4 border border-zinc-200 dark:border-white/20 text-xs font-medium text-zinc-700 dark:text-zinc-200 inline-flex items-center justify-center gap-1.5 active:scale-95 transition hover:bg-zinc-50 dark:hover:bg-white/5"
                   >
                     <MapPin className="w-3.5 h-3.5" />
                     <span>Directions</span>
@@ -322,7 +322,7 @@ export function GuideAccordionModal({
 
       <div className="max-w-2xl mx-auto w-full px-4 sm:px-6 pt-16 sm:pt-20 pb-28 space-y-4 sm:space-y-5 flex-1">
         {/* Contained Banner Widget (Matches Dashboard Program Banner Style) */}
-        <section className="relative w-full rounded-3xl overflow-hidden bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-white/10 min-h-[185px] sm:min-h-[220px] flex flex-col justify-end p-5 sm:p-7 text-white">
+        <section className="relative w-full overflow-hidden bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-white/10 min-h-[185px] sm:min-h-[220px] flex flex-col justify-end p-5 sm:p-7 text-white">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={meta.img}
@@ -342,7 +342,7 @@ export function GuideAccordionModal({
         </section>
 
         {/* Contained Content Widget */}
-        <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/50 dark:border-white/5 px-4 sm:px-6 py-3 sm:py-4">
+        <div className="w-full bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/50 dark:border-white/5 px-4 sm:px-6 py-3 sm:py-4">
         {activePage === "meal" && (
           <div className="space-y-4">
             {pastMealDays.length > 0 && (
@@ -429,7 +429,7 @@ export function GuideAccordionModal({
                     Daily Commitment
                   </dt>
                   <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                    {program.dailyCommitment || "20–30 mins/day"}
+                    {program.dailyCommitment ||"20–30 mins/day"}
                   </dd>
                 </div>
                 <div className="py-3.5 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
@@ -466,7 +466,7 @@ export function GuideAccordionModal({
                   <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
                     {program.methodology ||
                       program.description ||
-                      "Evidence-based somatic training combined with structured recovery routines and circadian alignment."}
+                     "Evidence-based somatic training combined with structured recovery routines and circadian alignment."}
                   </p>
                 </div>
                 <div className="space-y-1.5">
@@ -475,7 +475,7 @@ export function GuideAccordionModal({
                   </span>
                   <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
                     {program.targetState ||
-                      "Optimal physical vitality, enhanced postural stability, regulated nervous system tone, and restored metabolic recovery."}
+                     "Optimal physical vitality, enhanced postural stability, regulated nervous system tone, and restored metabolic recovery."}
                   </p>
                 </div>
               </div>
@@ -532,7 +532,7 @@ export function GuideAccordionModal({
                       <div key={idx} className="py-3.5 flex items-start justify-between gap-4">
                         <div className="min-w-0 space-y-1">
                           <span className="text-[10px] font-mono text-zinc-400 uppercase tracking-wider">
-                            Source {String(idx + 1).padStart(2, "0")}
+                            Source {String(idx + 1).padStart(2,"0")}
                           </span>
                           <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
                             {ref.title}
@@ -575,7 +575,7 @@ export function GuideAccordionModal({
                       className="py-3.5 flex items-start gap-3 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed"
                     >
                       <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mt-1 shrink-0">
-                        {String(i + 1).padStart(2, "0")}
+                        {String(i + 1).padStart(2,"0")}
                       </span>
                       <span>{g}</span>
                     </li>
@@ -619,14 +619,14 @@ export function GuideAccordionModal({
                     <img
                       src={coach.photo}
                       alt={coach.alt}
-                      className="w-10 h-10 rounded-xl object-cover object-top shrink-0 bg-zinc-200 dark:bg-zinc-800"
+                      className="w-10 h-10 object-cover object-top shrink-0 bg-zinc-200 dark:bg-zinc-800"
                     />
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-2">
                         <p className="text-xs sm:text-sm font-semibold text-zinc-950 dark:text-white">
                           {coach.name}
                         </p>
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-zinc-200/60 dark:bg-white/10 text-zinc-700 dark:text-zinc-300">
+                        <span className="text-[10px] font-mono px-2 py-0.5 bg-zinc-200/60 dark:bg-white/10 text-zinc-700 dark:text-zinc-300">
                           {coach.role}
                         </span>
                       </div>
@@ -660,7 +660,7 @@ export function GuideAccordionModal({
                       className="py-3.5 flex items-start gap-3 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed"
                     >
                       <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 mt-1 shrink-0">
-                        {String(i + 1).padStart(2, "0")}
+                        {String(i + 1).padStart(2,"0")}
                       </span>
                       <span>{g}</span>
                     </li>
@@ -679,7 +679,7 @@ export function GuideAccordionModal({
                 {conductRules.map((rule, idx) => (
                   <div key={idx} className="py-4 space-y-1.5">
                     <span className="text-[10px] font-mono tracking-[0.04em] text-zinc-400 dark:text-zinc-500 block">
-                      {String(idx + 1).padStart(2, "0")}
+                      {String(idx + 1).padStart(2,"0")}
                     </span>
                     <h3 className="font-geometric font-medium text-zinc-950 dark:text-white text-sm sm:text-base">
                       {rule.title}
@@ -707,12 +707,12 @@ export function GuideAccordionModal({
                   <img
                     src={coach.photo}
                     alt=""
-                    className="w-7 h-7 rounded-full object-cover object-top shrink-0 bg-zinc-200 dark:bg-zinc-800"
+                    className="w-7 h-7 object-cover object-top shrink-0 bg-zinc-200 dark:bg-zinc-800"
                   />
                 }
               >
                 <article className="pt-2 pb-4 border-b border-zinc-200/80 dark:border-white/10 space-y-3.5">
-                  <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full rounded-3xl overflow-hidden bg-zinc-900">
+                  <div className="relative aspect-[4/3] sm:aspect-[16/10] w-full overflow-hidden bg-zinc-900">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={coach.photo}
@@ -721,7 +721,7 @@ export function GuideAccordionModal({
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                     <div className="absolute bottom-5 left-5 right-5 space-y-1">
-                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-[10px] font-medium tracking-[0.03em] text-white">
+                      <span className="inline-block px-2.5 py-0.5 bg-white/15 backdrop-blur-md text-[10px] font-medium tracking-[0.03em] text-white">
                         {coach.role}
                       </span>
                       <h3 className="text-lg sm:text-xl font-geometric font-medium text-white leading-snug pt-0.5">

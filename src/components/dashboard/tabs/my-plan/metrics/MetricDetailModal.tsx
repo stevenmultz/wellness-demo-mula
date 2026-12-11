@@ -6,13 +6,13 @@ import type { MetricRating } from "@/wellness/utils/wellness-metrics";
 import { HeaderBackButton, getModalPortalRoot } from "../../shared";
 
 export type MetricDetailKey =
-  | "weight"
-  | "steps"
-  | "calories"
-  | "water"
-  | "training"
-  | "sleep"
-  | "macros";
+  |"weight"
+  |"steps"
+  |"calories"
+  |"water"
+  |"training"
+  |"sleep"
+  |"macros";
 
 export interface MetricDetailHistoryItem {
   key: string;
@@ -42,7 +42,7 @@ function MetricStatusPill({ rating }: { rating?: MetricRating }) {
         : "bg-[var(--semantic-red)] text-white";
   return (
     <span
-      className={`semantic-badge-box px-2 py-0.5 rounded-md font-mono text-[10px] font-bold uppercase ${cls}`}
+      className={`semantic-badge-box px-2 py-0.5 font-mono text-[10px] font-bold uppercase ${cls}`}
     >
       {rating}
     </span>
@@ -81,7 +81,7 @@ export function MetricDetailModal({
         </div>
 
         {/* Current Metric Summary */}
-        <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-5 space-y-2 border border-zinc-200/50 dark:border-white/10">
+        <div className="bg-[#ececea] dark:bg-white/[0.04] p-5 space-y-2 border border-zinc-200/50 dark:border-white/10">
           <div className="flex items-center gap-2 text-xs font-semibold text-zinc-600 dark:text-zinc-300">
             <span className="text-zinc-900 dark:text-white flex items-center">
               {detailViewData.icon}
@@ -94,14 +94,14 @@ export function MetricDetailModal({
         </div>
 
         {/* Calculation Info & Rating Thresholds */}
-        <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-5 space-y-3 border border-zinc-200/50 dark:border-white/10">
+        <div className="bg-[#ececea] dark:bg-white/[0.04] p-5 space-y-3 border border-zinc-200/50 dark:border-white/10">
           <h3 className="text-xs font-mono uppercase tracking-wider font-semibold text-zinc-900 dark:text-white">
             {isId ? "Informasi Perhitungan" : "Calculation & Criteria"}
           </h3>
           <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
             {detailViewData.formula}
           </p>
-          <div className="rounded-xl bg-white/80 dark:bg-white/[0.05] px-3.5 py-2.5 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 leading-relaxed">
+          <div className="bg-white/80 dark:bg-white/[0.05] px-3.5 py-2.5 text-[11px] font-mono text-zinc-700 dark:text-zinc-300 leading-relaxed">
             {detailViewData.criteria}
           </div>
         </div>
@@ -119,7 +119,7 @@ export function MetricDetailModal({
           </div>
 
           {detailViewData.history.length === 0 ? (
-            <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
+            <div className="bg-[#ececea] dark:bg-white/[0.04] p-6 text-center text-xs text-zinc-500 dark:text-zinc-400">
               {isId
                 ? "Belum ada riwayat yang tercatat untuk metrik ini."
                 : "No recorded history yet for this metric."}
@@ -129,7 +129,7 @@ export function MetricDetailModal({
               {detailViewData.history.map((item) => (
                 <div
                   key={item.key}
-                  className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] px-4 py-3 border border-zinc-200/50 dark:border-white/10 flex items-center justify-between gap-3"
+                  className="bg-[#ececea] dark:bg-white/[0.04] px-4 py-3 border border-zinc-200/50 dark:border-white/10 flex items-center justify-between gap-3"
                 >
                   <div className="min-w-0 space-y-0.5">
                     <p className="text-xs font-mono font-medium text-zinc-900 dark:text-white">

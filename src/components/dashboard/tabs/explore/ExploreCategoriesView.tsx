@@ -57,7 +57,7 @@ export function ExploreCategoriesView({
           {Array.from({ length: 6 }).map((_, idx) => (
             <div
               key={idx}
-              className="h-10 rounded-xl skeleton-block"
+              className="h-10 skeleton-block"
               aria-hidden="true"
             />
           ))}
@@ -75,7 +75,7 @@ export function ExploreCategoriesView({
               <button
                 type="button"
                 onClick={onResetSearch}
-                className="px-5 py-2.5 rounded-full bg-zinc-950 text-white text-xs font-semibold"
+                className="px-5 py-2.5 bg-zinc-950 text-white text-xs font-semibold"
               >
                 {t.common.clearSearch}
               </button>
@@ -89,7 +89,7 @@ export function ExploreCategoriesView({
               key={cat.name}
               type="button"
               onClick={() => onSelectCategory(cat.name)}
-              className="h-10 px-4 rounded-xl bg-white hover:bg-zinc-100 flex items-center justify-center text-center transition active:scale-[0.98] cursor-pointer"
+              className="h-10 px-4 bg-white hover:bg-zinc-100 flex items-center justify-center text-center transition active:scale-[0.98] cursor-pointer"
             >
               <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 truncate">
                 {cat.name}

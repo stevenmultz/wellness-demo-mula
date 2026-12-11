@@ -10,12 +10,12 @@ import {
 } from "../shared";
 import type { PlanOption } from "./myPlanUtils";
 
-export type MyPlanSubView = "intro" | "all" | "ongoing" | "upcoming" | "done" | "detail";
+export type MyPlanSubView ="intro" |"all" |"ongoing" |"upcoming" |"done" |"detail";
 
 export function MyPlanHeader({
   visible,
   overlay = false,
-  mode = "detail",
+  mode ="detail",
   plans: _plans,
   selectedProgramId: _selectedProgramId,
   avatarUrl: _avatarUrl,
@@ -30,7 +30,7 @@ export function MyPlanHeader({
 }: {
   visible: boolean;
   overlay?: boolean;
-  mode?: MyPlanSubView | "empty" | "home";
+  mode?: MyPlanSubView |"empty" |"home";
   plans: PlanOption[];
   selectedProgramId: string;
   avatarUrl?: string | null;

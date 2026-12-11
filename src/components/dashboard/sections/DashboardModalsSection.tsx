@@ -51,14 +51,14 @@ export function DashboardModalsSection({
   onEnrollDetailedProgram,
 }: {
   user: UserProfile;
-  activeTab: "my_plan" | "all_plan" | "my_programs" | "profile";
+  activeTab: "my_plan" |"all_plan" |"my_programs" |"profile";
   myPrograms: EnrollmentItem[];
   programById: Map<string, ProgramItem>;
   trackingPassPlans: TrackingPassPlanDTO[];
   resolvedTrackingAccess: TrackingAccessStatusDTO;
   showFirstTimeTour: boolean;
   onFinishFirstTimeTour: (
-    targetTab?: "my_plan" | "all_plan" | "my_programs" | "notifications" | "profile"
+    targetTab?: "my_plan" |"all_plan" |"my_programs" |"notifications" |"profile"
   ) => void;
   deleteModalOpen: boolean;
   onCloseDeleteModal: () => void;

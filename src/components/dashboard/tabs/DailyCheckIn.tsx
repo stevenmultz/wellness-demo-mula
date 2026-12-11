@@ -55,9 +55,9 @@ const TaskForm = dynamic(
     ssr: false,
     loading: () => (
       <div className="min-h-[100dvh] w-full bg-[#FAFAFA] dark:bg-[#08090b] p-6 space-y-4">
-        <div className="h-6 w-28 rounded-lg skeleton-block" />
-        <div className="h-36 w-full rounded-2xl skeleton-block" />
-        <div className="h-12 w-full rounded-full skeleton-block" />
+        <div className="h-6 w-28 skeleton-block" />
+        <div className="h-36 w-full skeleton-block" />
+        <div className="h-12 w-full skeleton-block" />
       </div>
     ),
   }
@@ -245,7 +245,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
   const { locale } = useLocale();
   const isId = locale === "id";
-  const programTitle = props.programTitle || "Program";
+  const programTitle = props.programTitle ||"Program";
 
   // ── Daily Steps Task State (PostgreSQL-backed via UserDailyLog, Multi-Plan Synced) ──
   const steps = selectedDay.userProgress?.stepsCount ?? 0;
@@ -286,7 +286,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
       setStepsModalOpen(true);
       return;
     }
-    const stepMap: Record<"sleep" | "meal" | "water", number> = {
+    const stepMap: Record<"sleep" |"meal" |"water", number> = {
       sleep: 0,
       meal: 2,
       water: 3,
@@ -398,7 +398,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
           : `Hello Concierge, I would like to join the community group for: ${programTitle}`
       );
     if (typeof window !== "undefined") {
-      window.open(groupUrl, "_blank", "noopener,noreferrer");
+      window.open(groupUrl,"_blank","noopener,noreferrer");
     }
   };
 
@@ -449,31 +449,32 @@ export function DailyCheckIn(props: DailyCheckInProps) {
       selectedDay.userProgress?.wakeTime ?? null
     );
 
-  const getCoreDurationLabel = (index: number): string => {
+  const getCoreValueParts = (index: number): { num: string; unit?: string; num2?: string; unit2?: string } => {
     if (index === 0) {
       if (selectedDone[0] && loggedSleepMinutes > 0) {
         const hrs = Math.floor(loggedSleepMinutes / 60);
         const mins = loggedSleepMinutes % 60;
-        if (hrs > 0 && mins > 0) return `${hrs}h ${mins}m`;
-        if (hrs > 0) return `${hrs}h`;
-        return `${mins}m`;
+        return { num: String(hrs), unit: "h", num2: String(mins), unit2: "m" };
       }
-      return "1 min";
+      return { num: "0", unit: "h", num2: "0", unit2: "m" };
     }
     if (index === 1) {
-      if (selectedDay.dayType === "TRAINING_DAY") return "15 min";
-      return "2 min";
+      return { num: selectedDone[1] ? "1" : "0", unit: "done" };
     }
     if (index === 2) {
-      if (selectedDone[2] && nutritionSummary.calories > 0) {
-        return `${nutritionSummary.calories.toLocaleString("en-US")} kcal`;
-      }
-      return "2 min";
+      const val = selectedDone[2] && nutritionSummary.calories > 0 ? nutritionSummary.calories : 0;
+      return { num: val.toLocaleString("en-US"), unit: "kcal" };
     }
-    if (selectedDone[3] && nutritionSummary.waterMl > 0) {
-      return `${nutritionSummary.waterMl.toLocaleString("en-US")} ml`;
+    const ml = selectedDone[3] && nutritionSummary.waterMl > 0 ? nutritionSummary.waterMl : 0;
+    return { num: ml.toLocaleString("en-US"), unit: "ml" };
+  };
+
+  const getCoreDurationLabel = (index: number): string => {
+    const p = getCoreValueParts(index);
+    if (p.num2 !== undefined && p.unit2) {
+      return `${p.num}${p.unit ||""} ${p.num2}${p.unit2}`;
     }
-    return "1 min";
+    return p.unit ? `${p.num} ${p.unit}` : p.num;
   };
 
   const getCustomDurationLabel = (ct: ProgramDayCustomTaskDTO): string => {
@@ -503,23 +504,24 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     key: string;
     title: string;
     durationLabel: string;
+    valueParts?: { num: string; unit?: string; num2?: string; unit2?: string };
     isDone: boolean;
     isOptional?: boolean;
     Icon: ComponentType<FillIconProps>;
     onOpen: () => void;
     disabled: boolean;
-    meter?: { activeBars: number; tone: "green" | "orange" | "red" | "muted" };
+    meter?: { activeBars: number; tone: "green" |"orange" |"red" |"muted" };
   }
 
   const [bodyGoalId, setBodyGoalId] = useState<string>(() => {
     if (typeof window === "undefined") return "ideal";
-    return localStorage.getItem("zera-body-goal-id") || "ideal";
+    return localStorage.getItem("zera-body-goal-id") ||"ideal";
   });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const syncGoal = () => {
-      setBodyGoalId(localStorage.getItem("zera-body-goal-id") || "ideal");
+      setBodyGoalId(localStorage.getItem("zera-body-goal-id") ||"ideal");
     };
     window.addEventListener("zera-body-goal-change", syncGoal);
     window.addEventListener("storage", syncGoal);
@@ -529,7 +531,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     };
   }, []);
 
-  type MeterTone = "green" | "orange" | "red" | "muted";
+  type MeterTone ="green" |"orange" |"red" |"muted";
   const toneFromBarCount = (bars: number, forceRed = false): MeterTone => {
     if (bars <= 0) return "muted";
     if (forceRed || bars <= 4) return "red";
@@ -610,6 +612,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
         key: `core-${t.title}`,
         title: t.title,
         durationLabel: getCoreDurationLabel(index),
+        valueParts: getCoreValueParts(index),
         isDone,
         Icon: getCoreFillIcon(index),
         disabled: isFeatureLocked || isSelectedFuture || (selectedLocked && !isSelectedPast && !isDone),
@@ -622,10 +625,11 @@ export function DailyCheckIn(props: DailyCheckInProps) {
           {
             key: "core-daily-steps",
             title: "Steps",
-            durationLabel:
-              stepsDone && steps > 0
-                ? `${steps.toLocaleString("en-US")} ${isId ? "langkah" : "steps"}`
-                : "1 min",
+            durationLabel: `${(stepsDone && steps > 0 ? steps : 0).toLocaleString("en-US")} ${isId ? "langkah" : "steps"}`,
+            valueParts: {
+              num: (stepsDone && steps > 0 ? steps : 0).toLocaleString("en-US"),
+              unit: isId ? "langkah" : "steps",
+            },
             isDone: stepsDone,
             Icon: FillFootprintsIcon,
             disabled:
@@ -865,7 +869,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
       {/* Today's Focus Widget (legacy fallback only; Program Banner displays it in Program Detail) */}
       {!isStandalone && !isProgramOnly && (
-        <div className="w-full rounded-2xl glass-widget dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 space-y-1.5">
+        <div className="w-full glass-widget dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 space-y-1.5">
           <div className="flex items-center gap-1.5 min-w-0">
             <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">
               <FillSparkleIcon className="w-3.5 h-3.5" />
@@ -883,19 +887,19 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
       {/* Standalone Task Progress Widget (Home only; hidden in Program Detail) */}
       {!isProgramOnly && (
-        <div className="w-full rounded-2xl glass-widget dark:bg-white/[0.04] p-4 sm:p-5 space-y-3 border border-zinc-200/50 dark:border-white/5">
+        <div className="w-full glass-widget dark:bg-white/[0.04] p-4 sm:p-5 space-y-3">
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-xs font-semibold text-zinc-950 dark:text-white truncate leading-normal py-[1px]">
-                Task Progress
+              <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 truncate leading-none">
+                TASKS
               </span>
             </div>
 
-            <div className="flex items-baseline gap-1">
-              <span className="text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1]">
+            <div className="flex items-baseline gap-0.5">
+              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                 {progressPct}
               </span>
-              <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 leading-normal">
+              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
                 %
               </span>
             </div>
@@ -914,7 +918,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
               return (
                 <div
                   key={idx}
-                  className={`h-1.5 flex-1 rounded-full transition-all duration-300 ${
+                  className={`h-1.5 flex-1 transition-all duration-300 ${
                     isFilled
                       ? "bg-zinc-950 dark:bg-white"
                       : "bg-zinc-300/80 dark:bg-white/15"
@@ -949,11 +953,11 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                       disabled={isFeatureLocked}
                       onClick={item.onOpen}
                       aria-label={`Day ${item.dayNumber}: ${item.title} (${item.dateLabel})`}
-                      className={`group relative w-full h-full min-h-[88px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
+                      className={`group relative w-full h-full min-h-[88px] p-4 flex flex-col justify-between text-left transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
                         item.isDone
                           ? "glass-widget opacity-75"
                           : isPending
-                            ? "glass-widget task-pending-glow hover:opacity-95"
+                            ? "glass-widget task-pending-border hover:opacity-95"
                             : "glass-widget hover:opacity-95"
                       }`}
                     >
@@ -961,7 +965,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                         {item.isDone && (
                           <span
                             aria-label="Completed"
-                            className="semantic-badge-box w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white flex items-center justify-center"
+                            className="semantic-badge-box w-4 h-4 bg-[var(--semantic-green)] text-white flex items-center justify-center"
                           >
                             <Check className="w-2.5 h-2.5 stroke-[3]" />
                           </span>
@@ -1005,13 +1009,13 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                         disabled={isFeatureLocked}
                         onClick={item.onOpen}
                         aria-label={`Day ${item.dayNumber}: ${item.title} (${item.dateLabel})`}
-                        className={`group relative w-full h-full min-h-[88px] rounded-2xl p-4 flex flex-col justify-between text-left border transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
+                        className={`group relative w-full h-full min-h-[88px] p-4 flex flex-col justify-between text-left transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
                           item.isDone
                             ? "glass-widget opacity-75"
                             : item.isPastSkipped
                               ? "glass-widget opacity-80 hover:opacity-95"
                               : isPending
-                                ? "glass-widget task-pending-glow hover:opacity-95"
+                                ? "glass-widget task-pending-border hover:opacity-95"
                                 : "glass-widget hover:opacity-95"
                         }`}
                       >
@@ -1026,7 +1030,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                           {item.isDone && (
                             <span
                               aria-label="Completed"
-                              className="semantic-badge-box w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white flex items-center justify-center"
+                              className="semantic-badge-box w-4 h-4 bg-[var(--semantic-green)] text-white flex items-center justify-center"
                             >
                               <Check className="w-2.5 h-2.5 stroke-[3]" />
                             </span>
@@ -1076,22 +1080,49 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 disabled={tile.disabled}
                 onClick={tile.onOpen}
                 aria-label={tile.title}
-                className={`group relative w-full h-full min-h-[84px] rounded-2xl p-4 flex items-center justify-between gap-2.5 text-left border transition cursor-pointer disabled:cursor-default ${
+                className={`group relative w-full h-full min-h-[84px] p-4 flex items-center justify-between gap-2.5 text-left transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
                     ? "glass-widget opacity-85"
                     : isPending
-                      ? "glass-widget task-pending-glow hover:opacity-95"
+                      ? "glass-widget task-pending-border hover:opacity-95"
                       : "glass-widget hover:opacity-95"
                 } ${isSelectedFuture ? "opacity-65" : "active:scale-[0.98]"}`}
               >
-                {/* Left: Task Name + Logged Metric / Duration */}
-                <div className="min-w-0 flex-1 space-y-1">
-                  <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-tight truncate">
+                {/* Left: Task Name + Logged Metric / Value */}
+                <div className="min-w-0 flex-1 space-y-2">
+                  <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none truncate">
                     {tile.title}
                   </span>
-                  <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
-                    {tile.durationLabel}
-                  </span>
+                  {tile.valueParts ? (
+                    <div className="flex items-baseline gap-1 flex-wrap leading-none">
+                      <span className="inline-flex items-baseline gap-0.5">
+                        <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                          {tile.valueParts.num}
+                        </span>
+                        {tile.valueParts.unit && (
+                          <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                            {tile.valueParts.unit}
+                          </span>
+                        )}
+                      </span>
+                      {tile.valueParts.num2 !== undefined && (
+                        <span className="inline-flex items-baseline gap-0.5">
+                          <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                            {tile.valueParts.num2}
+                          </span>
+                          {tile.valueParts.unit2 && (
+                            <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                              {tile.valueParts.unit2}
+                            </span>
+                          )}
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="block text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+                      {tile.durationLabel}
+                    </span>
+                  )}
                 </div>
 
                 {/* Right: Lock or 10-Bar Vertical Status Meter */}
@@ -1113,7 +1144,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                                 ? { backgroundColor: meterToneColor }
                                 : undefined
                             }
-                            className={`w-4 h-[2px] rounded-full transition-colors ${
+                            className={`w-4 h-[2px] transition-colors ${
                               isFilled ? "" : "bg-zinc-950/15 dark:bg-white/15"
                             }`}
                           />
@@ -1123,7 +1154,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   ) : tile.isDone ? (
                     <span
                       aria-label="Completed"
-                      className="semantic-badge-box w-4 h-4 rounded-full bg-[var(--semantic-green)] text-white flex items-center justify-center"
+                      className="semantic-badge-box w-4 h-4 bg-[var(--semantic-green)] text-white flex items-center justify-center"
                     >
                       <Check className="w-2.5 h-2.5 stroke-[3]" />
                     </span>
@@ -1138,7 +1169,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
       {/* Community Group Chat Widget (moved to Info tab in Program Detail) */}
       {!isStandalone && !isProgramOnly && (
-        <div className="w-full rounded-2xl glass-widget dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 flex items-center justify-between gap-3">
+        <div className="w-full glass-widget dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 flex items-center justify-between gap-3">
           <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">
@@ -1158,7 +1189,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
           <button
             type="button"
             onClick={handleOpenGroupChat}
-            className="px-3.5 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold shrink-0 hover:opacity-90 active:scale-95 transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold shrink-0 hover:opacity-90 active:scale-95 transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
           >
             <MessageCircle className="w-3.5 h-3.5" />
             <span>{isId ? "Buka Group Chat" : "Group Chat"}</span>

@@ -24,17 +24,17 @@ import { formatDateWib } from "../shared";
 import { InboxAndHistorySection, NotificationPrefs } from "./NotificationPrefs";
 import { ShareProgressSection } from "./ShareProgressSection";
 
-export type Msg = { type: "success" | "error"; text: string } | null;
+export type Msg = { type: "success" |"error"; text: string } | null;
 export type ProfileView =
-  | "basic"
-  | "contact"
-  | "emergency"
-  | "security"
-  | "notifications"
-  | "inbox_history"
-  | "share_progress"
-  | "privacy"
-  | "account";
+  |"basic"
+  |"contact"
+  |"emergency"
+  |"security"
+  |"notifications"
+  |"inbox_history"
+  |"share_progress"
+  |"privacy"
+  |"account";
 
 export interface ProfileFormState {
   fullName: string;
@@ -56,9 +56,9 @@ export interface PasswordFormState {
 }
 
 const inputCls =
-  "w-full h-11 sm:h-12 min-w-0 max-w-full box-border px-3.5 rounded-xl bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 text-xs sm:text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white transition";
+ "w-full h-11 sm:h-12 min-w-0 max-w-full box-border px-3.5 bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 text-xs sm:text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white transition";
 const labelSpanCls =
-  "block text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold mb-1.5";
+ "block text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold mb-1.5";
 
 export const PROFILE_TITLES: Record<ProfileView, string> = {
   basic: "Edit Profile",
@@ -89,7 +89,7 @@ export function Banner({ msg }: { msg: Msg }) {
   return (
     <p
       role={msg.type === "error" ? "alert" : "status"}
-      className={`text-xs px-4 py-3 rounded-2xl border font-mono ${
+      className={`text-xs px-4 py-3 border font-mono ${
         msg.type === "error"
           ? "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/30 dark:text-red-300 dark:border-red-900/40"
           : "bg-zinc-900/5 text-zinc-900 border-zinc-300 dark:bg-white/10 dark:text-zinc-100 dark:border-white/20"
@@ -107,7 +107,7 @@ function SaveButton({ busy, onClick }: { busy: boolean; onClick: () => void }) {
       type="button"
       disabled={busy}
       onClick={onClick}
-      className="h-10 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-medium disabled:opacity-50 inline-flex items-center gap-1.5 active:scale-95 transition"
+      className="h-10 px-6 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-medium disabled:opacity-50 inline-flex items-center gap-1.5 active:scale-95 transition"
     >
       {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
       <span>{t.common.saveChanges}</span>
@@ -212,9 +212,9 @@ export function ProfileSectionView({
       <div className="space-y-6">
         {view === "basic" && (
           <div className="space-y-5">
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3">
+            <div className="p-4 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-14 h-14 rounded-2xl overflow-hidden bg-zinc-200/70 dark:bg-zinc-800 flex items-center justify-center shrink-0">
+                <div className="w-14 h-14 overflow-hidden bg-zinc-200/70 dark:bg-zinc-800 flex items-center justify-center shrink-0">
                   {avatarUrl ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
@@ -237,7 +237,7 @@ export function ProfileSectionView({
                     type="button"
                     disabled={avatarBusy}
                     onClick={onRemoveAvatar}
-                    className="h-9 px-3 rounded-full border border-zinc-200 dark:border-white/15 bg-transparent text-xs font-geometric font-medium text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1 hover:bg-zinc-100 dark:hover:bg-white/10 transition active:scale-95 disabled:opacity-50"
+                    className="h-9 px-3 border border-zinc-200 dark:border-white/15 bg-transparent text-xs font-geometric font-medium text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1 hover:bg-zinc-100 dark:hover:bg-white/10 transition active:scale-95 disabled:opacity-50"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Remove</span>
@@ -247,7 +247,7 @@ export function ProfileSectionView({
                   type="button"
                   disabled={avatarBusy}
                   onClick={() => fileRef.current?.click()}
-                  className="h-9 px-4 rounded-full border border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/5 text-xs font-geometric font-medium text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1.5 shrink-0 hover:bg-zinc-100 dark:hover:bg-white/10 transition active:scale-95"
+                  className="h-9 px-4 border border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/5 text-xs font-geometric font-medium text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1.5 shrink-0 hover:bg-zinc-100 dark:hover:bg-white/10 transition active:scale-95"
                 >
                   {avatarBusy ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -264,7 +264,7 @@ export function ProfileSectionView({
                 className="hidden"
                 onChange={(e) => {
                   const picked = e.target.files?.[0];
-                  e.target.value = "";
+                  e.target.value ="";
                   onPickAvatar(picked);
                 }}
               />
@@ -326,7 +326,7 @@ export function ProfileSectionView({
                 {t.profile.contactTitle}
               </h2>
 
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3">
+              <div className="p-4 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <Mail className="w-4 h-4 text-zinc-500 shrink-0" />
                   <div className="min-w-0">
@@ -338,7 +338,7 @@ export function ProfileSectionView({
                     </p>
                   </div>
                 </div>
-                <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-800 dark:bg-white/10 dark:text-zinc-200 text-[10px] font-mono">
+                <span className="shrink-0 px-2.5 py-0.5 bg-zinc-100 text-zinc-800 dark:bg-white/10 dark:text-zinc-200 text-[10px] font-mono">
                   Verified
                 </span>
               </div>
@@ -429,7 +429,7 @@ export function ProfileSectionView({
 
         {view === "contact" && (
           <div className="space-y-5">
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3">
+            <div className="p-4 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <Mail className="w-4 h-4 text-zinc-500 shrink-0" />
                 <div className="min-w-0">
@@ -441,7 +441,7 @@ export function ProfileSectionView({
                   </p>
                 </div>
               </div>
-              <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-800 dark:bg-white/10 dark:text-zinc-200 text-[10px] font-mono">
+              <span className="shrink-0 px-2.5 py-0.5 bg-zinc-100 text-zinc-800 dark:bg-white/10 dark:text-zinc-200 text-[10px] font-mono">
                 Verified
               </span>
             </div>
@@ -547,7 +547,7 @@ export function ProfileSectionView({
                   setMsg(
                     res.success
                       ? { type: "success", text: "Password successfully updated." }
-                      : { type: "error", text: res.message || "Failed to update password." }
+                      : { type: "error", text: res.message ||"Failed to update password." }
                   );
                   if (res.success) {
                     setPw({ currentPassword: "", newPassword: "", confirmPassword: "" });
@@ -598,7 +598,7 @@ export function ProfileSectionView({
                 <button
                   type="submit"
                   disabled={saving}
-                  className="h-10 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-medium disabled:opacity-50 inline-flex items-center gap-2 active:scale-95 transition"
+                  className="h-10 px-6 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-medium disabled:opacity-50 inline-flex items-center gap-2 active:scale-95 transition"
                 >
                   {saving ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -610,7 +610,7 @@ export function ProfileSectionView({
               </div>
             </form>
 
-            <div className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 space-y-2">
+            <div className="p-4 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 space-y-2">
               <div className="flex items-center gap-2 text-xs font-geometric font-medium text-zinc-950 dark:text-white">
                 <ShieldCheck className="w-4 h-4 text-zinc-700 dark:text-zinc-200" />
                 <span>Session &amp; Credential Security</span>
@@ -630,7 +630,7 @@ export function ProfileSectionView({
 
         {view === "privacy" && (
           <div className="space-y-4">
-            <dl className="rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] divide-y divide-zinc-200/70 dark:divide-white/10 text-xs overflow-hidden">
+            <dl className="border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] divide-y divide-zinc-200/70 dark:divide-white/10 text-xs overflow-hidden">
               <div className="px-4 py-3.5 flex items-center justify-between gap-3">
                 <dt className="text-zinc-500 dark:text-zinc-400">Registered Email</dt>
                 <dd className="font-medium text-zinc-950 dark:text-white truncate">
@@ -652,7 +652,7 @@ export function ProfileSectionView({
               </div>
             </dl>
 
-            <div className="rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
+            <div className="border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
               <div className="p-4 space-y-3">
                 <div>
                   <h3 className="text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white">
@@ -665,7 +665,7 @@ export function ProfileSectionView({
                 <button
                   type="button"
                   onClick={handleExportData}
-                  className="h-9 px-4 rounded-full border border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/5 text-xs font-geometric font-medium text-zinc-900 dark:text-white inline-flex items-center gap-2 hover:bg-zinc-100 dark:hover:bg-white/10 active:scale-95 transition"
+                  className="h-9 px-4 border border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/5 text-xs font-geometric font-medium text-zinc-900 dark:text-white inline-flex items-center gap-2 hover:bg-zinc-100 dark:hover:bg-white/10 active:scale-95 transition"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Download Data (.json)</span>
@@ -684,7 +684,7 @@ export function ProfileSectionView({
                 <button
                   type="button"
                   onClick={handleClearCache}
-                  className="h-9 px-4 rounded-full border border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/5 text-xs font-geometric font-medium text-zinc-900 dark:text-white inline-flex items-center gap-2 hover:bg-zinc-100 dark:hover:bg-white/10 active:scale-95 transition"
+                  className="h-9 px-4 border border-zinc-300 dark:border-white/20 bg-zinc-50 dark:bg-white/5 text-xs font-geometric font-medium text-zinc-900 dark:text-white inline-flex items-center gap-2 hover:bg-zinc-100 dark:hover:bg-white/10 active:scale-95 transition"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Clear Local Cache</span>
@@ -696,7 +696,7 @@ export function ProfileSectionView({
 
         {view === "account" && (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] space-y-2.5">
+            <div className="p-4 border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] space-y-2.5">
               <div className="flex items-center gap-2">
                 <LifeBuoy className="w-4 h-4 text-zinc-700 dark:text-zinc-300" />
                 <h3 className="text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white">
@@ -719,7 +719,7 @@ export function ProfileSectionView({
               </a>
             </div>
 
-            <div className="rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
+            <div className="border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
               <button
                 type="button"
                 onClick={onLogout}

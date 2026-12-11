@@ -27,7 +27,7 @@ import {
   usePullToRefresh,
 } from "./shared";
 
-type Section = "notifications" | "history";
+type Section ="notifications" |"history";
 
 type Loadable<T> = { status: "loading" } | { status: "error"; message: string } | { status: "ready"; data: T };
 
@@ -47,7 +47,7 @@ export function NotificationsHistoryTab({
   isActive = true,
   completedPrograms = [],
   onOpenProgramDetail,
-  initialSection = "notifications",
+  initialSection ="notifications",
   viewMode,
   onChangeViewMode,
   profileAvatarUrl,
@@ -61,8 +61,8 @@ export function NotificationsHistoryTab({
   completedPrograms?: CompletedProgramItem[];
   onOpenProgramDetail?: (programId: string) => void;
   initialSection?: Section;
-  viewMode?: "intro" | "feed";
-  onChangeViewMode?: (next: "intro" | "feed") => void;
+  viewMode?: "intro" |"feed";
+  onChangeViewMode?: (next: "intro" |"feed") => void;
   profileAvatarUrl?: string | null;
   profileName?: string | null;
   profileEmail?: string | null;
@@ -70,9 +70,9 @@ export function NotificationsHistoryTab({
   profileMenuActions?: HeaderProfileMenuActions;
 }) {
   const { locale, t } = useLocale();
-  const [internalMode, setInternalMode] = useState<"intro" | "feed">("intro");
+  const [internalMode, setInternalMode] = useState<"intro" |"feed">("intro");
   const mode = viewMode ?? internalMode;
-  const setMode = (next: "intro" | "feed") => {
+  const setMode = (next: "intro" |"feed") => {
     setInternalMode(next);
     onChangeViewMode?.(next);
     window.scrollTo({ top: 0 });
@@ -100,7 +100,7 @@ export function NotificationsHistoryTab({
       if (res.success && res.data) setNotifs({ status: "ready", data: res.data });
       else
         setNotifs((prev) =>
-          prev.status === "ready" ? prev : { status: "error", message: res.message || "Failed to load notifications." }
+          prev.status === "ready" ? prev : { status: "error", message: res.message ||"Failed to load notifications." }
         );
     } catch {
       setNotifs((prev) =>
@@ -118,7 +118,7 @@ export function NotificationsHistoryTab({
       if (res.success && res.data) setHistory({ status: "ready", data: res.data });
       else
         setHistory((prev) =>
-          prev.status === "ready" ? prev : { status: "error", message: res.message || "Failed to load history." }
+          prev.status === "ready" ? prev : { status: "error", message: res.message ||"Failed to load history." }
         );
     } catch {
       setHistory((prev) =>
@@ -235,7 +235,7 @@ export function NotificationsHistoryTab({
                     setSection("notifications");
                     setMode("feed");
                   }}
-                  className="group p-4 rounded-2xl bg-white border border-zinc-200/80 hover:border-zinc-400 text-left flex items-center justify-between gap-3 active:scale-[0.99] transition shadow-2xs"
+                  className="group p-4 bg-white border border-zinc-200/80 hover:border-zinc-400 text-left flex items-center justify-between gap-3 active:scale-[0.99] transition shadow-2xs"
                 >
                   <span className="text-sm font-geometric font-semibold text-zinc-950">
                     {t.alerts.notifications}
@@ -249,7 +249,7 @@ export function NotificationsHistoryTab({
                     setSection("history");
                     setMode("feed");
                   }}
-                  className="group p-4 rounded-2xl bg-white border border-zinc-200/80 hover:border-zinc-400 text-left flex items-center justify-between gap-3 active:scale-[0.99] transition shadow-2xs"
+                  className="group p-4 bg-white border border-zinc-200/80 hover:border-zinc-400 text-left flex items-center justify-between gap-3 active:scale-[0.99] transition shadow-2xs"
                 >
                   <span className="text-sm font-geometric font-semibold text-zinc-950">
                     {t.alerts.history}
@@ -275,7 +275,7 @@ export function NotificationsHistoryTab({
             <div
               role="tablist"
               aria-label="Alerts sections"
-              className="rounded-xl p-1 bg-zinc-200/80 dark:bg-white/10 grid grid-cols-2 gap-1"
+              className="p-1 bg-zinc-200/80 dark:bg-white/10 grid grid-cols-2 gap-1"
             >
               {(
                 [
@@ -298,7 +298,7 @@ export function NotificationsHistoryTab({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setSection(key)}
-                    className={`h-8 px-2.5 rounded-lg text-[11px] font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98] ${
+                    className={`h-8 px-2.5 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98] ${
                       active
                         ? "bg-white text-zinc-950 dark:bg-white dark:text-zinc-950 shadow-sm"
                         : "text-zinc-600 hover:text-zinc-950 dark:text-white/75 dark:hover:text-white hover:bg-white/40 dark:hover:bg-white/10"
@@ -307,7 +307,7 @@ export function NotificationsHistoryTab({
                     <span>{label}</span>
                     {count > 0 && (
                       <span
-                        className={`font-mono text-[10px] tabular-nums px-1.5 py-0.2 rounded-full ${
+                        className={`font-mono text-[10px] tabular-nums px-1.5 py-0.2 ${
                           active
                             ? "bg-zinc-950/15 text-zinc-950 font-bold"
                             : "bg-zinc-950/10 text-zinc-700 dark:bg-white/20 dark:text-white font-semibold"
@@ -323,12 +323,12 @@ export function NotificationsHistoryTab({
           </div>
 
       {/* ================================================================= */}
-      {/* 1. SUB-TAB: NOTIFICATIONS                                         */}
+      {/* 1. SUB-TAB: NOTIFICATIONS */}
       {/* ================================================================= */}
       {section === "notifications" && (
         <section className="space-y-6">
           {/* PUSH NOTIFICATION TOGGLE */}
-          <div className="profile-detail-scope rounded-2xl border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] p-4 flex items-center justify-between gap-4">
+          <div className="profile-detail-scope border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] p-4 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <Bell className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
@@ -358,7 +358,7 @@ export function NotificationsHistoryTab({
                   type="button"
                   onClick={push.status === "on" ? push.disable : push.enable}
                   disabled={push.busy || push.status === "checking"}
-                  className="shrink-0 px-3.5 py-1.5 rounded-full text-[11px] font-geometric font-medium uppercase tracking-wider bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 disabled:opacity-50 inline-flex items-center gap-1.5 active:scale-95 transition"
+                  className="shrink-0 px-3.5 py-1.5 text-[11px] font-geometric font-medium uppercase tracking-wider bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 disabled:opacity-50 inline-flex items-center gap-1.5 active:scale-95 transition"
                 >
                   {(push.busy || push.status === "checking") && <Loader2 className="w-3 h-3 animate-spin" />}
                   {push.status === "on" ? t.alerts.turnOff : t.alerts.turnOn}
@@ -404,7 +404,7 @@ export function NotificationsHistoryTab({
                     key={n.id}
                     type="button"
                     onClick={() => markRead(n)}
-                    className={`w-full text-left rounded-2xl border p-4 space-y-2 transition ${
+                    className={`w-full text-left border p-4 space-y-2 transition ${
                       n.isRead
                         ? "border-zinc-200/90 dark:border-white/10 bg-white/80 dark:bg-[#141414]/80 opacity-85"
                         : "border-zinc-300 dark:border-white/25 bg-white dark:bg-[#181818]"
@@ -413,7 +413,7 @@ export function NotificationsHistoryTab({
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2 min-w-0">
                         {!n.isRead && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-zinc-950 dark:bg-white shrink-0" />
+                          <span className="w-1.5 h-1.5 bg-zinc-950 dark:bg-white shrink-0" />
                         )}
                         <span
                           className={`text-xs font-geometric truncate ${
@@ -426,7 +426,7 @@ export function NotificationsHistoryTab({
                         </span>
                       </div>
                       <span
-                        className={`text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full shrink-0 ${
+                        className={`text-[9px] font-mono uppercase tracking-wider px-2 py-0.5 shrink-0 ${
                           n.isRead
                             ? "bg-zinc-100 dark:bg-white/5 text-zinc-400"
                             : "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
@@ -452,7 +452,7 @@ export function NotificationsHistoryTab({
       )}
 
       {/* ================================================================= */}
-      {/* 2. SUB-TAB: HISTORY                                               */}
+      {/* 2. SUB-TAB: HISTORY */}
       {/* ================================================================= */}
       {section === "history" && (
         <section className="space-y-3">
@@ -471,13 +471,13 @@ export function NotificationsHistoryTab({
                 {completedPrograms.map((cp) => (
                   <article
                     key={`completed-${cp.programId}`}
-                    className="rounded-2xl border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] p-4 space-y-2"
+                    className="border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] p-4 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <span className="text-xs font-geometric font-medium truncate text-zinc-950 dark:text-white min-w-0">
                         {cp.title}
                       </span>
-                      <span className="text-[9px] font-medium uppercase tracking-wide px-2 py-0.5 rounded-full shrink-0 bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
+                      <span className="text-[9px] font-medium uppercase tracking-wide px-2 py-0.5 shrink-0 bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
                         {t.common.completed}
                       </span>
                     </div>
@@ -516,14 +516,14 @@ export function NotificationsHistoryTab({
                 {history.data.payments.map((p) => (
                   <article
                     key={`payment-${p.enrollmentId}`}
-                    className="rounded-2xl border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] p-4 space-y-2"
+                    className="border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] p-4 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <span className="text-xs font-geometric font-medium truncate text-zinc-950 dark:text-white min-w-0">
                         {p.programTitle}
                       </span>
                       <span
-                        className={`text-[9px] font-medium uppercase tracking-wide px-2 py-0.5 rounded-full shrink-0 ${
+                        className={`text-[9px] font-medium uppercase tracking-wide px-2 py-0.5 shrink-0 ${
                           p.status === "ACTIVE"
                             ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
                             : "bg-zinc-100 dark:bg-white/5 text-zinc-500 dark:text-zinc-400"

@@ -46,14 +46,14 @@ export function DashboardTopHeaderAndDock({
   onTabButtonClick,
 }: {
   user: UserProfile;
-  activeTab: "my_plan" | "all_plan" | "my_programs" | "profile";
+  activeTab: "my_plan" |"all_plan" |"my_programs" |"profile";
   myPlanView: MyPlanSubView;
-  lastMyPlanPage: "intro" | "all" | "ongoing" | "upcoming" | "done";
-  myProgramsView: "list" | "detail";
+  lastMyPlanPage: "intro" |"all" |"ongoing" |"upcoming" |"done";
+  myProgramsView: "list" |"detail";
   exploreView: ExploreViewMode;
   profileSubViewActive: boolean;
   isHeaderVisible: boolean;
-  reloadingTabKey: "my_plan" | "all_plan" | "my_programs" | "profile" | null;
+  reloadingTabKey: "my_plan" |"all_plan" |"my_programs" |"profile" | null;
   isPendingRefresh: boolean;
   allActiveEnrollments: EnrollmentItem[];
   planOptions: { programId: string; title: string }[];
@@ -67,7 +67,7 @@ export function DashboardTopHeaderAndDock({
   onExplore: () => void;
   onOpenProfile: () => void;
   onTabButtonClick: (
-    key: "my_plan" | "all_plan" | "my_programs" | "profile",
+    key: "my_plan" |"all_plan" |"my_programs" |"profile",
     alreadyOnIndex: boolean
   ) => void;
 }) {
@@ -119,10 +119,8 @@ export function DashboardTopHeaderAndDock({
             : "linear-gradient(to top, var(--app-bg) 0%, rgba(250, 250, 250, 0.68) 55%, transparent 100%)",
           backdropFilter: "blur(28px)",
           WebkitBackdropFilter: "blur(28px)",
-          maskImage:
-            "linear-gradient(to top, black 0%, black 28%, rgba(0,0,0,0.82) 55%, rgba(0,0,0,0.36) 78%, transparent 100%)",
-          WebkitMaskImage:
-            "linear-gradient(to top, black 0%, black 28%, rgba(0,0,0,0.82) 55%, rgba(0,0,0,0.36) 78%, transparent 100%)",
+          maskImage: "linear-gradient(to top, black 0%, black 28%, rgba(0,0,0,0.82) 55%, rgba(0,0,0,0.36) 78%, transparent 100%)",
+          WebkitMaskImage: "linear-gradient(to top, black 0%, black 28%, rgba(0,0,0,0.82) 55%, rgba(0,0,0,0.36) 78%, transparent 100%)",
           transform: "translate3d(0, 0, 0)",
         }}
         className="pointer-events-none fixed inset-x-0 bottom-0 h-44 sm:h-48 z-40"
@@ -165,7 +163,7 @@ export function DashboardTopHeaderAndDock({
                 title={label}
                 aria-current={active ? "page" : undefined}
                 onClick={() => onTabButtonClick(key, alreadyOnIndex)}
-                className={`w-12 h-12 rounded-2xl border-0 flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
+                className={`w-12 h-12 border-0 flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
                   active
                     ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-[0_10px_28px_-4px_rgba(0,0,0,0.22),0_12px_24px_-6px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_28px_-4px_rgba(255,255,255,0.28),0_12px_24px_-6px_rgba(0,0,0,0.48)] scale-110"
                     : "bg-white/95 text-zinc-500 hover:text-zinc-950 dark:bg-[#121215]/95 dark:text-zinc-400 dark:hover:text-white shadow-[0_8px_18px_-6px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)]"
@@ -192,8 +190,8 @@ export function DashboardMainNotices({
   isTabRefreshing,
   actionNotice,
 }: {
-  activeTab: "my_plan" | "all_plan" | "my_programs" | "profile";
-  myProgramsView: "list" | "detail";
+  activeTab: "my_plan" |"all_plan" |"my_programs" |"profile";
+  myProgramsView: "list" |"detail";
   dashboardPullDistance: number;
   isTabRefreshing: boolean;
   actionNotice: ActionNotice | null;
@@ -218,7 +216,7 @@ export function DashboardMainNotices({
             activeTab === "my_programs" && myProgramsView === "detail"
               ? "fixed left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-2rem)] max-w-md shadow-xl"
               : "mb-4"
-          } bg-zinc-200/80 dark:bg-white/10 p-4 rounded-2xl text-xs font-medium flex items-center gap-2.5 animate-in fade-in font-mono ${
+          } bg-zinc-200/80 dark:bg-white/10 p-4 text-xs font-medium flex items-center gap-2.5 animate-in fade-in font-mono ${
             actionNotice.type === "error"
               ? "text-red-700 dark:text-red-300"
               : "text-zinc-900 dark:text-zinc-100"

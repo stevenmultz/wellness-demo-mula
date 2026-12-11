@@ -115,7 +115,7 @@ function toEmbedVideoUrl(rawUrl: string): string | null {
   if (!trimmed) return null;
   try {
     const u = new URL(trimmed);
-    if (u.protocol !== "https:" && u.protocol !== "http:") {
+    if (u.protocol !== "https: " && u.protocol !== "http: ") {
       return null;
     }
     if (u.hostname.includes("youtube.com")) {
@@ -124,7 +124,7 @@ function toEmbedVideoUrl(rawUrl: string): string | null {
       if (u.pathname.startsWith("/embed/")) return trimmed;
     }
     if (u.hostname === "youtu.be") {
-      const id = u.pathname.replace(/^\//, "");
+      const id = u.pathname.replace(/^\//,"");
       if (id) return `https://www.youtube.com/embed/${id}`;
     }
     return trimmed;
@@ -179,19 +179,19 @@ function summarizeValues(
     }
     if (parts.length >= 3) break;
   }
-  return parts.join(" • ");
+  return parts.join(" •");
 }
 
-function getStepQuestionTitle(field: CustomTaskField, task: ProgramDayCustomTaskDTO, locale: "id" | "en"): string {
+function getStepQuestionTitle(field: CustomTaskField, task: ProgramDayCustomTaskDTO, locale: "id" |"en"): string {
   if (field.key === "weightKg") {
     return locale === "id"
-      ? "Berat badan Anda sekarang berapa?"
-      : "What is your current body weight?";
+      ? "Berat badan Anda sekarang berapa? "
+      : "What is your current body weight? ";
   }
   if (field.key === "weeklyGoalKg") {
     return locale === "id"
-      ? "Goal berat badan minggu ini mau berapa?"
-      : "What is your goal weight for this week?";
+      ? "Goal berat badan minggu ini mau berapa? "
+      : "What is your goal weight for this week? ";
   }
   if (field.key === "photoUrl") {
     return locale === "id"
@@ -200,8 +200,8 @@ function getStepQuestionTitle(field: CustomTaskField, task: ProgramDayCustomTask
   }
   if (field.key === "confidenceMood") {
     return locale === "id"
-      ? "Bagaimana perasaan pede Anda hari ini?"
-      : "How confident do you feel in your body today?";
+      ? "Bagaimana perasaan pede Anda hari ini? "
+      : "How confident do you feel in your body today? ";
   }
   if (field.key === "videoWatched") {
     const isFinal = task.title.toLowerCase().includes("final") || task.title.toLowerCase().includes("penutup");
@@ -215,13 +215,13 @@ function getStepQuestionTitle(field: CustomTaskField, task: ProgramDayCustomTask
   }
   if (field.key === "readinessRating") {
     return locale === "id"
-      ? "Seberapa siap & semangat Anda memulai program ini?"
-      : "How ready & committed do you feel starting this program?";
+      ? "Seberapa siap & semangat Anda memulai program ini? "
+      : "How ready & committed do you feel starting this program? ";
   }
   if (field.key === "programRating") {
     return locale === "id"
-      ? "Bagaimana perasaan Anda setelah menyelesaikan program ini?"
-      : "How do you feel after completing this program?";
+      ? "Bagaimana perasaan Anda setelah menyelesaikan program ini? "
+      : "How do you feel after completing this program? ";
   }
   return locale === "id" && field.labelId ? field.labelId : field.label;
 }
@@ -305,7 +305,7 @@ export function CustomTaskSection({
     if (valUrl) return valUrl;
     const urlField = task.fields.find((f) => f.key === "videoUrl");
     if (urlField?.placeholder) return urlField.placeholder;
-    const match = (task.instructions || "").match(/https?:\/\/[^\s]+/);
+    const match = (task.instructions ||"").match(/https?:\/\/[^\s]+/);
     if (match) return match[0];
     return "https://www.youtube.com/watch?v=sTANio_2E0Q";
   };
@@ -317,8 +317,8 @@ export function CustomTaskSection({
       if (field.type === "boolean") {
         if (rawVal !== true) {
           return locale === "id"
-            ? `Mohon centang "${field.labelId || field.label}" terlebih dahulu.`
-            : `Please confirm "${field.label}" to continue.`;
+            ? `Mohon centang"${field.labelId || field.label}" terlebih dahulu.`
+            : `Please confirm"${field.label}" to continue.`;
         }
       } else if (
         rawVal === undefined ||
@@ -326,8 +326,8 @@ export function CustomTaskSection({
         (typeof rawVal === "string" && rawVal.trim() === "")
       ) {
         return locale === "id"
-          ? `Mohon isi "${field.labelId || field.label}" terlebih dahulu.`
-          : `Please complete "${field.label}" to continue.`;
+          ? `Mohon isi"${field.labelId || field.label}" terlebih dahulu.`
+          : `Please complete"${field.label}" to continue.`;
       }
     }
     if (
@@ -373,7 +373,7 @@ export function CustomTaskSection({
         values: formValues,
       });
       if (!res.success) {
-        setErrorMsg(res.message || "Failed to save task.");
+        setErrorMsg(res.message ||"Failed to save task.");
         return;
       }
       if (res.data && onSubmitted) {
@@ -407,7 +407,7 @@ export function CustomTaskSection({
             const isDone = !!ct.submission;
             const isNextUp = firstIncompleteCustomIdx === idx;
             const hasMoreBelow = idx < customTasks.length - 1;
-            const stageNum = String(startStageNumber + idx).padStart(2, "0");
+            const stageNum = String(startStageNumber + idx).padStart(2,"0");
             const summary = summarizeValues(ct.fields, ct.submission?.values);
 
             return (
@@ -419,7 +419,7 @@ export function CustomTaskSection({
                     disabled={isFuture || (locked && !isDone)}
                     onClick={() => openTaskModal(ct)}
                     aria-label={`Stage ${stageNum}: ${ct.title}`}
-                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition mt-3 cursor-pointer disabled:cursor-default ${
+                    className={`w-9 h-9 flex items-center justify-center shrink-0 transition mt-3 cursor-pointer disabled:cursor-default ${
                       isDone
                         ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
                         : isNextUp
@@ -443,7 +443,7 @@ export function CustomTaskSection({
                       aria-hidden="true"
                       className={`flex-1 min-h-4 my-1 transition-colors ${
                         isDone
-                          ? "w-[2px] rounded-full bg-zinc-950 dark:bg-white"
+                          ? "w-[2px] bg-zinc-950 dark:bg-white"
                           : "w-0 border-l-2 border-dashed border-zinc-300 dark:border-white/20"
                       }`}
                     />
@@ -458,7 +458,7 @@ export function CustomTaskSection({
                         openTaskModal(ct);
                       }
                     }}
-                    className={`group w-full rounded-2xl p-3.5 sm:p-4 border transition ${
+                    className={`group w-full p-3.5 sm:p-4 border transition ${
                       isDone
                         ? "bg-[#e5e5e2] dark:bg-white/[0.07] border-zinc-300/60 dark:border-white/10"
                         : isNextUp
@@ -477,17 +477,17 @@ export function CustomTaskSection({
                           <span>Locked</span>
                         </span>
                       ) : isDone ? (
-                        <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2px] rounded-md border border-[var(--semantic-green-border)] bg-[var(--semantic-green)] text-[10px] font-mono font-semibold text-white leading-[1.25]">
+                        <span className="semantic-badge-box inline-flex items-center gap-0.5 px-1.5 py-[2px] border border-[var(--semantic-green-border)] bg-[var(--semantic-green)] text-[10px] font-mono font-semibold text-white leading-[1.25]">
                           <Check className="w-2.5 h-2.5 stroke-[2.75]" />
                           <span>Done</span>
                         </span>
                       ) : isNextUp ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-[2px] rounded-md bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[10px] font-mono font-semibold leading-[1.25]">
+                        <span className="inline-flex items-center gap-1 px-2 py-[2px] bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[10px] font-mono font-semibold leading-[1.25]">
                           <span>Next</span>
                           <ArrowUpRight className="w-2.5 h-2.5" />
                         </span>
                       ) : (
-                        <span className="w-6 h-6 rounded-lg bg-zinc-200/60 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 group-hover:text-zinc-950 dark:group-hover:text-white inline-flex items-center justify-center transition">
+                        <span className="w-6 h-6 bg-zinc-200/60 dark:bg-white/[0.06] text-zinc-600 dark:text-zinc-300 group-hover:text-zinc-950 dark:group-hover:text-white inline-flex items-center justify-center transition">
                           <ArrowUpRight className="w-3.5 h-3.5" />
                         </span>
                       )}
@@ -497,7 +497,7 @@ export function CustomTaskSection({
                       {ct.title}
                     </p>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate leading-normal mt-0.5">
-                      {summary || ct.instructions || "Complete coach checkpoint"}
+                      {summary || ct.instructions ||"Complete coach checkpoint"}
                     </p>
                   </div>
                 </div>
@@ -566,7 +566,7 @@ export function CustomTaskSection({
                   return (
                     <div className="space-y-4">
                       {embedUrl && (
-                        <div className="w-full aspect-video rounded-2xl overflow-hidden bg-zinc-950 border border-zinc-200/80 dark:border-white/10 shadow-sm">
+                        <div className="w-full aspect-video overflow-hidden bg-zinc-950 border border-zinc-200/80 dark:border-white/10 shadow-sm">
                           <iframe
                             src={embedUrl}
                             title={activeTask.title}
@@ -580,7 +580,7 @@ export function CustomTaskSection({
                         type="button"
                         disabled={locked}
                         onClick={() => handleFieldChange(currentField.key, !checked)}
-                        className={`w-full p-4 rounded-2xl border flex items-center justify-between gap-3 text-left transition ${
+                        className={`w-full p-4 border flex items-center justify-between gap-3 text-left transition ${
                           checked
                             ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm"
                             : "bg-white dark:bg-[#141414] border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-zinc-100"
@@ -605,7 +605,7 @@ export function CustomTaskSection({
                           </p>
                         </div>
                         <span
-                          className={`w-6 h-6 rounded-full flex items-center justify-center border shrink-0 ${
+                          className={`w-6 h-6 flex items-center justify-center border shrink-0 ${
                             checked
                               ? "bg-white text-zinc-950 border-white dark:bg-zinc-950 dark:text-white dark:border-zinc-950"
                               : "border-zinc-300 dark:border-zinc-600"
@@ -626,7 +626,7 @@ export function CustomTaskSection({
                       type="button"
                       disabled={locked}
                       onClick={() => handleFieldChange(currentField.key, !checked)}
-                      className={`w-full p-4 rounded-2xl border flex items-center justify-between gap-3 text-left transition ${
+                      className={`w-full p-4 border flex items-center justify-between gap-3 text-left transition ${
                         checked
                           ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm"
                           : "bg-white dark:bg-[#141414] border-zinc-200 dark:border-white/15 text-zinc-900 dark:text-zinc-100"
@@ -638,7 +638,7 @@ export function CustomTaskSection({
                           : currentField.label}
                       </span>
                       <span
-                        className={`w-6 h-6 rounded-full flex items-center justify-center border ${
+                        className={`w-6 h-6 flex items-center justify-center border ${
                           checked
                             ? "bg-white text-zinc-950 border-white dark:bg-zinc-950 dark:text-white dark:border-zinc-950"
                             : "border-zinc-300 dark:border-zinc-600"
@@ -666,7 +666,7 @@ export function CustomTaskSection({
                                 type="button"
                                 disabled={locked}
                                 onClick={() => handleFieldChange(currentField.key, m.score)}
-                                className={`py-3.5 px-1.5 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition active:scale-95 ${
+                                className={`py-3.5 px-1.5 border flex flex-col items-center justify-center gap-1.5 transition active:scale-95 ${
                                   active
                                     ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm"
                                     : "border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-zinc-700 dark:text-zinc-300 hover:border-zinc-300"
@@ -689,7 +689,7 @@ export function CustomTaskSection({
                                 type="button"
                                 disabled={locked}
                                 onClick={() => handleFieldChange(currentField.key, m.score)}
-                                className={`w-full p-3.5 rounded-2xl border text-left transition ${
+                                className={`w-full p-3.5 border text-left transition ${
                                   active
                                     ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
                                     : "border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-zinc-900 dark:text-zinc-100"
@@ -728,7 +728,7 @@ export function CustomTaskSection({
                             type="button"
                             disabled={locked}
                             onClick={() => handleFieldChange(currentField.key, s)}
-                            className={`h-12 rounded-2xl text-sm font-mono font-semibold border transition ${
+                            className={`h-12 text-sm font-mono font-semibold border transition ${
                               current === s
                                 ? "bg-zinc-950 text-white border-zinc-950 dark:bg-white dark:text-zinc-950 dark:border-white"
                                 : "bg-white dark:bg-[#141414] border-zinc-200 dark:border-white/15 text-zinc-700 dark:text-zinc-300"
@@ -749,13 +749,13 @@ export function CustomTaskSection({
                       : "";
                   return (
                     <div className="space-y-3">
-                      <label className="block w-full rounded-2xl border border-dashed border-zinc-300 dark:border-white/20 bg-white dark:bg-[#141414] p-6 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-white/35 transition">
+                      <label className="block w-full border border-dashed border-zinc-300 dark:border-white/20 bg-white dark:bg-[#141414] p-6 text-center cursor-pointer hover:border-zinc-400 dark:hover:border-white/35 transition">
                         {photoStr ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={photoStr}
                             alt={currentField.label}
-                            className="mx-auto max-h-64 rounded-xl object-cover"
+                            className="mx-auto max-h-64 object-cover"
                           />
                         ) : (
                           <div className="py-8 space-y-2 text-zinc-500 dark:text-zinc-400">
@@ -788,12 +788,12 @@ export function CustomTaskSection({
                               const compressed = await compressPhoto(file);
                               const uploadRes = await fetch("/api/upload", {
                                 method: "POST",
-                                headers: { "Content-Type": "application/json" },
+                                headers: {"Content-Type": "application/json" },
                                 body: JSON.stringify({ dataUrl: compressed, type: "custom" }),
                               });
                               const uploadJson = await uploadRes.json().catch(() => null);
                               if (!uploadRes.ok || !uploadJson?.success || !uploadJson.url) {
-                                throw new Error(uploadJson?.message || "Failed to upload photo.");
+                                throw new Error(uploadJson?.message ||"Failed to upload photo.");
                               }
                               handleFieldChange(currentField.key, uploadJson.url);
                             } catch (err) {
@@ -823,8 +823,8 @@ export function CustomTaskSection({
                         : ""
                     }
                     onChange={(ev) => handleFieldChange(currentField.key, ev.target.value)}
-                    placeholder={currentField.placeholder || "Write your response..."}
-                    className="w-full px-4 py-3.5 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 text-sm text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white resize-none"
+                    placeholder={currentField.placeholder ||"Write your response..."}
+                    className="w-full px-4 py-3.5 bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 text-sm text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white resize-none"
                   />
                 )}
 
@@ -841,7 +841,7 @@ export function CustomTaskSection({
                             type="button"
                             disabled={locked}
                             onClick={() => handleFieldChange(currentField.key, opt)}
-                            className={`w-full p-4 rounded-2xl border text-left text-sm font-semibold transition ${
+                            className={`w-full p-4 border text-left text-sm font-semibold transition ${
                               active
                                 ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
                                 : "border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-zinc-900 dark:text-zinc-100"
@@ -877,8 +877,8 @@ export function CustomTaskSection({
                           void handleNextOrSubmit();
                         }
                       }}
-                      placeholder={currentField.placeholder || ""}
-                      className="w-full px-4 py-4 pr-14 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 text-lg font-mono text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white transition"
+                      placeholder={currentField.placeholder ||""}
+                      className="w-full px-4 py-4 pr-14 bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 text-lg font-mono text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white transition"
                     />
                     {currentField.unit && (
                       <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-mono font-semibold text-zinc-400">
@@ -889,7 +889,7 @@ export function CustomTaskSection({
                 )}
 
                 {errorMsg && (
-                  <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 font-sans font-medium leading-relaxed">
+                  <div className="p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 font-sans font-medium leading-relaxed">
                     {errorMsg}
                   </div>
                 )}
@@ -909,7 +909,7 @@ export function CustomTaskSection({
                       closeModal();
                       onModalBack?.();
                     }}
-                    className="h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                    className="h-11 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>{stepIdx > 0 ? "Previous" : "Back"}</span>
@@ -919,7 +919,7 @@ export function CustomTaskSection({
                     type="button"
                     disabled={saving || uploadingPhotoKey !== null}
                     onClick={() => void handleNextOrSubmit()}
-                    className="h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                    className="h-11 px-6 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
                     {(saving || uploadingPhotoKey !== null) && (
                       <Loader2 className="w-4 h-4 animate-spin" />

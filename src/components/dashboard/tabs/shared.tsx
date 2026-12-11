@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 /** App timezone: Western Indonesia Time. All user-facing dates use it (SSR and browser agree). */
-export const APP_TIMEZONE = "Asia/Jakarta";
+export const APP_TIMEZONE ="Asia/Jakarta";
 
 /** Safe portal mount point inside <body> to prevent RSC / browser-extension removeChild DOM crashes. */
 export function getModalPortalRoot(): HTMLElement {
@@ -147,7 +147,7 @@ export function HeaderProfileButton({
         aria-haspopup={hasMenu ? "menu" : undefined}
         aria-expanded={hasMenu ? open : undefined}
         title={email ? `${t.nav.profile} (${email})` : t.nav.profile}
-        className={`shrink-0 w-8 h-8 rounded-full overflow-hidden border inline-flex items-center justify-center active:scale-95 transition cursor-pointer ${
+        className={`shrink-0 w-8 h-8 overflow-hidden border inline-flex items-center justify-center active:scale-95 transition cursor-pointer ${
           light
             ? "bg-white/20 hover:bg-white/30 backdrop-blur-md border-white/30 text-white drop-shadow-xs"
             : "bg-white hover:bg-zinc-50 border-zinc-200/90 text-zinc-700 shadow-2xs"
@@ -169,7 +169,7 @@ export function HeaderProfileButton({
         <div
           role="menu"
           aria-label={t.nav.profile}
-          className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-56 rounded-2xl bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
+          className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-56 bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="px-3.5 py-2 border-b border-zinc-100">
             {fullName?.trim() && (
@@ -325,7 +325,7 @@ export function HeaderNotificationButton({
         aria-haspopup="dialog"
         aria-expanded={open}
         title={t.alerts.notifications}
-        className={`relative shrink-0 w-8 h-8 rounded-full border-0 inline-flex items-center justify-center active:scale-95 transition cursor-pointer ${
+        className={`relative shrink-0 w-8 h-8 border-0 inline-flex items-center justify-center active:scale-95 transition cursor-pointer ${
           light
             ? "bg-white/20 hover:bg-white/30 backdrop-blur-md text-white drop-shadow-xs"
             : "bg-white hover:bg-zinc-50 text-zinc-700 shadow-2xs dark:bg-white/15 dark:hover:bg-white/25 dark:text-white"
@@ -337,7 +337,7 @@ export function HeaderNotificationButton({
         {unreadCount > 0 && (
           <span
             aria-hidden="true"
-            className="semantic-badge-box absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--semantic-red-dot)]"
+            className="semantic-badge-box absolute top-1.5 right-1.5 w-2 h-2 bg-[var(--semantic-red-dot)]"
           />
         )}
       </button>
@@ -357,7 +357,7 @@ export function HeaderNotificationButton({
               transformOrigin: "top right",
               animation: "zeraNotifSpread 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards",
             }}
-            className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.6rem)] w-72 sm:w-80 rounded-2xl bg-[#121318]/95 backdrop-blur-xl border border-white/10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] py-2 z-[70] text-zinc-100"
+            className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.6rem)] w-72 sm:w-80 bg-[#121318]/95 backdrop-blur-xl border border-white/10 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.75)] py-2 z-[70] text-zinc-100"
           >
             <div className="px-3.5 py-2 border-b border-white/10 flex items-center justify-between gap-2">
               <span className="text-xs font-geometric font-semibold uppercase tracking-wider text-white">
@@ -396,7 +396,7 @@ export function HeaderNotificationButton({
                     }`}
                   >
                     <span
-                      className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${
+                      className={`mt-1.5 w-1.5 h-1.5 shrink-0 ${
                         n.isRead ? "bg-zinc-600" : "bg-[var(--semantic-red-dot)]"
                       }`}
                     />
@@ -426,7 +426,7 @@ export function HeaderBackButton({
   ariaLabel,
   title,
   overlay = false,
-  className = "",
+  className ="",
 }: {
   onClick: () => void;
   label?: string;
@@ -547,13 +547,13 @@ export function LoadingState({ label }: { label?: string }) {
           <div className="h-3.5 w-24 skeleton-block" />
           <div className="h-5 w-3/4 skeleton-block" />
           <div className="h-3 w-full skeleton-block" />
-          <div className="h-8 w-28 rounded-full skeleton-block mt-2" />
+          <div className="h-8 w-28 skeleton-block mt-2" />
         </div>
         <div className="py-2 space-y-2.5 hidden sm:block">
           <div className="h-3.5 w-20 skeleton-block" />
           <div className="h-5 w-2/3 skeleton-block" />
           <div className="h-3 w-5/6 skeleton-block" />
-          <div className="h-8 w-28 rounded-full skeleton-block mt-2" />
+          <div className="h-8 w-28 skeleton-block mt-2" />
         </div>
       </div>
     </div>
@@ -565,7 +565,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
   return (
     <div
       role="alert"
-      className="py-8 px-4 flex flex-col items-center justify-center gap-3 text-center rounded-2xl bg-red-500/10"
+      className="py-8 px-4 flex flex-col items-center justify-center gap-3 text-center bg-red-500/10"
     >
       <AlertTriangle className="w-5 h-5 text-red-600 dark:text-red-400" />
       <p className="text-xs text-red-700 dark:text-red-300">{message}</p>
@@ -573,7 +573,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
         <button
           type="button"
           onClick={onRetry}
-          className="px-4 py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 active:scale-95 transition"
+          className="px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 active:scale-95 transition"
         >
           {locale === "id" ? "Coba lagi" : "Try again"}
         </button>
@@ -726,7 +726,7 @@ export function PullToRefreshBanner({
       }}
       className="flex items-center justify-center overflow-hidden transition-all duration-150"
     >
-      <div className="w-8 h-8 rounded-full bg-white/85 dark:bg-white/10 border border-zinc-200/80 dark:border-white/15 shadow-xs backdrop-blur-md flex items-center justify-center text-zinc-900 dark:text-white">
+      <div className="w-8 h-8 bg-white/85 dark:bg-white/10 border border-zinc-200/80 dark:border-white/15 shadow-xs backdrop-blur-md flex items-center justify-center text-zinc-900 dark:text-white">
         <Loader2
           style={
             refreshing
@@ -760,7 +760,7 @@ export function InfoPopupModal({
   useEffect(() => {
     if (!open) return;
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow ="hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -786,11 +786,11 @@ export function InfoPopupModal({
         aria-modal="true"
         aria-label={title}
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-3xl bg-[#f6f6f4] dark:bg-[#161616] p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto animate-in zoom-in-95 duration-150"
+        className="w-full max-w-md bg-[#f6f6f4] dark:bg-[#161616] p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto animate-in zoom-in-95 duration-150"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-zinc-200/70 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 bg-zinc-200/70 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">
               <Info className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -808,7 +808,7 @@ export function InfoPopupModal({
             type="button"
             onClick={onClose}
             aria-label="Close info popup"
-            className="w-8 h-8 rounded-xl bg-zinc-200/60 dark:bg-white/5 text-zinc-500 hover:text-zinc-950 dark:hover:text-white flex items-center justify-center shrink-0 active:scale-95 transition"
+            className="w-8 h-8 bg-zinc-200/60 dark:bg-white/5 text-zinc-500 hover:text-zinc-950 dark:hover:text-white flex items-center justify-center shrink-0 active:scale-95 transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -821,7 +821,7 @@ export function InfoPopupModal({
         <button
           type="button"
           onClick={onClose}
-          className="w-full h-10 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold active:scale-[0.98] transition"
+          className="w-full h-10 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold active:scale-[0.98] transition"
         >
           Got it
         </button>

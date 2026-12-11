@@ -84,7 +84,7 @@ export function DailyQuickModals({
                 }}
               >
                 <div className="flex items-center gap-1.5 w-full">
-                  <div className="h-1 flex-1 rounded-full bg-zinc-950 dark:bg-white" />
+                  <div className="h-1 flex-1 bg-zinc-950 dark:bg-white" />
                 </div>
 
                 <form
@@ -98,8 +98,8 @@ export function DailyQuickModals({
                     <div className="space-y-1.5">
                       <h2 className="text-xl sm:text-2xl font-geometric font-normal tracking-tight text-zinc-950 dark:text-white leading-snug">
                         {isId
-                          ? "Berapa langkah Anda hari ini?"
-                          : "How many steps did you take today?"}
+                          ? "Berapa langkah Anda hari ini? "
+                          : "How many steps did you take today? "}
                       </h2>
                       <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
                         {isId
@@ -120,14 +120,14 @@ export function DailyQuickModals({
                       };
 
                       return (
-                        <div className="p-5 rounded-2xl bg-white/85 dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10">
+                        <div className="p-5 bg-white/85 dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10">
                           <div className="flex items-center gap-2.5">
                             <button
                               type="button"
                               disabled={isReadOnly || safeVal <= 0}
                               onClick={() => adjustStepsBy(-100)}
                               aria-label="Subtract 100 steps"
-                              className="h-14 px-4 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.05] text-sm font-mono font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
+                              className="h-14 px-4 border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.05] text-sm font-mono font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
                             >
                               -100
                             </button>
@@ -147,7 +147,7 @@ export function DailyQuickModals({
                                 setStepsInput(e.target.value);
                                 setStepsError(null);
                               }}
-                              className="flex-1 min-w-0 h-14 px-3 rounded-xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#18181b] text-center text-2xl font-geometric font-semibold tabular-nums text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white disabled:opacity-60 transition"
+                              className="flex-1 min-w-0 h-14 px-3 border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#18181b] text-center text-2xl font-geometric font-semibold tabular-nums text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white disabled:opacity-60 transition"
                             />
 
                             <button
@@ -155,7 +155,7 @@ export function DailyQuickModals({
                               disabled={isReadOnly || safeVal >= 100000}
                               onClick={() => adjustStepsBy(100)}
                               aria-label="Add 100 steps"
-                              className="h-14 px-4 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-sm font-mono font-semibold hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
+                              className="h-14 px-4 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-sm font-mono font-semibold hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
                             >
                               +100
                             </button>
@@ -167,7 +167,7 @@ export function DailyQuickModals({
 
                   <div className="space-y-3 pt-2">
                     {stepsError && (
-                      <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 font-sans font-medium leading-relaxed">
+                      <div className="p-3.5 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-xs text-red-600 dark:text-red-400 font-sans font-medium leading-relaxed">
                         {stepsError}
                       </div>
                     )}
@@ -177,7 +177,7 @@ export function DailyQuickModals({
                         type="button"
                         onClick={onCloseStepsModal}
                         disabled={stepsBusy}
-                        className="col-span-1 w-full h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
+                        className="col-span-1 w-full h-11 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4" />
                         <span>Back</span>
@@ -186,7 +186,7 @@ export function DailyQuickModals({
                       <button
                         type="submit"
                         disabled={stepsBusy}
-                        className="col-span-2 w-full group h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
+                        className="col-span-2 w-full group h-11 px-6 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
                       >
                         {stepsBusy ? (
                           <Loader2 className="w-4 h-4 animate-spin" />
@@ -221,7 +221,7 @@ export function DailyQuickModals({
                 }}
               >
                 <div className="flex items-center gap-1.5 w-full">
-                  <div className="h-1 flex-1 rounded-full bg-zinc-950 dark:bg-white" />
+                  <div className="h-1 flex-1 bg-zinc-950 dark:bg-white" />
                 </div>
 
                 <form
@@ -262,7 +262,7 @@ export function DailyQuickModals({
                           value={weightInput}
                           onChange={(e) => setWeightInput(e.target.value)}
                           placeholder={latestWeightKg ? String(latestWeightKg) : "68.5"}
-                          className="w-full h-12 px-4 rounded-2xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-base font-mono text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white"
+                          className="w-full h-12 px-4 border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-base font-mono text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white"
                         />
                       </div>
 
@@ -282,7 +282,7 @@ export function DailyQuickModals({
                           value={waistInput}
                           onChange={(e) => setWaistInput(e.target.value)}
                           placeholder="80"
-                          className="w-full h-12 px-4 rounded-2xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-base font-mono text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white"
+                          className="w-full h-12 px-4 border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-base font-mono text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white"
                         />
                       </div>
                     </div>
@@ -293,7 +293,7 @@ export function DailyQuickModals({
                       type="button"
                       onClick={onCloseWeightModal}
                       disabled={weightBusy}
-                      className="col-span-1 w-full h-11 px-4 rounded-full bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
+                      className="col-span-1 w-full h-11 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                       <span>Back</span>
@@ -307,7 +307,7 @@ export function DailyQuickModals({
                         Number(weightInput) < 20 ||
                         Number(weightInput) > 300
                       }
-                      className="col-span-2 w-full group h-11 px-6 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
+                      className="col-span-2 w-full group h-11 px-6 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
                     >
                       {weightBusy ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -335,10 +335,10 @@ export function DailyQuickModals({
               role="dialog"
               aria-modal="true"
               aria-labelledby="next-task-prompt-title"
-              className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 p-5 sm:p-6 space-y-4 shadow-2xl"
+              className="w-full max-w-sm bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 p-5 sm:p-6 space-y-4 shadow-2xl"
             >
               <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-full bg-[var(--semantic-green)] text-white flex items-center justify-center shrink-0">
+                <span className="w-7 h-7 bg-[var(--semantic-green)] text-white flex items-center justify-center shrink-0">
                   <Check className="w-4 h-4 stroke-[3]" />
                 </span>
                 <div>
@@ -355,8 +355,8 @@ export function DailyQuickModals({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#ececea] dark:bg-white/[0.05] border border-zinc-200/70 dark:border-white/10 flex items-center gap-3">
-                <span className="w-10 h-10 rounded-xl bg-white dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">
+              <div className="p-3.5 bg-[#ececea] dark:bg-white/[0.05] border border-zinc-200/70 dark:border-white/10 flex items-center gap-3">
+                <span className="w-10 h-10 bg-white dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">
                   <nextTaskPrompt.Icon className="w-5 h-5" />
                 </span>
                 <div className="min-w-0 flex-1">
@@ -373,14 +373,14 @@ export function DailyQuickModals({
                 <button
                   type="button"
                   onClick={onDismissNextTaskPrompt}
-                  className="h-10 rounded-full bg-zinc-200/75 dark:bg-white/10 text-zinc-800 dark:text-zinc-200 text-xs font-semibold hover:bg-zinc-300/70 dark:hover:bg-white/15 active:scale-95 transition cursor-pointer"
+                  className="h-10 bg-zinc-200/75 dark:bg-white/10 text-zinc-800 dark:text-zinc-200 text-xs font-semibold hover:bg-zinc-300/70 dark:hover:bg-white/15 active:scale-95 transition cursor-pointer"
                 >
                   Later
                 </button>
                 <button
                   type="button"
                   onClick={nextTaskPrompt.onContinue}
-                  className="h-10 rounded-full bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 active:scale-95 transition cursor-pointer"
+                  className="h-10 bg-zinc-950 dark:bg-white text-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 active:scale-95 transition cursor-pointer"
                 >
                   <span>Continue</span>
                   <ArrowRight className="w-3.5 h-3.5" />

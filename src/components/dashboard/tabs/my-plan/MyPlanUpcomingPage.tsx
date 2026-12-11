@@ -8,7 +8,7 @@ import { formatStartsIn, type MyPlanIndexItem } from "./myPlanUtils";
 import { MyPlanPageEmpty, MyPlanPageShell, PlanCardMedia } from "./MyPlanPageShell";
 
 /**
- * Dedicated "Upcoming" plans page focused on cohort countdowns and pre-Day-1 preparation.
+ * Dedicated"Upcoming" plans page focused on cohort countdowns and pre-Day-1 preparation.
  */
 export function MyPlanUpcomingPage({
   plans,
@@ -52,19 +52,19 @@ export function MyPlanUpcomingPage({
                 <button
                   type="button"
                   onClick={() => onSelectPlan(p.programId)}
-                  className="group w-full text-left rounded-2xl overflow-hidden bg-white dark:bg-[#141414] border border-zinc-200/90 dark:border-white/15 hover:border-zinc-400 dark:hover:border-white/30 shadow-xs transition flex flex-col h-full"
+                  className="group w-full text-left overflow-hidden bg-white dark:bg-[#141414] border border-zinc-200/90 dark:border-white/15 hover:border-zinc-400 dark:hover:border-white/30 shadow-xs transition flex flex-col h-full"
                 >
                   <PlanCardMedia
                     coverImage={p.coverImage}
                     title={p.title}
                     topLeftBadge={
-                      <span className="px-2.5 py-1 rounded-full bg-white text-zinc-950 text-[10px] font-semibold shadow-sm">
+                      <span className="px-2.5 py-1 bg-white text-zinc-950 text-[10px] font-semibold shadow-sm">
                         {startsIn.headline}
                       </span>
                     }
                     topRightBadge={
                       total > 0 ? (
-                        <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-mono text-white">
+                        <span className="px-2.5 py-1 bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-mono text-white">
                           {total} {t.explore.daysUnit}
                         </span>
                       ) : null
@@ -82,14 +82,14 @@ export function MyPlanUpcomingPage({
                                 <img
                                   src={p.organizationLogo}
                                   alt={p.organizationName}
-                                  className="w-4 h-4 rounded-full object-contain bg-white border border-zinc-200/80 shrink-0"
+                                  className="w-4 h-4 object-contain bg-white border border-zinc-200/80 shrink-0"
                                 />
                               )}
                               <span>{p.organizationName}</span>
                             </span>
                           )}
                           {p.batchNumber ? (
-                            <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/10 text-[9px] font-mono font-semibold uppercase text-zinc-700 dark:text-zinc-200">
+                            <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-white/10 text-[9px] font-mono font-semibold uppercase text-zinc-700 dark:text-zinc-200">
                               Batch {p.batchNumber}
                             </span>
                           ) : null}
@@ -114,7 +114,7 @@ export function MyPlanUpcomingPage({
                         <div className="flex items-center gap-1.5">
                           <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                           <span>
-                            {[locLabel, p.city].filter(Boolean).join(" · ")}
+                            {[locLabel, p.city].filter(Boolean).join(" ·")}
                           </span>
                         </div>
                       )}

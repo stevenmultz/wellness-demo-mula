@@ -65,12 +65,12 @@ export function ShareProgressSection({
         label: label.trim() || null,
       });
       if (!res.success) {
-        setMsg({ type: "error", text: res.message || "Failed to share progress." });
+        setMsg({ type: "error", text: res.message ||"Failed to share progress." });
         return;
       }
       setViewerEmail("");
       setLabel("");
-      setMsg({ type: "success", text: res.message || "Progress shared (read-only)." });
+      setMsg({ type: "success", text: res.message ||"Progress shared (read-only)." });
       await loadData();
     } finally {
       setSubmitting(false);
@@ -84,9 +84,9 @@ export function ShareProgressSection({
       const res = await wellnessRevokeProgressShare(shareId);
       if (res.success) {
         setOutgoing((prev) => prev.filter((item) => item.id !== shareId));
-        setMsg({ type: "success", text: res.message || "Access revoked." });
+        setMsg({ type: "success", text: res.message ||"Access revoked." });
       } else {
-        setMsg({ type: "error", text: res.message || "Failed to revoke access." });
+        setMsg({ type: "error", text: res.message ||"Failed to revoke access." });
       }
     } finally {
       setBusyId(null);
@@ -101,9 +101,9 @@ export function ShareProgressSection({
       if (res.success) {
         setIncoming((prev) => prev.filter((item) => item.shareId !== shareId));
         if (expandedShareId === shareId) setExpandedShareId(null);
-        setMsg({ type: "success", text: res.message || "Removed." });
+        setMsg({ type: "success", text: res.message ||"Removed." });
       } else {
-        setMsg({ type: "error", text: res.message || "Failed to remove entry." });
+        setMsg({ type: "error", text: res.message ||"Failed to remove entry." });
       }
     } finally {
       setBusyId(null);
@@ -113,7 +113,7 @@ export function ShareProgressSection({
   return (
     <div className="space-y-6">
       {/* Privacy Notice */}
-      <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50 dark:bg-white/[0.03] flex items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-300">
+      <div className="p-3.5 border border-zinc-200/80 dark:border-white/10 bg-zinc-50 dark:bg-white/[0.03] flex items-start gap-2.5 text-xs text-zinc-600 dark:text-zinc-300">
         <Lock className="w-4 h-4 shrink-0 text-zinc-500 mt-0.5" />
         <p className="leading-relaxed">
           Recipients only see your <strong>read-only program progress</strong> (workouts, meals, sleep, and completion rate) after signing in with their verified email. Payments and private profile details are never shared.
@@ -121,7 +121,7 @@ export function ShareProgressSection({
       </div>
 
       {/* Share My Progress Form */}
-      <div className="rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] p-4 sm:p-5 space-y-4">
+      <div className="border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] p-4 sm:p-5 space-y-4">
         <div className="space-y-0.5">
           <h3 className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
             Share My Progress
@@ -141,7 +141,7 @@ export function ShareProgressSection({
                 value={viewerEmail}
                 onChange={(e) => setViewerEmail(e.target.value)}
                 placeholder="Recipient email (e.g. parent@gmail.com)"
-                className="w-full h-11 pl-9 pr-3.5 rounded-xl bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white transition"
+                className="w-full h-11 pl-9 pr-3.5 bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white transition"
               />
             </div>
             <input
@@ -150,14 +150,14 @@ export function ShareProgressSection({
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="Label (optional)"
-              className="w-full h-11 px-3.5 rounded-xl bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white transition"
+              className="w-full h-11 px-3.5 bg-zinc-50 dark:bg-white/5 border border-zinc-200 dark:border-white/15 text-xs text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="h-10 px-5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-medium inline-flex items-center gap-1.5 disabled:opacity-50 active:scale-95 transition"
+            className="h-10 px-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-medium inline-flex items-center gap-1.5 disabled:opacity-50 active:scale-95 transition"
           >
             {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Plus className="w-3.5 h-3.5" />}
             <span>Grant Read-Only Access</span>
@@ -186,7 +186,7 @@ export function ShareProgressSection({
                         {item.viewerName || item.viewerEmail}
                       </span>
                       {item.label && (
-                        <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/10 text-[10px] font-mono text-zinc-600 dark:text-zinc-300">
+                        <span className="px-2 py-0.5 bg-zinc-100 dark:bg-white/10 text-[10px] font-mono text-zinc-600 dark:text-zinc-300">
                           {item.label}
                         </span>
                       )}
@@ -198,7 +198,7 @@ export function ShareProgressSection({
                     type="button"
                     disabled={busyId === item.id}
                     onClick={() => void handleRevoke(item.id)}
-                    className="px-3 py-1.5 rounded-full border border-red-200 dark:border-red-900/40 text-red-600 dark:text-red-400 text-[11px] font-medium hover:bg-red-50 dark:hover:bg-red-950/30 inline-flex items-center gap-1 shrink-0 disabled:opacity-50 transition"
+                    className="px-3 py-1.5 border border-red-200 dark:border-red-900/40 text-red-600 dark:text-red-400 text-[11px] font-medium hover:bg-red-50 dark:hover:bg-red-950/30 inline-flex items-center gap-1 shrink-0 disabled:opacity-50 transition"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Revoke</span>
@@ -211,7 +211,7 @@ export function ShareProgressSection({
       </div>
 
       {/* Incoming Shares: Shared With Me (Read-Only) */}
-      <div className="rounded-2xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] p-4 sm:p-5 space-y-3">
+      <div className="border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div>
             <h3 className="text-sm font-geometric font-medium text-zinc-950 dark:text-white flex items-center gap-2">
@@ -222,7 +222,7 @@ export function ShareProgressSection({
               View read-only progress shared with your account.
             </p>
           </div>
-          <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 text-[10px] font-mono uppercase text-zinc-600 dark:text-zinc-300">
+          <span className="px-2 py-0.5 bg-zinc-100 dark:bg-white/10 text-[10px] font-mono uppercase text-zinc-600 dark:text-zinc-300">
             Read-Only
           </span>
         </div>
@@ -240,7 +240,7 @@ export function ShareProgressSection({
               return (
                 <div
                   key={share.shareId}
-                  className="rounded-xl border border-zinc-200/80 dark:border-white/10 bg-zinc-50/60 dark:bg-white/[0.02] overflow-hidden"
+                  className="border border-zinc-200/80 dark:border-white/10 bg-zinc-50/60 dark:bg-white/[0.02] overflow-hidden"
                 >
                   <div className="p-3.5 flex items-center justify-between gap-3">
                     <div className="min-w-0">
@@ -250,7 +250,7 @@ export function ShareProgressSection({
                           {share.ownerName}
                         </span>
                         {share.label && (
-                          <span className="px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-white/10 text-[10px] font-mono text-zinc-700 dark:text-zinc-300">
+                          <span className="px-2 py-0.5 bg-zinc-200/80 dark:bg-white/10 text-[10px] font-mono text-zinc-700 dark:text-zinc-300">
                             {share.label}
                           </span>
                         )}
@@ -264,7 +264,7 @@ export function ShareProgressSection({
                       <button
                         type="button"
                         onClick={() => setExpandedShareId(isOpen ? null : share.shareId)}
-                        className="px-3 py-1.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-medium inline-flex items-center gap-1"
+                        className="px-3 py-1.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-medium inline-flex items-center gap-1"
                       >
                         <span>{isOpen ? "Hide" : "View"}</span>
                         {isOpen ? (
@@ -279,7 +279,7 @@ export function ShareProgressSection({
                         disabled={busyId === share.shareId}
                         onClick={() => void handleRemoveIncoming(share.shareId)}
                         title="Remove from my list"
-                        className="p-1.5 rounded-full text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
+                        className="p-1.5 text-zinc-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -302,7 +302,7 @@ export function ShareProgressSection({
                           return (
                             <div
                               key={prog.programId}
-                              className="rounded-xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 p-3.5 space-y-3"
+                              className="bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 p-3.5 space-y-3"
                             >
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
@@ -318,7 +318,7 @@ export function ShareProgressSection({
                                 </span>
                               </div>
 
-                              <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-white/10 overflow-hidden">
+                              <div className="w-full h-1.5 bg-zinc-200 dark:bg-white/10 overflow-hidden">
                                 <div
                                   className="h-full bg-zinc-950 dark:bg-white transition-all"
                                   style={{ width: `${pct}%` }}
@@ -345,11 +345,11 @@ export function ShareProgressSection({
                                           d.happinessRate ? `Mood: ${d.happinessRate}/5` : null,
                                         ]
                                           .filter(Boolean)
-                                          .join(" • ") || d.dayType}
+                                          .join(" •") || d.dayType}
                                       </p>
                                     </div>
                                     <span
-                                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[10px] shrink-0 ${
+                                      className={`inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[10px] shrink-0 ${
                                         d.isCompleted
                                           ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                                           : "bg-zinc-100 dark:bg-white/10 text-zinc-500"

@@ -46,15 +46,15 @@ import {
   type SportCategoryItem,
 } from "./explore/ExploreCategoriesView";
 
-export type ExploreViewMode = "intro" | "catalog" | "categories" | "coaches" | "communities";
+export type ExploreViewMode ="intro" |"catalog" |"categories" |"coaches" |"communities";
 
 type ExploreSortBy =
-  | "recommended"
-  | "price_asc"
-  | "price_desc"
-  | "duration_asc"
-  | "duration_desc"
-  | "title_asc";
+  |"recommended"
+  |"price_asc"
+  |"price_desc"
+  |"duration_asc"
+  |"duration_desc"
+  |"title_asc";
 
 export function ExplorePlanTab({
   headerVisible,
@@ -108,7 +108,7 @@ export function ExplorePlanTab({
   const [selectedCommunity, setSelectedCommunity] = useState<string | null>(null);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [openFilterMenu, setOpenFilterMenu] = useState<
-    "type" | "sports" | "community" | "city" | null
+   "type" |"sports" |"community" |"city" | null
   >(null);
   const filterBarRef = useRef<HTMLDivElement>(null);
   const [sortBy, setSortBy] = useState<ExploreSortBy>("recommended");
@@ -189,11 +189,11 @@ export function ExplorePlanTab({
     }
     try {
       const params = new URLSearchParams();
-      params.set("limit", "100");
+      params.set("limit","100");
       if (debouncedSearch) params.set("q", debouncedSearch);
       const res = await fetch(`/api/explore/programs?${params.toString()}`, { signal, cache: "no-store" });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message || "Failed to load programs.");
+      if (!res.ok || !json?.success) throw new Error(json?.message ||"Failed to load programs.");
       if (Array.isArray(json.categories)) {
         setMasterCategories(json.categories as string[]);
       }
@@ -287,7 +287,7 @@ export function ExplorePlanTab({
   const hybridCities = useMemo(() => {
     const cityMap = new Map<string, { name: string; count: number }>();
     for (const p of hybridPrograms) {
-      const rawCity = (p.city || "").trim();
+      const rawCity = (p.city ||"").trim();
       if (!rawCity) continue;
       const key = rawCity.toLowerCase();
       const existing = cityMap.get(key);
@@ -317,7 +317,7 @@ export function ExplorePlanTab({
         }
       }
       if (!isOnlineTypeSelected && selectedCity) {
-        if ((p.city || "").trim().toLowerCase() !== selectedCity.trim().toLowerCase()) {
+        if ((p.city ||"").trim().toLowerCase() !== selectedCity.trim().toLowerCase()) {
           return false;
         }
       }
@@ -338,7 +338,7 @@ export function ExplorePlanTab({
           continue;
         }
       }
-      const rawCity = (p.city || "").trim();
+      const rawCity = (p.city ||"").trim();
       if (!rawCity) continue;
       const key = rawCity.toLowerCase();
       if (!cityMap.has(key)) cityMap.set(key, rawCity);
@@ -351,13 +351,13 @@ export function ExplorePlanTab({
     if (selectedCommunity) {
       list = list.filter(
         (p) =>
-          (p.organizationName || "").trim().toLowerCase() ===
+          (p.organizationName ||"").trim().toLowerCase() ===
           selectedCommunity.trim().toLowerCase()
       );
     }
     if (selectedCity) {
       list = list.filter(
-        (p) => (p.city || "").trim().toLowerCase() === selectedCity.trim().toLowerCase()
+        (p) => (p.city ||"").trim().toLowerCase() === selectedCity.trim().toLowerCase()
       );
     }
     if (selectedCoach) {
@@ -430,7 +430,7 @@ export function ExplorePlanTab({
     <>
       {mode !== "intro" && (
         <div className="w-full mb-4 flex items-center gap-2">
-          <div className="flex-1 flex items-center gap-2 rounded-xl bg-white/[0.08] border border-white/10 px-3 h-10">
+          <div className="flex-1 flex items-center gap-2 bg-white/[0.08] border border-white/10 px-3 h-10">
             <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
             <input
               type="search"
@@ -490,7 +490,7 @@ export function ExplorePlanTab({
                 onClick={() => setSortOpen((prev) => !prev)}
                 aria-haspopup="menu"
                 aria-expanded={sortOpen}
-                className={`shrink-0 h-10 px-3.5 rounded-xl border text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition ${
+                className={`shrink-0 h-10 px-3.5 border text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition ${
                   sortBy !== "recommended"
                     ? "border-white bg-white text-zinc-950"
                     : "border-white/15 bg-white/[0.08] text-white hover:bg-white/[0.12]"
@@ -504,7 +504,7 @@ export function ExplorePlanTab({
                 <div
                   role="menu"
                   aria-label={isId ? "Urutkan program" : "Sort programs"}
-                  className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-52 rounded-2xl bg-[#18191e] border border-white/15 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
+                  className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-52 bg-[#18191e] border border-white/15 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
                 >
                   {sortOptions.map((opt) => {
                     const active = sortBy === opt.id;
@@ -567,7 +567,7 @@ export function ExplorePlanTab({
                     >
                       Explore All Coaching
                     </h1>
-                    <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
+                    <span className="shrink-0 w-8 h-8 text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                       <ArrowUpRight className="w-4 h-4" />
                     </span>
                   </button>
@@ -585,7 +585,7 @@ export function ExplorePlanTab({
                           <div
                             key={idx}
                             aria-hidden="true"
-                            className="w-[88px] sm:w-[96px] h-10 shrink-0 snap-start rounded-xl skeleton-block"
+                            className="w-[88px] sm:w-[96px] h-10 shrink-0 snap-start skeleton-block"
                           />
                         ))}
                       </>
@@ -598,7 +598,7 @@ export function ExplorePlanTab({
                             onClick={() =>
                               openCatalogWith({ filters: { ...EMPTY, category: [cat.name] } })
                             }
-                            className="h-10 px-4 shrink-0 snap-start rounded-xl bg-white hover:bg-zinc-100 inline-flex items-center justify-center text-center active:scale-[0.98] transition cursor-pointer"
+                            className="h-10 px-4 shrink-0 snap-start bg-white hover:bg-zinc-100 inline-flex items-center justify-center text-center active:scale-[0.98] transition cursor-pointer"
                           >
                             <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 whitespace-nowrap">
                               {cat.name}
@@ -611,7 +611,7 @@ export function ExplorePlanTab({
                             setCategorySearch("");
                             setMode("categories");
                           }}
-                          className="h-10 px-4 shrink-0 snap-start rounded-xl bg-white hover:bg-zinc-100 inline-flex items-center justify-center gap-1 text-center active:scale-[0.98] transition cursor-pointer"
+                          className="h-10 px-4 shrink-0 snap-start bg-white hover:bg-zinc-100 inline-flex items-center justify-center gap-1 text-center active:scale-[0.98] transition cursor-pointer"
                         >
                           <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 whitespace-nowrap">
                             More
@@ -624,7 +624,7 @@ export function ExplorePlanTab({
                 </section>
 
                 {/* =============================================================== */}
-                {/* SECTION 2: ONLINE PROGRAMS — WIDE BANNER CARDS                  */}
+                {/* SECTION 2: ONLINE PROGRAMS — WIDE BANNER CARDS */}
                 {/* =============================================================== */}
                 <section aria-labelledby="explore-online-heading" className="space-y-3.5">
                   <button
@@ -640,7 +640,7 @@ export function ExplorePlanTab({
                     >
                       Online Coaching
                     </h2>
-                    <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
+                    <span className="shrink-0 w-8 h-8 text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                       <ArrowUpRight className="w-4 h-4" />
                     </span>
                   </button>
@@ -655,10 +655,10 @@ export function ExplorePlanTab({
                           <div
                             key={idx}
                             aria-hidden="true"
-                            className="w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start rounded-2xl skeleton-block p-4 flex flex-col justify-end gap-2"
+                            className="w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start skeleton-block p-4 flex flex-col justify-end gap-2"
                           >
-                            <div className="h-4 w-3/4 rounded-md bg-zinc-300/70" />
-                            <div className="h-3.5 w-1/3 rounded-md bg-zinc-300/60" />
+                            <div className="h-4 w-3/4 bg-zinc-300/70" />
+                            <div className="h-3.5 w-1/3 bg-zinc-300/60" />
                           </div>
                         ))}
                       </>
@@ -669,10 +669,10 @@ export function ExplorePlanTab({
                             key={p.id}
                             type="button"
                             onClick={() => onViewDetails(p.id)}
-                            className="group relative w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start rounded-2xl overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
+                            className="group relative w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
                           >
                             <Image
-                              src={p.coverImage || "/test.webp"}
+                              src={p.coverImage ||"/test.webp"}
                               alt={p.title}
                               fill
                               sizes="(max-width: 640px) 300px, 344px"
@@ -683,11 +683,11 @@ export function ExplorePlanTab({
 
                             {/* Top Badges: Online + Sport Category */}
                             <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                              <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
                                 Online
                               </span>
                               {p.category && (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
+                                <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
                                   {p.category}
                                 </span>
                               )}
@@ -709,7 +709,7 @@ export function ExplorePlanTab({
                 </section>
 
                 {/* =============================================================== */}
-                {/* SECTION 3: HYBRID PROGRAMS — WIDE BANNER CARDS                  */}
+                {/* SECTION 3: HYBRID PROGRAMS — WIDE BANNER CARDS */}
                 {/* =============================================================== */}
                 <section aria-labelledby="explore-hybrid-heading" className="space-y-3.5">
                   <button
@@ -725,7 +725,7 @@ export function ExplorePlanTab({
                     >
                       Hybrid Coaching
                     </h2>
-                    <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
+                    <span className="shrink-0 w-8 h-8 text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                       <ArrowUpRight className="w-4 h-4" />
                     </span>
                   </button>
@@ -740,10 +740,10 @@ export function ExplorePlanTab({
                           <div
                             key={idx}
                             aria-hidden="true"
-                            className="w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start rounded-2xl skeleton-block p-4 flex flex-col justify-end gap-2"
+                            className="w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start skeleton-block p-4 flex flex-col justify-end gap-2"
                           >
-                            <div className="h-4 w-3/4 rounded-md bg-zinc-300/70" />
-                            <div className="h-3.5 w-1/3 rounded-md bg-zinc-300/60" />
+                            <div className="h-4 w-3/4 bg-zinc-300/70" />
+                            <div className="h-3.5 w-1/3 bg-zinc-300/60" />
                           </div>
                         ))}
                       </>
@@ -754,10 +754,10 @@ export function ExplorePlanTab({
                             key={p.id}
                             type="button"
                             onClick={() => onViewDetails(p.id)}
-                            className="group relative w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start rounded-2xl overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
+                            className="group relative w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
                           >
                             <Image
-                              src={p.coverImage || "/pic.webp"}
+                              src={p.coverImage ||"/pic.webp"}
                               alt={p.title}
                               fill
                               sizes="(max-width: 640px) 300px, 344px"
@@ -768,11 +768,11 @@ export function ExplorePlanTab({
 
                             {/* Top Badges: Hybrid + Sport Category */}
                             <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
-                              <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                              <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
                                 Hybrid
                               </span>
                               {p.category && (
-                                <span className="px-2 py-0.5 rounded-md text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
+                                <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
                                   {p.category}
                                 </span>
                               )}
@@ -794,7 +794,7 @@ export function ExplorePlanTab({
                 </section>
 
                 {/* =============================================================== */}
-                {/* SECTION 4: HYBRID PROGRAMS AVAILABLE CITIES                     */}
+                {/* SECTION 4: HYBRID PROGRAMS AVAILABLE CITIES */}
                 {/* =============================================================== */}
                 {(isIntroLoading || hybridCities.length > 0) && (
                   <section aria-labelledby="explore-hybrid-cities-heading" className="space-y-3">
@@ -811,7 +811,7 @@ export function ExplorePlanTab({
                       >
                         Hybrid Coaching Available In
                       </h2>
-                      <span className="shrink-0 w-8 h-8 rounded-full text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
+                      <span className="shrink-0 w-8 h-8 text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
                         <ArrowUpRight className="w-4 h-4" />
                       </span>
                     </button>
@@ -825,7 +825,7 @@ export function ExplorePlanTab({
                             <div
                               key={idx}
                               aria-hidden="true"
-                              className="w-[88px] sm:w-[96px] h-10 shrink-0 snap-start rounded-xl skeleton-block"
+                              className="w-[88px] sm:w-[96px] h-10 shrink-0 snap-start skeleton-block"
                             />
                           ))}
                         </>
@@ -840,7 +840,7 @@ export function ExplorePlanTab({
                                 city: city.name,
                               })
                             }
-                            className="h-10 px-4 shrink-0 snap-start rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200/80 inline-flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
+                            className="h-10 px-4 shrink-0 snap-start bg-white hover:bg-zinc-100 border border-zinc-200/80 inline-flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
                           >
                             <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 whitespace-nowrap">
                               {city.name}
@@ -921,7 +921,7 @@ export function ExplorePlanTab({
               }
               aria-haspopup="menu"
               aria-expanded={openFilterMenu === "type"}
-              className={`h-8 px-3 rounded-full border text-xs font-geometric font-medium inline-flex items-center gap-1.5 transition active:scale-95 ${
+              className={`h-8 px-3 border text-xs font-geometric font-medium inline-flex items-center gap-1.5 transition active:scale-95 ${
                 applied.format.length > 0
                   ? "bg-zinc-950 text-white border-zinc-950"
                   : "bg-white text-zinc-700 border-zinc-200/90 hover:border-zinc-400"
@@ -947,7 +947,7 @@ export function ExplorePlanTab({
               <div
                 role="menu"
                 aria-label={isId ? "Filter berdasarkan tipe" : "Filter by type"}
-                className="dashboard-nav-boxed absolute left-0 top-[calc(100%+0.4rem)] min-w-[168px] rounded-2xl bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
+                className="dashboard-nav-boxed absolute left-0 top-[calc(100%+0.4rem)] min-w-[168px] bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
               >
                 {(
                   [
@@ -1001,7 +1001,7 @@ export function ExplorePlanTab({
               }
               aria-haspopup="menu"
               aria-expanded={openFilterMenu === "sports"}
-              className={`h-8 px-3 rounded-full border text-xs font-geometric font-medium inline-flex items-center gap-1.5 transition active:scale-95 ${
+              className={`h-8 px-3 border text-xs font-geometric font-medium inline-flex items-center gap-1.5 transition active:scale-95 ${
                 applied.category.length > 0
                   ? "bg-zinc-950 text-white border-zinc-950"
                   : "bg-white text-zinc-700 border-zinc-200/90 hover:border-zinc-400"
@@ -1021,7 +1021,7 @@ export function ExplorePlanTab({
               <div
                 role="menu"
                 aria-label={isId ? "Filter berdasarkan olahraga" : "Filter by sports"}
-                className="dashboard-nav-boxed absolute left-0 top-[calc(100%+0.4rem)] min-w-[184px] max-h-64 overflow-y-auto rounded-2xl bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
+                className="dashboard-nav-boxed absolute left-0 top-[calc(100%+0.4rem)] min-w-[184px] max-h-64 overflow-y-auto bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
               >
                 <button
                   type="button"
@@ -1085,7 +1085,7 @@ export function ExplorePlanTab({
                 }
                 aria-haspopup="menu"
                 aria-expanded={openFilterMenu === "city"}
-                className={`h-8 px-3 rounded-full border text-xs font-geometric font-medium inline-flex items-center gap-1.5 transition active:scale-95 ${
+                className={`h-8 px-3 border text-xs font-geometric font-medium inline-flex items-center gap-1.5 transition active:scale-95 ${
                   selectedCity
                     ? "bg-zinc-950 text-white border-zinc-950"
                     : "bg-white text-zinc-700 border-zinc-200/90 hover:border-zinc-400"
@@ -1105,7 +1105,7 @@ export function ExplorePlanTab({
                 <div
                   role="menu"
                   aria-label={isId ? "Filter berdasarkan kota" : "Filter by city"}
-                  className="dashboard-nav-boxed absolute left-0 top-[calc(100%+0.4rem)] min-w-[184px] max-h-64 overflow-y-auto rounded-2xl bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
+                  className="dashboard-nav-boxed absolute left-0 top-[calc(100%+0.4rem)] min-w-[184px] max-h-64 overflow-y-auto bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
                 >
                   <button
                     type="button"
@@ -1176,7 +1176,7 @@ export function ExplorePlanTab({
               }
               aria-haspopup="menu"
               aria-expanded={openFilterMenu === "community"}
-              className={`h-8 px-3 rounded-full border text-xs font-geometric font-medium inline-flex items-center gap-1.5 transition active:scale-95 ${
+              className={`h-8 px-3 border text-xs font-geometric font-medium inline-flex items-center gap-1.5 transition active:scale-95 ${
                 selectedCommunity
                   ? "bg-zinc-950 text-white border-zinc-950"
                   : "bg-white text-zinc-700 border-zinc-200/90 hover:border-zinc-400"
@@ -1196,7 +1196,7 @@ export function ExplorePlanTab({
               <div
                 role="menu"
                 aria-label={isId ? "Filter berdasarkan komunitas" : "Filter by community"}
-                className="dashboard-nav-boxed absolute right-0 sm:left-0 sm:right-auto top-[calc(100%+0.4rem)] min-w-[208px] max-w-[250px] max-h-64 overflow-y-auto rounded-2xl bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
+                className="dashboard-nav-boxed absolute right-0 sm:left-0 sm:right-auto top-[calc(100%+0.4rem)] min-w-[208px] max-w-[250px] max-h-64 overflow-y-auto bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
               >
                 <button
                   type="button"
@@ -1244,10 +1244,10 @@ export function ExplorePlanTab({
                           <img
                             src={comm.logo}
                             alt=""
-                            className="w-4 h-4 rounded-full object-cover shrink-0 bg-zinc-100"
+                            className="w-4 h-4 object-cover shrink-0 bg-zinc-100"
                           />
                         ) : (
-                          <span className="w-4 h-4 rounded-full bg-zinc-200 text-zinc-700 text-[9px] font-bold flex items-center justify-center shrink-0">
+                          <span className="w-4 h-4 bg-zinc-200 text-zinc-700 text-[9px] font-bold flex items-center justify-center shrink-0">
                             {communityMonogram(comm.name)}
                           </span>
                         )}
@@ -1272,7 +1272,7 @@ export function ExplorePlanTab({
                 setOpenFilterMenu(null);
                 setPage(1);
               }}
-              className="h-8 px-2.5 rounded-full text-xs font-geometric font-medium text-zinc-500 hover:text-zinc-950 inline-flex items-center gap-1 transition"
+              className="h-8 px-2.5 text-xs font-geometric font-medium text-zinc-500 hover:text-zinc-950 inline-flex items-center gap-1 transition"
             >
               <X className="w-3 h-3" />
               <span>{t.common.reset}</span>
@@ -1288,7 +1288,7 @@ export function ExplorePlanTab({
                 setSelectedCoach(null);
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-zinc-100 dark:bg-white/10 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 transition hover:bg-zinc-200 dark:hover:bg-white/20"
+              className="inline-flex items-center gap-1 px-3 py-1 bg-zinc-100 dark:bg-white/10 text-[11px] font-medium text-zinc-800 dark:text-zinc-200 transition hover:bg-zinc-200 dark:hover:bg-white/20"
             >
               {t.explore.coachPrefix}: {selectedCoach} <X className="w-3 h-3 text-zinc-400" />
             </button>
@@ -1305,10 +1305,10 @@ export function ExplorePlanTab({
               <div
                 key={idx}
                 aria-hidden="true"
-                className="h-[188px] sm:h-[200px] rounded-2xl overflow-hidden skeleton-block p-4 flex flex-col justify-end gap-2"
+                className="h-[188px] sm:h-[200px] overflow-hidden skeleton-block p-4 flex flex-col justify-end gap-2"
               >
-                <div className="h-4 w-3/4 rounded-md bg-zinc-300/70" />
-                <div className="h-3.5 w-1/3 rounded-md bg-zinc-300/60" />
+                <div className="h-4 w-3/4 bg-zinc-300/70" />
+                <div className="h-3.5 w-1/3 bg-zinc-300/60" />
               </div>
             ))}
           </div>
@@ -1338,7 +1338,7 @@ export function ExplorePlanTab({
                     setApplied(EMPTY);
                     setSortBy("recommended");
                   }}
-                  className="px-4 py-1.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-bold uppercase"
+                  className="px-4 py-1.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-bold uppercase"
                 >
                   {t.common.clearAll}
                 </button>
@@ -1358,7 +1358,7 @@ export function ExplorePlanTab({
                     key={p.id}
                     type="button"
                     onClick={() => onViewDetails(p.id)}
-                    className="group relative w-full h-[188px] sm:h-[200px] rounded-2xl overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
+                    className="group relative w-full h-[188px] sm:h-[200px] overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
                   >
                     <Image
                       src={p.coverImage || (isOnline ? "/test.webp" : "/pic.webp")}
@@ -1372,11 +1372,11 @@ export function ExplorePlanTab({
 
                     {/* Top Badges: Online / Hybrid + Sport Category */}
                     <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
-                      <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                      <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
                         {isOnline ? "Online" : "Hybrid"}
                       </span>
                       {p.category && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
+                        <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
                           {p.category}
                         </span>
                       )}
@@ -1397,15 +1397,15 @@ export function ExplorePlanTab({
             </div>
             {pages > 1 && (
               <nav aria-label="Program pages" className="flex items-center justify-center gap-1.5 pt-2">
-                <button type="button" disabled={safePage === 1} onClick={() => setPage(safePage - 1)} className="h-9 px-3 rounded-full border border-zinc-200 dark:border-white/15 text-xs disabled:opacity-40 inline-flex items-center gap-1">
+                <button type="button" disabled={safePage === 1} onClick={() => setPage(safePage - 1)} className="h-9 px-3 border border-zinc-200 dark:border-white/15 text-xs disabled:opacity-40 inline-flex items-center gap-1">
                   <ChevronLeft className="w-3.5 h-3.5" /> {t.common.previous}
                 </button>
                 {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-                  <button key={n} type="button" aria-current={n === safePage ? "page" : undefined} onClick={() => setPage(n)} className={`w-9 h-9 rounded-full text-xs font-semibold ${n === safePage ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950" : "border border-zinc-200 dark:border-white/15"}`}>
+                  <button key={n} type="button" aria-current={n === safePage ? "page" : undefined} onClick={() => setPage(n)} className={`w-9 h-9 text-xs font-semibold ${n === safePage ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950" : "border border-zinc-200 dark:border-white/15"}`}>
                     {n}
                   </button>
                 ))}
-                <button type="button" disabled={safePage === pages} onClick={() => setPage(safePage + 1)} className="h-9 px-3 rounded-full border border-zinc-200 dark:border-white/15 text-xs disabled:opacity-40 inline-flex items-center gap-1">
+                <button type="button" disabled={safePage === pages} onClick={() => setPage(safePage + 1)} className="h-9 px-3 border border-zinc-200 dark:border-white/15 text-xs disabled:opacity-40 inline-flex items-center gap-1">
                   {t.common.next} <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </nav>

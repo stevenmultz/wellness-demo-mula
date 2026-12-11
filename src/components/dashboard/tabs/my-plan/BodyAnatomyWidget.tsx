@@ -7,7 +7,7 @@ import { useLocale } from "@/wellness/i18n/LocaleContext";
 import type { BodyMetricPoint } from "../BodyProgressWidget";
 import { getModalPortalRoot } from "../shared";
 
-type BodyGoalId = "cutting" | "ideal" | "bulking" | "maintain";
+type BodyGoalId ="cutting" |"ideal" |"bulking" |"maintain";
 
 const GOAL_CONFIGS: ReadonlyArray<{
   id: BodyGoalId;
@@ -56,7 +56,7 @@ const GOAL_CONFIGS: ReadonlyArray<{
   },
 ];
 
-const GOAL_STORAGE_KEY = "zera-body-goal-id";
+const GOAL_STORAGE_KEY ="zera-body-goal-id";
 
 function computeGoalRangeKg(heightCm: number, minBmi: number, maxBmi: number) {
   const hm = heightCm / 100;
@@ -193,41 +193,51 @@ export function BodyAnatomyWidget({
       <button
         type="button"
         onClick={handleOpenPage}
-        className="glass-widget w-full rounded-2xl p-4 sm:p-5 text-left hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
+        className="glass-widget w-full p-4 sm:p-5 text-left hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
       >
         {/* Weight, Height, Goal & Weight Goal */}
-        <div className="w-full space-y-2.5">
+        <div className="w-full space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                {isId ? "Berat Badan" : "Weight"}
+            <div className="space-y-1.5">
+              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+                {isId ? "BERAT BADAN" : "WEIGHT"}
               </span>
-              <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1]">
-                {latestWeightKg !== null ? `${latestWeightKg} kg` : "— kg"}
-              </span>
+              <div className="flex items-baseline gap-0.5 leading-none">
+                <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                  {latestWeightKg !== null ? latestWeightKg : "0"}
+                </span>
+                <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                  kg
+                </span>
+              </div>
             </div>
-            <div>
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                {isId ? "Tinggi Badan" : "Height"}
+            <div className="space-y-1.5">
+              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+                {isId ? "TINGGI BADAN" : "HEIGHT"}
               </span>
-              <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1]">
-                {latestHeightCm !== null ? `${latestHeightCm} cm` : "— cm"}
-              </span>
+              <div className="flex items-baseline gap-0.5 leading-none">
+                <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                  {latestHeightCm !== null ? latestHeightCm : "0"}
+                </span>
+                <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                  cm
+                </span>
+              </div>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="min-w-0">
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Goal
+            <div className="min-w-0 space-y-1">
+              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+                GOAL
               </span>
               <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
                 {activeGoalName}
               </span>
             </div>
-            <div className="min-w-0">
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                Weight Goal
+            <div className="min-w-0 space-y-1">
+              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+                WEIGHT GOAL
               </span>
               <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate tabular-nums">
                 {activeWeightGoalText}
@@ -269,7 +279,7 @@ export function BodyAnatomyWidget({
 
                 {/* Weight & Height Inputs */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-white/[0.05] p-4 space-y-1.5">
+                  <div className="bg-white/[0.05] p-4 space-y-1.5">
                     <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                       {isId ? "Berat Badan (kg)" : "Weight (kg)"}
                     </label>
@@ -284,7 +294,7 @@ export function BodyAnatomyWidget({
                       className="w-full bg-transparent text-xl font-geometric font-semibold text-white outline-none tabular-nums placeholder:text-zinc-600"
                     />
                   </div>
-                  <div className="rounded-2xl bg-white/[0.05] p-4 space-y-1.5">
+                  <div className="bg-white/[0.05] p-4 space-y-1.5">
                     <label className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                       {isId ? "Tinggi Badan (cm)" : "Height (cm)"}
                     </label>
@@ -303,7 +313,7 @@ export function BodyAnatomyWidget({
 
                 {/* Live BMI Summary */}
                 {draftBmi !== null && (
-                  <div className="rounded-2xl bg-white/[0.05] p-4 flex items-center justify-between gap-3">
+                  <div className="bg-white/[0.05] p-4 flex items-center justify-between gap-3">
                     <div>
                       <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
                         {isId ? "Indeks Massa Tubuh (BMI)" : "Body Mass Index (BMI)"}
@@ -358,7 +368,7 @@ export function BodyAnatomyWidget({
                           key={g.id}
                           type="button"
                           onClick={() => handleSelectGoal(g.id)}
-                          className={`p-3.5 rounded-2xl text-left transition cursor-pointer space-y-1 ${
+                          className={`p-3.5 text-left transition cursor-pointer space-y-1 ${
                             active
                               ? "bg-white text-zinc-950"
                               : "bg-white/[0.05] text-zinc-200 hover:bg-white/[0.08]"
@@ -401,7 +411,7 @@ export function BodyAnatomyWidget({
                       {sortedLogs.slice(0, 5).map((log) => (
                         <div
                           key={log.id}
-                          className="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/[0.04] text-xs"
+                          className="flex items-center justify-between px-3.5 py-2.5 bg-white/[0.04] text-xs"
                         >
                           <span className="font-mono text-zinc-400">
                             {new Intl.DateTimeFormat(isId ? "id-ID" : "en-GB", {
@@ -431,7 +441,7 @@ export function BodyAnatomyWidget({
                 <button
                   type="button"
                   onClick={() => setPageOpen(false)}
-                  className="w-1/3 h-12 rounded-2xl bg-white/[0.08] text-xs font-geometric font-semibold text-zinc-200 cursor-pointer"
+                  className="w-1/3 h-12 bg-white/[0.08] text-xs font-geometric font-semibold text-zinc-200 cursor-pointer"
                 >
                   {isId ? "Kembali" : "Back"}
                 </button>
@@ -439,7 +449,7 @@ export function BodyAnatomyWidget({
                   type="button"
                   disabled={busy}
                   onClick={handleSaveLog}
-                  className="w-2/3 h-12 rounded-2xl bg-white text-zinc-950 text-xs font-geometric font-semibold cursor-pointer disabled:opacity-50"
+                  className="w-2/3 h-12 bg-white text-zinc-950 text-xs font-geometric font-semibold cursor-pointer disabled:opacity-50"
                 >
                   {busy
                     ? isId

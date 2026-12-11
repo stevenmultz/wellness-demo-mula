@@ -48,8 +48,8 @@ export function DashboardSkeleton() {
         >
           <BrandLogo size="md" tone="auto" />
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }} className="flex items-center gap-2">
-            <div style={{ height: "32px", width: "80px", borderRadius: "9999px" }} className="h-8 w-20 rounded-full skeleton-block" />
-            <div style={{ height: "32px", width: "32px", borderRadius: "9999px" }} className="h-8 w-8 rounded-full skeleton-block" />
+            <div style={{ height: "32px", width: "80px" }} className="h-8 w-20 skeleton-block" />
+            <div style={{ height: "32px", width: "32px" }} className="h-8 w-8 skeleton-block" />
           </div>
         </div>
       </header>
@@ -83,8 +83,8 @@ export function DashboardSkeleton() {
           {Array.from({ length: 5 }).map((_, idx) => (
             <div
               key={idx}
-              style={{ height: "56px", borderRadius: "16px" }}
-              className="h-14 rounded-2xl skeleton-block"
+              style={{ height: "56px" }}
+              className="h-14 skeleton-block"
             />
           ))}
         </div>
@@ -100,17 +100,17 @@ export function DashboardSkeleton() {
           }}
           className="flex flex-col items-center gap-3 py-3 px-1"
         >
-          <div style={{ height: "20px", width: "128px", borderRadius: "9999px" }} className="h-5 w-32 rounded-full skeleton-block" />
-          <div style={{ height: "52px", width: "112px", borderRadius: "16px" }} className="h-13 w-28 rounded-2xl skeleton-block" />
-          <div style={{ height: "6px", width: "144px", borderRadius: "9999px" }} className="h-1.5 w-36 rounded-full skeleton-block" />
+          <div style={{ height: "20px", width: "128px" }} className="h-5 w-32 skeleton-block" />
+          <div style={{ height: "52px", width: "112px" }} className="h-13 w-28 skeleton-block" />
+          <div style={{ height: "6px", width: "144px" }} className="h-1.5 w-36 skeleton-block" />
           <div style={{ display: "flex", alignItems: "center", gap: "8px", paddingTop: "2px" }} className="flex items-center gap-2 pt-0.5">
-            <div style={{ height: "28px", width: "104px", borderRadius: "9999px" }} className="h-7 w-26 rounded-full skeleton-block" />
-            <div style={{ height: "28px", width: "112px", borderRadius: "9999px" }} className="h-7 w-28 rounded-full skeleton-block" />
+            <div style={{ height: "28px", width: "104px" }} className="h-7 w-26 skeleton-block" />
+            <div style={{ height: "28px", width: "112px" }} className="h-7 w-28 skeleton-block" />
           </div>
         </div>
 
         {/* Segmented Subtab Skeleton */}
-        <div style={{ height: "40px", width: "100%", borderRadius: "16px" }} className="h-10 w-full rounded-2xl skeleton-block" />
+        <div style={{ height: "40px", width: "100%" }} className="h-10 w-full skeleton-block" />
 
         {/* Daily Check-In Habit Tiles Skeleton */}
         <div
@@ -124,14 +124,14 @@ export function DashboardSkeleton() {
           {Array.from({ length: 4 }).map((_, idx) => (
             <div
               key={idx}
-              style={{ height: "112px", borderRadius: "16px" }}
-              className="h-28 rounded-2xl skeleton-block"
+              style={{ height: "112px" }}
+              className="h-28 skeleton-block"
             />
           ))}
         </div>
 
         {/* Bottom My Program Row Skeleton */}
-        <div style={{ height: "48px", width: "100%", borderRadius: "16px" }} className="h-12 w-full rounded-2xl skeleton-block" />
+        <div style={{ height: "48px", width: "100%" }} className="h-12 w-full skeleton-block" />
       </main>
 
       {/* Bottom 4-Tab Dock Skeleton */}
@@ -151,10 +151,10 @@ export function DashboardSkeleton() {
       >
         <div style={{ maxWidth: "28rem", margin: "0 auto", padding: "6px 16px 2px" }} className="max-w-md mx-auto px-4 pt-1.5 pb-0.5">
           <div style={{ height: "40px", display: "flex", alignItems: "center", gap: "6px" }} className="h-10 flex items-center gap-1.5">
-            <div style={{ flex: 1.6, height: "36px", borderRadius: "12px" }} className="flex-[1.6] h-9 rounded-xl skeleton-block" />
-            <div style={{ flex: 1, height: "36px", borderRadius: "12px", opacity: 0.5 }} className="flex-1 h-9 rounded-xl skeleton-block opacity-50" />
-            <div style={{ flex: 1, height: "36px", borderRadius: "12px", opacity: 0.5 }} className="flex-1 h-9 rounded-xl skeleton-block opacity-50" />
-            <div style={{ flex: 1, height: "36px", borderRadius: "12px", opacity: 0.5 }} className="flex-1 h-9 rounded-xl skeleton-block opacity-50" />
+            <div style={{ flex: 1.6, height: "36px" }} className="flex-[1.6] h-9 skeleton-block" />
+            <div style={{ flex: 1, height: "36px", opacity: 0.5 }} className="flex-1 h-9 skeleton-block opacity-50" />
+            <div style={{ flex: 1, height: "36px", opacity: 0.5 }} className="flex-1 h-9 skeleton-block opacity-50" />
+            <div style={{ flex: 1, height: "36px", opacity: 0.5 }} className="flex-1 h-9 skeleton-block opacity-50" />
           </div>
         </div>
       </div>

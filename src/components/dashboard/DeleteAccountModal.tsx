@@ -37,7 +37,7 @@ export function DeleteAccountModal({
       if (res.success) {
         onDeleted();
       } else {
-        setDeleteError(res.message || "Incorrect password.");
+        setDeleteError(res.message ||"Incorrect password.");
       }
     } catch {
       setDeleteError("Failed to delete account.");
@@ -48,7 +48,7 @@ export function DeleteAccountModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 dark:bg-black/80 backdrop-blur-md animate-in fade-in">
-      <div className="w-full max-w-md bg-[#f6f6f4] dark:bg-[#161616] rounded-3xl p-6 sm:p-8 space-y-4 shadow-2xl">
+      <div className="w-full max-w-md bg-[#f6f6f4] dark:bg-[#161616] p-6 sm:p-8 space-y-4 shadow-2xl">
         <h3 className="text-lg font-bold text-zinc-900 dark:text-zinc-100">
           Delete Your Account
         </h3>
@@ -57,7 +57,7 @@ export function DeleteAccountModal({
         </p>
 
         {deleteError && (
-          <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300 text-xs">
+          <div className="p-3 bg-red-500/10 border border-red-500/25 text-red-700 dark:text-red-300 text-xs">
             {deleteError}
           </div>
         )}
@@ -69,7 +69,7 @@ export function DeleteAccountModal({
               placeholder="Enter your password (if set)"
               value={deletePassword}
               onChange={(e) => setDeletePassword(e.target.value)}
-              className="w-full pl-4 pr-10 py-2.5 rounded-xl glass-input text-sm"
+              className="w-full pl-4 pr-10 py-2.5 glass-input text-sm"
             />
             <button
               type="button"
@@ -85,14 +85,14 @@ export function DeleteAccountModal({
             <button
               type="button"
               onClick={handleClose}
-              className="px-4 py-2 rounded-xl graphite-button text-xs font-medium"
+              className="px-4 py-2 graphite-button text-xs font-medium"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isDeletingAccount}
-              className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-medium transition"
+              className="px-4 py-2 bg-red-600 hover:bg-red-500 text-white text-xs font-medium transition"
             >
               {isDeletingAccount ? "Deleting..." : "Confirm Delete"}
             </button>

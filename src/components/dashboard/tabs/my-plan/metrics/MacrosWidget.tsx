@@ -138,7 +138,7 @@ export function MacrosWidget({
         <div className="flex-1 space-y-2 text-xs">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#71717a] shrink-0" />
+              <span className="w-2.5 h-2.5 bg-[#71717a] shrink-0" />
               <span className="text-zinc-600 dark:text-zinc-300 font-medium">
                 Carbs
               </span>
@@ -157,7 +157,7 @@ export function MacrosWidget({
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#18181b] dark:bg-white shrink-0" />
+              <span className="w-2.5 h-2.5 bg-[#18181b] dark:bg-white shrink-0" />
               <span className="text-zinc-600 dark:text-zinc-300 font-medium">
                 Protein
               </span>
@@ -176,7 +176,7 @@ export function MacrosWidget({
 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#b4b4bb] shrink-0" />
+              <span className="w-2.5 h-2.5 bg-[#b4b4bb] shrink-0" />
               <span className="text-zinc-600 dark:text-zinc-300 font-medium">
                 Fat
               </span>

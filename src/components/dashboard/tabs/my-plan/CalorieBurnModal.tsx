@@ -89,7 +89,7 @@ export function CalorieBurnModal({
       onClick={onClose}
     >
       <div
-        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-[#121318] border border-white/10 p-5 sm:p-6 space-y-4 text-zinc-100 shadow-2xl max-h-[88dvh] overflow-y-auto"
+        className="w-full sm:max-w-md bg-[#121318] border border-white/10 p-5 sm:p-6 space-y-4 text-zinc-100 shadow-2xl max-h-[88dvh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -106,14 +106,14 @@ export function CalorieBurnModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/15 flex items-center justify-center text-zinc-300 cursor-pointer"
+            className="w-8 h-8 bg-white/10 hover:bg-white/15 flex items-center justify-center text-zinc-300 cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Combined Calorie Lost Breakdown: Steps + Training = Total */}
-        <div className="rounded-2xl bg-white/[0.05] p-3.5 grid grid-cols-3 gap-2 text-center">
+        <div className="bg-white/[0.05] p-3.5 grid grid-cols-3 gap-2 text-center">
           <div>
             <span className="block text-[10px] font-mono uppercase text-zinc-400">Steps</span>
             <span className="text-xs font-mono font-semibold text-white tabular-nums">
@@ -144,7 +144,7 @@ export function CalorieBurnModal({
                 key={act.id}
                 type="button"
                 onClick={() => setActivityType(act.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-geometric font-semibold transition cursor-pointer ${
+                className={`px-3 py-1.5 text-xs font-geometric font-semibold transition cursor-pointer ${
                   active
                     ? "bg-white text-zinc-950"
                     : "bg-white/[0.06] text-zinc-300 hover:bg-white/10"
@@ -167,7 +167,7 @@ export function CalorieBurnModal({
             value={burnedKcal}
             onChange={(e) => setBurnedKcal(e.target.value)}
             placeholder={String(selectedActivity.defaultKcal)}
-            className="w-full px-3.5 py-2.5 rounded-xl bg-white/[0.07] border border-white/10 text-base font-mono text-white outline-none placeholder:text-zinc-500"
+            className="w-full px-3.5 py-2.5 bg-white/[0.07] border border-white/10 text-base font-mono text-white outline-none placeholder:text-zinc-500"
           />
         </div>
 
@@ -180,7 +180,7 @@ export function CalorieBurnModal({
               {workouts.map((w) => (
                 <div
                   key={w.id}
-                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white/[0.05] text-xs"
+                  className="flex items-center justify-between gap-2 px-3 py-2 bg-white/[0.05] text-xs"
                 >
                   <div className="min-w-0">
                     <span className="font-semibold text-white truncate block">{w.title}</span>
@@ -193,7 +193,7 @@ export function CalorieBurnModal({
                       type="button"
                       onClick={() => void onDeleteExtraWorkout(w.id, logDate)}
                       aria-label="Delete workout"
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-[var(--semantic-red)] cursor-pointer"
+                      className="p-1.5 text-zinc-400 hover:text-[var(--semantic-red)] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -208,7 +208,7 @@ export function CalorieBurnModal({
           <button
             type="button"
             onClick={onClose}
-            className="w-1/3 h-11 rounded-xl bg-white/[0.08] text-xs font-geometric font-semibold text-zinc-200 cursor-pointer"
+            className="w-1/3 h-11 bg-white/[0.08] text-xs font-geometric font-semibold text-zinc-200 cursor-pointer"
           >
             {isId ? "Kembali" : "Back"}
           </button>
@@ -216,7 +216,7 @@ export function CalorieBurnModal({
             type="button"
             disabled={busy}
             onClick={handleSave}
-            className="w-2/3 h-11 rounded-xl bg-white text-zinc-950 text-xs font-geometric font-semibold cursor-pointer disabled:opacity-50"
+            className="w-2/3 h-11 bg-white text-zinc-950 text-xs font-geometric font-semibold cursor-pointer disabled:opacity-50"
           >
             {busy ? (isId ? "Menyimpan..." : "Saving...") : isId ? "Simpan" : "Save"}
           </button>

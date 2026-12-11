@@ -16,7 +16,7 @@ import {
 import { FlippableMetricCard, MetricValueDisplay, formatMetricDate } from "./metricShared";
 
 // ─── 3. Training Ratio & Widget (Decoupled from Sleep/Water; WIB Weekday Safe) ─
-export type TrainingStatus = "full" | "partial" | "rest" | "skipped" | "pending" | "future";
+export type TrainingStatus ="full" |"partial" |"rest" |"skipped" |"pending" |"future";
 
 export function resolveActiveWorkoutOptionName(d: PlanDay): string | null {
   const groups = parseWorkoutOptionGroups(d.workoutOptions, d.videoChecklist);
@@ -76,7 +76,7 @@ export function TrainingWidget({
       : 1;
 
   // 7 columns: Sun to Sat strictly aligned to WIB (UTC+7)
-  const dayHeaders = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const dayHeaders = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const firstDay = sortedDays[0];
   const startDayOfWeek = firstDay?.unlockDate ? getWibDayOfWeek(firstDay.unlockDate) : 0;
   const totalSlots = Math.max(
@@ -166,25 +166,25 @@ export function TrainingWidget({
     .map((d) => d.userProgress?.stepsCount ?? 0)
     .filter((v) => v > 0);
 
-  const avgSleepLabel = (() => {
-    if (sleepSamples.length === 0) return "—";
+  const avgSleepParts = (() => {
+    if (sleepSamples.length === 0) return { h: "0", m: "0" };
     const avgMins = Math.round(sleepSamples.reduce((a, b) => a + b, 0) / sleepSamples.length);
-    const h = Math.floor(avgMins / 60);
-    const m = avgMins % 60;
-    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+    return { h: String(Math.floor(avgMins / 60)), m: String(avgMins % 60) };
   })();
-  const avgWaterLabel = (() => {
-    if (waterSamples.length === 0) return "—";
+  const avgWaterParts = (() => {
+    if (waterSamples.length === 0) return { val: "0", unit: "ml" };
     const avgMl = Math.round(waterSamples.reduce((a, b) => a + b, 0) / waterSamples.length);
-    return avgMl >= 1000 ? `${(avgMl / 1000).toFixed(1)} L` : `${avgMl} ml`;
+    return avgMl >= 1000
+      ? { val: (avgMl / 1000).toFixed(1), unit: "L" }
+      : { val: String(avgMl), unit: "ml" };
   })();
-  const avgCalorieLabel =
+  const avgCalorieVal =
     calorieSamples.length === 0
-      ? "—"
-      : `${Math.round(calorieSamples.reduce((a, b) => a + b, 0) / calorieSamples.length).toLocaleString()} kcal`;
-  const avgStepsLabel =
+      ? "0"
+      : Math.round(calorieSamples.reduce((a, b) => a + b, 0) / calorieSamples.length).toLocaleString();
+  const avgStepsVal =
     stepsSamples.length === 0
-      ? "—"
+      ? "0"
       : Math.round(stepsSamples.reduce((a, b) => a + b, 0) / stepsSamples.length).toLocaleString();
 
   return (
@@ -226,7 +226,7 @@ export function TrainingWidget({
               return (
                 <div
                   key={`slot-${i}`}
-                  className="aspect-square rounded-md sm:rounded-lg bg-transparent"
+                  className="aspect-square bg-transparent"
                 />
               );
             }
@@ -246,13 +246,13 @@ export function TrainingWidget({
                   );
                 }}
                 aria-label={`Day ${d.dayNumber}`}
-                className={`aspect-square rounded-md sm:rounded-lg flex items-center justify-center transition-all cursor-pointer relative ${
+                className={`aspect-square flex items-center justify-center transition-all cursor-pointer relative ${
                   isSelected
-                    ? "ring-2 ring-white ring-offset-1 ring-offset-[#08090b] "
+                    ? "ring-2 ring-white ring-offset-1 ring-offset-[#08090b]"
                     : ""
                 }${
                   isToday && !isSelected
-                    ? "outline outline-1 outline-white/70 "
+                    ? "outline outline-1 outline-white/70"
                     : ""
                 }${
                   status === "full"
@@ -270,37 +270,67 @@ export function TrainingWidget({
 
         {/* Monthly Averages: Sleep, Water, Calorie, Steps */}
         <div className="pt-3 border-t border-zinc-200/70 dark:border-white/10 grid grid-cols-2 gap-3">
-          <div className="min-w-0 space-y-0.5">
-            <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Sleep Avg
+          <div className="min-w-0 space-y-1.5">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+              SLEEP AVG
             </span>
-            <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
-              {avgSleepLabel}
-            </span>
+            <div className="flex items-baseline gap-1 leading-none">
+              <span className="inline-flex items-baseline gap-0.5">
+                <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                  {avgSleepParts.h}
+                </span>
+                <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                  h
+                </span>
+              </span>
+              <span className="inline-flex items-baseline gap-0.5">
+                <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                  {avgSleepParts.m}
+                </span>
+                <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                  m
+                </span>
+              </span>
+            </div>
           </div>
-          <div className="min-w-0 space-y-0.5">
-            <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Water Avg
+          <div className="min-w-0 space-y-1.5">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+              WATER AVG
             </span>
-            <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
-              {avgWaterLabel}
-            </span>
+            <div className="flex items-baseline gap-0.5 leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+                {avgWaterParts.val}
+              </span>
+              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                {avgWaterParts.unit}
+              </span>
+            </div>
           </div>
-          <div className="min-w-0 space-y-0.5">
-            <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Calorie Avg
+          <div className="min-w-0 space-y-1.5">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+              CALORIE AVG
             </span>
-            <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
-              {avgCalorieLabel}
-            </span>
+            <div className="flex items-baseline gap-0.5 leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+                {avgCalorieVal}
+              </span>
+              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                kcal
+              </span>
+            </div>
           </div>
-          <div className="min-w-0 space-y-0.5">
-            <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-              Steps Avg
+          <div className="min-w-0 space-y-1.5">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+              STEPS AVG
             </span>
-            <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
-              {avgStepsLabel}
-            </span>
+            <div className="flex items-baseline gap-0.5 leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+                {avgStepsVal}
+              </span>
+              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                steps
+              </span>
+            </div>
           </div>
         </div>
 
@@ -313,7 +343,7 @@ export function TrainingWidget({
               setSelectedDayNum(null);
             }}
             title="Click to dismiss"
-            className="w-full rounded-xl bg-white/90 dark:bg-white/[0.08] px-3.5 py-2.5 border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-mono text-zinc-900 dark:text-white animate-in fade-in duration-150 cursor-pointer hover:bg-white dark:hover:bg-white/15 transition mt-1"
+            className="w-full bg-white/90 dark:bg-white/[0.08] px-3.5 py-2.5 border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-mono text-zinc-900 dark:text-white animate-in fade-in duration-150 cursor-pointer hover:bg-white dark:hover:bg-white/15 transition mt-1"
           >
             <span className="font-medium text-zinc-600 dark:text-zinc-300">
               {formatMetricDate(
@@ -322,7 +352,7 @@ export function TrainingWidget({
                 currentDayNumber
               )}
             </span>
-            <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 font-semibold text-zinc-950 dark:text-white">
+            <span className="px-2 py-0.5 bg-zinc-100 dark:bg-white/10 font-semibold text-zinc-950 dark:text-white">
               {getDayCompletionFraction(selectedDay)}
             </span>
           </button>

@@ -59,8 +59,8 @@ const WellnessPerformanceCard = dynamic(
     ssr: false,
     loading: () => (
       <div className="space-y-3" role="status" aria-label="Loading metrics">
-        <div className="h-28 rounded-2xl skeleton-block" />
-        <div className="h-28 rounded-2xl skeleton-block" />
+        <div className="h-28 skeleton-block" />
+        <div className="h-28 skeleton-block" />
       </div>
     ),
   }
@@ -177,7 +177,7 @@ export function MyPlanOverview({
   onLogSelfBodyWeight?: (weightKg: number, waistCm?: number | null, heightCm?: number | null) => Promise<boolean>;
   onAddExtraWorkout?: (payload: {
     logDate: string;
-    activityType: "run" | "strength" | "hiit" | "mobility" | "cycling" | "swim" | "custom";
+    activityType: "run" |"strength" |"hiit" |"mobility" |"cycling" |"swim" |"custom";
     title: string;
     durationMinutes: number;
     customKcal?: number | null;
@@ -294,13 +294,13 @@ export function MyPlanOverview({
     return { year: w.year, month: w.month };
   });
   const [habitOpenRequest, setHabitOpenRequest] = useState<{
-    habit: "sleep" | "meal" | "water" | "steps";
+    habit: "sleep" |"meal" |"water" |"steps";
     nonce: number;
   } | null>(null);
   const [selectedDayId, setSelectedDayId] = useState<string>(() =>
     isStandalone && homeSelectedDateKey
       ? `standalone-${homeSelectedDateKey}`
-      : day?.id || ""
+      : day?.id ||""
   );
   useEffect(() => {
     if (isStandalone && homeSelectedDateKey) {
@@ -474,7 +474,7 @@ export function MyPlanOverview({
 
   const currentIndex = Math.max(
     0,
-    (plans || []).findIndex((p) => p.programId === (selectedProgramId || program?.id || ""))
+    (plans || []).findIndex((p) => p.programId === (selectedProgramId || program?.id ||""))
   );
   const totalPlans = plans && plans.length > 0 ? plans.length : 1;
 
@@ -500,13 +500,13 @@ export function MyPlanOverview({
   const destinationCommunityUrl =
     communityUrl ||
     buildConciergeWhatsAppUrl(
-      `Hello Concierge, I would like to join the community group for: ${program?.title || "Program"}`
+      `Hello Concierge, I would like to join the community group for: ${program?.title ||"Program"}`
     );
 
   const handleConfirmCommunityProceed = () => {
     setShowCommunityModal(false);
     if (typeof window !== "undefined") {
-      window.open(destinationCommunityUrl, "_blank", "noopener,noreferrer");
+      window.open(destinationCommunityUrl,"_blank","noopener,noreferrer");
     }
   };
 
@@ -587,12 +587,10 @@ export function MyPlanOverview({
             }
           }}
           style={{
-            WebkitMaskImage:
-              "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.75) 14%, black 24%, black 76%, rgba(0,0,0,0.75) 86%, rgba(0,0,0,0.2) 100%)",
-            maskImage:
-              "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.75) 14%, black 24%, black 76%, rgba(0,0,0,0.75) 86%, rgba(0,0,0,0.2) 100%)",
+            WebkitMaskImage: "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.75) 14%, black 24%, black 76%, rgba(0,0,0,0.75) 86%, rgba(0,0,0,0.2) 100%)",
+            maskImage: "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.75) 14%, black 24%, black 76%, rgba(0,0,0,0.75) 86%, rgba(0,0,0,0.2) 100%)",
           }}
-          className={`relative w-full overflow-hidden rounded-2xl select-none ${
+          className={`relative w-full overflow-hidden select-none ${
             isFeatureLocked ? "opacity-65 pointer-events-none" : ""
           }`}
         >
@@ -611,7 +609,7 @@ export function MyPlanOverview({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-[40%] w-[20%] px-0.5 sm:px-1 z-0"
           >
-            <div className="date-pill-bell w-full h-full rounded-2xl border-0 bg-zinc-950/10 dark:bg-white/20 backdrop-blur-md" />
+            <div className="date-pill-bell w-full h-full border-0 bg-zinc-950/10 dark:bg-white/20 backdrop-blur-md" />
           </div>
 
           <div
@@ -649,7 +647,7 @@ export function MyPlanOverview({
                           ? `${slot.monthLabel} ${slot.dayLabel}${slot.isToday ? (isId ? " · Hari ini" : " · Today") : ""} — ${isId ? "Buka kalender" : "Open calendar"}`
                           : `${slot.monthLabel} ${slot.dayLabel}${slot.isToday ? (isId ? " · Hari ini" : " · Today") : ""} — ${isId ? "Pindah ke tanggal ini" : "Switch to this date"}`
                     }
-                    className={`date-pill-bell w-full relative py-2.5 px-1 rounded-2xl border-0 flex flex-col items-center justify-center text-center transition-[background-color,color,opacity] duration-200 ease-out ${
+                    className={`date-pill-bell w-full relative py-2.5 px-1 border-0 flex flex-col items-center justify-center text-center transition-[background-color,color,opacity] duration-200 ease-out ${
                       slot.isFuture
                         ? "opacity-35 cursor-default text-zinc-400 dark:text-white/45"
                         : slot.isSelectedCenter
@@ -717,8 +715,8 @@ export function MyPlanOverview({
           onOpenPrograms={onOpenMyPrograms || onViewAllPrograms}
         />
       ) : (
-        <section className="relative w-full rounded-3xl bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-white/10 min-h-[195px] sm:min-h-[225px] flex flex-col justify-between p-4 sm:p-6 text-white">
-          <div className="absolute inset-0 rounded-3xl overflow-hidden pointer-events-none">
+        <section className="relative w-full bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-white/10 min-h-[195px] sm:min-h-[225px] flex flex-col justify-between p-4 sm:p-6 text-white">
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
             {program?.coverImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={program.coverImage} alt="" className="w-full h-full object-cover object-center" />
@@ -731,23 +729,23 @@ export function MyPlanOverview({
           {/* Top Row: Community Profile/Logo (Date removed per clean Program Banner design) */}
           <div className="relative z-10 flex items-center justify-start gap-2">
             <div
-              className="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-full backdrop-blur-md border border-white/15 max-w-[80%] min-w-0"
+              className="inline-flex items-center gap-2 px-2.5 py-1.5 backdrop-blur-md border border-white/15 max-w-[80%] min-w-0"
               style={{ backgroundColor: "rgba(0, 0, 0, 0.42)" }}
             >
               {program?.organizationLogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={program.organizationLogo}
-                  alt={program.organizationName || "Community"}
-                  className="w-5 h-5 rounded-full object-cover shrink-0"
+                  alt={program.organizationName ||"Community"}
+                  className="w-5 h-5 object-cover shrink-0"
                 />
               ) : (
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center shrink-0 text-white">
+                <span className="w-5 h-5 bg-white/20 flex items-center justify-center shrink-0 text-white">
                   <Users className="w-3 h-3" />
                 </span>
               )}
               <span className="text-xs font-semibold text-white truncate leading-tight">
-                {program?.organizationName || program?.coachName || "Community"}
+                {program?.organizationName || program?.coachName ||"Community"}
               </span>
             </div>
           </div>
@@ -780,10 +778,10 @@ export function MyPlanOverview({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-label={`Program progress Day ${activeDayNum} of ${total}`}
-                    className="w-full h-1.5 rounded-full bg-white/25 overflow-hidden"
+                    className="w-full h-1.5 bg-white/25 overflow-hidden"
                   >
                     <div
-                      className="h-full rounded-full bg-white transition-all duration-300"
+                      className="h-full bg-white transition-all duration-300"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
@@ -825,7 +823,7 @@ export function MyPlanOverview({
                     if (isFeatureLocked) return;
                     setWidgetIndex(index);
                   }}
-                  className={`relative h-10 px-3 rounded-xl border-0 text-xs font-geometric font-semibold uppercase tracking-[0.12em] flex flex-col items-center justify-center gap-1 transition active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed ${
+                  className={`relative h-10 px-3 border-0 text-xs font-geometric font-semibold uppercase tracking-[0.12em] flex flex-col items-center justify-center gap-1 transition active:scale-[0.98] cursor-pointer disabled:cursor-not-allowed ${
                     active
                       ? "bg-white/20 backdrop-blur-md text-white"
                       : isStandalone
@@ -838,7 +836,7 @@ export function MyPlanOverview({
                     {count > 0 && (
                       <span
                         aria-label="Incomplete tasks"
-                        className="semantic-badge-box w-1.5 h-1.5 rounded-full bg-[var(--semantic-red-dot)] shrink-0"
+                        className="semantic-badge-box w-1.5 h-1.5 bg-[var(--semantic-red-dot)] shrink-0"
                       />
                     )}
                   </span>
@@ -874,12 +872,12 @@ export function MyPlanOverview({
                 {isStandalone && isHomeLoading ? (
                   <div className="space-y-4" role="status" aria-label="Loading daily check-in">
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="h-28 rounded-2xl skeleton-block" />
-                      <div className="h-28 rounded-2xl skeleton-block" />
-                      <div className="h-28 rounded-2xl skeleton-block" />
-                      <div className="h-28 rounded-2xl skeleton-block" />
+                      <div className="h-28 skeleton-block" />
+                      <div className="h-28 skeleton-block" />
+                      <div className="h-28 skeleton-block" />
+                      <div className="h-28 skeleton-block" />
                     </div>
-                    <div className="h-20 rounded-2xl skeleton-block" />
+                    <div className="h-20 skeleton-block" />
                   </div>
                 ) : day ? (
                   <DailyCheckIn
@@ -890,7 +888,7 @@ export function MyPlanOverview({
                     communityLink={program?.communityLink}
                     coachName={program?.coachName}
                     onOpenCommunity={() => setShowCommunityModal(true)}
-                    programTitle={program?.title || "Daily Wellness"}
+                    programTitle={program?.title ||"Daily Wellness"}
                     programVenueAddress={program?.venueAddress}
                     locked={isFeatureLocked ? true : locked}
                     isAnytime={!hasCalendarSchedule}
@@ -908,7 +906,7 @@ export function MyPlanOverview({
                               (p) => !p.isUpcoming && !p.isCompleted && !p.todayCoreTaskDone
                             );
                             if (!nextProg) return null;
-                            const dt = (nextProg.todayDayType || "").toUpperCase();
+                            const dt = (nextProg.todayDayType ||"").toUpperCase();
                             const taskTitle =
                               dt === "REST_DAY"
                                 ? "Rest Activity"
@@ -971,18 +969,20 @@ export function MyPlanOverview({
                           ? (onOpenMyPrograms || onViewAllPrograms)?.()
                           : onExplore()
                       }
-                      className="glass-widget w-full min-h-[76px] p-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
+                      className="glass-widget w-full min-h-[76px] p-4 hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
                     >
-                      <div className="min-w-0 space-y-1">
-                        <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-tight truncate">
-                          Active Coaching
+                      <div className="min-w-0 space-y-2">
+                        <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none truncate">
+                          ACTIVE COACHING
                         </span>
-                        <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white leading-[1.1] truncate tabular-nums">
-                          {activeEnrolledPrograms.length}{" "}
-                          <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                        <div className="flex items-baseline gap-1 leading-none">
+                          <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
+                            {activeEnrolledPrograms.length}
+                          </span>
+                          <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
                             Coaching
                           </span>
-                        </span>
+                        </div>
                       </div>
                     </button>
 
@@ -1000,7 +1000,7 @@ export function MyPlanOverview({
                       selectedDateKey={effectiveSelectedKey}
                       selectedFocusDay={activeSelectedDay}
                       bodyMetricLogs={bodyMetricLogs}
-                      programId={program?.id || "standalone-wellness"}
+                      programId={program?.id ||"standalone-wellness"}
                       userGender={userGender}
                       userAge={userAge}
                     />
@@ -1054,7 +1054,7 @@ export function MyPlanOverview({
                   aria-modal="true"
                   aria-label={isId ? "Pilih tanggal" : "Select date"}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-sm rounded-3xl bg-[#f6f6f4] dark:bg-[#161616] border border-zinc-200 dark:border-white/10 p-5 sm:p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150"
+                  className="w-full max-w-sm bg-[#f6f6f4] dark:bg-[#161616] border border-zinc-200 dark:border-white/10 p-5 sm:p-6 shadow-2xl space-y-4 animate-in zoom-in-95 duration-150"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1">
@@ -1062,7 +1062,7 @@ export function MyPlanOverview({
                         type="button"
                         onClick={() => stepCalendarMonth(-1)}
                         aria-label={isId ? "Bulan sebelumnya" : "Previous month"}
-                        className="w-8 h-8 rounded-xl bg-[#ececea] dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 text-zinc-800 dark:text-zinc-200 flex items-center justify-center transition cursor-pointer"
+                        className="w-8 h-8 bg-[#ececea] dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 text-zinc-800 dark:text-zinc-200 flex items-center justify-center transition cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
@@ -1074,7 +1074,7 @@ export function MyPlanOverview({
                         disabled={!canGoNextMonth}
                         onClick={() => stepCalendarMonth(1)}
                         aria-label={isId ? "Bulan berikutnya" : "Next month"}
-                        className="w-8 h-8 rounded-xl bg-[#ececea] dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 text-zinc-800 dark:text-zinc-200 disabled:opacity-30 flex items-center justify-center transition cursor-pointer disabled:cursor-default"
+                        className="w-8 h-8 bg-[#ececea] dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 text-zinc-800 dark:text-zinc-200 disabled:opacity-30 flex items-center justify-center transition cursor-pointer disabled:cursor-default"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>
@@ -1084,7 +1084,7 @@ export function MyPlanOverview({
                       <button
                         type="button"
                         onClick={() => handleChooseCalendarDate(effectiveTodayKey)}
-                        className="h-8 px-2.5 rounded-xl bg-[#ececea] dark:bg-white/10 hover:bg-zinc-300/70 text-[11px] font-geometric font-semibold text-zinc-900 dark:text-white transition cursor-pointer"
+                        className="h-8 px-2.5 bg-[#ececea] dark:bg-white/10 hover:bg-zinc-300/70 text-[11px] font-geometric font-semibold text-zinc-900 dark:text-white transition cursor-pointer"
                       >
                         {isId ? "Hari Ini" : "Today"}
                       </button>
@@ -1092,7 +1092,7 @@ export function MyPlanOverview({
                         type="button"
                         onClick={() => setShowHomeCalendarModal(false)}
                         aria-label={isId ? "Tutup kalender" : "Close calendar"}
-                        className="w-8 h-8 rounded-xl bg-[#ececea] dark:bg-white/10 hover:bg-zinc-300/70 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition cursor-pointer"
+                        className="w-8 h-8 bg-[#ececea] dark:bg-white/10 hover:bg-zinc-300/70 text-zinc-600 dark:text-zinc-300 flex items-center justify-center transition cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -1101,8 +1101,8 @@ export function MyPlanOverview({
 
                   <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-geometric font-semibold uppercase text-zinc-400 dark:text-zinc-500">
                     {(isId
-                      ? ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"]
-                      : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+                      ? ["Min","Sen","Sel","Rab","Kam","Jum","Sab"]
+                      : ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]
                     ).map((w) => (
                       <span key={w}>{w}</span>
                     ))}
@@ -1112,10 +1112,10 @@ export function MyPlanOverview({
                     {Array.from({ length: totalCells }, (_, idx) => {
                       const dateNum = idx - firstWeekday + 1;
                       if (dateNum < 1 || dateNum > daysInMonth) {
-                        return <div key={`empty-${idx}`} className="h-10 rounded-xl" />;
+                        return <div key={`empty-${idx}`} className="h-10" />;
                       }
 
-                      const cellKey = `${viewYear}-${String(viewMonth + 1).padStart(2, "0")}-${String(dateNum).padStart(2, "0")}`;
+                      const cellKey = `${viewYear}-${String(viewMonth + 1).padStart(2,"0")}-${String(dateNum).padStart(2,"0")}`;
                       const isFutureCell = cellKey > effectiveTodayKey;
                       const isSelectedCell = cellKey === effectiveSelectedKey;
                       const isTodayCell = cellKey === effectiveTodayKey;
@@ -1126,7 +1126,7 @@ export function MyPlanOverview({
                           type="button"
                           disabled={isFutureCell}
                           onClick={() => handleChooseCalendarDate(cellKey)}
-                          className={`h-10 rounded-xl flex flex-col items-center justify-center transition relative ${
+                          className={`h-10 flex flex-col items-center justify-center transition relative ${
                             isFutureCell
                               ? "opacity-30 cursor-default text-zinc-400 dark:text-zinc-600"
                               : isSelectedCell
@@ -1142,7 +1142,7 @@ export function MyPlanOverview({
                           {isTodayCell && (
                             <span
                               aria-hidden="true"
-                              className="semantic-badge-box mt-0.5 w-1 h-1 rounded-full bg-[var(--semantic-green)]"
+                              className="semantic-badge-box mt-0.5 w-1 h-1 bg-[var(--semantic-green)]"
                             />
                           )}
                         </button>
@@ -1166,8 +1166,8 @@ export function MyPlanOverview({
             onTouchEnd={(e) => e.stopPropagation()}
             className="fixed inset-0 z-[100] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
           >
-            <div className="relative w-full max-w-sm bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/10 rounded-3xl p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
-              <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/15 text-zinc-950 dark:text-white flex items-center justify-center mx-auto shadow-2xs">
+            <div className="relative w-full max-w-sm bg-white dark:bg-[#161616] border border-zinc-200 dark:border-white/10 p-6 sm:p-7 shadow-2xl space-y-5 animate-in zoom-in-95 duration-200">
+              <div className="w-12 h-12 bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/15 text-zinc-950 dark:text-white flex items-center justify-center mx-auto shadow-2xs">
                 <Shield className="w-6 h-6" />
               </div>
 
@@ -1178,7 +1178,7 @@ export function MyPlanOverview({
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                   {t.myPlan.communityModalDesc}
                 </p>
-                <div className="p-3.5 rounded-xl bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/10 text-left text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                <div className="p-3.5 bg-zinc-50 dark:bg-white/[0.03] border border-zinc-200/70 dark:border-white/10 text-left text-[11px] text-zinc-500 dark:text-zinc-400 leading-relaxed">
                   {t.myPlan.communityModalNote} {BRAND.name}.
                 </div>
               </div>
@@ -1187,7 +1187,7 @@ export function MyPlanOverview({
                 <button
                   type="button"
                   onClick={handleConfirmCommunityProceed}
-                  className="w-full h-10 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold active:scale-[0.98] transition shadow-xs flex items-center justify-center gap-1.5"
+                  className="w-full h-10 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold active:scale-[0.98] transition shadow-xs flex items-center justify-center gap-1.5"
                 >
                   <span>{t.myPlan.continueExternal}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -1195,7 +1195,7 @@ export function MyPlanOverview({
                 <button
                   type="button"
                   onClick={() => setShowCommunityModal(false)}
-                  className="w-full h-9 rounded-xl text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:hover:text-white transition"
+                  className="w-full h-9 text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:hover:text-white transition"
                 >
                   {t.common.cancel}
                 </button>

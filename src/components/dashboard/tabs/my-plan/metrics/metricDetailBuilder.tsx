@@ -346,7 +346,7 @@ export function buildMetricDetailData({
           key: d.id,
           dateLabel: dayLabelOf(d),
           valueLabel: formatSleepHours(mins),
-          subLabel: `${d.userProgress?.bedtime || "22:00"} – ${d.userProgress?.wakeTime || "06:30"}`,
+          subLabel: `${d.userProgress?.bedtime ||"22:00"} – ${d.userProgress?.wakeTime ||"06:30"}`,
           rating: rateSleepMinutes(mins),
         }));
       return {

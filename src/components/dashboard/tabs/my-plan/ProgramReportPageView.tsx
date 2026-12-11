@@ -7,21 +7,21 @@ import { wellnessSubmitCohortSupportRequest } from "@/wellness/actions/support";
 import { HeaderBackButton } from "../shared";
 
 const ISSUE_OPTIONS = [
-  "Coach / Guidance Concern",
-  "App Bug / Broken Code",
-  "Video or Content Glitch",
-  "Curriculum or Exercise Difficulty",
-  "Audio or Sound Playback Error",
-  "Payment / Access Inquiries",
-  "Other Program Issue",
+ "Coach / Guidance Concern",
+ "App Bug / Broken Code",
+ "Video or Content Glitch",
+ "Curriculum or Exercise Difficulty",
+ "Audio or Sound Playback Error",
+ "Payment / Access Inquiries",
+ "Other Program Issue",
 ];
 
 const QUIT_OPTIONS = [
-  "Schedule / Time Conflict",
-  "Injury or Medical Reason",
-  "Curriculum Intensity Not a Good Fit",
-  "Switching to Another Program",
-  "Personal / Other Reason",
+ "Schedule / Time Conflict",
+ "Injury or Medical Reason",
+ "Curriculum Intensity Not a Good Fit",
+ "Switching to Another Program",
+ "Personal / Other Reason",
 ];
 
 export function ProgramReportPageView({
@@ -36,7 +36,7 @@ export function ProgramReportPageView({
   onClose: () => void;
 }) {
   void _communityLink;
-  const [activeTab, setActiveTab] = useState<"issue" | "quit">("issue");
+  const [activeTab, setActiveTab] = useState<"issue" |"quit">("issue");
   const [issueType, setIssueType] = useState<string>(ISSUE_OPTIONS[0]);
   const [quitReason, setQuitReason] = useState<string>(QUIT_OPTIONS[0]);
   const [note, setNote] = useState("");
@@ -46,7 +46,7 @@ export function ProgramReportPageView({
 
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow ="hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -76,7 +76,7 @@ export function ProgramReportPageView({
         setSubmittedDone(true);
         setNote("");
       } else {
-        setSubmitError(res.message || "Could not submit your request. Please try again.");
+        setSubmitError(res.message ||"Could not submit your request. Please try again.");
       }
     } catch {
       setSubmitError("Connection error while submitting your request.");
@@ -108,8 +108,8 @@ export function ProgramReportPageView({
         style={{ paddingBottom: "max(2.5rem, env(safe-area-inset-bottom))" }}
       >
         {submittedDone ? (
-          <div className="rounded-3xl border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] p-7 sm:p-9 text-center space-y-6 mt-4">
-            <div className="w-12 h-12 rounded-2xl bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/15 text-zinc-950 dark:text-white flex items-center justify-center mx-auto">
+          <div className="border border-zinc-200/80 dark:border-white/10 bg-white dark:bg-[#141414] p-7 sm:p-9 text-center space-y-6 mt-4">
+            <div className="w-12 h-12 bg-zinc-100 dark:bg-white/10 border border-zinc-200 dark:border-white/15 text-zinc-950 dark:text-white flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="space-y-2">
@@ -126,14 +126,14 @@ export function ProgramReportPageView({
               <button
                 type="button"
                 onClick={() => setSubmittedDone(false)}
-                className="h-11 px-5 rounded-2xl border border-zinc-200 dark:border-white/15 text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/5 transition"
+                className="h-11 px-5 border border-zinc-200 dark:border-white/15 text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-50 dark:hover:bg-white/5 transition"
               >
                 Submit Another
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                className="h-11 px-6 rounded-2xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium active:scale-[0.98] transition"
+                className="h-11 px-6 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs sm:text-sm font-medium active:scale-[0.98] transition"
               >
                 Back to My Program
               </button>
@@ -143,7 +143,7 @@ export function ProgramReportPageView({
           <div className="space-y-6">
             <div className="space-y-2 pb-5 border-b border-zinc-200/80 dark:border-white/10">
               <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 block truncate">
-                {programTitle || "Program Support"}
+                {programTitle ||"Program Support"}
               </span>
               <h1 className="text-2xl sm:text-3xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white leading-[1.15]">
                 How can we help you?
@@ -156,14 +156,14 @@ export function ProgramReportPageView({
             <div
               role="tablist"
               aria-label="Support request type"
-              className="rounded-xl p-1 bg-zinc-200/80 dark:bg-white/10 grid grid-cols-2 gap-1 text-xs font-semibold"
+              className="p-1 bg-zinc-200/80 dark:bg-white/10 grid grid-cols-2 gap-1 text-xs font-semibold"
             >
               <button
                 type="button"
                 role="tab"
                 aria-selected={activeTab === "issue"}
                 onClick={() => setActiveTab("issue")}
-                className={`h-9 px-3 rounded-lg transition ${
+                className={`h-9 px-3 transition ${
                   activeTab === "issue"
                     ? "bg-white dark:bg-[#141414] text-zinc-950 dark:text-white shadow-xs"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
@@ -176,7 +176,7 @@ export function ProgramReportPageView({
                 role="tab"
                 aria-selected={activeTab === "quit"}
                 onClick={() => setActiveTab("quit")}
-                className={`h-9 px-3 rounded-lg transition ${
+                className={`h-9 px-3 transition ${
                   activeTab === "quit"
                     ? "bg-red-600 text-white shadow-xs"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-red-600 dark:hover:text-red-400"
@@ -202,7 +202,7 @@ export function ProgramReportPageView({
                         onClick={() =>
                           activeTab === "quit" ? setQuitReason(opt) : setIssueType(opt)
                         }
-                        className={`text-left px-4 py-3.5 rounded-2xl text-xs sm:text-sm font-medium transition border ${
+                        className={`text-left px-4 py-3.5 text-xs sm:text-sm font-medium transition border ${
                           isSelected
                             ? activeTab === "quit"
                               ? "bg-red-600 text-white border-red-600 shadow-xs"
@@ -236,7 +236,7 @@ export function ProgramReportPageView({
                       ? "Let us know how we can assist or why you need to leave..."
                       : "Describe the issue clearly (e.g., coach concern, broken video player, or exercise guidance)..."
                   }
-                  className="w-full text-base sm:text-sm rounded-2xl border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] p-4 text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white transition resize-none"
+                  className="w-full text-base sm:text-sm border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] p-4 text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white transition resize-none"
                   required={activeTab === "issue"}
                 />
               </div>
@@ -253,7 +253,7 @@ export function ProgramReportPageView({
               )}
 
               {submitError && (
-                <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-xs text-red-700 dark:text-red-300">
+                <div className="p-3 bg-red-500/10 border border-red-500/20 text-xs text-red-700 dark:text-red-300">
                   {submitError}
                 </div>
               )}
@@ -261,7 +261,7 @@ export function ProgramReportPageView({
               <button
                 type="submit"
                 disabled={isSubmitting || (activeTab === "issue" && !note.trim())}
-                className={`w-full h-12 rounded-2xl text-sm font-medium disabled:opacity-40 transition active:scale-[0.99] shadow-xs flex items-center justify-center gap-2 ${
+                className={`w-full h-12 text-sm font-medium disabled:opacity-40 transition active:scale-[0.99] shadow-xs flex items-center justify-center gap-2 ${
                   activeTab === "quit"
                     ? "bg-red-600 text-white hover:bg-red-700"
                     : "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:opacity-90"

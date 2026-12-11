@@ -16,7 +16,7 @@ import {
 } from "./myPlanUtils";
 import { MyPlanNoPlanPage } from "./MyPlanNoPlanPage";
 
-export type MyPlanFilter = "all" | "ongoing" | "upcoming" | "completed";
+export type MyPlanFilter ="all" |"ongoing" |"upcoming" |"completed";
 
 export { MyPlanNoPlanPage };
 
@@ -43,7 +43,7 @@ export function MyPlanIntro({
 }) {
   const { locale, t } = useLocale();
   const isId = locale === "id";
-  const displayName = (userName || "Member").trim() || "Member";
+  const displayName = (userName ||"Member").trim() ||"Member";
 
   // Active plan index among enrolled plans
   const [activeSlide, setActiveSlide] = useState(0);
@@ -77,7 +77,7 @@ export function MyPlanIntro({
   return (
     <div className="w-full space-y-4 sm:space-y-5 pb-16">
       {/* 1. Contained Image Banner */}
-      <section className="relative w-full rounded-3xl overflow-hidden bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-white/10 min-h-[190px] sm:min-h-[220px] flex flex-col justify-end p-5 sm:p-7 text-white">
+      <section className="relative w-full overflow-hidden bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-white/10 min-h-[190px] sm:min-h-[220px] flex flex-col justify-end p-5 sm:p-7 text-white">
         {/* Program cover image */}
         {currentPlan.coverImage ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -106,13 +106,13 @@ export function MyPlanIntro({
                   }}
                   disabled={safeSlide === 0}
                   aria-label="Previous plan"
-                  className="w-7 h-7 rounded-full bg-black/40 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white inline-flex items-center justify-center disabled:opacity-30 transition cursor-pointer"
+                  className="w-7 h-7 bg-black/40 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white inline-flex items-center justify-center disabled:opacity-30 transition cursor-pointer"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
                 <span
                   data-testid="home-program-index"
-                  className="px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-[11px] font-mono font-semibold text-white tabular-nums"
+                  className="px-2.5 py-1 bg-black/40 backdrop-blur-md border border-white/20 text-[11px] font-mono font-semibold text-white tabular-nums"
                 >
                   {safeSlide + 1} / {plans.length}
                 </span>
@@ -125,7 +125,7 @@ export function MyPlanIntro({
                   }}
                   disabled={safeSlide >= plans.length - 1}
                   aria-label="Next plan"
-                  className="w-7 h-7 rounded-full bg-black/40 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white inline-flex items-center justify-center disabled:opacity-30 transition cursor-pointer"
+                  className="w-7 h-7 bg-black/40 hover:bg-black/70 backdrop-blur-md border border-white/20 text-white inline-flex items-center justify-center disabled:opacity-30 transition cursor-pointer"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -133,7 +133,7 @@ export function MyPlanIntro({
             ) : (
               <span
                 data-testid="home-program-index"
-                className="px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-md border border-white/20 text-[11px] font-mono font-semibold text-white tabular-nums"
+                className="px-2.5 py-1 bg-black/40 backdrop-blur-md border border-white/20 text-[11px] font-mono font-semibold text-white tabular-nums"
               >
                 1 / 1
               </span>
@@ -147,7 +147,7 @@ export function MyPlanIntro({
             {currentPlan.title}
           </h1>
 
-          {/* Action buttons (Community & Report - without "Join") */}
+          {/* Action buttons (Community & Report - without"Join") */}
           <div className="flex items-center gap-4 pt-0.5">
             <button
               type="button"
@@ -170,9 +170,9 @@ export function MyPlanIntro({
       </section>
 
       {/* 2. User Profile below banner */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 shadow-2xs flex items-center justify-between gap-3">
+      <div className="p-4 sm:p-5 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 shadow-2xs flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-11 h-11 rounded-full overflow-hidden shrink-0 border border-zinc-200 dark:border-white/20 bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
+          <div className="w-11 h-11 overflow-hidden shrink-0 border border-zinc-200 dark:border-white/20 bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center">
             {userAvatarUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
@@ -201,7 +201,7 @@ export function MyPlanIntro({
       <div
         role="tablist"
         aria-label="Program sections"
-        className="rounded-xl p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10 grid grid-cols-3 gap-1"
+        className="p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10 grid grid-cols-3 gap-1"
       >
         {subtabs.map(({ index, label, count }) => {
           const active = widgetIndex === index;
@@ -212,7 +212,7 @@ export function MyPlanIntro({
               role="tab"
               aria-selected={active}
               onClick={() => setWidgetIndex(index)}
-              className={`h-9 px-2.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer ${
+              className={`h-9 px-2.5 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.98] cursor-pointer ${
                 active
                   ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
                   : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
@@ -222,7 +222,7 @@ export function MyPlanIntro({
               {count > 0 && (
                 <span
                   aria-label="Incomplete tasks"
-                  className="semantic-badge-box w-2 h-2 rounded-full bg-[var(--semantic-red-dot)] shrink-0"
+                  className="semantic-badge-box w-2 h-2 bg-[var(--semantic-red-dot)] shrink-0"
                 />
               )}
             </button>
@@ -243,7 +243,7 @@ export function MyPlanIntro({
             aria-modal="true"
             aria-label={t.myPlan.joinCommunity}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl bg-[#f6f6f4] dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-sm bg-[#f6f6f4] dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 p-6 space-y-5 shadow-2xl"
           >
             <div className="space-y-2">
               <h3 className="text-base font-geometric font-semibold text-zinc-950 dark:text-white">
@@ -259,7 +259,7 @@ export function MyPlanIntro({
               <button
                 type="button"
                 onClick={() => setShowCommunityModal(false)}
-                className="px-4 py-2 rounded-full border border-zinc-300 dark:border-white/15 text-xs font-semibold text-zinc-700 dark:text-zinc-300 active:scale-95 transition cursor-pointer"
+                className="px-4 py-2 border border-zinc-300 dark:border-white/15 text-xs font-semibold text-zinc-700 dark:text-zinc-300 active:scale-95 transition cursor-pointer"
               >
                 {t.common.cancel}
               </button>
@@ -268,10 +268,10 @@ export function MyPlanIntro({
                 onClick={() => {
                   setShowCommunityModal(false);
                   if (typeof window !== "undefined") {
-                    window.open(destinationCommunityUrl, "_blank", "noopener,noreferrer");
+                    window.open(destinationCommunityUrl,"_blank","noopener,noreferrer");
                   }
                 }}
-                className="px-5 py-2 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition cursor-pointer"
+                className="px-5 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition cursor-pointer"
               >
                 <span>{t.myPlan.continueExternal || (isId ? "Lanjutkan" : "Continue")}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -292,7 +292,7 @@ export function MyPlanIntro({
             aria-modal="true"
             aria-label={t.myPlan.report}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-3xl bg-[#f6f6f4] dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 p-6 space-y-5 shadow-2xl"
+            className="w-full max-w-sm bg-[#f6f6f4] dark:bg-zinc-900 border border-zinc-200/80 dark:border-white/10 p-6 space-y-5 shadow-2xl"
           >
             <div className="space-y-2">
               <h3 className="text-base font-geometric font-semibold text-zinc-950 dark:text-white">
@@ -308,7 +308,7 @@ export function MyPlanIntro({
               <button
                 type="button"
                 onClick={() => setShowReportModal(false)}
-                className="px-4 py-2 rounded-full border border-zinc-300 dark:border-white/15 text-xs font-semibold text-zinc-700 dark:text-zinc-300 active:scale-95 transition cursor-pointer"
+                className="px-4 py-2 border border-zinc-300 dark:border-white/15 text-xs font-semibold text-zinc-700 dark:text-zinc-300 active:scale-95 transition cursor-pointer"
               >
                 {t.common.cancel}
               </button>
@@ -319,12 +319,12 @@ export function MyPlanIntro({
                   if (typeof window !== "undefined") {
                     window.open(
                       buildConciergeWhatsAppUrl(`Report issue on program: ${currentPlan.title}`),
-                      "_blank",
-                      "noopener,noreferrer"
+                     "_blank",
+                     "noopener,noreferrer"
                     );
                   }
                 }}
-                className="px-5 py-2 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition cursor-pointer"
+                className="px-5 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition cursor-pointer"
               >
                 <span>{isId ? "Hubungi Concierge" : "Contact Concierge"}</span>
                 <ExternalLink className="w-3.5 h-3.5" />

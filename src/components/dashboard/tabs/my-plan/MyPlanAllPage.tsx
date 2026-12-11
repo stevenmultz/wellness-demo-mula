@@ -8,7 +8,7 @@ import { formatStartsIn, type MyPlanIndexItem } from "./myPlanUtils";
 import type { MyPlanFilter } from "./MyPlanIntro";
 
 /**
- * Clean "All My Programs" page styled consistently with Tab 2 Explore catalog.
+ * Clean"All My Programs" page styled consistently with Tab 2 Explore catalog.
  */
 export function MyPlanAllPage({
   plans,
@@ -18,11 +18,11 @@ export function MyPlanAllPage({
 }: {
   plans: MyPlanIndexItem[];
   onSelectPlan: (programId: string) => void;
-  onOpenSection?: (section: Exclude<MyPlanFilter, "all">) => void;
+  onOpenSection?: (section: Exclude<MyPlanFilter,"all">) => void;
   onExplore: () => void;
 }) {
   const { locale, t } = useLocale();
-  const [filter, setFilter] = useState<"all" | "ongoing" | "upcoming" | "completed">("all");
+  const [filter, setFilter] = useState<"all" |"ongoing" |"upcoming" |"completed">("all");
 
   const ongoing = plans.filter((p) => !p.isUpcoming && !p.isCompleted);
   const upcoming = plans.filter((p) => p.isUpcoming && !p.isCompleted);
@@ -55,7 +55,7 @@ export function MyPlanAllPage({
               key={tab.id}
               type="button"
               onClick={() => setFilter(tab.id)}
-              className={`h-8 px-3.5 rounded-full text-xs font-medium transition active:scale-95 cursor-pointer shrink-0 inline-flex items-center gap-1.5 ${
+              className={`h-8 px-3.5 text-xs font-medium transition active:scale-95 cursor-pointer shrink-0 inline-flex items-center gap-1.5 ${
                 active
                   ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
                   : "bg-white dark:bg-[#141414] text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white border border-zinc-200/80 dark:border-white/10"
@@ -77,7 +77,7 @@ export function MyPlanAllPage({
             <button
               type="button"
               onClick={onExplore}
-              className="px-4 py-2 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold uppercase tracking-wider"
+              className="px-4 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold uppercase tracking-wider"
             >
               {locale === "id" ? "Jelajahi Program" : "Explore Programs"}
             </button>
@@ -86,7 +86,7 @@ export function MyPlanAllPage({
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           {filteredPlans.map((p) => {
-            const isOnline = (p.locationType || "ONLINE").toUpperCase() === "ONLINE";
+            const isOnline = (p.locationType ||"ONLINE").toUpperCase() === "ONLINE";
             const total = p.totalDays || p.dayCount || 0;
             const statusLabel = p.isCompleted
               ? t.myPlan.filterCompleted
@@ -99,7 +99,7 @@ export function MyPlanAllPage({
                 key={p.programId}
                 type="button"
                 onClick={() => onSelectPlan(p.programId)}
-                className="group relative w-full h-[188px] sm:h-[200px] rounded-2xl overflow-hidden bg-zinc-200 dark:bg-zinc-800 text-left active:scale-[0.98] transition cursor-pointer shadow-xs border border-transparent dark:border-white/5"
+                className="group relative w-full h-[188px] sm:h-[200px] overflow-hidden bg-zinc-200 dark:bg-zinc-800 text-left active:scale-[0.98] transition cursor-pointer shadow-xs border border-transparent dark:border-white/5"
               >
                 {/* Background Cover Image */}
                 {p.coverImage ? (
@@ -116,10 +116,10 @@ export function MyPlanAllPage({
 
                 {/* Top Badges: Format (Online/Hybrid) + Status */}
                 <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
+                  <span className="px-2 py-0.5 text-[10px] font-semibold font-mono uppercase bg-white text-zinc-950 shadow-xs">
                     {isOnline ? "Online" : "Hybrid"}
                   </span>
-                  <span className="px-2 py-0.5 rounded-md text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
+                  <span className="px-2 py-0.5 text-[10px] font-medium font-mono bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
                     {statusLabel}
                   </span>
                 </div>

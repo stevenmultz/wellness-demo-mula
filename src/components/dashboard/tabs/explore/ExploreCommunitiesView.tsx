@@ -7,7 +7,7 @@ import { splitCoachTokens, type ExploreProgram, type LoadState } from "./explore
 export function communityMonogram(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length >= 2) return `${words[0][0]}${words[1][0]}`.toUpperCase();
-  return name.trim().slice(0, 2).toUpperCase() || "Z";
+  return name.trim().slice(0, 2).toUpperCase() ||"Z";
 }
 
 export interface ExploreCommunityItem {
@@ -37,7 +37,7 @@ export function buildExploreCommunities(catalog: ExploreProgram[]): ExploreCommu
   >();
 
   for (const p of catalog) {
-    const rawName = (p.organizationName || "").trim();
+    const rawName = (p.organizationName ||"").trim();
     if (!rawName) continue;
     const key = rawName.toLowerCase();
     let entry = map.get(key);
@@ -132,7 +132,7 @@ export function ExploreCommunitiesView({
           {Array.from({ length: 8 }).map((_, idx) => (
             <div
               key={idx}
-              className="aspect-square rounded-2xl skeleton-block"
+              className="aspect-square skeleton-block"
               aria-hidden="true"
             />
           ))}
@@ -154,7 +154,7 @@ export function ExploreCommunitiesView({
               <button
                 type="button"
                 onClick={onResetSearch}
-                className="px-5 py-2.5 rounded-full bg-zinc-950 text-white text-xs font-semibold"
+                className="px-5 py-2.5 bg-zinc-950 text-white text-xs font-semibold"
               >
                 {t.common.clearSearch}
               </button>
@@ -170,7 +170,7 @@ export function ExploreCommunitiesView({
               onClick={() => onSelectCommunity(comm.name)}
               aria-label={comm.name}
               title={comm.name}
-              className="aspect-square p-3 rounded-2xl bg-white hover:bg-zinc-100 flex items-center justify-center overflow-hidden transition active:scale-[0.97] cursor-pointer"
+              className="aspect-square p-3 bg-white hover:bg-zinc-100 flex items-center justify-center overflow-hidden transition active:scale-[0.97] cursor-pointer"
             >
               {comm.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element

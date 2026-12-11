@@ -41,10 +41,10 @@ const CONDUCT_RULES = [
 ];
 
 const DEFAULT_BENEFITS = [
-  "Sustained all-day physical energy and enhanced mental focus without mid-day crashes.",
-  "Noticeable improvement in deep sleep duration and nighttime recovery scores.",
-  "Enhanced joint mobility, core stability, and functional movement mechanics.",
-  "Sustainable whole-food nutrition habits and reduced systemic metabolic strain.",
+ "Sustained all-day physical energy and enhanced mental focus without mid-day crashes.",
+ "Noticeable improvement in deep sleep duration and nighttime recovery scores.",
+ "Enhanced joint mobility, core stability, and functional movement mechanics.",
+ "Sustainable whole-food nutrition habits and reduced systemic metabolic strain.",
 ];
 
 export function ProgramPreparationWidgets({
@@ -100,7 +100,7 @@ export function ProgramPreparationWidgets({
     setPrepHeaderVisible(true);
     prepScrollYRef.current = 0;
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow ="hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActivePage(null);
     };
@@ -153,7 +153,7 @@ export function ProgramPreparationWidgets({
   );
 
   const equipmentItems = useMemo(() => {
-    const rawEquipment = program.equipment || "Movement Mat";
+    const rawEquipment = program.equipment ||"Movement Mat";
     return rawEquipment
       .split(/\n|,|•|·|;/)
       .map((item) => item.trim())
@@ -177,10 +177,10 @@ export function ProgramPreparationWidgets({
     {
       id: "lead",
       photo: "/coach.webp",
-      alt: program.coachName || "Lead Coach",
-      name: program.coachName || "Coach Julian Thorne",
+      alt: program.coachName ||"Lead Coach",
+      name: program.coachName ||"Coach Julian Thorne",
       role: "Lead Guide",
-      title: program.coachTitle || "Master Longevity & Movement Specialist",
+      title: program.coachTitle ||"Master Longevity & Movement Specialist",
       bio: "Specializes in biomechanics, mobility progression, and neuromuscular longevity conditioning. Designed the daily training curriculum for this cohort.",
     },
     {
@@ -203,7 +203,7 @@ export function ProgramPreparationWidgets({
     },
   ];
 
-  const isOnlineProgram = (program.locationType || "ONLINE").toUpperCase() === "ONLINE";
+  const isOnlineProgram = (program.locationType ||"ONLINE").toUpperCase() === "ONLINE";
 
   const guideCards: Array<{
     key: GuidePageKey;
@@ -270,7 +270,7 @@ export function ProgramPreparationWidgets({
                   type="button"
                   onClick={() => setActivePage(card.key)}
                   aria-label={`Open ${card.title} guide`}
-                  className="group relative w-full aspect-[3/4] text-left rounded-r-2xl rounded-l-[4px] bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06] active:scale-[0.98] transition overflow-hidden cursor-pointer flex"
+                  className="group relative w-full aspect-[3/4] text-left bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/50 dark:border-white/5 hover:bg-[#e7e7e4] dark:hover:bg-white/[0.06] active:scale-[0.98] transition overflow-hidden cursor-pointer flex"
                 >
                   {/* Subtle Book Spine (Left Edge) */}
                   <div
@@ -296,7 +296,7 @@ export function ProgramPreparationWidgets({
 
         {/* Cohort Community Chat Widget (Right above Report widget) */}
         {onOpenCommunity && (
-          <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 flex items-center justify-between gap-3">
+          <div className="w-full bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 flex items-center justify-between gap-3">
             <div className="space-y-0.5 min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">
@@ -316,7 +316,7 @@ export function ProgramPreparationWidgets({
             <button
               type="button"
               onClick={onOpenCommunity}
-              className="px-3.5 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold shrink-0 hover:opacity-90 active:scale-95 transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
+              className="px-3.5 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold shrink-0 hover:opacity-90 active:scale-95 transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
             >
               <MessageCircle className="w-3.5 h-3.5" />
               <span>{isId ? "Buka Group Chat" : "Group Chat"}</span>
@@ -325,7 +325,7 @@ export function ProgramPreparationWidgets({
         )}
 
         {/* Report & Member Support Widget (Bottom of Info) */}
-        <div className="w-full rounded-2xl bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 flex items-center justify-between gap-3">
+        <div className="w-full bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/50 dark:border-white/5 flex items-center justify-between gap-3">
           <div className="space-y-0.5 min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-zinc-900 dark:text-white shrink-0 flex items-center">
@@ -345,7 +345,7 @@ export function ProgramPreparationWidgets({
           <button
             type="button"
             onClick={onOpenReport}
-            className="px-3.5 py-2 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold shrink-0 hover:opacity-90 active:scale-95 transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
+            className="px-3.5 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold shrink-0 hover:opacity-90 active:scale-95 transition cursor-pointer shadow-xs inline-flex items-center gap-1.5"
           >
             <AlertCircle className="w-3.5 h-3.5" />
             <span>{isId ? "Lapor Kendala" : "Report Issue"}</span>

@@ -47,9 +47,9 @@ interface ActivityStepProps {
   trainingFeeling: string;
   onSelectTrainingFeeling: (label: string) => void;
   restLines: string[];
-  connectAttendance: "attend" | "cannot_attend" | null;
+  connectAttendance: "attend" |"cannot_attend" | null;
   connectRating: number;
-  onSelectAttendance: (value: "attend" | "cannot_attend") => void;
+  onSelectAttendance: (value: "attend" |"cannot_attend") => void;
   onSelectConnectRating: (rating: number) => void;
 }
 
@@ -97,7 +97,7 @@ export function ActivityStepView({
               videos[0];
             const thumbUrl = extractVideoThumbnail(
               matchVideo?.url || day.videoUrl,
-              "/coach.webp"
+             "/coach.webp"
             );
 
             return (
@@ -105,7 +105,7 @@ export function ActivityStepView({
                 key={g.optionName}
                 type="button"
                 onClick={() => onClickWorkoutOption(g.optionName)}
-                className={`relative w-full h-32 rounded-2xl overflow-hidden text-left transition active:scale-[0.99] group cursor-pointer ${
+                className={`relative w-full h-32 overflow-hidden text-left transition active:scale-[0.99] group cursor-pointer ${
                   isSelected
                     ? "ring-2 ring-zinc-950 dark:ring-white shadow-md"
                     : "ring-1 ring-zinc-900/10 dark:ring-white/15 hover:ring-zinc-400"
@@ -132,7 +132,7 @@ export function ActivityStepView({
                   {isSelected && (
                     <span
                       aria-hidden="true"
-                      className="shrink-0 w-7 h-7 rounded-full bg-white text-zinc-950 flex items-center justify-center shadow-sm"
+                      className="shrink-0 w-7 h-7 bg-white text-zinc-950 flex items-center justify-center shadow-sm"
                     >
                       <Check className="w-4 h-4 stroke-[2.5]" />
                     </span>
@@ -171,7 +171,7 @@ export function ActivityStepView({
             {isIframeProvider ? (
               <div
                 onContextMenu={(e) => e.preventDefault()}
-                className="relative w-full aspect-video rounded-2xl overflow-hidden bg-zinc-950 shadow-sm border border-zinc-200 dark:border-white/15 select-none"
+                className="relative w-full aspect-video overflow-hidden bg-zinc-950 shadow-sm border border-zinc-200 dark:border-white/15 select-none"
               >
                 <iframe
                   src={embed.embedUrl}
@@ -186,11 +186,11 @@ export function ActivityStepView({
             ) : (
               <div
                 onContextMenu={(e) => e.preventDefault()}
-                className="relative w-full aspect-video rounded-2xl overflow-hidden bg-zinc-950 shadow-sm border border-zinc-200 dark:border-white/15 select-none"
+                className="relative w-full aspect-video overflow-hidden bg-zinc-950 shadow-sm border border-zinc-200 dark:border-white/15 select-none"
               >
                 <video
                   src={embed.embedUrl}
-                  poster={extractVideoThumbnail(activeVideo.url, "/coach.webp")}
+                  poster={extractVideoThumbnail(activeVideo.url,"/coach.webp")}
                   controls
                   controlsList="nodownload noplaybackrate"
                   disablePictureInPicture
@@ -237,7 +237,7 @@ export function ActivityStepView({
                           type="checkbox"
                           checked={checked}
                           onChange={() => onToggleMovement(name, currentReps)}
-                          className="w-4 h-4 mt-0.5 rounded border-zinc-300 dark:border-white/20 text-zinc-950 focus:ring-zinc-950 shrink-0 accent-zinc-950 dark:accent-white"
+                          className="w-4 h-4 mt-0.5 border-zinc-300 dark:border-white/20 text-zinc-950 focus:ring-zinc-950 shrink-0 accent-zinc-950 dark:accent-white"
                         />
                         <div className="min-w-0">
                           <span
@@ -269,7 +269,7 @@ export function ActivityStepView({
                             onUpdateMovementReps(name, Math.max(1, currentReps - 1));
                           }}
                           aria-label={`Decrease reps for ${name}`}
-                          className="w-8 h-8 rounded-lg bg-white dark:bg-[#141414] hover:bg-zinc-100 dark:hover:bg-white/15 text-zinc-800 dark:text-zinc-200 flex items-center justify-center transition disabled:opacity-30 active:scale-95 border border-zinc-200 dark:border-white/15 cursor-pointer"
+                          className="w-8 h-8 bg-white dark:bg-[#141414] hover:bg-zinc-100 dark:hover:bg-white/15 text-zinc-800 dark:text-zinc-200 flex items-center justify-center transition disabled:opacity-30 active:scale-95 border border-zinc-200 dark:border-white/15 cursor-pointer"
                         >
                           <Minus className="w-3.5 h-3.5" />
                         </button>
@@ -283,7 +283,7 @@ export function ActivityStepView({
                           onFocus={() => setEditingRep({ name, value: String(currentReps) })}
                           onChange={(e) => setEditingRep({ name, value: e.target.value })}
                           onBlur={() => {
-                            const parsed = parseInt(editingRep?.value || "", 10);
+                            const parsed = parseInt(editingRep?.value ||"", 10);
                             setEditingRep(null);
                             if (!isNaN(parsed) && parsed >= 1) {
                               onUpdateMovementReps(name, parsed);
@@ -295,7 +295,7 @@ export function ActivityStepView({
                               (e.currentTarget as HTMLInputElement).blur();
                             }
                           }}
-                          className="w-12 h-8 text-center text-xs font-mono font-semibold text-zinc-950 dark:text-white bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 rounded-lg outline-none focus:border-zinc-950 dark:focus:border-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          className="w-12 h-8 text-center text-xs font-mono font-semibold text-zinc-950 dark:text-white bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 outline-none focus:border-zinc-950 dark:focus:border-white [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         />
                         <button
                           type="button"
@@ -305,7 +305,7 @@ export function ActivityStepView({
                             onUpdateMovementReps(name, Math.min(999, currentReps + 1));
                           }}
                           aria-label={`Increase reps for ${name}`}
-                          className="w-8 h-8 rounded-lg bg-white dark:bg-[#141414] hover:bg-zinc-100 dark:hover:bg-white/15 text-zinc-800 dark:text-zinc-200 flex items-center justify-center transition disabled:opacity-30 active:scale-95 border border-zinc-200 dark:border-white/15 cursor-pointer"
+                          className="w-8 h-8 bg-white dark:bg-[#141414] hover:bg-zinc-100 dark:hover:bg-white/15 text-zinc-800 dark:text-zinc-200 flex items-center justify-center transition disabled:opacity-30 active:scale-95 border border-zinc-200 dark:border-white/15 cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
@@ -330,7 +330,7 @@ export function ActivityStepView({
   if (currentSubStep === "training_mood") {
     return (
       <div className="space-y-6 min-w-0">
-        <StepHeader title="How do you feel after training?" />
+        <StepHeader title="How do you feel after training? " />
         <FeelingSelector
           items={TRAINING_FEELINGS}
           selected={trainingFeeling}
@@ -354,7 +354,7 @@ export function ActivityStepView({
                     type="checkbox"
                     checked={checked}
                     onChange={() => onToggleMovement(line)}
-                    className="w-4 h-4 mt-0.5 rounded border-zinc-300 text-zinc-950 focus:ring-zinc-950 shrink-0 accent-zinc-950 dark:accent-white"
+                    className="w-4 h-4 mt-0.5 border-zinc-300 text-zinc-950 focus:ring-zinc-950 shrink-0 accent-zinc-950 dark:accent-white"
                   />
                   <span
                     className={`text-sm leading-relaxed ${
@@ -377,7 +377,7 @@ export function ActivityStepView({
   if (currentSubStep === "rest_mood") {
     return (
       <div className="space-y-6 min-w-0">
-        <StepHeader title="How does your body feel today?" />
+        <StepHeader title="How does your body feel today? " />
         <FeelingSelector
           items={REST_FEELINGS}
           selected={trainingFeeling}
@@ -402,12 +402,12 @@ export function ActivityStepView({
     return (
       <div className="space-y-5 min-w-0">
         <StepHeader
-          title={day.eventTitle || "Community Connect Session"}
+          title={day.eventTitle ||"Community Connect Session"}
           subtitle="Access the live Zoom / Meetup link, check today's rundown, and confirm your attendance."
         />
 
         {/* 1. Direct Session Access Card (Zoom / Meetup Link + Venue / Schedule) */}
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 space-y-3.5">
+        <div className="p-4 sm:p-5 bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 space-y-3.5">
           {(day.onsiteSchedule || day.eventHost || day.onsiteVenue) && (
             <div className="space-y-2 text-xs text-zinc-700 dark:text-zinc-300">
               {day.onsiteSchedule && (
@@ -440,7 +440,7 @@ export function ActivityStepView({
                   href={safeMeetup}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full h-11 px-4 rounded-xl bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 hover:opacity-90 active:scale-[0.99] transition"
+                  className="w-full h-11 px-4 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2 hover:opacity-90 active:scale-[0.99] transition"
                 >
                   <span className="inline-flex items-center gap-2 truncate">
                     <Video className="w-4 h-4 shrink-0" />
@@ -463,7 +463,7 @@ export function ActivityStepView({
                   href={safeMap}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full h-10 px-4 rounded-xl border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.04] text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center justify-between gap-2 hover:border-zinc-300 dark:hover:border-white/25 transition"
+                  className="w-full h-10 px-4 border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.04] text-xs font-semibold text-zinc-900 dark:text-zinc-100 flex items-center justify-between gap-2 hover:border-zinc-300 dark:hover:border-white/25 transition"
                 >
                   <span className="inline-flex items-center gap-2 truncate">
                     <MapPin className="w-3.5 h-3.5 shrink-0" />
@@ -483,7 +483,7 @@ export function ActivityStepView({
 
         {/* 2. Check Rundown Section */}
         {hasRundown && (
-          <div className="rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 overflow-hidden">
+          <div className="bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 overflow-hidden">
             <button
               type="button"
               onClick={() => setRundownOpen((prev) => !prev)}
@@ -506,7 +506,7 @@ export function ActivityStepView({
                   <ol className="space-y-2 pt-1">
                     {rundownLines.map((line, idx) => (
                       <li key={idx} className="flex items-start gap-2.5 text-xs leading-relaxed">
-                        <span className="w-5 h-5 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 font-mono text-[10px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
+                        <span className="w-5 h-5 bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 font-mono text-[10px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
                           {idx + 1}
                         </span>
                         <span className="text-zinc-700 dark:text-zinc-300">{line}</span>
@@ -536,7 +536,7 @@ export function ActivityStepView({
             <button
               type="button"
               onClick={() => onSelectAttendance("attend")}
-              className={`h-13 px-5 rounded-2xl border text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
+              className={`h-13 px-5 border text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
                 connectAttendance === "attend"
                   ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm"
                   : "border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-zinc-900 dark:text-zinc-100 hover:border-zinc-300 dark:hover:border-white/25"
@@ -549,7 +549,7 @@ export function ActivityStepView({
             <button
               type="button"
               onClick={() => onSelectAttendance("cannot_attend")}
-              className={`h-13 px-5 rounded-2xl border text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
+              className={`h-13 px-5 border text-sm font-semibold transition flex items-center justify-between cursor-pointer ${
                 connectAttendance === "cannot_attend"
                   ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-sm"
                   : "border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] text-zinc-900 dark:text-zinc-100 hover:border-zinc-300 dark:hover:border-white/25"
@@ -568,7 +568,7 @@ export function ActivityStepView({
     <div className="space-y-6 min-w-0">
       <StepHeader
         eyebrow="Session Feedback"
-        title="How would you rate today's session?"
+        title="How would you rate today's session? "
         subtitle="Rate your overall takeaway and experience from 1 to 5 stars."
       />
       <div className="grid grid-cols-5 gap-2 sm:gap-2.5 pt-1 min-w-0">
@@ -579,7 +579,7 @@ export function ActivityStepView({
               key={star}
               type="button"
               onClick={() => onSelectConnectRating(star)}
-              className={`min-w-0 py-3.5 px-1 rounded-2xl border flex flex-col items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer ${
+              className={`min-w-0 py-3.5 px-1 border flex flex-col items-center justify-center gap-1.5 transition active:scale-95 cursor-pointer ${
                 filled
                   ? "border-zinc-950 dark:border-white bg-zinc-50 dark:bg-white/[0.08]"
                   : "border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] hover:border-zinc-300 dark:hover:border-white/25"

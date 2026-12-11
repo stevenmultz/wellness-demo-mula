@@ -56,7 +56,7 @@ export function WellnessPerformanceCard({
   useEffect(() => {
     if (!selectedMetricDetail || typeof document === "undefined") return;
     const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    document.body.style.overflow ="hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setSelectedMetricDetail(null);
     };

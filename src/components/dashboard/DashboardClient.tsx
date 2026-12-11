@@ -43,18 +43,18 @@ export function DashboardClient({
   const isDark = theme === "dark";
 
   // Always land on Home (my_plan) first on launch.
-  const [activeTab, setActiveTab] = useState<"my_plan" | "all_plan" | "my_programs" | "profile">("my_plan");
+  const [activeTab, setActiveTab] = useState<"my_plan" |"all_plan" |"my_programs" |"profile">("my_plan");
   const [visitedTabs, setVisitedTabs] = useState<Record<string, boolean>>({ my_plan: true });
-  const selectTab = useCallback((nextTab: "my_plan" | "all_plan" | "my_programs" | "profile") => {
+  const selectTab = useCallback((nextTab: "my_plan" |"all_plan" |"my_programs" |"profile") => {
     setActiveTab(nextTab);
     setVisitedTabs((prev) => (prev[nextTab] ? prev : { ...prev, [nextTab]: true }));
   }, []);
 
   const [myPlanView, setMyPlanView] = useState<MyPlanSubView>("intro");
-  const [myProgramsView, setMyProgramsView] = useState<"list" | "detail">("list");
-  const [lastMyPlanPage, setLastMyPlanPage] = useState<"intro" | "all" | "ongoing" | "upcoming" | "done">("intro");
+  const [myProgramsView, setMyProgramsView] = useState<"list" |"detail">("list");
+  const [lastMyPlanPage, setLastMyPlanPage] = useState<"intro" |"all" |"ongoing" |"upcoming" |"done">("intro");
   const [exploreView, setExploreView] = useState<ExploreViewMode>("intro");
-  const [profileViewMode, setProfileViewMode] = useState<"intro" | "menu">("menu");
+  const [profileViewMode, setProfileViewMode] = useState<"intro" |"menu">("menu");
   const [profileSubViewActive, setProfileSubViewActive] = useState(false);
   const [profileResetNonce, setProfileResetNonce] = useState(0);
   const [profileTargetSection, setProfileTargetSection] = useState<{ view: ProfileView; nonce: number } | null>(null);
@@ -213,7 +213,7 @@ export function DashboardClient({
     }
   };
   const handleTabDockClick = (
-    key: "my_plan" | "all_plan" | "my_programs" | "profile",
+    key: "my_plan" |"all_plan" |"my_programs" |"profile",
     alreadyOnIndex: boolean
   ) => {
     if (alreadyOnIndex) {

@@ -84,7 +84,7 @@ export default async function RootLayout({
               }
               .skeleton-block {
                 background-color: var(--skeleton-bg);
-                border-radius: 12px;
+                border-radius: 0px;
                 animation: skeleton-pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
               }
             `,

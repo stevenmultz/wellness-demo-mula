@@ -114,7 +114,7 @@ export function DashboardProgramOverview({
   onLogSelfBodyWeight: (weightKg: number, waistCm?: number | null, heightCm?: number | null) => Promise<boolean>;
   onAddExtraWorkout: (payload: {
     logDate: string;
-    activityType: "run" | "strength" | "hiit" | "mobility" | "cycling" | "swim" | "custom";
+    activityType: "run" |"strength" |"hiit" |"mobility" |"cycling" |"swim" |"custom";
     title: string;
     durationMinutes: number;
     customKcal?: number | null;

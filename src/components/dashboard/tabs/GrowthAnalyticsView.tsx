@@ -19,7 +19,7 @@ import type { GrowthAnalyticsPayload, GrowthSeriesPoint } from "@/wellness/servi
 import type { TrackingAccessStatusDTO } from "@/wellness/services/tracking-entitlement";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 
-type GrowthRange = "30d" | "90d" | "1y";
+type GrowthRange ="30d" |"90d" |"1y";
 
 function formatSleepHrs(mins: number): string {
   if (!mins || mins <= 0) return "—";
@@ -43,7 +43,7 @@ function MiniBarChart({
 }) {
   if (points.length === 0) {
     return (
-      <div className="h-24 rounded-xl bg-zinc-100/70 dark:bg-white/[0.03] flex items-center justify-center text-[11px] font-mono text-zinc-400">
+      <div className="h-24 bg-zinc-100/70 dark:bg-white/[0.03] flex items-center justify-center text-[11px] font-mono text-zinc-400">
         No data yet
       </div>
     );
@@ -55,7 +55,7 @@ function MiniBarChart({
 
   return (
     <div className="space-y-1.5">
-      <div className="relative h-24 rounded-xl bg-zinc-100/70 dark:bg-white/[0.03] px-2 pt-3 pb-1.5 flex items-end gap-[3px] overflow-hidden">
+      <div className="relative h-24 bg-zinc-100/70 dark:bg-white/[0.03] px-2 pt-3 pb-1.5 flex items-end gap-[3px] overflow-hidden">
         {goalPct !== null && (
           <div
             style={{ bottom: `${Math.max(8, Math.min(92, goalPct))}%` }}
@@ -73,7 +73,7 @@ function MiniBarChart({
             >
               <div
                 style={{ height: `${heightPct}%` }}
-                className={`w-full rounded-t-sm transition-all ${
+                className={`w-full  transition-all ${
                   val > 0 ? barColor : "bg-zinc-200 dark:bg-white/10"
                 }`}
               />
@@ -93,7 +93,7 @@ function MiniBarChart({
 function WeightSparkline({ series }: { series: Array<{ date: string; weightKg: number }> }) {
   if (series.length === 0) {
     return (
-      <div className="h-24 rounded-xl bg-zinc-100/70 dark:bg-white/[0.03] flex items-center justify-center text-[11px] font-mono text-zinc-400">
+      <div className="h-24 bg-zinc-100/70 dark:bg-white/[0.03] flex items-center justify-center text-[11px] font-mono text-zinc-400">
         No weight logs in this window
       </div>
     );
@@ -109,11 +109,11 @@ function WeightSparkline({ series }: { series: Array<{ date: string; weightKg: n
     return { x, y, ...pt };
   });
 
-  const polyline = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+  const polyline = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join("");
 
   return (
     <div className="space-y-1.5">
-      <div className="h-24 rounded-xl bg-zinc-100/70 dark:bg-white/[0.03] p-2">
+      <div className="h-24 bg-zinc-100/70 dark:bg-white/[0.03] p-2">
         <svg viewBox="0 0 100 92" preserveAspectRatio="none" className="w-full h-full">
           {coords.length >= 2 && (
             <polyline
@@ -183,7 +183,7 @@ export function GrowthAnalyticsView({
         if (res.success && res.data) {
           setCache((prev) => ({ ...prev, [range]: res.data! }));
         } else {
-          setError(res.message || "Unable to load analytics.");
+          setError(res.message ||"Unable to load analytics.");
         }
       })
       .catch(() => {
@@ -225,7 +225,7 @@ export function GrowthAnalyticsView({
             type="button"
             onClick={onClose}
             aria-label="Close growth analytics"
-            className="w-9 h-9 rounded-xl bg-zinc-200/70 dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 flex items-center justify-center transition cursor-pointer"
+            className="w-9 h-9 bg-zinc-200/70 dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 flex items-center justify-center transition cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -238,7 +238,7 @@ export function GrowthAnalyticsView({
       >
         {/* Read-Only Archive Notice if expired */}
         {isExpiredArchive && (
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 bg-amber-500/10 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200">
               <Lock className="w-4 h-4 shrink-0" />
               <span>
@@ -254,7 +254,7 @@ export function GrowthAnalyticsView({
                   onClose();
                   onOpenRenewal();
                 }}
-                className="px-3.5 py-1.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-semibold cursor-pointer active:scale-95 transition"
+                className="px-3.5 py-1.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[11px] font-semibold cursor-pointer active:scale-95 transition"
               >
                 {isId ? "Aktifkan Lagi" : "Renew Access"}
               </button>
@@ -263,7 +263,7 @@ export function GrowthAnalyticsView({
         )}
 
         {/* Range Switcher */}
-        <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-zinc-200/70 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10">
+        <div className="grid grid-cols-3 gap-1.5 p-1 bg-zinc-200/70 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10">
           {(
             [
               { id: "30d", label: isId ? "30 Hari" : "30 Days" },
@@ -277,7 +277,7 @@ export function GrowthAnalyticsView({
                 key={tab.id}
                 type="button"
                 onClick={() => setRange(tab.id)}
-                className={`h-9 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`h-9 text-xs font-semibold transition cursor-pointer ${
                   active
                     ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
                     : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white"
@@ -297,7 +297,7 @@ export function GrowthAnalyticsView({
         )}
 
         {error && !data && (
-          <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/20 text-xs text-red-700 dark:text-red-300">
+          <div className="p-4 bg-red-500/10 border border-red-500/20 text-xs text-red-700 dark:text-red-300">
             {error}
           </div>
         )}
@@ -306,7 +306,7 @@ export function GrowthAnalyticsView({
           <>
             {/* Top Streak & Consistency Ribbon */}
             <div className="grid grid-cols-3 gap-3">
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10">
+              <div className="p-4 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
                   {isId ? "Hari Tercatat" : "Logged Days"}
                 </span>
@@ -317,7 +317,7 @@ export function GrowthAnalyticsView({
                   </span>
                 </p>
               </div>
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10">
+              <div className="p-4 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
                   {isId ? "Streak Aktif" : "Active Streak"}
                 </span>
@@ -328,7 +328,7 @@ export function GrowthAnalyticsView({
                   </span>
                 </p>
               </div>
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10">
+              <div className="p-4 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10">
                 <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 block">
                   {isId ? "Streak Terbaik" : "Best Streak"}
                 </span>
@@ -344,7 +344,7 @@ export function GrowthAnalyticsView({
             {/* 2-Column Precision Metric Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* 1. Sleep */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
+              <div className="p-4 sm:p-5 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Moon className="w-4 h-4 text-indigo-500" />
@@ -372,7 +372,7 @@ export function GrowthAnalyticsView({
               </div>
 
               {/* 2. Daily Steps */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
+              <div className="p-4 sm:p-5 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Footprints className="w-4 h-4 text-emerald-500" />
@@ -405,7 +405,7 @@ export function GrowthAnalyticsView({
               </div>
 
               {/* 3. Water */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
+              <div className="p-4 sm:p-5 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Droplets className="w-4 h-4 text-sky-500" />
@@ -435,7 +435,7 @@ export function GrowthAnalyticsView({
               </div>
 
               {/* 4. Net Calories & 4/4/9 Macro Split */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
+              <div className="p-4 sm:p-5 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Flame className="w-4 h-4 text-amber-500" />
@@ -469,7 +469,7 @@ export function GrowthAnalyticsView({
                   data.summary.macroSplit.fatPct >
                 0 ? (
                   <div className="space-y-1.5">
-                    <div className="h-2.5 rounded-full overflow-hidden flex bg-zinc-200 dark:bg-white/10">
+                    <div className="h-2.5 overflow-hidden flex bg-zinc-200 dark:bg-white/10">
                       <div
                         style={{ width: `${data.summary.macroSplit.carbsPct}%` }}
                         className="bg-amber-400"
@@ -505,7 +505,7 @@ export function GrowthAnalyticsView({
               </div>
 
               {/* 5. Weight Trajectory */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
+              <div className="p-4 sm:p-5 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Scale className="w-4 h-4 text-zinc-700 dark:text-zinc-300" />
@@ -514,7 +514,7 @@ export function GrowthAnalyticsView({
                     </span>
                   </div>
                   {data.summary.weightDeltaKg !== null && (
-                    <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
+                    <span className="text-[11px] font-mono px-2 py-0.5 bg-zinc-100 dark:bg-white/10 text-zinc-600 dark:text-zinc-300">
                       {data.summary.weightDeltaKg > 0 ? "+" : ""}
                       {data.summary.weightDeltaKg} kg
                     </span>
@@ -529,7 +529,7 @@ export function GrowthAnalyticsView({
               </div>
 
               {/* 6. More Training */}
-              <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
+              <div className="p-4 sm:p-5 bg-white dark:bg-[#161616] border border-zinc-200/80 dark:border-white/10 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     <Activity className="w-4 h-4 text-violet-500" />

@@ -77,7 +77,7 @@ export function SleepWidget({
     return idx === 0
       ? `M ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`
       : `${acc} L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
-  }, "");
+  },"");
 
   const areaD =
     loggedPoints.length >= 2
@@ -245,7 +245,7 @@ export function SleepWidget({
               setSelectedDayNum(null);
             }}
             title="Click to dismiss"
-            className="w-full rounded-xl bg-white/90 dark:bg-white/[0.08] px-3.5 py-2.5 border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-mono text-zinc-900 dark:text-white animate-in fade-in duration-150 cursor-pointer hover:bg-white dark:hover:bg-white/15 transition"
+            className="w-full bg-white/90 dark:bg-white/[0.08] px-3.5 py-2.5 border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-2 text-xs font-mono text-zinc-900 dark:text-white animate-in fade-in duration-150 cursor-pointer hover:bg-white dark:hover:bg-white/15 transition"
           >
             <span className="font-medium text-zinc-600 dark:text-zinc-300">
               {formatMetricDate(
@@ -256,10 +256,10 @@ export function SleepWidget({
             </span>
             <span className="h-3.5 w-px bg-zinc-200 dark:bg-white/15 shrink-0" />
             <span className="text-zinc-900 dark:text-white">
-              {selectedPoint.bedtime || "22:00"} – {selectedPoint.wakeTime || "06:30"}
+              {selectedPoint.bedtime ||"22:00"} – {selectedPoint.wakeTime ||"06:30"}
             </span>
             <span className="h-3.5 w-px bg-zinc-200 dark:bg-white/15 shrink-0" />
-            <span className="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-white/10 font-semibold text-zinc-950 dark:text-white">
+            <span className="px-2 py-0.5 bg-zinc-100 dark:bg-white/10 font-semibold text-zinc-950 dark:text-white">
               {selectedPoint.mins > 0 ? formatSleepHours(selectedPoint.mins) : "0h"}
             </span>
           </button>

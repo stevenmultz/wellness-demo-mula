@@ -8,7 +8,7 @@ import { type MyPlanIndexItem } from "./myPlanUtils";
 import { MyPlanPageEmpty, MyPlanPageShell, PlanCardMedia } from "./MyPlanPageShell";
 
 /**
- * Dedicated "Done" plans page focused on finished cohorts and reviewable progress history.
+ * Dedicated"Done" plans page focused on finished cohorts and reviewable progress history.
  */
 export function MyPlanDonePage({
   plans,
@@ -46,19 +46,19 @@ export function MyPlanDonePage({
                 <button
                   type="button"
                   onClick={() => onSelectPlan(p.programId)}
-                  className="group w-full text-left rounded-2xl overflow-hidden bg-white dark:bg-[#141414] border border-zinc-200/90 dark:border-white/15 hover:border-zinc-400 dark:hover:border-white/30 shadow-xs transition flex flex-col h-full"
+                  className="group w-full text-left overflow-hidden bg-white dark:bg-[#141414] border border-zinc-200/90 dark:border-white/15 hover:border-zinc-400 dark:hover:border-white/30 shadow-xs transition flex flex-col h-full"
                 >
                   <PlanCardMedia
                     coverImage={p.coverImage}
                     title={p.title}
                     topLeftBadge={
-                      <span className="px-2.5 py-1 rounded-full bg-white text-zinc-950 text-[10px] font-semibold shadow-sm inline-flex items-center gap-1">
+                      <span className="px-2.5 py-1 bg-white text-zinc-950 text-[10px] font-semibold shadow-sm inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3 text-emerald-600" />
                         <span>{t.myPlan.filterCompleted}</span>
                       </span>
                     }
                     topRightBadge={
-                      <span className="px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-mono text-white">
+                      <span className="px-2.5 py-1 bg-black/60 backdrop-blur-md border border-white/20 text-[10px] font-mono text-white">
                         {p.completedDays}/{total}
                       </span>
                     }
@@ -75,14 +75,14 @@ export function MyPlanDonePage({
                                 <img
                                   src={p.organizationLogo}
                                   alt={p.organizationName}
-                                  className="w-4 h-4 rounded-full object-contain bg-white border border-zinc-200/80 shrink-0"
+                                  className="w-4 h-4 object-contain bg-white border border-zinc-200/80 shrink-0"
                                 />
                               )}
                               <span>{p.organizationName}</span>
                             </span>
                           )}
                           {p.batchNumber ? (
-                            <span className="px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-white/10 text-[9px] font-mono font-semibold uppercase text-zinc-700 dark:text-zinc-200">
+                            <span className="px-1.5 py-0.5 bg-zinc-100 dark:bg-white/10 text-[9px] font-mono font-semibold uppercase text-zinc-700 dark:text-zinc-200">
                               Batch {p.batchNumber}
                             </span>
                           ) : null}
@@ -105,9 +105,9 @@ export function MyPlanDonePage({
                           {pct}%
                         </span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-zinc-100 dark:bg-white/10 overflow-hidden">
+                      <div className="h-1.5 bg-zinc-100 dark:bg-white/10 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-zinc-950 dark:bg-white transition-all"
+                          className="h-full bg-zinc-950 dark:bg-white transition-all"
                           style={{ width: `${pct}%` }}
                         />
                       </div>

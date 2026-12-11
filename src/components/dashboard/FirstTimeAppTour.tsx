@@ -18,7 +18,7 @@ import {
 interface FirstTimeAppTourProps {
   isOpen: boolean;
   userName: string;
-  onFinish: (targetTab?: "my_plan" | "all_plan" | "my_programs" | "notifications" | "profile") => void;
+  onFinish: (targetTab?: "my_plan" |"all_plan" |"my_programs" |"notifications" |"profile") => void;
 }
 
 export function FirstTimeAppTour({
@@ -32,65 +32,60 @@ export function FirstTimeAppTour({
 
   if (!isOpen) return null;
 
-  const firstName = userName.trim().split(/\s+/)[0] || "";
+  const firstName = userName.trim().split(/\s+/)[0] ||"";
 
   const slides = isId
     ? [
         {
           eyebrow: "Selamat Datang",
           title: firstName ? `Halo ${firstName}, ini cara kerja zera.id` : "Ini cara kerja zera.id",
-          description:
-            "zera.id membantu Anda membangun konsistensi harian lewat protokol latihan, nutrisi, dan tidur terstruktur yang dibuka setiap pukul 00:00 WIB.",
+          description: "zera.id membantu Anda membangun konsistensi harian lewat protokol latihan, nutrisi, dan tidur terstruktur yang dibuka setiap pukul 00:00 WIB.",
           highlights: [
-            "Satu fokus harian yang jelas dari pagi hingga malam",
-            "Target check-in sebelum pukul 23:59 WIB",
-            "Bisa dipakai nyaman seperti aplikasi native di HP Anda",
+           "Satu fokus harian yang jelas dari pagi hingga malam",
+           "Target check-in sebelum pukul 23:59 WIB",
+           "Bisa dipakai nyaman seperti aplikasi native di HP Anda",
           ],
           icon: Sparkles,
         },
         {
           eyebrow: "Langkah 1 • Explore",
           title: "Pilih Program yang Sesuai Ritme Anda",
-          description:
-            "Buka tab Explore untuk menjelajahi program Online (akses kapan saja) maupun Hybrid (cohort terjadwal dengan sesi tatap muka bersama coach).",
+          description: "Buka tab Explore untuk menjelajahi program Online (akses kapan saja) maupun Hybrid (cohort terjadwal dengan sesi tatap muka bersama coach).",
           highlights: [
-            "Filter berdasarkan kategori, level, dan lokasi kota Anda",
-            "Lihat silabus, profil coach, serta jadwal sebelum mendaftar",
-            "Pembayaran cepat dan otomatis aktif lewat QRIS",
+           "Filter berdasarkan kategori, level, dan lokasi kota Anda",
+           "Lihat silabus, profil coach, serta jadwal sebelum mendaftar",
+           "Pembayaran cepat dan otomatis aktif lewat QRIS",
           ],
           icon: Compass,
         },
         {
           eyebrow: "Langkah 2 • Programku",
           title: "Jalankan Check-In Harian Anda",
-          description:
-            "Semua program aktif Anda ada di tab Programku. Di setiap hari, Anda bisa memutar video panduan, mencentang gerakan, mencatat makanan, jam tidur, dan Dear Diary.",
+          description: "Semua program aktif Anda ada di tab Programku. Di setiap hari, Anda bisa memutar video panduan, mencentang gerakan, mencatat makanan, jam tidur, dan Dear Diary.",
           highlights: [
-            "Centang progres harian langsung dari satu layar",
-            "Isi checkpoint & pengukuran tubuh yang diminta coach",
-            "Pantau persentase konsistensi cohort secara real-time",
+           "Centang progres harian langsung dari satu layar",
+           "Isi checkpoint & pengukuran tubuh yang diminta coach",
+           "Pantau persentase konsistensi cohort secara real-time",
           ],
           icon: Flame,
         },
         {
           eyebrow: "Langkah 3 • Activity",
           title: "Jangan Lewatkan Pengingat 00:00 WIB",
-          description:
-            "Tab Activity menampilkan pengingat sesi harian, pembaruan dari coach, dan riwayat program yang telah Anda selesaikan.",
+          description: "Tab Activity menampilkan pengingat sesi harian, pembaruan dari coach, dan riwayat program yang telah Anda selesaikan.",
           highlights: [
-            "Aktifkan notifikasi agar diingatkan tepat waktu",
-            "Cek riwayat cohort & laporan akhir kapan saja",
+           "Aktifkan notifikasi agar diingatkan tepat waktu",
+           "Cek riwayat cohort & laporan akhir kapan saja",
           ],
           icon: Bell,
         },
         {
           eyebrow: "Langkah 4 • Profile",
           title: "Pantau Progres Tubuh & Profil Anda",
-          description:
-            "Di tab Profile, Anda dapat memperbarui data diri, melihat tren metrik tubuh, hingga membagikan progres Anda dengan keluarga atau partner.",
+          description: "Di tab Profile, Anda dapat memperbarui data diri, melihat tren metrik tubuh, hingga membagikan progres Anda dengan keluarga atau partner.",
           highlights: [
-            "Semua data profil dapat diubah kapan saja",
-            "Bagikan progres aman ke orang terdekat pilihan Anda",
+           "Semua data profil dapat diubah kapan saja",
+           "Bagikan progres aman ke orang terdekat pilihan Anda",
           ],
           icon: UserCheck,
         },
@@ -99,58 +94,53 @@ export function FirstTimeAppTour({
         {
           eyebrow: "Welcome",
           title: firstName ? `Hi ${firstName}, here's how zera.id works` : "Here's how zera.id works",
-          description:
-            "zera.id helps you build daily consistency through structured movement, nutrition, and sleep rituals synchronized at 00:00 WIB.",
+          description: "zera.id helps you build daily consistency through structured movement, nutrition, and sleep rituals synchronized at 00:00 WIB.",
           highlights: [
-            "One clear daily focus from morning movement to evening recovery",
-            "Complete your daily checkpoints before 23:59 WIB",
-            "Designed as a fast, distraction-free mobile PWA",
+           "One clear daily focus from morning movement to evening recovery",
+           "Complete your daily checkpoints before 23:59 WIB",
+           "Designed as a fast, distraction-free mobile PWA",
           ],
           icon: Sparkles,
         },
         {
           eyebrow: "Step 1 • Explore",
           title: "Pick a Program That Fits Your Rhythm",
-          description:
-            "Open the Explore tab to browse Online (anytime access) and Hybrid cohorts (scheduled groups with live sessions).",
+          description: "Open the Explore tab to browse Online (anytime access) and Hybrid cohorts (scheduled groups with live sessions).",
           highlights: [
-            "Filter by category, intensity, and your city",
-            "Preview the syllabus, coaches, and schedule before joining",
-            "Instant QRIS checkout unlocks your program immediately",
+           "Filter by category, intensity, and your city",
+           "Preview the syllabus, coaches, and schedule before joining",
+           "Instant QRIS checkout unlocks your program immediately",
           ],
           icon: Compass,
         },
         {
           eyebrow: "Step 2 • My Program",
           title: "Complete Your Daily Check-In",
-          description:
-            "Your active programs live in My Program. Follow each day's guided video, workout checklist, meal compliance, sleep log, and Dear Diary.",
+          description: "Your active programs live in My Program. Follow each day's guided video, workout checklist, meal compliance, sleep log, and Dear Diary.",
           highlights: [
-            "Track every daily discipline in one clean flow",
-            "Submit coach checkpoints and body measurements",
-            "Watch your consistency score climb each day",
+           "Track every daily discipline in one clean flow",
+           "Submit coach checkpoints and body measurements",
+           "Watch your consistency score climb each day",
           ],
           icon: Flame,
         },
         {
           eyebrow: "Step 3 • Activity",
           title: "Stay on Track With Timely Reminders",
-          description:
-            "The Activity tab keeps your daily reminders, coach updates, and completed cohort history neatly organized.",
+          description: "The Activity tab keeps your daily reminders, coach updates, and completed cohort history neatly organized.",
           highlights: [
-            "Enable push notifications so you never miss a day",
-            "Revisit completed cohort summaries anytime",
+           "Enable push notifications so you never miss a day",
+           "Revisit completed cohort summaries anytime",
           ],
           icon: Bell,
         },
         {
           eyebrow: "Step 4 • Profile",
           title: "Track Body Progress & Preferences",
-          description:
-            "Manage your personal details, review your body metric trends, and optionally share progress with a trusted partner or coach.",
+          description: "Manage your personal details, review your body metric trends, and optionally share progress with a trusted partner or coach.",
           highlights: [
-            "Update your profile or language whenever you need",
-            "Private progress sharing under your full control",
+           "Update your profile or language whenever you need",
+           "Private progress sharing under your full control",
           ],
           icon: UserCheck,
         },
@@ -167,7 +157,7 @@ export function FirstTimeAppTour({
       aria-label={isId ? "Panduan penggunaan aplikasi" : "App onboarding walkthrough"}
       className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6 bg-zinc-950/60 backdrop-blur-sm animate-in fade-in duration-200"
     >
-      <div className="w-full max-w-md rounded-3xl bg-white text-zinc-950 border border-zinc-200 shadow-2xl overflow-hidden flex flex-col">
+      <div className="w-full max-w-md bg-white text-zinc-950 border border-zinc-200 shadow-2xl overflow-hidden flex flex-col">
         {/* Header */}
         <div className="px-6 pt-5 pb-3 flex items-center justify-between">
           <BrandLogo size="sm" tone="dark" />
@@ -183,7 +173,7 @@ export function FirstTimeAppTour({
 
         {/* Slide Body */}
         <div className="px-6 py-4 space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-zinc-950 text-white flex items-center justify-center">
+          <div className="w-12 h-12 bg-zinc-950 text-white flex items-center justify-center">
             <Icon className="w-5 h-5" />
           </div>
 
@@ -205,7 +195,7 @@ export function FirstTimeAppTour({
                 key={item}
                 className="flex items-start gap-2.5 text-xs sm:text-sm text-zinc-700 leading-relaxed"
               >
-                <span className="w-5 h-5 rounded-full bg-zinc-100 text-zinc-950 flex items-center justify-center shrink-0 mt-0.5">
+                <span className="w-5 h-5 bg-zinc-100 text-zinc-950 flex items-center justify-center shrink-0 mt-0.5">
                   <Check className="w-3 h-3" />
                 </span>
                 <span>{item}</span>
@@ -224,7 +214,7 @@ export function FirstTimeAppTour({
                 type="button"
                 aria-label={`Slide ${i + 1}`}
                 onClick={() => setIndex(i)}
-                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                className={`h-1.5 transition-all cursor-pointer ${
                   i === index ? "w-6 bg-zinc-950" : "w-1.5 bg-zinc-200 hover:bg-zinc-300"
                 }`}
               />
@@ -236,7 +226,7 @@ export function FirstTimeAppTour({
               <button
                 type="button"
                 onClick={() => setIndex((prev) => Math.max(0, prev - 1))}
-                className="h-11 px-4 rounded-full border border-zinc-200 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="h-11 px-4 border border-zinc-200 text-zinc-700 hover:text-zinc-950 hover:border-zinc-400 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{isId ? "Kembali" : "Back"}</span>
@@ -252,7 +242,7 @@ export function FirstTimeAppTour({
                   setIndex((prev) => prev + 1);
                 }
               }}
-              className="flex-1 h-11 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
+              className="flex-1 h-11 bg-zinc-950 text-white hover:bg-zinc-800 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
             >
               {isLast ? (
                 <>
