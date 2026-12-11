@@ -22,22 +22,22 @@
   --radius-card: 0px;
   --radius-control: 0px;
 
-  /* Global Semantic Colors — Sport Luxury Palette (Crimson Red, Emerald Green, Amber Orange) */
+  /* Global Semantic Colors — Eye-Friendly Mineral Palette (Light Theme) */
   /* Red */
-  --semantic-red: #be123c;
-  --semantic-red-border: #9f1239;
-  --semantic-red-dot: #e11d48;
-  --semantic-red-bg: rgba(225, 29, 72, 0.1);
+  --semantic-red: #b54552;
+  --semantic-red-border: #963641;
+  --semantic-red-dot: #c95663;
+  --semantic-red-bg: rgba(201, 86, 99, 0.11);
   /* Green */
-  --semantic-green: #059669;
-  --semantic-green-border: #047857;
-  --semantic-green-dot: #10b981;
-  --semantic-green-bg: rgba(16, 185, 129, 0.1);
+  --semantic-green: #2e7d5b;
+  --semantic-green-border: #236347;
+  --semantic-green-dot: #388e68;
+  --semantic-green-bg: rgba(56, 142, 104, 0.11);
   /* Orange (mapped to both --semantic-orange and --semantic-yellow tokens) */
-  --semantic-orange: #d97706;
-  --semantic-orange-border: #b45309;
-  --semantic-orange-dot: #f59e0b;
-  --semantic-orange-bg: rgba(245, 158, 11, 0.1);
+  --semantic-orange: #b8732a;
+  --semantic-orange-border: #965b1e;
+  --semantic-orange-dot: #cc8335;
+  --semantic-orange-bg: rgba(204, 131, 53, 0.11);
   --semantic-yellow: var(--semantic-orange);
   --semantic-yellow-border: var(--semantic-orange-border);
   --semantic-yellow-dot: var(--semantic-orange-dot);
@@ -77,19 +77,21 @@
   --skeleton-bg: #1c1c21;
   --card-shadow: none;
 
-  /* Dark Mode Semantic Colors — Sport Luxury Palette on #08090b canvas */
-  --semantic-red: #fb7185;
-  --semantic-red-border: #e11d48;
-  --semantic-red-dot: #f43f5e;
-  --semantic-red-bg: rgba(244, 63, 94, 0.16);
-  --semantic-green: #34d399;
-  --semantic-green-border: #059669;
-  --semantic-green-dot: #10b981;
-  --semantic-green-bg: rgba(16, 185, 129, 0.16);
-  --semantic-orange: #fbbf24;
-  --semantic-orange-border: #d97706;
-  --semantic-orange-dot: #f59e0b;
-  --semantic-orange-bg: rgba(245, 158, 11, 0.16);
+  /* Dark Mode Semantic Colors — Soft Eye-Friendly Mineral Palette on #08090b */
+  --semantic-red: #e07a84;
+  --semantic-red-border: #c25b66;
+  --semantic-red-dot: #e07a84;
+  --semantic-red-bg: rgba(224, 122, 132, 0.15);
+  /* Green */
+  --semantic-green: #5fb88f;
+  --semantic-green-border: #449670;
+  --semantic-green-dot: #5fb88f;
+  --semantic-green-bg: rgba(95, 184, 143, 0.15);
+  /* Orange */
+  --semantic-orange: #e2aa5b;
+  --semantic-orange-border: #c48e42;
+  --semantic-orange-dot: #e2aa5b;
+  --semantic-orange-bg: rgba(226, 170, 91, 0.15);
   --semantic-yellow: var(--semantic-orange);
   --semantic-yellow-border: var(--semantic-orange-border);
   --semantic-yellow-dot: var(--semantic-orange-dot);

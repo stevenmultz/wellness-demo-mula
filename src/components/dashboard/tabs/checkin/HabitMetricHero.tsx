@@ -112,27 +112,12 @@ export function HabitMetricHero({
         <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none truncate">
           {title}
         </span>
-        {meter?.mode === "zone" && meter.zone !== "none" ? (
-          <span
-            style={toneColor ? { color: toneColor } : undefined}
-            className="text-[9px] font-mono font-semibold uppercase tracking-wider leading-none shrink-0"
-          >
-            {meter.zone}
-          </span>
-        ) : meter?.mode === "progress" && meter.pct > 0 ? (
-          <span
-            style={toneColor ? { color: toneColor } : undefined}
-            className="text-[9px] font-mono font-semibold uppercase tracking-wider leading-none shrink-0 tabular-nums"
-          >
-            {meter.overLabel ?? `${meter.pct}%`}
-          </span>
-        ) : null}
       </div>
 
       <div className="flex items-end justify-between gap-2 min-w-0">
         <div className="flex items-baseline gap-1 flex-wrap leading-none">
           <span className="inline-flex items-baseline gap-0.5">
-            <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+            <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
               {valueParts.num}
             </span>
             {valueParts.unit && (
@@ -143,7 +128,7 @@ export function HabitMetricHero({
           </span>
           {valueParts.num2 !== undefined && (
             <span className="inline-flex items-baseline gap-0.5">
-              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                 {valueParts.num2}
               </span>
               {valueParts.unit2 && (

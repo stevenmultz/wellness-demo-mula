@@ -566,6 +566,20 @@ export function MyPlanOverview({
 
   return (
     <div className="w-full space-y-4 sm:space-y-5 pb-16">
+      {/* Top Greeting & Motivational Prompt */}
+      {isStandalone && (
+        <div className="px-0.5 pt-1 space-y-0.5">
+          <p className="text-xs font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-snug">
+            Hi, {userName?.trim().split(/\s+/)[0] || "Member"}
+          </p>
+          <p className="text-base sm:text-lg font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-snug">
+            {isId
+              ? "Siap menaklukkan targetmu hari ini?"
+              : "Ready to lock in today’s discipline?"}
+          </p>
+        </div>
+      )}
+
       {/* 0. Home Top Smooth Centered 5-Date Index Strip (Other dates glide smoothly to center; center opens Calendar) */}
       {isStandalone && (
         <div
@@ -976,7 +990,7 @@ export function MyPlanOverview({
                           ACTIVE COACHING
                         </span>
                         <div className="flex items-baseline gap-1 leading-none">
-                          <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
+                          <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
                             {activeEnrolledPrograms.length}
                           </span>
                           <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">

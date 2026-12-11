@@ -251,7 +251,7 @@ export function TrainingWidget({
             </span>
             <div className="flex items-baseline gap-1 leading-none">
               <span className="inline-flex items-baseline gap-0.5">
-                <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                   {sleepDisplay.h}
                 </span>
                 <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
@@ -259,7 +259,7 @@ export function TrainingWidget({
                 </span>
               </span>
               <span className="inline-flex items-baseline gap-0.5">
-                <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                   {sleepDisplay.m}
                 </span>
                 <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
@@ -273,7 +273,7 @@ export function TrainingWidget({
               {selectedDay ? "WATER" : "WATER AVG"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
                 {waterDisplay.val}
               </span>
               <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
@@ -286,7 +286,7 @@ export function TrainingWidget({
               {selectedDay ? "CALORIE" : "CALORIE AVG"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
                 {calorieVal}
               </span>
               <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
@@ -299,7 +299,7 @@ export function TrainingWidget({
               {selectedDay ? "STEPS" : "STEPS AVG"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
                 {stepsVal}
               </span>
               <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">

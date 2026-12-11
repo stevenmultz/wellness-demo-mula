@@ -203,7 +203,7 @@ export function BodyAnatomyWidget({
               {isId ? "BERAT BADAN" : "WEIGHT"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                 {latestWeightKg !== null ? latestWeightKg : "0"}
               </span>
               <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
@@ -216,7 +216,7 @@ export function BodyAnatomyWidget({
               {isId ? "TINGGI BADAN" : "HEIGHT"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                 {latestHeightCm !== null ? latestHeightCm : "0"}
               </span>
               <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">

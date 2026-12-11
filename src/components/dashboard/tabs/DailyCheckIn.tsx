@@ -925,7 +925,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
             </div>
 
             <div className="flex items-baseline gap-0.5">
-              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                 {progressPct}
               </span>
               <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
@@ -1117,27 +1117,13 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                       : "glass-widget hover:opacity-95"
                 } ${isSelectedFuture ? "opacity-65" : "active:scale-[0.98]"}`}
               >
-                {/* Top: Task Name + Optional Lock / Status Tag */}
+                {/* Top: Task Name + Optional Lock / Non-Meter Check */}
                 <div className="flex items-center justify-between gap-2 min-w-0">
                   <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none truncate">
                     {tile.title}
                   </span>
                   {isSelectedFuture ? (
                     <FillLockIcon className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                  ) : tile.meter?.mode === "zone" && tile.meter.zone !== "none" ? (
-                    <span
-                      style={meterToneColor ? { color: meterToneColor } : undefined}
-                      className="text-[9px] font-mono font-semibold uppercase tracking-wider leading-none shrink-0"
-                    >
-                      {tile.meter.zone}
-                    </span>
-                  ) : tile.meter?.mode === "progress" && tile.meter.pct > 0 ? (
-                    <span
-                      style={meterToneColor ? { color: meterToneColor } : undefined}
-                      className="text-[9px] font-mono font-semibold uppercase tracking-wider leading-none shrink-0 tabular-nums"
-                    >
-                      {tile.meter.overLabel ?? `${tile.meter.pct}%`}
-                    </span>
                   ) : !tile.meter && tile.isDone ? (
                     <span
                       aria-label="Completed"
@@ -1154,7 +1140,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                     {tile.valueParts ? (
                       <div className="flex items-baseline gap-1 flex-wrap leading-none">
                         <span className="inline-flex items-baseline gap-0.5">
-                          <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                          <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                             {tile.valueParts.num}
                           </span>
                           {tile.valueParts.unit && (
@@ -1165,7 +1151,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                         </span>
                         {tile.valueParts.num2 !== undefined && (
                           <span className="inline-flex items-baseline gap-0.5">
-                            <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                            <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                               {tile.valueParts.num2}
                             </span>
                             {tile.valueParts.unit2 && (
@@ -1177,7 +1163,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                         )}
                       </div>
                     ) : (
-                      <span className="block text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+                      <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
                         {tile.durationLabel}
                       </span>
                     )}

@@ -93,7 +93,7 @@ export function BodyChatHero({
 
             {/* Center Score inside semi-circle */}
             <div className="absolute inset-0 flex flex-col items-center justify-end pb-1 text-center">
-              <div className="text-4xl sm:text-5xl font-geometric font-light tracking-tight tabular-nums text-zinc-950 dark:text-white drop-shadow-sm leading-none">
+              <div className="text-4xl sm:text-5xl font-geometric font-semibold tracking-tight tabular-nums text-zinc-950 dark:text-white drop-shadow-sm leading-none">
                 {safePercent}
                 <span className="text-lg sm:text-xl font-geometric font-medium text-zinc-500 dark:text-white/75 ml-0.5">%</span>
               </div>

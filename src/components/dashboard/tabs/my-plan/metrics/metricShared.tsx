@@ -23,7 +23,7 @@ export function MetricValueDisplay({
   return (
     <div className="flex items-end gap-2 flex-wrap">
       <div className="flex items-baseline gap-0.5">
-        <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+        <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
           {value}
         </span>
         {unit && (

@@ -204,7 +204,7 @@ export function TaskForm({
   }, [isTraining, hasMultipleOptions, videos, activeOptionIdx, activeWorkout]);
 
   const subSteps = useMemo<SubStepId[]>(() => {
-    if (step === 0) return ["bed","wake","sleep_mood"];
+    if (step === 0) return ["bed"];
     if (step === 1) {
       if (isConnect) {
         return connectAttendance === "cannot_attend"
@@ -372,9 +372,16 @@ export function TaskForm({
           ? null
           : "Please select the time you woke up today (HH:MM).";
       case "bed":
-        return TIME_24H_RE.test(bed)
-          ? null
-          : "Please select the time you went to sleep last night (HH:MM).";
+        if (!TIME_24H_RE.test(bed)) {
+          return "Please enter bedtime (HH:MM).";
+        }
+        if (!TIME_24H_RE.test(wake)) {
+          return "Please enter wake time (HH:MM).";
+        }
+        if (!sleepFeeling) {
+          return "Please select your energy level.";
+        }
+        return null;
       case "sleep_mood":
         return sleepFeeling ? null : "Please select how you feel after waking up.";
       case "training_option":
@@ -729,15 +736,57 @@ export function TaskForm({
           ))}
         </div>
 
-        {heroSummary && (
-          <div className="pt-4">
-            <HabitMetricHero
-              title={heroSummary.title}
-              valueParts={heroSummary.valueParts}
-              meter={heroSummary.meter}
-            />
-          </div>
-        )}
+        {(() => {
+          if (!heroSummary) return null;
+          if (step === 0 && totalSleepMins > 0) {
+            const hrs = Math.floor(totalSleepMins / 60);
+            const mins = totalSleepMins % 60;
+            const liveTone =
+              totalSleepMins < 360
+                ? ("red" as const)
+                : totalSleepMins < 420
+                  ? ("orange" as const)
+                  : totalSleepMins <= 540
+                    ? ("green" as const)
+                    : totalSleepMins <= 660
+                      ? ("orange" as const)
+                      : ("red" as const);
+            const liveZone =
+              totalSleepMins < 420
+                ? ("under" as const)
+                : totalSleepMins <= 540
+                  ? ("ideal" as const)
+                  : ("over" as const);
+            const liveNeedle =
+              totalSleepMins < 360
+                ? 0.16
+                : totalSleepMins < 420
+                  ? 0.3
+                  : totalSleepMins <= 540
+                    ? 0.5
+                    : totalSleepMins <= 660
+                      ? 0.72
+                      : 0.92;
+            return (
+              <div className="pt-4">
+                <HabitMetricHero
+                  title={heroSummary.title}
+                  valueParts={{ num: String(hrs), unit: "h", num2: String(mins), unit2: "m" }}
+                  meter={{ mode: "zone", zone: liveZone, needlePos: liveNeedle, tone: liveTone }}
+                />
+              </div>
+            );
+          }
+          return (
+            <div className="pt-4">
+              <HabitMetricHero
+                title={heroSummary.title}
+                valueParts={heroSummary.valueParts}
+                meter={heroSummary.meter}
+              />
+            </div>
+          );
+        })()}
 
         <form
           onSubmit={(e) => {

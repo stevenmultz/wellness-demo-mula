@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import {
   Check,
-  ChevronDown,
   GlassWater,
   Minus,
   Plus,
@@ -20,13 +19,9 @@ import { FOOD_CATALOG } from "@/wellness/utils/food-catalog";
 import { WATER_TARGET_ML } from "@/wellness/utils/wellness-metrics";
 import {
   BEDTIME_PRESETS,
-  HOURS_24,
-  MINUTES_60,
   SLEEP_FEELINGS,
   TIME_24H_RE,
   WAKETIME_PRESETS,
-  formatDuration,
-  pad2,
   type FeelingOption,
   type MealDraft,
   type SubStepId,
@@ -117,280 +112,10 @@ export function FeelingSelector({
   );
 }
 
-function loadCustomTimePresets(storageKey: string): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(storageKey);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter((x): x is string => typeof x === "string" && TIME_24H_RE.test(x)).slice(0, 9);
-  } catch {
-    return [];
-  }
-}
-
-function saveCustomTimePresets(storageKey: string, list: string[]) {
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(list));
-  } catch {
-    /* ignore storage quota errors */
-  }
-}
-
-function TimeInputField({
-  idPrefix,
-  label,
-  value,
-  presets,
-  defaultHour = 6,
-  onChange,
-}: {
-  idPrefix: string;
-  label: string;
-  value: string;
-  presets: readonly string[];
-  defaultHour?: number;
-  onChange: (next: string) => void;
-}) {
-  const storageKey = `zera:sleep-presets:${idPrefix}`;
-  const [customPresets, setCustomPresets] = useState<string[]>([]);
-  const [addingPreset, setAddingPreset] = useState(false);
-  const [presetHour, setPresetHour] = useState(() => pad2(defaultHour));
-  const [presetMin, setPresetMin] = useState("00");
-
-  useEffect(() => {
-    setCustomPresets(loadCustomTimePresets(storageKey));
-  }, [storageKey]);
-
-  const validMatch = TIME_24H_RE.exec(value);
-  const hourStr = validMatch ? validMatch[1] : "";
-  const minStr = validMatch ? validMatch[2] : "";
-
-  const allPresets = [
-    ...presets,
-    ...customPresets.filter((t) => !presets.includes(t)),
-  ];
-
-  const handleOpenAddPreset = () => {
-    if (validMatch) {
-      setPresetHour(validMatch[1]);
-      setPresetMin(validMatch[2]);
-    } else {
-      setPresetHour(pad2(defaultHour));
-      setPresetMin("00");
-    }
-    setAddingPreset((prev) => !prev);
-  };
-
-  const handleSavePreset = () => {
-    const candidate = `${presetHour}:${presetMin}`;
-    if (!TIME_24H_RE.test(candidate)) return;
-    if (!presets.includes(candidate) && !customPresets.includes(candidate)) {
-      const next = [...customPresets, candidate].slice(-9);
-      setCustomPresets(next);
-      saveCustomTimePresets(storageKey, next);
-    }
-    onChange(candidate);
-    setAddingPreset(false);
-  };
-
-  const handleRemoveCustomPreset = (target: string) => {
-    const next = customPresets.filter((t) => t !== target);
-    setCustomPresets(next);
-    saveCustomTimePresets(storageKey, next);
-  };
-
-  return (
-    <div className="space-y-5 min-w-0">
-      <div className="grid grid-cols-2 gap-3 min-w-0" role="group" aria-label={label}>
-        <label
-          htmlFor={`${idPrefix}-hour`}
-          className="relative block bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 px-4 py-3 focus-within:border-zinc-950 dark:focus-within:border-white transition min-w-0 cursor-pointer"
-        >
-          <span className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-            Hour
-          </span>
-          <div className="relative flex items-center">
-            <select
-              id={`${idPrefix}-hour`}
-              aria-label={`${label} hour`}
-              value={hourStr}
-              onChange={(e) => {
-                const nextHour = e.target.value;
-                if (!nextHour) {
-                  onChange("");
-                  return;
-                }
-                onChange(`${nextHour}:${minStr ||"00"}`);
-              }}
-              className={`w-full min-w-0 appearance-none bg-transparent border-0 text-base sm:text-lg font-medium tabular-nums outline-none cursor-pointer pr-6 ${
-                hourStr
-                  ? "text-zinc-950 dark:text-white"
-                  : "text-zinc-400 dark:text-zinc-500"
-              }`}
-            >
-              <option value="" className="bg-white dark:bg-[#141414] text-zinc-500">
-                Select
-              </option>
-              {HOURS_24.map((h) => (
-                <option
-                  key={h}
-                  value={h}
-                  className="bg-white dark:bg-[#141414] text-zinc-950 dark:text-white"
-                >
-                  {h}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-4 h-4 text-zinc-400 dark:text-zinc-500 pointer-events-none absolute right-0" />
-          </div>
-        </label>
-
-        <label
-          htmlFor={`${idPrefix}-minute`}
-          className="relative block bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 px-4 py-3 focus-within:border-zinc-950 dark:focus-within:border-white transition min-w-0 cursor-pointer"
-        >
-          <span className="block text-[11px] font-medium text-zinc-500 dark:text-zinc-400 mb-1">
-            Minute
-          </span>
-          <div className="relative flex items-center">
-            <select
-              id={`${idPrefix}-minute`}
-              aria-label={`${label} minute`}
-              value={minStr}
-              onChange={(e) => {
-                const nextMin = e.target.value;
-                if (!nextMin) {
-                  onChange("");
-                  return;
-                }
-                onChange(`${hourStr || pad2(defaultHour)}:${nextMin}`);
-              }}
-              className={`w-full min-w-0 appearance-none bg-transparent border-0 text-base sm:text-lg font-medium tabular-nums outline-none cursor-pointer pr-6 ${
-                minStr
-                  ? "text-zinc-950 dark:text-white"
-                  : "text-zinc-400 dark:text-zinc-500"
-              }`}
-            >
-              <option value="" className="bg-white dark:bg-[#141414] text-zinc-500">
-                Select
-              </option>
-              {MINUTES_60.map((m) => (
-                <option
-                  key={m}
-                  value={m}
-                  className="bg-white dark:bg-[#141414] text-zinc-950 dark:text-white"
-                >
-                  {m}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="w-4 h-4 text-zinc-400 dark:text-zinc-500 pointer-events-none absolute right-0" />
-          </div>
-        </label>
-      </div>
-
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            Quick Presets
-          </span>
-          <button
-            type="button"
-            onClick={handleOpenAddPreset}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-semibold bg-zinc-200/75 dark:bg-white/10 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-300/70 dark:hover:bg-white/15 transition active:scale-95 cursor-pointer"
-          >
-            <Plus className="w-3 h-3" />
-            <span>{addingPreset ? "Cancel" : "Add Preset"}</span>
-          </button>
-        </div>
-
-        {addingPreset && (
-          <div className="p-3.5 bg-white dark:bg-[#141414] border border-zinc-200 dark:border-white/15 flex items-center gap-2">
-            <select
-              aria-label="Custom preset hour"
-              value={presetHour}
-              onChange={(e) => setPresetHour(e.target.value)}
-              className="flex-1 h-10 px-3 bg-zinc-100 dark:bg-white/[0.06] text-sm font-medium tabular-nums text-zinc-950 dark:text-white outline-none cursor-pointer"
-            >
-              {HOURS_24.map((h) => (
-                <option key={h} value={h} className="bg-white dark:bg-[#141414]">
-                  {h}
-                </option>
-              ))}
-            </select>
-            <span className="text-sm font-bold text-zinc-400">:</span>
-            <select
-              aria-label="Custom preset minute"
-              value={presetMin}
-              onChange={(e) => setPresetMin(e.target.value)}
-              className="flex-1 h-10 px-3 bg-zinc-100 dark:bg-white/[0.06] text-sm font-medium tabular-nums text-zinc-950 dark:text-white outline-none cursor-pointer"
-            >
-              {MINUTES_60.map((m) => (
-                <option key={m} value={m} className="bg-white dark:bg-[#141414]">
-                  {m}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={handleSavePreset}
-              className="h-10 px-4 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold hover:opacity-90 active:scale-95 transition cursor-pointer shrink-0"
-            >
-              Save
-            </button>
-          </div>
-        )}
-
-        <div className="grid grid-cols-3 gap-2.5">
-          {allPresets.map((t) => {
-            const isCustom = !presets.includes(t);
-            const isSelected = value === t;
-            return (
-              <div key={t} className="relative">
-                <button
-                  type="button"
-                  onClick={() => onChange(t)}
-                  className={`w-full h-11 text-xs sm:text-sm font-medium tabular-nums transition active:scale-95 cursor-pointer ${
-                    isSelected
-                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                      : "bg-white dark:bg-[#141414] text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-white/15 hover:border-zinc-300 dark:hover:border-white/25"
-                  }`}
-                >
-                  {t}
-                </button>
-                {isCustom && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleRemoveCustomPreset(t);
-                    }}
-                    aria-label={`Remove ${t} preset`}
-                    className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-zinc-800 dark:bg-zinc-200 text-white dark:text-zinc-900 flex items-center justify-center shadow-xs hover:opacity-90 cursor-pointer"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export function SleepStepView({
-  currentSubStep,
-  dayNumber,
-  sleepRecommendation,
   wake,
   bed,
   sleepFeeling,
-  totalSleepMins,
-  sleepQuality,
   onChangeWake,
   onChangeBed,
   onChangeSleepFeeling,
@@ -407,99 +132,105 @@ export function SleepStepView({
   onChangeBed: (v: string) => void;
   onChangeSleepFeeling: (v: string) => void;
 }) {
-  void dayNumber;
-  void sleepRecommendation;
-  if (currentSubStep === "wake") {
-    return (
-      <div className="space-y-6 min-w-0">
-        <StepHeader title="What time did you wake up? " />
-        <TimeInputField
-          idPrefix="wake-time"
-          label="Wake time"
-          value={wake}
-          presets={WAKETIME_PRESETS}
-          defaultHour={6}
-          onChange={onChangeWake}
-        />
-        {totalSleepMins > 0 && (
-          <div className="pt-3 border-t border-zinc-200/90 dark:border-white/10 flex items-center justify-between gap-3 text-xs">
-            <span className="text-zinc-600 dark:text-zinc-400 font-medium">
-              Calculated Rest
-            </span>
-            <div className="flex items-center gap-2">
-              <span className="font-mono font-bold text-sm text-zinc-950 dark:text-white">
-                {formatDuration(totalSleepMins)}
-              </span>
-              {sleepQuality && (
-                <span
-                  className={`px-2.5 py-0.5 text-[11px] font-medium border ${sleepQuality.cls}`}
-                >
-                  {sleepQuality.label}
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  if (currentSubStep === "bed") {
-    return (
-      <div className="space-y-6 min-w-0">
-        <StepHeader title="What time did you go to bed? " />
-        <TimeInputField
-          idPrefix="bed-time"
-          label="Bedtime"
-          value={bed}
-          presets={BEDTIME_PRESETS}
-          defaultHour={22}
-          onChange={onChangeBed}
-        />
-        {totalSleepMins > 0 && (
-          <div className="pt-3 border-t border-zinc-200/90 dark:border-white/10 flex items-center justify-between gap-3 text-xs">
-            <span className="text-zinc-600 dark:text-zinc-400 font-medium">
-              Calculated Rest
-            </span>
-            <div className="flex items-center gap-2">
-              <span className="font-mono font-bold text-sm text-zinc-950 dark:text-white">
-                {formatDuration(totalSleepMins)}
-              </span>
-              {sleepQuality && (
-                <span
-                  className={`px-2.5 py-0.5 text-[11px] font-medium border ${sleepQuality.cls}`}
-                >
-                  {sleepQuality.label}
-                </span>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  }
+  const { locale } = useLocale();
+  const isId = locale === "id";
+  const bedVal = TIME_24H_RE.test(bed) ? bed : "22:00";
+  const wakeVal = TIME_24H_RE.test(wake) ? wake : "06:00";
 
   return (
-    <div className="space-y-6 min-w-0">
-      <StepHeader title="How do you feel after waking up? " />
-      <FeelingSelector
-        items={SLEEP_FEELINGS}
-        selected={sleepFeeling}
-        onSelect={onChangeSleepFeeling}
-      />
-
-      {(sleepFeeling.toLowerCase().includes("sakit") ||
-        sleepFeeling.toLowerCase().includes("sick") ||
-        sleepFeeling.toLowerCase().includes("unwell")) && (
-        <div className="p-4 bg-amber-500/10 border border-amber-500/30 text-amber-950 dark:text-amber-200 text-xs leading-relaxed space-y-1.5 animate-in fade-in duration-200">
-          <p className="font-semibold text-amber-800 dark:text-amber-300">
-            Rest &amp; Recovery Recommended
-          </p>
-          <p className="text-zinc-700 dark:text-zinc-300">
-            Your recovery comes first. If you are feeling unwell today, prioritize full rest, warm hydration, and skip heavy intensity so your immune system can recover faster.
-          </p>
+    <div className="space-y-3 min-w-0">
+      <div className="grid grid-cols-2 gap-3">
+        <div className="glass-widget p-4 space-y-3 min-w-0">
+          <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+            {isId ? "TIDUR" : "BEDTIME"}
+          </span>
+          <input
+            type="time"
+            aria-label={isId ? "Waktu tidur" : "Bedtime"}
+            value={bed}
+            onChange={(e) => onChangeBed(e.target.value)}
+            className="w-full h-11 px-2.5 bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-xl font-geometric font-light tabular-nums text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
+          />
+          <div className="flex flex-wrap gap-1">
+            {BEDTIME_PRESETS.slice(0, 4).map((t) => {
+              const active = bedVal === t && TIME_24H_RE.test(bed);
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => onChangeBed(t)}
+                  className={`px-2 py-1 text-[10px] font-mono tabular-nums transition cursor-pointer ${
+                    active
+                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold"
+                      : "bg-zinc-200/60 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 hover:opacity-85"
+                  }`}
+                >
+                  {t}
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
+
+        <div className="glass-widget p-4 space-y-3 min-w-0">
+          <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+            {isId ? "BANGUN" : "WAKE TIME"}
+          </span>
+          <input
+            type="time"
+            aria-label={isId ? "Waktu bangun" : "Wake time"}
+            value={wake}
+            onChange={(e) => onChangeWake(e.target.value)}
+            className="w-full h-11 px-2.5 bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-xl font-geometric font-light tabular-nums text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
+          />
+          <div className="flex flex-wrap gap-1">
+            {WAKETIME_PRESETS.slice(0, 4).map((t) => {
+              const active = wakeVal === t && TIME_24H_RE.test(wake);
+              return (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => onChangeWake(t)}
+                  className={`px-2 py-1 text-[10px] font-mono tabular-nums transition cursor-pointer ${
+                    active
+                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold"
+                      : "bg-zinc-200/60 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 hover:opacity-85"
+                  }`}
+                >
+                  {t}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="glass-widget p-4 space-y-3 min-w-0">
+        <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+          {isId ? "ENERGI" : "ENERGY"}
+        </span>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          {SLEEP_FEELINGS.map((item) => {
+            const active = sleepFeeling === item.label;
+            const ItemIcon = item.Icon;
+            return (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => onChangeSleepFeeling(item.label)}
+                className={`p-2.5 border text-left transition flex items-center gap-2 cursor-pointer ${
+                  active
+                    ? "border-zinc-950 dark:border-white bg-zinc-950 text-white dark:bg-white dark:text-zinc-950"
+                    : "border-zinc-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] text-zinc-900 dark:text-zinc-100 hover:opacity-90"
+                }`}
+              >
+                {ItemIcon && <ItemIcon className="w-3.5 h-3.5 shrink-0" />}
+                <span className="text-xs font-medium truncate">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
     </div>
   );
 }
