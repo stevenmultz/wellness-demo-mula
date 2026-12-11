@@ -15,9 +15,9 @@ export function DashboardSkeleton() {
         flexDirection: "column",
         position: "relative",
         backgroundColor: "var(--app-bg, #08090b)",
-        color: "#f4f4f5",
+        color: "var(--foreground, #f4f4f5)",
       }}
-      className="member-dashboard-unboxed dashboard-dark-canvas min-h-screen flex flex-col relative overflow-x-clip font-sans text-zinc-100"
+      className="member-dashboard-unboxed min-h-screen flex flex-col relative overflow-x-clip font-sans text-zinc-900 dark:text-zinc-100"
     >
       {/* Top Seamless Header Skeleton */}
       <header
@@ -46,7 +46,7 @@ export function DashboardSkeleton() {
           }}
           className="max-w-5xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex items-center justify-between gap-3"
         >
-          <BrandLogo size="md" tone="light" />
+          <BrandLogo size="md" tone="auto" />
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }} className="flex items-center gap-2">
             <div style={{ height: "32px", width: "80px", borderRadius: "9999px" }} className="h-8 w-20 rounded-full skeleton-block" />
             <div style={{ height: "32px", width: "32px", borderRadius: "9999px" }} className="h-8 w-8 rounded-full skeleton-block" />

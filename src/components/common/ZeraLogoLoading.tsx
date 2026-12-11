@@ -6,7 +6,7 @@ export function ZeraLogoLoading() {
       role="status"
       aria-label="Loading"
       data-zera-loading="true"
-      className="fixed inset-0 w-full h-full z-50 flex items-center justify-center bg-[#f6f6f4] text-zinc-950 select-none overflow-hidden"
+      className="fixed inset-0 w-full h-full z-50 flex items-center justify-center bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 select-none overflow-hidden"
       style={{
         position: "fixed",
         inset: 0,
@@ -16,8 +16,8 @@ export function ZeraLogoLoading() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backgroundColor: "#f6f6f4",
-        color: "#09090b",
+        backgroundColor: "var(--app-bg, #08090b)",
+        color: "var(--foreground, #f4f4f5)",
       }}
     >
       <div
@@ -27,7 +27,7 @@ export function ZeraLogoLoading() {
           justifyContent: "center",
         }}
       >
-        <ZeraSplashWordmark />
+        <ZeraSplashWordmark tone="auto" />
       </div>
     </div>
   );

@@ -33,10 +33,10 @@ export default function GlobalError({
 
   if (autoReloading) {
     return (
-      <html lang="en">
-        <body className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] text-zinc-900 font-sans antialiased">
+      <html lang="en" className="dark">
+        <body className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-900 dark:text-zinc-100 font-sans antialiased">
           <div role="status" aria-label="Updating" className="text-center space-y-2">
-            <div className="w-5 h-5 mx-auto rounded-full border-2 border-zinc-300 border-t-zinc-900 animate-spin" />
+            <div className="w-5 h-5 mx-auto rounded-full border-2 border-zinc-300 border-t-zinc-900 dark:border-zinc-700 dark:border-t-white animate-spin" />
           </div>
         </body>
       </html>
@@ -44,10 +44,10 @@ export default function GlobalError({
   }
 
   return (
-    <html lang="en">
-      <body className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] text-zinc-900 font-sans antialiased">
+    <html lang="en" className="dark">
+      <body className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-900 dark:text-zinc-100 font-sans antialiased">
         <div className="max-w-sm w-full text-center space-y-5">
-          <div className="w-11 h-11 rounded-2xl bg-zinc-200/80 text-zinc-900 mx-auto flex items-center justify-center">
+          <div className="w-11 h-11 rounded-2xl bg-zinc-200/80 dark:bg-white/10 text-zinc-900 dark:text-zinc-100 mx-auto flex items-center justify-center">
             <svg
               viewBox="0 0 24 24"
               fill="none"

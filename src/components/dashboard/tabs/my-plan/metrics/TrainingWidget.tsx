@@ -269,36 +269,36 @@ export function TrainingWidget({
         </div>
 
         {/* Monthly Averages: Sleep, Water, Calorie, Steps */}
-        <div className="pt-2.5 border-t border-zinc-200/70 dark:border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div className="min-w-0">
+        <div className="pt-3 border-t border-zinc-200/70 dark:border-white/10 grid grid-cols-2 gap-3">
+          <div className="min-w-0 space-y-0.5">
             <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Sleep Avg
             </span>
-            <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums truncate">
+            <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
               {avgSleepLabel}
             </span>
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-0.5">
             <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Water Avg
             </span>
-            <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums truncate">
+            <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
               {avgWaterLabel}
             </span>
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-0.5">
             <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Calorie Avg
             </span>
-            <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums truncate">
+            <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
               {avgCalorieLabel}
             </span>
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-0.5">
             <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
               Steps Avg
             </span>
-            <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums truncate">
+            <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
               {avgStepsLabel}
             </span>
           </div>

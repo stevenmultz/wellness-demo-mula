@@ -72,7 +72,7 @@ export function MetricDetailModal({
         paddingTop: "env(safe-area-inset-top)",
         paddingBottom: "calc(2rem + env(safe-area-inset-bottom))",
       }}
-      className="fixed inset-0 z-[100] overflow-y-auto bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 animate-in fade-in duration-150"
+      className="page-slide-in-right fixed inset-0 z-[100] overflow-y-auto bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100"
     >
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-4 space-y-5">
         <div className="flex items-center justify-between gap-3">

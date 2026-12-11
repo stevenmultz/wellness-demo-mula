@@ -41,7 +41,6 @@ export function BrandLogo({
   const imgStyle: CSSProperties = {
     height: `${heightPx}px`,
     width: "auto",
-    display: "block",
   };
 
   return (

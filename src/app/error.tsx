@@ -38,25 +38,25 @@ export default function AppError({
       <div
         role="status"
         aria-label="Updating"
-        className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] text-zinc-900 font-sans"
+        className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-900 dark:text-zinc-100 font-sans"
       >
-        <div className="w-5 h-5 rounded-full border-2 border-zinc-300 border-t-zinc-900 animate-spin" />
+        <div className="w-5 h-5 rounded-full border-2 border-zinc-300 border-t-zinc-900 dark:border-zinc-700 dark:border-t-white animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] text-zinc-900 font-sans">
+    <div className="min-h-screen flex items-center justify-center px-6 bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-900 dark:text-zinc-100 font-sans">
       <div className="max-w-sm w-full text-center space-y-5">
-        <div className="w-11 h-11 rounded-2xl bg-zinc-200/80 text-zinc-900 mx-auto flex items-center justify-center">
+        <div className="w-11 h-11 rounded-2xl bg-zinc-200/80 dark:bg-white/10 text-zinc-900 dark:text-zinc-100 mx-auto flex items-center justify-center">
           <RotateCcw className="w-5 h-5" />
         </div>
 
         <div className="space-y-1.5">
-          <h1 className="text-xl font-geometric font-semibold tracking-tight text-zinc-950">
+          <h1 className="text-xl font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white">
             {stale ? "New update available" : "Something went wrong"}
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-500 leading-relaxed">
+          <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
             {stale
               ? "The app was just updated. Tap below to refresh and continue right where you left off."
               : "A brief hiccup occurred while loading. Your data is safe — please try again."}

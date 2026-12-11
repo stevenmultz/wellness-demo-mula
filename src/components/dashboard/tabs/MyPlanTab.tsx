@@ -977,8 +977,11 @@ export function MyPlanOverview({
                         <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-tight truncate">
                           Active Coaching
                         </span>
-                        <span className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 leading-tight truncate tabular-nums">
-                          {activeEnrolledPrograms.length} Coaching
+                        <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white leading-[1.1] truncate tabular-nums">
+                          {activeEnrolledPrograms.length}{" "}
+                          <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+                            Coaching
+                          </span>
                         </span>
                       </div>
                     </button>

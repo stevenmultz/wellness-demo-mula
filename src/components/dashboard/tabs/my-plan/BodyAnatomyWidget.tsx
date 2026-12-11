@@ -202,7 +202,7 @@ export function BodyAnatomyWidget({
               <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {isId ? "Berat Badan" : "Weight"}
               </span>
-              <span className="block text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums">
+              <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1]">
                 {latestWeightKg !== null ? `${latestWeightKg} kg` : "— kg"}
               </span>
             </div>
@@ -210,7 +210,7 @@ export function BodyAnatomyWidget({
               <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {isId ? "Tinggi Badan" : "Height"}
               </span>
-              <span className="block text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums">
+              <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1]">
                 {latestHeightCm !== null ? `${latestHeightCm} cm` : "— cm"}
               </span>
             </div>
@@ -248,7 +248,7 @@ export function BodyAnatomyWidget({
               paddingTop: "max(1rem, env(safe-area-inset-top))",
               paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
             }}
-            className="fixed inset-0 z-[80] bg-[#08090b] text-zinc-100 flex flex-col overflow-y-auto"
+            className="page-slide-in-right fixed inset-0 z-[80] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
           >
             <div className="w-full max-w-xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-between gap-6">
               <div className="space-y-5">
@@ -257,7 +257,7 @@ export function BodyAnatomyWidget({
                   <button
                     type="button"
                     onClick={() => setPageOpen(false)}
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-white/90 hover:text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-white/90 dark:hover:text-white cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>{isId ? "Kembali" : "Back"}</span>

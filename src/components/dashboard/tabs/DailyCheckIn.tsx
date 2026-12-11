@@ -54,7 +54,7 @@ const TaskForm = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="min-h-[100dvh] w-full bg-[#FAFAFA] p-6 space-y-4">
+      <div className="min-h-[100dvh] w-full bg-[#FAFAFA] dark:bg-[#08090b] p-6 space-y-4">
         <div className="h-6 w-28 rounded-lg skeleton-block" />
         <div className="h-36 w-full rounded-2xl skeleton-block" />
         <div className="h-12 w-full rounded-full skeleton-block" />
@@ -892,7 +892,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
             </div>
 
             <div className="flex items-baseline gap-1">
-              <span className="text-2xl sm:text-3xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.08]">
+              <span className="text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1]">
                 {progressPct}
               </span>
               <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 leading-normal">
@@ -1089,7 +1089,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-tight truncate">
                     {tile.title}
                   </span>
-                  <span className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 leading-tight truncate">
+                  <span className="block text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-[1.1] truncate">
                     {tile.durationLabel}
                   </span>
                 </div>
@@ -1191,7 +1191,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
             onTouchStart={(e) => e.stopPropagation()}
             onTouchMove={(e) => e.stopPropagation()}
             onTouchEnd={(e) => e.stopPropagation()}
-            className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
+            className="page-slide-in-right fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
           >
             <TaskForm
               key={`${selectedDay.id}-${step}`}

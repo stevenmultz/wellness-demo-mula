@@ -238,15 +238,6 @@ export function DashboardClient({
 
   const isFullBleedFirstPage = activeTab === "all_plan" && exploreView === "intro";
 
-  useEffect(() => {
-    const html = document.documentElement;
-    const prevBg = html.style.backgroundColor;
-    html.style.backgroundColor = isDark ? "#08090b" : "#FAFAFA";
-    return () => {
-      html.style.backgroundColor = prevBg;
-    };
-  }, [isDark]);
-
   return (
     <div
       className={`member-dashboard-unboxed min-h-screen flex flex-col relative font-sans ${

@@ -56,11 +56,21 @@ export default async function RootLayout({
         <style
           dangerouslySetInnerHTML={{
             __html: `
+              :root {
+                --app-bg: #fafafa;
+                --foreground: #171717;
+                --skeleton-bg: #e4e4e1;
+              }
+              html.dark {
+                --app-bg: #08090b;
+                --foreground: #f4f4f5;
+                --skeleton-bg: #1c1c21;
+              }
               html, body {
                 margin: 0;
                 padding: 0;
-                background-color: #08090b;
-                color: #f4f4f5;
+                background-color: var(--app-bg);
+                color: var(--foreground);
                 overflow-x: clip;
                 overscroll-behavior-x: none;
                 touch-action: pan-y;
@@ -73,7 +83,7 @@ export default async function RootLayout({
                 50% { opacity: 1; }
               }
               .skeleton-block {
-                background-color: #E4E4E1;
+                background-color: var(--skeleton-bg);
                 border-radius: 12px;
                 animation: skeleton-pulse 1.6s cubic-bezier(0.4, 0, 0.6, 1) infinite;
               }

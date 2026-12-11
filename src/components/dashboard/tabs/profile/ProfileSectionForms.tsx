@@ -194,7 +194,7 @@ export function ProfileSectionView({
   };
 
   return (
-    <div className="profile-detail-scope max-w-xl w-full mx-auto space-y-6 pt-2 pb-12">
+    <div className="page-slide-in-right profile-detail-scope max-w-xl w-full mx-auto space-y-6 pt-2 pb-12">
       <div className="space-y-1.5 pb-4 border-b border-zinc-200/80 dark:border-white/10">
         <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold block">
           {t.profile.accountSettings}

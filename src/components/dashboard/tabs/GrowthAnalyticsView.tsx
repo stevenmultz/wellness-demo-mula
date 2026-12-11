@@ -207,7 +207,7 @@ export function GrowthAnalyticsView({
       role="dialog"
       aria-modal="true"
       aria-label={isId ? "Analitik Pertumbuhan 1 Tahun" : "1-Year Growth Analytics"}
-      className="fixed inset-0 z-[95] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-y-auto overscroll-contain animate-in fade-in duration-150"
+      className="page-slide-in-right fixed inset-0 z-[95] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-y-auto overscroll-contain"
     >
       {/* Sticky Header */}
       <header
