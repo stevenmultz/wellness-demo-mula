@@ -688,11 +688,11 @@ export function MyPlanOverview({
         </div>
       )}
 
-      {/* Greeting & Motivational Prompt below Date Strip */}
+      {/* Greeting & Motivational Prompt Widget below Date Strip */}
       {isStandalone && (
-        <div className="px-0.5 space-y-0.5">
-          <p className="text-xs font-geometric font-medium text-[var(--ink-muted)] leading-snug">
-            Hi, {userName?.trim().split(/\s+/)[0] || "Member"}
+        <div className="glass-widget w-full p-4 sm:p-5 space-y-1.5">
+          <p className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
+            HI, {(userName?.trim().split(/\s+/)[0] || "Member").toUpperCase()}
           </p>
           <p className="text-base sm:text-lg font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-snug">
             {isId

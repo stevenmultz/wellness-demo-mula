@@ -1134,52 +1134,50 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   ) : null}
                 </div>
 
-                {/* Middle: Large Number + Small Unit (with Barometer for Sleep/Calorie) */}
-                <div className="flex items-end justify-between gap-2 min-w-0">
-                  <div className="min-w-0">
-                    {tile.valueParts ? (
-                      <div className="flex items-baseline gap-1 flex-wrap leading-none">
+                {/* Middle: Large Number + Small Unit (full width) */}
+                <div className="min-w-0">
+                  {tile.valueParts ? (
+                    <div className="flex items-baseline gap-1 flex-wrap leading-none">
+                      <span className="inline-flex items-baseline gap-0.5">
+                        <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                          {tile.valueParts.num}
+                        </span>
+                        {tile.valueParts.unit && (
+                          <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
+                            {tile.valueParts.unit}
+                          </span>
+                        )}
+                      </span>
+                      {tile.valueParts.num2 !== undefined && (
                         <span className="inline-flex items-baseline gap-0.5">
                           <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                            {tile.valueParts.num}
+                            {tile.valueParts.num2}
                           </span>
-                          {tile.valueParts.unit && (
+                          {tile.valueParts.unit2 && (
                             <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                              {tile.valueParts.unit}
+                              {tile.valueParts.unit2}
                             </span>
                           )}
                         </span>
-                        {tile.valueParts.num2 !== undefined && (
-                          <span className="inline-flex items-baseline gap-0.5">
-                            <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                              {tile.valueParts.num2}
-                            </span>
-                            {tile.valueParts.unit2 && (
-                              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                                {tile.valueParts.unit2}
-                              </span>
-                            )}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
-                        {tile.durationLabel}
-                      </span>
-                    )}
-                  </div>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+                      {tile.durationLabel}
+                    </span>
+                  )}
+                </div>
 
-                  {tile.meter?.mode === "zone" && !isSelectedFuture && (
+                {/* Bottom: Stacked Barometer (Sleep/Calorie) OR Progress Bar (Water/Steps) */}
+                {tile.meter?.mode === "zone" && !isSelectedFuture ? (
+                  <div className="pt-0.5">
                     <HabitBarometerSvg
                       zone={tile.meter.zone}
                       needlePos={tile.meter.needlePos}
                       tone={tile.meter.tone}
                     />
-                  )}
-                </div>
-
-                {/* Bottom: Horizontal Progress Bar (Water & Steps) */}
-                {tile.meter?.mode === "progress" && !isSelectedFuture && (
+                  </div>
+                ) : tile.meter?.mode === "progress" && !isSelectedFuture ? (
                   <div
                     aria-hidden="true"
                     className="w-full h-[3px] bg-zinc-950/15 dark:bg-white/15 overflow-hidden"
@@ -1192,7 +1190,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                       className="h-full transition-[width,background-color] duration-300"
                     />
                   </div>
-                )}
+                ) : null}
               </button>
             </li>
           );
