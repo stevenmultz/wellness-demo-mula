@@ -32,58 +32,42 @@ export function resolveHabitToneColor(tone: HabitMeterTone | undefined): string 
 }
 
 /**
- * Compact 360° Radial Segmented Tick Ring for Tasks,
- * matching the Wellness Score dial aesthetic without stretching horizontally.
+ * Discrete 1-segment-per-task step indicator for Tasks (e.g. 2 / 4),
+ * distinct from the circular Wellness Score dial and never full-width.
  */
-export function HabitRingTickGauge({
-  pct,
+export function HabitTaskStepGauge({
+  completed,
+  total,
   tone,
 }: {
-  pct: number;
+  completed: number;
+  total: number;
   tone: HabitMeterTone;
 }) {
-  const totalTicks = 24;
-  const clampedPct = Math.max(0, Math.min(100, pct));
-  const litTicks =
-    clampedPct <= 0
-      ? 0
-      : Math.min(totalTicks, Math.max(1, Math.round((clampedPct / 100) * totalTicks)));
+  const safeTotal = Math.max(1, Math.min(12, total));
+  const safeCompleted = Math.max(0, Math.min(safeTotal, completed));
   const toneColor = resolveHabitToneColor(tone);
-  const cx = 28;
-  const cy = 28;
-  const r = 25;
 
   return (
-    <svg
-      viewBox="0 0 56 56"
-      className="w-12 h-12 shrink-0 text-zinc-950 dark:text-white overflow-visible"
+    <div
       aria-hidden="true"
+      className="flex items-end gap-1.5 shrink-0 text-zinc-950 dark:text-white"
     >
-      {Array.from({ length: totalTicks }, (_, idx) => {
-        const deg = -90 + (idx / totalTicks) * 360;
-        const rad = (deg * Math.PI) / 180;
-        const isMajor = idx % 6 === 0;
-        const innerR = isMajor ? r - 7 : r - 4.5;
-        const x1 = cx + innerR * Math.cos(rad);
-        const y1 = cy + innerR * Math.sin(rad);
-        const x2 = cx + r * Math.cos(rad);
-        const y2 = cy + r * Math.sin(rad);
-        const isLit = idx < litTicks;
-
+      {Array.from({ length: safeTotal }, (_, idx) => {
+        const isLit = idx < safeCompleted;
         return (
-          <line
+          <span
             key={idx}
-            x1={x1}
-            y1={y1}
-            x2={x2}
-            y2={y2}
-            stroke={isLit && toneColor ? toneColor : "currentColor"}
-            strokeOpacity={isLit ? 0.96 : 0.18}
-            strokeWidth={isMajor ? 2.1 : 1.5}
+            style={isLit && toneColor ? { backgroundColor: toneColor } : undefined}
+            className={`w-[5px] transition-colors ${
+              isLit
+                ? "h-5 opacity-100"
+                : "h-3 bg-zinc-950/15 dark:bg-white/15"
+            }`}
           />
         );
       })}
-    </svg>
+    </div>
   );
 }
 
@@ -219,7 +203,7 @@ export function HabitMetricHero({
         </span>
       </div>
 
-      <div className={meter?.mode === "zone" ? "flex items-end justify-between gap-3 min-w-0" : "min-w-0"}>
+      <div className="min-w-0">
         <div className="flex items-baseline gap-1 flex-wrap leading-none min-w-0">
           <span className="inline-flex items-baseline gap-0.5">
             <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
@@ -244,17 +228,17 @@ export function HabitMetricHero({
             </span>
           )}
         </div>
+      </div>
 
-        {meter?.mode === "zone" && (
+      {meter?.mode === "zone" ? (
+        <div className="pt-0.5">
           <HabitZoneTickGauge
             zone={meter.zone}
             needlePos={meter.needlePos}
             tone={meter.tone}
           />
-        )}
-      </div>
-
-      {meter?.mode === "progress" ? (
+        </div>
+      ) : meter?.mode === "progress" ? (
         <div className="pt-0.5">
           <HabitProgressTickGauge pct={meter.pct} tone={meter.tone} />
         </div>

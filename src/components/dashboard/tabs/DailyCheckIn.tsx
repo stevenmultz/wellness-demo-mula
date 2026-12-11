@@ -20,7 +20,7 @@ import { InfoPopupModal, getModalPortalRoot } from "./shared";
 import { SwipeableDetailPage, type OriginRect } from "@/components/common/SwipeableDetailPage";
 import {
   HabitProgressTickGauge,
-  HabitRingTickGauge,
+  HabitTaskStepGauge,
   HabitZoneTickGauge,
   type HabitMeterTone,
   type HabitTileIndicator,
@@ -926,26 +926,27 @@ export function DailyCheckIn(props: DailyCheckInProps) {
               </span>
             </div>
 
-            <div className="flex items-baseline gap-0.5">
+            <div className="flex items-baseline gap-1">
               <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                {progressPct}
+                {completedTasks}
               </span>
-              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                %
+              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] tabular-nums leading-none">
+                / {totalTasks}
               </span>
             </div>
           </div>
 
           <div
             role="progressbar"
-            aria-valuenow={progressPct}
+            aria-valuenow={completedTasks}
             aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={`Daily Tasks Progress ${progressPct}%`}
+            aria-valuemax={totalTasks}
+            aria-label={`Daily Tasks ${completedTasks} of ${totalTasks}`}
             className="shrink-0 flex items-center justify-center"
           >
-            <HabitRingTickGauge
-              pct={progressPct}
+            <HabitTaskStepGauge
+              completed={completedTasks}
+              total={totalTasks}
               tone={
                 progressPct >= 85
                   ? "green"
@@ -1142,58 +1143,50 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   ) : null}
                 </div>
 
-                {/* Middle: Large Number + Small Unit (with 180° Radial Dial on right for Zone habits) */}
-                <div
-                  className={
-                    tile.meter?.mode === "zone" && !isSelectedFuture
-                      ? "flex items-end justify-between gap-2 min-w-0"
-                      : "min-w-0"
-                  }
-                >
-                  <div className="min-w-0">
-                    {tile.valueParts ? (
-                      <div className="flex items-baseline gap-1 flex-wrap leading-none">
+                {/* Middle: Large Number + Small Unit */}
+                <div className="min-w-0">
+                  {tile.valueParts ? (
+                    <div className="flex items-baseline gap-1 flex-wrap leading-none">
+                      <span className="inline-flex items-baseline gap-0.5">
+                        <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                          {tile.valueParts.num}
+                        </span>
+                        {tile.valueParts.unit && (
+                          <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
+                            {tile.valueParts.unit}
+                          </span>
+                        )}
+                      </span>
+                      {tile.valueParts.num2 !== undefined && (
                         <span className="inline-flex items-baseline gap-0.5">
                           <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                            {tile.valueParts.num}
+                            {tile.valueParts.num2}
                           </span>
-                          {tile.valueParts.unit && (
+                          {tile.valueParts.unit2 && (
                             <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                              {tile.valueParts.unit}
+                              {tile.valueParts.unit2}
                             </span>
                           )}
                         </span>
-                        {tile.valueParts.num2 !== undefined && (
-                          <span className="inline-flex items-baseline gap-0.5">
-                            <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                              {tile.valueParts.num2}
-                            </span>
-                            {tile.valueParts.unit2 && (
-                              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                                {tile.valueParts.unit2}
-                              </span>
-                            )}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
-                        {tile.durationLabel}
-                      </span>
-                    )}
-                  </div>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+                      {tile.durationLabel}
+                    </span>
+                  )}
+                </div>
 
-                  {tile.meter?.mode === "zone" && !isSelectedFuture && (
+                {/* Bottom: Dial / Bar stacked below numbers so wide values never collide */}
+                {tile.meter?.mode === "zone" && !isSelectedFuture ? (
+                  <div className="pt-0.5">
                     <HabitZoneTickGauge
                       zone={tile.meter.zone}
                       needlePos={tile.meter.needlePos}
                       tone={tile.meter.tone}
                     />
-                  )}
-                </div>
-
-                {/* Bottom: Horizontal Precision Tick Progress Bar for Water & Steps */}
-                {tile.meter?.mode === "progress" && !isSelectedFuture ? (
+                  </div>
+                ) : tile.meter?.mode === "progress" && !isSelectedFuture ? (
                   <div className="pt-0.5">
                     <HabitProgressTickGauge
                       pct={tile.meter.pct}
