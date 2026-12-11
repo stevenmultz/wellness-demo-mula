@@ -1,22 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
-const GOAL_LABELS: Record<string, { en: string; id: string }> = {
-  cutting: { en: "LEAN / CUTTING", id: "CUTTING" },
-  ideal: { en: "IDEAL ATHLETIC", id: "IDEAL ATLETIS" },
-  bulking: { en: "BULKING / MUSCLE", id: "BULKING / OTOT" },
-  maintain: { en: "MAINTAIN", id: "JAGA STABIL" },
-};
+import { useTheme } from "@/components/theme/ThemeProvider";
 
 export function BodyChatHero({
   isId,
   isLoading = false,
   userName,
   healthPercent = 0,
-  joinedProgramsCount = 0,
   streakDays = 0,
-  onOpenPrograms,
 }: {
   isId: boolean;
   isLoading?: boolean;
@@ -28,26 +19,20 @@ export function BodyChatHero({
   onOpenProfile?: () => void;
   onOpenPrograms?: () => void;
 }) {
-  const [goalId, setGoalId] = useState<string>("ideal");
-
-  useEffect(() => {
-    const syncGoal = () => {
-      setGoalId(localStorage.getItem("zera-body-goal-id") || "ideal");
-    };
-    syncGoal();
-    window.addEventListener("zera-body-goal-change", syncGoal);
-    window.addEventListener("storage", syncGoal);
-    return () => {
-      window.removeEventListener("zera-body-goal-change", syncGoal);
-      window.removeEventListener("storage", syncGoal);
-    };
-  }, []);
-
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const safePercent = Math.max(0, Math.min(100, Math.round(healthPercent)));
   const safeStreak = Math.max(0, Math.round(streakDays));
-  const firstName = userName?.trim().split(/\s+/)[0] || (isId ? "Member" : "Member");
-  const goalEntry = GOAL_LABELS[goalId] ?? GOAL_LABELS.ideal;
-  const goalLabel = isId ? goalEntry.id : goalEntry.en;
+  const firstName = userName?.trim().split(/\s+/)[0] || "Member";
+
+  // Dynamic Solar Radial Gradient driven by Wellness Score %
+  const ratio = safePercent / 100;
+  const spreadPct = Math.round(30 + ratio * 60); // 30% tight at 0% -> 90% wide at 100%
+  const peakAlpha = Number((0.06 + ratio * 0.36).toFixed(3)); // subtle at low % -> prominent at 100%
+  const midAlpha = Number((peakAlpha * 0.42).toFixed(3));
+  const solarGradient = isDark
+    ? `radial-gradient(ellipse ${spreadPct}% ${spreadPct}% at 50% 54%, rgba(228, 228, 231, ${peakAlpha}) 0%, rgba(161, 161, 170, ${midAlpha}) 48%, transparent 100%)`
+    : `radial-gradient(ellipse ${spreadPct}% ${spreadPct}% at 50% 54%, rgba(63, 63, 70, ${peakAlpha}) 0%, rgba(82, 82, 91, ${midAlpha}) 48%, transparent 100%)`;
 
   // Compact 180-degree semi-circle monochrome bar speedometer geometry (180deg to 360deg)
   const cx = 110;
@@ -73,32 +58,20 @@ export function BodyChatHero({
           <div className="h-36 w-64 skeleton-block opacity-35" />
         </div>
       ) : (
-        <div className="relative w-full max-w-[360px] px-4 py-4 select-none text-zinc-950 dark:text-white space-y-5">
+        <div
+          style={{ backgroundImage: solarGradient }}
+          className="relative w-full max-w-[340px] px-4 py-6 select-none text-zinc-950 dark:text-white space-y-5 text-center transition-[background-image] duration-500 ease-out"
+        >
           {/* Minimalist Corner Brackets */}
           <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-zinc-950/30 dark:border-white/30" />
           <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-zinc-950/30 dark:border-white/30" />
           <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-zinc-950/30 dark:border-white/30" />
           <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-zinc-950/30 dark:border-white/30" />
 
-          {/* Top Row: Top-Left = Hi User, Top-Right = Goal */}
-          <div className="flex items-start justify-between gap-3 text-left">
-            <div className="min-w-0 space-y-1">
-              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-                HI
-              </span>
-              <span className="block text-sm font-geometric font-semibold uppercase tracking-[0.06em] text-zinc-950 dark:text-white truncate leading-none">
-                {firstName}
-              </span>
-            </div>
-            <div className="min-w-0 text-right space-y-1">
-              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-                GOAL
-              </span>
-              <span className="block text-sm font-geometric font-semibold uppercase tracking-[0.06em] text-zinc-950 dark:text-white truncate leading-none">
-                {goalLabel}
-              </span>
-            </div>
-          </div>
+          {/* Prominent Greeting */}
+          <p className="text-xl sm:text-2xl font-geometric font-semibold uppercase tracking-[0.06em] text-zinc-950 dark:text-white leading-tight truncate">
+            HI, {firstName.toUpperCase()}
+          </p>
 
           {/* Center Monochrome Speedometer Gauge */}
           <div
@@ -152,55 +125,19 @@ export function BodyChatHero({
             </div>
           </div>
 
-          {/* Bottom Row: Bottom-Left = Streak, Bottom-Right = Active Program */}
-          <div className="flex items-end justify-between gap-3 text-left">
-            <div className="min-w-0 space-y-1">
-              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-                STREAK
+          {/* Bottom Streak Indicator */}
+          <div className="flex items-center justify-center gap-2 leading-none">
+            <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">
+              STREAK
+            </span>
+            <span className="inline-flex items-baseline gap-1">
+              <span className="text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums">
+                {safeStreak}
               </span>
-              <div className="flex items-baseline gap-1 leading-none">
-                <span className="text-sm font-geometric font-semibold uppercase tracking-[0.06em] text-zinc-950 dark:text-white tabular-nums leading-none">
-                  {safeStreak}
-                </span>
-                <span className="text-[10px] font-geometric font-medium uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400 leading-none">
-                  {isId ? "HARI" : safeStreak === 1 ? "DAY" : "DAYS"}
-                </span>
-              </div>
-            </div>
-
-            {onOpenPrograms ? (
-              <button
-                type="button"
-                onClick={onOpenPrograms}
-                className="min-w-0 text-right space-y-1 hover:opacity-80 transition cursor-pointer"
-              >
-                <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-                  ACTIVE COACHING
-                </span>
-                <div className="flex items-baseline justify-end gap-1 leading-none">
-                  <span className="text-sm font-geometric font-semibold uppercase tracking-[0.06em] text-zinc-950 dark:text-white tabular-nums leading-none">
-                    {joinedProgramsCount}
-                  </span>
-                  <span className="text-[10px] font-geometric font-medium uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400 leading-none">
-                    {isId ? "PROGRAM" : joinedProgramsCount === 1 ? "PROGRAM" : "PROGRAMS"}
-                  </span>
-                </div>
-              </button>
-            ) : (
-              <div className="min-w-0 text-right space-y-1">
-                <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-                  ACTIVE COACHING
-                </span>
-                <div className="flex items-baseline justify-end gap-1 leading-none">
-                  <span className="text-sm font-geometric font-semibold uppercase tracking-[0.06em] text-zinc-950 dark:text-white tabular-nums leading-none">
-                    {joinedProgramsCount}
-                  </span>
-                  <span className="text-[10px] font-geometric font-medium uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400 leading-none">
-                    {isId ? "PROGRAM" : joinedProgramsCount === 1 ? "PROGRAM" : "PROGRAMS"}
-                  </span>
-                </div>
-              </div>
-            )}
+              <span className="text-[10px] font-geometric font-medium uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+                {isId ? "HARI" : safeStreak === 1 ? "DAY" : "DAYS"}
+              </span>
+            </span>
           </div>
         </div>
       )}

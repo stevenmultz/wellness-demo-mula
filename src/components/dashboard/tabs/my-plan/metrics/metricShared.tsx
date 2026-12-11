@@ -132,7 +132,7 @@ export function FlippableMetricCard({
   label?: ReactNode;
   periodLabel?: string;
   icon?: ReactNode;
-  valueSlot: ReactNode;
+  valueSlot?: ReactNode;
   status?: MetricRating;
   frontClassName?: string;
   onClick?: () => void;
