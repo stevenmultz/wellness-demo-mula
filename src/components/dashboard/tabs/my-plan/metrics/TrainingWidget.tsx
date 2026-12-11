@@ -223,7 +223,7 @@ export function TrainingWidget({
                   );
                 }}
                 aria-label={`Day ${d.dayNumber}`}
-                className={`aspect-square flex items-center justify-center transition-all cursor-pointer relative ${
+                className={`calendar-day-cell aspect-square flex items-center justify-center transition-all cursor-pointer relative ${
                   isSelected
                     ? "ring-2 ring-zinc-950 dark:ring-white ring-offset-1 ring-offset-[#FAFAFA] dark:ring-offset-[#08090b]"
                     : ""
@@ -236,7 +236,7 @@ export function TrainingWidget({
                     ? "bg-zinc-950 dark:bg-white"
                     : filledCount > 0
                       ? "bg-zinc-300 dark:bg-zinc-600"
-                      : "bg-white dark:bg-[#09090b] border border-zinc-200/80 dark:border-white/10"
+                      : "bg-white dark:bg-[#09090b] border border-zinc-300 dark:border-white/25"
                 }`}
               />
             );

@@ -17,7 +17,13 @@ import { formatWibDateKey } from "@/wellness/utils/timezone";
 import { extractNutritionFromMealNotes } from "@/wellness/utils/nutrition";
 import { computeSafeSleepMinutes } from "@/wellness/utils/wellness-metrics";
 import { InfoPopupModal, getModalPortalRoot } from "./shared";
-import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
+import { SwipeableDetailPage, type OriginRect } from "@/components/common/SwipeableDetailPage";
+import {
+  HabitBarometerSvg,
+  type HabitMeterTone,
+  type HabitTileIndicator,
+  type HabitValueParts,
+} from "./checkin/HabitMetricHero";
 import {
   FillCameraIcon,
   FillChecklistIcon,
@@ -201,8 +207,17 @@ export function DailyCheckIn(props: DailyCheckInProps) {
           : true;
   const tasks = useMemo(() => getTasksForDay(selectedDay.dayType), [selectedDay.dayType]);
 
-  const openDetail = (index: number) => {
+  const [detailOriginRect, setDetailOriginRect] = useState<OriginRect | null>(null);
+
+  const captureRect = (el?: HTMLElement | null): OriginRect | null => {
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    return { left: r.left, top: r.top, width: r.width, height: r.height };
+  };
+
+  const openDetail = (index: number, rect?: OriginRect | null) => {
     if (isFeatureLocked || isSelectedFuture) return;
+    setDetailOriginRect(rect ?? null);
     setStep(index);
     setDetailOpen(true);
   };
@@ -262,8 +277,9 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     setStepsError(null);
   }, [selectedDay.id, selectedDay.userProgress?.stepsCount]);
 
-  const openStepsModal = () => {
+  const openStepsModal = (rect?: OriginRect | null) => {
     if (isFeatureLocked || isSelectedFuture) return;
+    setDetailOriginRect(rect ?? null);
     setStepsInput(steps > 0 ? String(steps) : "");
     setStepsError(null);
     setStepsModalOpen(true);
@@ -516,29 +532,18 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     }
   };
 
-  type MeterTone = "green" | "orange" | "red" | "muted";
-  type TileIndicator =
-    | {
-        mode: "zone";
-        zone: "none" | "under" | "ideal" | "over";
-        tone: MeterTone;
-      }
-    | {
-        mode: "progress";
-        pct: number;
-        tone: MeterTone;
-        overLabel?: string;
-      };
+  type MeterTone = HabitMeterTone;
+  type TileIndicator = HabitTileIndicator;
 
   interface DailyTaskTile {
     key: string;
     title: string;
     durationLabel: string;
-    valueParts?: { num: string; unit?: string; num2?: string; unit2?: string };
+    valueParts?: HabitValueParts;
     isDone: boolean;
     isOptional?: boolean;
     Icon: ComponentType<FillIconProps>;
-    onOpen: () => void;
+    onOpen: (rect?: OriginRect | null) => void;
     disabled: boolean;
     meter?: TileIndicator;
   }
@@ -564,43 +569,44 @@ export function DailyCheckIn(props: DailyCheckInProps) {
   const getCoreMeter = (index: number): TileIndicator | undefined => {
     if (index === 0) {
       if (loggedSleepMinutes <= 0) {
-        return { mode: "zone", zone: "none", tone: "muted" };
+        return { mode: "zone", zone: "none", needlePos: 0, tone: "muted" };
       }
       const optimalMin = bodyGoalId === "bulking" ? 450 : 420;
       if (loggedSleepMinutes < 360) {
-        return { mode: "zone", zone: "under", tone: "red" };
+        const ratio = Math.max(0.06, Math.min(0.24, (loggedSleepMinutes / 360) * 0.24));
+        return { mode: "zone", zone: "under", needlePos: ratio, tone: "red" };
       }
       if (loggedSleepMinutes < optimalMin) {
-        return { mode: "zone", zone: "under", tone: "orange" };
+        return { mode: "zone", zone: "under", needlePos: 0.3, tone: "orange" };
       }
       if (loggedSleepMinutes <= 540) {
-        return { mode: "zone", zone: "ideal", tone: "green" };
+        return { mode: "zone", zone: "ideal", needlePos: 0.5, tone: "green" };
       }
       if (loggedSleepMinutes <= 660) {
-        return { mode: "zone", zone: "over", tone: "orange" };
+        return { mode: "zone", zone: "over", needlePos: 0.72, tone: "orange" };
       }
-      return { mode: "zone", zone: "over", tone: "red" };
+      return { mode: "zone", zone: "over", needlePos: 0.92, tone: "red" };
     }
     if (index === 2) {
       const kcal = loggedCalories;
-      if (kcal <= 0) return { mode: "zone", zone: "none", tone: "muted" };
+      if (kcal <= 0) return { mode: "zone", zone: "none", needlePos: 0, tone: "muted" };
       const minOpt = bodyGoalId === "cutting" ? 1400 : bodyGoalId === "bulking" ? 2300 : 1700;
       const maxOpt = bodyGoalId === "cutting" ? 1850 : bodyGoalId === "bulking" ? 2800 : 2250;
       const minLow = Math.round(minOpt * 0.65);
 
       if (kcal > maxOpt + 300) {
-        return { mode: "zone", zone: "over", tone: "red" };
+        return { mode: "zone", zone: "over", needlePos: 0.92, tone: "red" };
       }
       if (kcal > maxOpt) {
-        return { mode: "zone", zone: "over", tone: "orange" };
+        return { mode: "zone", zone: "over", needlePos: 0.72, tone: "orange" };
       }
       if (kcal >= minOpt) {
-        return { mode: "zone", zone: "ideal", tone: "green" };
+        return { mode: "zone", zone: "ideal", needlePos: 0.5, tone: "green" };
       }
       if (kcal >= minLow) {
-        return { mode: "zone", zone: "under", tone: "orange" };
+        return { mode: "zone", zone: "under", needlePos: 0.3, tone: "orange" };
       }
-      return { mode: "zone", zone: "under", tone: "red" };
+      return { mode: "zone", zone: "under", needlePos: 0.12, tone: "red" };
     }
     if (index === 3) {
       const ml = loggedWaterMl;
@@ -639,7 +645,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
         isDone,
         Icon: getCoreFillIcon(index),
         disabled: isFeatureLocked || isSelectedFuture || (selectedLocked && !isSelectedPast && !isDone),
-        onOpen: () => openDetail(index),
+        onOpen: (rect?: OriginRect | null) => openDetail(index, rect),
         meter: getCoreMeter(index),
       };
     }),
@@ -659,7 +665,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
               isFeatureLocked ||
               isSelectedFuture ||
               (selectedLocked && !isSelectedPast && !stepsDone),
-            onOpen: openStepsModal,
+            onOpen: (rect?: OriginRect | null) => openStepsModal(rect),
             meter: getStepsMeter(),
           },
         ]
@@ -1101,7 +1107,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
               <button
                 type="button"
                 disabled={tile.disabled}
-                onClick={tile.onOpen}
+                onClick={(e) => tile.onOpen(captureRect(e.currentTarget))}
                 aria-label={tile.title}
                 className={`group relative w-full h-full min-h-[84px] p-4 flex flex-col justify-between gap-2.5 text-left transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
@@ -1142,39 +1148,65 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   ) : null}
                 </div>
 
-                {/* Bottom: Large Number + Small Unit */}
-                <div className="min-w-0">
-                  {tile.valueParts ? (
-                    <div className="flex items-baseline gap-1 flex-wrap leading-none">
-                      <span className="inline-flex items-baseline gap-0.5">
-                        <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                          {tile.valueParts.num}
-                        </span>
-                        {tile.valueParts.unit && (
-                          <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
-                            {tile.valueParts.unit}
-                          </span>
-                        )}
-                      </span>
-                      {tile.valueParts.num2 !== undefined && (
+                {/* Middle: Large Number + Small Unit (with Barometer for Sleep/Calorie) */}
+                <div className="flex items-end justify-between gap-2 min-w-0">
+                  <div className="min-w-0">
+                    {tile.valueParts ? (
+                      <div className="flex items-baseline gap-1 flex-wrap leading-none">
                         <span className="inline-flex items-baseline gap-0.5">
                           <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                            {tile.valueParts.num2}
+                            {tile.valueParts.num}
                           </span>
-                          {tile.valueParts.unit2 && (
+                          {tile.valueParts.unit && (
                             <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
-                              {tile.valueParts.unit2}
+                              {tile.valueParts.unit}
                             </span>
                           )}
                         </span>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="block text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
-                      {tile.durationLabel}
-                    </span>
+                        {tile.valueParts.num2 !== undefined && (
+                          <span className="inline-flex items-baseline gap-0.5">
+                            <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                              {tile.valueParts.num2}
+                            </span>
+                            {tile.valueParts.unit2 && (
+                              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                                {tile.valueParts.unit2}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="block text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+                        {tile.durationLabel}
+                      </span>
+                    )}
+                  </div>
+
+                  {tile.meter?.mode === "zone" && !isSelectedFuture && (
+                    <HabitBarometerSvg
+                      zone={tile.meter.zone}
+                      needlePos={tile.meter.needlePos}
+                      tone={tile.meter.tone}
+                    />
                   )}
                 </div>
+
+                {/* Bottom: Horizontal Progress Bar (Water & Steps) */}
+                {tile.meter?.mode === "progress" && !isSelectedFuture && (
+                  <div
+                    aria-hidden="true"
+                    className="w-full h-[3px] bg-zinc-950/15 dark:bg-white/15 overflow-hidden"
+                  >
+                    <div
+                      style={{
+                        width: `${tile.meter.pct}%`,
+                        backgroundColor: meterToneColor ?? "transparent",
+                      }}
+                      className="h-full transition-[width,background-color] duration-300"
+                    />
+                  </div>
+                )}
               </button>
             </li>
           );
@@ -1234,8 +1266,10 @@ export function DailyCheckIn(props: DailyCheckInProps) {
         typeof document !== "undefined" &&
         createPortal(
           <SwipeableDetailPage
+            originRect={detailOriginRect}
             onClose={() => {
               setDetailOpen(false);
+              setDetailOriginRect(null);
               if (isProgramOnly) {
                 props.onBackToHome?.();
               }
@@ -1252,9 +1286,19 @@ export function DailyCheckIn(props: DailyCheckInProps) {
               activities={selectedActivities}
               checks={selectedChecks}
               step={step}
+              heroSummary={
+                step === 0 || step === 2 || step === 3
+                  ? {
+                      title: currentTask.title,
+                      valueParts: getCoreValueParts(step),
+                      meter: getCoreMeter(step),
+                    }
+                  : null
+              }
               onFinish={handleFinishTask}
               onClose={() => {
                 setDetailOpen(false);
+                setDetailOriginRect(null);
                 if (isProgramOnly) {
                   props.onBackToHome?.();
                 }
@@ -1271,7 +1315,19 @@ export function DailyCheckIn(props: DailyCheckInProps) {
           selectedLocked={selectedLocked}
           isAnytime={isAnytime}
           stepsModalOpen={stepsModalOpen}
-          onCloseStepsModal={() => setStepsModalOpen(false)}
+          stepsOriginRect={detailOriginRect}
+          stepsHeroSummary={{
+            title: "Steps",
+            valueParts: {
+              num: (stepsDone && steps > 0 ? steps : 0).toLocaleString("en-US"),
+              unit: isId ? "langkah" : "steps",
+            },
+            meter: getStepsMeter(),
+          }}
+          onCloseStepsModal={() => {
+            setStepsModalOpen(false);
+            setDetailOriginRect(null);
+          }}
           stepsInput={stepsInput}
           setStepsInput={setStepsInput}
           stepsError={stepsError}

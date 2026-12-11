@@ -24,6 +24,11 @@ import {
 import { MealStepView, SleepStepView, WaterStepView } from "./SleepMealSteps";
 import { ActivityStepView } from "./ActivitySteps";
 import { LockedTaskSummaryView } from "./ReflectionStep";
+import {
+  HabitMetricHero,
+  type HabitTileIndicator,
+  type HabitValueParts,
+} from "./HabitMetricHero";
 
 export function TaskForm({
   day,
@@ -34,6 +39,7 @@ export function TaskForm({
   activities,
   checks,
   step,
+  heroSummary,
   onFinish,
   onClose,
   props,
@@ -46,6 +52,11 @@ export function TaskForm({
   activities: string[];
   checks: string[];
   step: number;
+  heroSummary?: {
+    title: string;
+    valueParts: HabitValueParts;
+    meter?: HabitTileIndicator;
+  } | null;
   onFinish: (completed?: boolean) => void;
   onClose: () => void;
   props: DailyCheckInProps;
@@ -717,6 +728,16 @@ export function TaskForm({
             />
           ))}
         </div>
+
+        {heroSummary && (
+          <div className="pt-4">
+            <HabitMetricHero
+              title={heroSummary.title}
+              valueParts={heroSummary.valueParts}
+              meter={heroSummary.meter}
+            />
+          </div>
+        )}
 
         <form
           onSubmit={(e) => {

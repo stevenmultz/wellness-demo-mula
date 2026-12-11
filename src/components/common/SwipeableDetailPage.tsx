@@ -2,8 +2,16 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+export interface OriginRect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
 interface SwipeableDetailPageProps {
   onClose: () => void;
+  originRect?: OriginRect | null;
   className?: string;
   children: ReactNode;
   role?: string;
@@ -15,12 +23,13 @@ interface SwipeableDetailPageProps {
 
 /**
  * Global full-screen detail page wrapper with:
- * - Smooth right-to-left entry (.page-slide-in-right)
- * - Finger-tracking swipe-right gesture
- * - Smooth left-to-right exit (.page-slide-out-right) before calling onClose()
+ * - Pinterest-style expand-from-origin hero transition when originRect is provided
+ * - Smooth right-to-left entry (.page-slide-in-right) otherwise
+ * - Finger-tracking swipe-right gesture & smooth left-to-right exit
  */
 export function SwipeableDetailPage({
   onClose,
+  originRect,
   className = "",
   children,
   role,
@@ -33,7 +42,22 @@ export function SwipeableDetailPage({
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
+  const [expanded, setExpanded] = useState(() => !originRect);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!originRect) return;
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        setExpanded(true);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      if (raf2) cancelAnimationFrame(raf2);
+    };
+  }, [originRect]);
 
   useEffect(() => {
     return () => {
@@ -101,6 +125,28 @@ export function SwipeableDetailPage({
     setDragX(0);
   };
 
+  const originStyle = (() => {
+    if (!originRect || typeof window === "undefined") return undefined;
+    if (!expanded) {
+      const right = Math.max(0, window.innerWidth - (originRect.left + originRect.width));
+      const bottom = Math.max(0, window.innerHeight - (originRect.top + originRect.height));
+      return {
+        clipPath: `inset(${Math.round(originRect.top)}px ${Math.round(right)}px ${Math.round(bottom)}px ${Math.round(originRect.left)}px)`,
+        transform: "translate3d(0, 0, 0) scale(0.985)",
+        opacity: 0.9,
+        willChange: "clip-path, transform, opacity",
+      } as React.CSSProperties;
+    }
+    return {
+      clipPath: "inset(0px 0px 0px 0px)",
+      transform: "translate3d(0, 0, 0) scale(1)",
+      opacity: 1,
+      transition:
+        "clip-path 0.46s cubic-bezier(0.22, 1, 0.36, 1), transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease",
+      willChange: "clip-path, transform",
+    } as React.CSSProperties;
+  })();
+
   const computedStyle: React.CSSProperties = {
     ...style,
     ...(isClosing
@@ -115,13 +161,15 @@ export function SwipeableDetailPage({
             transition: "none",
             willChange: "transform",
           }
-        : dragX === 0 && !isDragging
-          ? undefined
-          : {
+        : dragX > 0
+          ? {
               transform: "translate3d(0, 0, 0)",
               transition: "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)",
-            }),
+            }
+          : originStyle),
   };
+
+  const useSlideInClass = !originRect && !isClosing && !isDragging;
 
   return (
     <div
@@ -133,7 +181,7 @@ export function SwipeableDetailPage({
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
       style={computedStyle}
-      className={`${!isClosing && !isDragging ? "page-slide-in-right " : ""}${className}`}
+      className={`${useSlideInClass ? "page-slide-in-right " : ""}${className}`}
     >
       {children}
     </div>

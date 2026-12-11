@@ -2,7 +2,12 @@
 
 import type { ComponentType } from "react";
 import { createPortal } from "react-dom";
-import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
+import { SwipeableDetailPage, type OriginRect } from "@/components/common/SwipeableDetailPage";
+import {
+  HabitMetricHero,
+  type HabitTileIndicator,
+  type HabitValueParts,
+} from "./HabitMetricHero";
 import { ArrowRight, Check, ChevronLeft, Loader2 } from "lucide-react";
 import { getModalPortalRoot } from "../shared";
 import type { FillIconProps } from "../sharedFillIcons";
@@ -12,6 +17,12 @@ interface DailyQuickModalsProps {
   selectedLocked: boolean;
   isAnytime: boolean;
   stepsModalOpen: boolean;
+  stepsOriginRect?: OriginRect | null;
+  stepsHeroSummary?: {
+    title: string;
+    valueParts: HabitValueParts;
+    meter?: HabitTileIndicator;
+  } | null;
   onCloseStepsModal: () => void;
   stepsInput: string;
   setStepsInput: (v: string) => void;
@@ -44,6 +55,8 @@ export function DailyQuickModals({
   selectedLocked,
   isAnytime,
   stepsModalOpen,
+  stepsOriginRect,
+  stepsHeroSummary,
   onCloseStepsModal,
   stepsInput,
   setStepsInput,
@@ -71,6 +84,7 @@ export function DailyQuickModals({
       {stepsModalOpen &&
         createPortal(
           <SwipeableDetailPage
+            originRect={stepsOriginRect}
             onClose={onCloseStepsModal}
             className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
           >
@@ -85,6 +99,16 @@ export function DailyQuickModals({
                 <div className="flex items-center gap-1.5 w-full">
                   <div className="h-1 flex-1 bg-zinc-950 dark:bg-white" />
                 </div>
+
+                {stepsHeroSummary && (
+                  <div className="pt-4">
+                    <HabitMetricHero
+                      title={stepsHeroSummary.title}
+                      valueParts={stepsHeroSummary.valueParts}
+                      meter={stepsHeroSummary.meter}
+                    />
+                  </div>
+                )}
 
                 <form
                   onSubmit={(e) => {
