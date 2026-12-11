@@ -196,7 +196,7 @@ export function FlippableMetricCard({
                 {icon}
               </span>
             )}
-            <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 truncate leading-none">
+            <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
               {label ?? title}
             </span>
             {periodLabel && (

@@ -916,10 +916,10 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
       {/* Standalone Task Progress Widget (Home only; hidden in Program Detail) */}
       {!isProgramOnly && (
-        <div className="w-full glass-widget dark:bg-white/[0.04] p-4 sm:p-5 space-y-3">
+        <div className="w-full glass-widget p-4 sm:p-5 space-y-3">
           <div className="space-y-2">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 truncate leading-none">
+              <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
                 TASKS
               </span>
             </div>
@@ -928,7 +928,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
               <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                 {progressPct}
               </span>
-              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                 %
               </span>
             </div>
@@ -1119,7 +1119,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
               >
                 {/* Top: Task Name + Optional Lock / Non-Meter Check */}
                 <div className="flex items-center justify-between gap-2 min-w-0">
-                  <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none truncate">
+                  <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
                     {tile.title}
                   </span>
                   {isSelectedFuture ? (
@@ -1144,7 +1144,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                             {tile.valueParts.num}
                           </span>
                           {tile.valueParts.unit && (
-                            <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                            <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                               {tile.valueParts.unit}
                             </span>
                           )}
@@ -1155,7 +1155,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                               {tile.valueParts.num2}
                             </span>
                             {tile.valueParts.unit2 && (
-                              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                                 {tile.valueParts.unit2}
                               </span>
                             )}

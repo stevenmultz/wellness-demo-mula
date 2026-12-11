@@ -109,7 +109,7 @@ export function HabitMetricHero({
   return (
     <div className="glass-widget w-full p-4 sm:p-5 flex flex-col justify-between gap-2.5 text-left">
       <div className="flex items-center justify-between gap-2 min-w-0">
-        <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none truncate">
+        <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
           {title}
         </span>
       </div>
@@ -121,7 +121,7 @@ export function HabitMetricHero({
               {valueParts.num}
             </span>
             {valueParts.unit && (
-              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                 {valueParts.unit}
               </span>
             )}
@@ -132,7 +132,7 @@ export function HabitMetricHero({
                 {valueParts.num2}
               </span>
               {valueParts.unit2 && (
-                <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                   {valueParts.unit2}
                 </span>
               )}

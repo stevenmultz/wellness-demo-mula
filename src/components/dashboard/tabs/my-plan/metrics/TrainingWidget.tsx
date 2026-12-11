@@ -246,7 +246,7 @@ export function TrainingWidget({
         {/* Monthly Avg (default) OR Selected Day Values */}
         <div className="mt-4 pt-5 border-t border-zinc-200/70 dark:border-white/10 grid grid-cols-2 gap-x-6 gap-y-5">
           <div className="min-w-0 space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
               {selectedDay ? "SLEEP" : "SLEEP AVG"}
             </span>
             <div className="flex items-baseline gap-1 leading-none">
@@ -254,7 +254,7 @@ export function TrainingWidget({
                 <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                   {sleepDisplay.h}
                 </span>
-                <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                   h
                 </span>
               </span>
@@ -262,47 +262,47 @@ export function TrainingWidget({
                 <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                   {sleepDisplay.m}
                 </span>
-                <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                   m
                 </span>
               </span>
             </div>
           </div>
           <div className="min-w-0 space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
               {selectedDay ? "WATER" : "WATER AVG"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
               <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
                 {waterDisplay.val}
               </span>
-              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                 {waterDisplay.unit}
               </span>
             </div>
           </div>
           <div className="min-w-0 space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
               {selectedDay ? "CALORIE" : "CALORIE AVG"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
               <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
                 {calorieVal}
               </span>
-              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                 kcal
               </span>
             </div>
           </div>
           <div className="min-w-0 space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
               {selectedDay ? "STEPS" : "STEPS AVG"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
               <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
                 {stepsVal}
               </span>
-              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                 steps
               </span>
             </div>

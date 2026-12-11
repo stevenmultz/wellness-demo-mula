@@ -15,6 +15,7 @@
   --card-outer-border: #e4e4e7;
   /* 10% High-Contrast Charcoal / Black Ink & Actions */
   --foreground: #171717;
+  --ink-muted: #71717a;
   --accent-10: #09090b;
   --muted-foreground: #71717a;
   --skeleton-bg: #e4e4e1;
@@ -72,6 +73,7 @@
   --card-outer-border: transparent;
   /* 10% High-Contrast Emphasis & Accents */
   --foreground: #f5f5f4;
+  --ink-muted: #84848d;
   --accent-10: #f5f5f4;
   --muted-foreground: #a1a1aa;
   --skeleton-bg: #1c1c21;
@@ -682,7 +684,7 @@ body,
 
 .task-pending-border,
 .dashboard-dark-canvas .task-pending-border {
-  border-bottom: 2px solid var(--semantic-red-dot);
+  border-bottom: 1px solid var(--semantic-red-dot);
 }
 
 .dashboard-dark-canvas .skeleton-block {

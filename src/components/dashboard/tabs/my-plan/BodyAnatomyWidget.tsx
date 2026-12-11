@@ -199,27 +199,27 @@ export function BodyAnatomyWidget({
         {/* Weight & Height */}
         <div className="w-full grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
               {isId ? "BERAT BADAN" : "WEIGHT"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
               <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                 {latestWeightKg !== null ? latestWeightKg : "0"}
               </span>
-              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                 kg
               </span>
             </div>
           </div>
           <div className="space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
               {isId ? "TINGGI BADAN" : "HEIGHT"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
               <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
                 {latestHeightCm !== null ? latestHeightCm : "0"}
               </span>
-              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
                 cm
               </span>
             </div>
