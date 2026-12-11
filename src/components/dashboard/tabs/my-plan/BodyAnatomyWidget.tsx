@@ -194,34 +194,26 @@ export function BodyAnatomyWidget({
       <button
         type="button"
         onClick={handleOpenPage}
-        className="glass-widget glass-widget-action w-full p-4 sm:p-5 text-left hover:opacity-95 transition cursor-pointer"
+        className="glass-widget glass-widget-info home-widget-pad w-full text-left hover:opacity-95 cursor-pointer"
       >
         {/* Weight & Height */}
-        <div className="w-full grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
-              {isId ? "BERAT BADAN" : "WEIGHT"}
-            </span>
+        <div className="w-full home-grid-2">
+          <div className="space-y-1.5 min-w-0">
+            <span className="home-widget-label">WEIGHT</span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+              <span className="home-widget-value">
                 {latestWeightKg !== null ? latestWeightKg : "0"}
               </span>
-              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                kg
-              </span>
+              <span className="home-widget-unit">kg</span>
             </div>
           </div>
-          <div className="space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
-              {isId ? "TINGGI BADAN" : "HEIGHT"}
-            </span>
+          <div className="space-y-1.5 min-w-0">
+            <span className="home-widget-label">HEIGHT</span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+              <span className="home-widget-value">
                 {latestHeightCm !== null ? latestHeightCm : "0"}
               </span>
-              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                cm
-              </span>
+              <span className="home-widget-unit">cm</span>
             </div>
           </div>
         </div>
@@ -241,13 +233,14 @@ export function BodyAnatomyWidget({
             }}
             className="fixed inset-0 z-[80] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
           >
+            {({ close }) => (
             <div className="w-full max-w-xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-between gap-6">
               <div className="space-y-5">
                 {/* Header */}
                 <div className="flex items-center justify-between gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => setPageOpen(false)}
+                    onClick={close}
                     className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-white/90 dark:hover:text-white cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
@@ -421,7 +414,7 @@ export function BodyAnatomyWidget({
               <div className="flex gap-2.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => setPageOpen(false)}
+                  onClick={close}
                   className="w-1/3 h-12 bg-white/[0.08] text-xs font-geometric font-semibold text-zinc-200 cursor-pointer"
                 >
                   {isId ? "Kembali" : "Back"}
@@ -442,6 +435,7 @@ export function BodyAnatomyWidget({
                 </button>
               </div>
             </div>
+            )}
           </SwipeableDetailPage>,
           getModalPortalRoot()
         )}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { useDetailPageClose } from "@/components/common/SwipeableDetailPage";
 import { parseDayVideoLinks, parseWorkoutOptionGroups } from "@/wellness/utils/json";
 import { evaluateStandardizedPlate } from "@/wellness/utils/food-catalog";
 import { extractWaterMl } from "@/wellness/utils/nutrition";
@@ -662,6 +663,8 @@ export function TaskForm({
     }
   };
 
+  const animatedClose = useDetailPageClose(onClose);
+
   const handleBack = () => {
     setError(null);
     if (safeSubIndex > 0) {
@@ -669,7 +672,7 @@ export function TaskForm({
       return;
     }
     void flushChecklist(localChecks);
-    onClose();
+    animatedClose();
   };
 
   const totalSleepMins = bed && wake ? sleepMinutes(bed, wake) : 0;
@@ -702,13 +705,13 @@ export function TaskForm({
         recommendedMealsCount={recommendedMeals.length}
         review={review}
         score={score}
-        onClose={onClose}
+        onClose={animatedClose}
       />
     );
   }
 
   return (
-    <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col">
+    <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col">
       <div
         className="w-full max-w-xl mx-auto flex-1 flex flex-col px-4 sm:px-6"
         style={{

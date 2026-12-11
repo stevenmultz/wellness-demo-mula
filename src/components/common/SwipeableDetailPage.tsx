@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 export interface OriginRect {
   left: number;
@@ -9,11 +17,28 @@ export interface OriginRect {
   height: number;
 }
 
+const DetailPageCloseContext = createContext<(() => void) | null>(null);
+
+/**
+ * Returns the animated right-slide close handler provided by the nearest
+ * SwipeableDetailPage ancestor (falling back to `fallback` if none exists).
+ */
+export function useDetailPageClose(fallback?: () => void): () => void {
+  const ctxClose = useContext(DetailPageCloseContext);
+  return useCallback(() => {
+    if (ctxClose) {
+      ctxClose();
+    } else {
+      fallback?.();
+    }
+  }, [ctxClose, fallback]);
+}
+
 interface SwipeableDetailPageProps {
   onClose: () => void;
   originRect?: OriginRect | null;
   className?: string;
-  children: ReactNode;
+  children: ReactNode | ((ctx: { close: () => void }) => ReactNode);
   role?: string;
   ariaModal?: boolean;
   ariaLabel?: string;
@@ -21,15 +46,17 @@ interface SwipeableDetailPageProps {
   style?: React.CSSProperties;
 }
 
+const EXIT_DURATION_MS = 420;
+
 /**
- * Global full-screen detail page wrapper with:
- * - Pinterest-style expand-from-origin hero transition when originRect is provided
- * - Smooth right-to-left entry (.page-slide-in-right) otherwise
- * - Finger-tracking swipe-right gesture & smooth left-to-right exit
+ * Centralized full-screen detail page wrapper used across all detail views:
+ * - Uniform, smooth right-to-left entry (.page-slide-in-right)
+ * - Finger-tracking swipe-right gesture
+ * - Uniform, smooth left-to-right exit on both swipe-right and Back button press
  */
 export function SwipeableDetailPage({
   onClose,
-  originRect,
+  originRect: _originRect,
   className = "",
   children,
   role,
@@ -38,41 +65,25 @@ export function SwipeableDetailPage({
   onScroll,
   style,
 }: SwipeableDetailPageProps) {
+  void _originRect;
   const touchStartRef = useRef<{ x: number; y: number; locked?: "h" | "v" } | null>(null);
   const [dragX, setDragX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
-  const [expanded, setExpanded] = useState(() => !originRect);
-  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (!originRect) return;
-    let raf2 = 0;
-    const raf1 = requestAnimationFrame(() => {
-      raf2 = requestAnimationFrame(() => {
-        setExpanded(true);
-      });
-    });
-    return () => {
-      cancelAnimationFrame(raf1);
-      if (raf2) cancelAnimationFrame(raf2);
-    };
-  }, [originRect]);
+    if (!isClosing) return;
+    const timer = setTimeout(() => {
+      onClose();
+    }, EXIT_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [isClosing, onClose]);
 
-  useEffect(() => {
-    return () => {
-      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    };
-  }, []);
-
-  const triggerSlideOutClose = () => {
+  const triggerSlideOutClose = useCallback(() => {
     if (isClosing) return;
     setIsDragging(false);
     setIsClosing(true);
-    closeTimerRef.current = setTimeout(() => {
-      onClose();
-    }, 320);
-  };
+  }, [isClosing]);
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     e.stopPropagation();
@@ -125,34 +136,12 @@ export function SwipeableDetailPage({
     setDragX(0);
   };
 
-  const originStyle = (() => {
-    if (!originRect || typeof window === "undefined") return undefined;
-    if (!expanded) {
-      const right = Math.max(0, window.innerWidth - (originRect.left + originRect.width));
-      const bottom = Math.max(0, window.innerHeight - (originRect.top + originRect.height));
-      return {
-        clipPath: `inset(${Math.round(originRect.top)}px ${Math.round(right)}px ${Math.round(bottom)}px ${Math.round(originRect.left)}px)`,
-        transform: "translate3d(0, 0, 0) scale(0.985)",
-        opacity: 0.9,
-        willChange: "clip-path, transform, opacity",
-      } as React.CSSProperties;
-    }
-    return {
-      clipPath: "inset(0px 0px 0px 0px)",
-      transform: "translate3d(0, 0, 0) scale(1)",
-      opacity: 1,
-      transition:
-        "clip-path 0.46s cubic-bezier(0.22, 1, 0.36, 1), transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease",
-      willChange: "clip-path, transform",
-    } as React.CSSProperties;
-  })();
-
   const computedStyle: React.CSSProperties = {
     ...style,
     ...(isClosing
       ? {
           transform: "translate3d(100%, 0, 0)",
-          transition: "transform 0.32s cubic-bezier(0.32, 0.72, 0, 1)",
+          transition: `transform ${EXIT_DURATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)`,
           willChange: "transform",
         }
       : isDragging && dragX > 0
@@ -164,26 +153,28 @@ export function SwipeableDetailPage({
         : dragX > 0
           ? {
               transform: "translate3d(0, 0, 0)",
-              transition: "transform 0.25s cubic-bezier(0.22, 1, 0.36, 1)",
+              transition: "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
             }
-          : originStyle),
+          : undefined),
   };
 
-  const useSlideInClass = !originRect && !isClosing && !isDragging;
+  const useSlideInClass = !isClosing && !isDragging && dragX === 0;
 
   return (
-    <div
-      role={role}
-      aria-modal={ariaModal}
-      aria-label={ariaLabel}
-      onScroll={onScroll}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      style={computedStyle}
-      className={`${useSlideInClass ? "page-slide-in-right " : ""}${className}`}
-    >
-      {children}
-    </div>
+    <DetailPageCloseContext.Provider value={triggerSlideOutClose}>
+      <div
+        role={role}
+        aria-modal={ariaModal}
+        aria-label={ariaLabel}
+        onScroll={onScroll}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        style={computedStyle}
+        className={`${useSlideInClass ? "page-slide-in-right " : ""}${className}`}
+      >
+        {typeof children === "function" ? children({ close: triggerSlideOutClose }) : children}
+      </div>
+    </DetailPageCloseContext.Provider>
   );
 }

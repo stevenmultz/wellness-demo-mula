@@ -138,10 +138,10 @@ export function SleepStepView({
   const wakeVal = TIME_24H_RE.test(wake) ? wake : "06:00";
 
   return (
-    <div className="space-y-3 min-w-0">
-      <div className="grid grid-cols-2 gap-3">
-        <div className="glass-widget p-4 space-y-3 min-w-0">
-          <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+    <div className="home-stack min-w-0">
+      <div className="home-grid-2">
+        <div className="glass-widget glass-widget-info home-widget-pad space-y-3 min-w-0">
+          <span className="home-widget-label">
             {isId ? "TIDUR" : "BEDTIME"}
           </span>
           <input
@@ -149,7 +149,7 @@ export function SleepStepView({
             aria-label={isId ? "Waktu tidur" : "Bedtime"}
             value={bed}
             onChange={(e) => onChangeBed(e.target.value)}
-            className="w-full h-11 px-2.5 bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-xl font-geometric font-light tabular-nums text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
+            className="w-full h-11 px-2.5 bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-xl font-geometric font-semibold tabular-nums text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
           />
           <div className="flex flex-wrap gap-1">
             {BEDTIME_PRESETS.slice(0, 4).map((t) => {
@@ -172,8 +172,8 @@ export function SleepStepView({
           </div>
         </div>
 
-        <div className="glass-widget p-4 space-y-3 min-w-0">
-          <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+        <div className="glass-widget glass-widget-info home-widget-pad space-y-3 min-w-0">
+          <span className="home-widget-label">
             {isId ? "BANGUN" : "WAKE TIME"}
           </span>
           <input
@@ -181,7 +181,7 @@ export function SleepStepView({
             aria-label={isId ? "Waktu bangun" : "Wake time"}
             value={wake}
             onChange={(e) => onChangeWake(e.target.value)}
-            className="w-full h-11 px-2.5 bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-xl font-geometric font-light tabular-nums text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
+            className="w-full h-11 px-2.5 bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-xl font-geometric font-semibold tabular-nums text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white"
           />
           <div className="flex flex-wrap gap-1">
             {WAKETIME_PRESETS.slice(0, 4).map((t) => {
@@ -205,8 +205,8 @@ export function SleepStepView({
         </div>
       </div>
 
-      <div className="glass-widget p-4 space-y-3 min-w-0">
-        <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+      <div className="glass-widget glass-widget-info home-widget-pad space-y-3 min-w-0">
+        <span className="home-widget-label">
           {isId ? "ENERGI" : "ENERGY"}
         </span>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -476,65 +476,25 @@ export function WaterStepView({
   const plusSpansFullRow = totalVesselCount % 2 === 0;
 
   return (
-    <div className="space-y-6 min-w-0">
-      <StepHeader
-        title={
-          isId
-            ? "Berapa banyak air yang Anda minum hari ini? "
-            : "How much water did you drink today? "
-        }
-        subtitle={
-          isId
-            ? "Tambahkan dari gelas, botol, atau ukuran custom tumbler Anda di bawah."
-            : "Add your intake using a glass, bottle, or your own custom tumbler size below."
-        }
-      />
-
-      {/* Top Section: Total Water Consumed Today */}
-      <div className="p-5 bg-white/85 dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 space-y-4">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            {isId ? "Total Air Dikonsumsi Hari Ini" : "Total Water Consumed Today"}
-          </span>
-          {safeWaterMl > 0 && (
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center gap-1 text-xs font-medium text-zinc-500 hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset</span>
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-baseline justify-between gap-3 flex-wrap">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl sm:text-4xl font-geometric font-semibold tabular-nums tracking-tight text-zinc-950 dark:text-white leading-none">
-              {safeWaterMl.toLocaleString()}
-            </span>
-            <span className="text-sm font-mono font-semibold text-zinc-500 dark:text-zinc-400">
-              ml
-            </span>
-          </div>
-
-          <span className="text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums">
-            {(safeWaterMl / 1000).toFixed(2).replace(/\.?0+$/, (m) => (m === ".00" ? ".0" : m))} L /{" "}
-            {(TARGET_ML / 1000).toFixed(1)} L ({pct}%)
-          </span>
-        </div>
-
-        <div className="w-full h-2 bg-zinc-200/80 dark:bg-white/10 overflow-hidden">
-          <div
-            className="h-full bg-zinc-950 dark:bg-white transition-all duration-300"
-            style={{ width: `${pct}%` }}
-          />
-        </div>
+    <div className="home-stack min-w-0">
+      <div className="flex items-center justify-between gap-2">
+        <span className="home-widget-label">
+          {isId ? "TAMBAH AIR" : "ADD WATER"}
+        </span>
+        {safeWaterMl > 0 && (
+          <button
+            type="button"
+            onClick={handleReset}
+            className="inline-flex items-center gap-1 text-[11px] font-geometric font-medium text-[var(--ink-muted)] hover:text-red-600 dark:hover:text-red-400 transition cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            <span>Reset</span>
+          </button>
+        )}
       </div>
 
-      {/* Bottom Section: Glass, Bottle & + Custom Vessel Sizes */}
       <div className="space-y-3">
-        <div className="grid grid-cols-2 gap-3">
+        <div className="home-grid-2">
           {DEFAULT_WATER_VESSELS.map((c) => {
             const ContainerIcon = c.Icon;
             const vesselMl = vesselSizes[c.id] || c.defaultMl;
@@ -543,23 +503,22 @@ export function WaterStepView({
             return (
               <div
                 key={c.id}
-                className="p-4 border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] shadow-2xs flex flex-col justify-between gap-3"
+                className="glass-widget glass-widget-info home-widget-pad flex flex-col justify-between gap-3"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="w-9 h-9 bg-zinc-100 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">
-                    <ContainerIcon className="w-4.5 h-4.5" />
+                  <span className="w-8 h-8 bg-zinc-950/5 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">
+                    <ContainerIcon className="w-4 h-4" />
                   </span>
-                  <span className="px-2 py-0.5 text-[11px] font-mono font-semibold bg-zinc-100 dark:bg-white/10 text-zinc-700 dark:text-zinc-300 tabular-nums">
+                  <span className="home-widget-unit tabular-nums">
                     {vesselMl} ml
                   </span>
                 </div>
 
                 <div>
-                  <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-tight truncate">
+                  <span className="home-widget-label truncate">
                     {displayName}
                   </span>
                 </div>
-
                 <div className="grid grid-cols-2 gap-2 pt-0.5">
                   <button
                     type="button"
@@ -589,7 +548,7 @@ export function WaterStepView({
             return (
               <div
                 key={cv.id}
-                className="relative p-4 border border-zinc-200/90 dark:border-white/15 bg-white dark:bg-[#141414] shadow-2xs flex flex-col justify-between gap-3"
+                className="relative glass-widget glass-widget-info home-widget-pad flex flex-col justify-between gap-3"
               >
                 <div className="flex items-center justify-between gap-1.5">
                   <span className="w-9 h-9 bg-zinc-100 dark:bg-white/10 text-zinc-900 dark:text-white flex items-center justify-center shrink-0">

@@ -246,65 +246,45 @@ export function TrainingWidget({
         {/* Monthly Avg (default) OR Selected Day Values */}
         <div className="mt-4 pt-5 border-t border-zinc-200/70 dark:border-white/10 grid grid-cols-2 gap-x-6 gap-y-5">
           <div className="min-w-0 space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
+            <span className="home-widget-label">
               {selectedDay ? "SLEEP" : "SLEEP AVG"}
             </span>
             <div className="flex items-baseline gap-1 leading-none">
               <span className="inline-flex items-baseline gap-0.5">
-                <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                  {sleepDisplay.h}
-                </span>
-                <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                  h
-                </span>
+                <span className="home-widget-value">{sleepDisplay.h}</span>
+                <span className="home-widget-unit">h</span>
               </span>
               <span className="inline-flex items-baseline gap-0.5">
-                <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                  {sleepDisplay.m}
-                </span>
-                <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                  m
-                </span>
+                <span className="home-widget-value">{sleepDisplay.m}</span>
+                <span className="home-widget-unit">m</span>
               </span>
             </div>
           </div>
           <div className="min-w-0 space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
+            <span className="home-widget-label">
               {selectedDay ? "WATER" : "WATER AVG"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
-                {waterDisplay.val}
-              </span>
-              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                {waterDisplay.unit}
-              </span>
+              <span className="home-widget-value truncate">{waterDisplay.val}</span>
+              <span className="home-widget-unit">{waterDisplay.unit}</span>
             </div>
           </div>
           <div className="min-w-0 space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
-              {selectedDay ? "CALORIE" : "CALORIE AVG"}
+            <span className="home-widget-label">
+              {selectedDay ? "CALORIES" : "CALORIES AVG"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
-                {calorieVal}
-              </span>
-              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                kcal
-              </span>
+              <span className="home-widget-value truncate">{calorieVal}</span>
+              <span className="home-widget-unit">kcal</span>
             </div>
           </div>
           <div className="min-w-0 space-y-1.5">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
+            <span className="home-widget-label">
               {selectedDay ? "STEPS" : "STEPS AVG"}
             </span>
             <div className="flex items-baseline gap-0.5 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
-                {stepsVal}
-              </span>
-              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                steps
-              </span>
+              <span className="home-widget-value truncate">{stepsVal}</span>
+              <span className="home-widget-unit">steps</span>
             </div>
           </div>
         </div>

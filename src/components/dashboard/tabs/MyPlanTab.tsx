@@ -35,8 +35,11 @@ import {
   getModalPortalRoot,
   safeHttpUrl,
 } from "./shared";
-import { BodyChatHero } from "./my-plan/BodyChatHero";
 import { BodyAnatomyWidget } from "./my-plan/BodyAnatomyWidget";
+import { HomeDateStripWidget } from "./my-plan/widgets/HomeDateStripWidget";
+import { HomeGreetingWidget } from "./my-plan/widgets/HomeGreetingWidget";
+import { WellnessScoreWidget } from "./my-plan/widgets/WellnessScoreWidget";
+import { CoachingOverviewWidget } from "./my-plan/widgets/CoachingOverviewWidget";
 import { MyPlanHeader, type MyPlanSubView } from "./my-plan/MyPlanHeader";
 import {
   evaluateDayTaskState,
@@ -245,9 +248,6 @@ export function MyPlanOverview({
   const { locale, t } = useLocale();
   const isId = locale === "id";
   const activeEnrolledPrograms = enrolledPrograms.filter((p) => !p.isCompleted);
-  const activeHybridCount = activeEnrolledPrograms.filter((p) => p.locationType === "HYBRID").length;
-  const activeOnlineCount = activeEnrolledPrograms.filter((p) => p.locationType === "ONLINE").length;
-  const activeOnsiteCount = activeEnrolledPrograms.filter((p) => p.locationType === "ONSITE").length;
   // Core daily wellness tracking (Sleep, Meal, Water, Steps) is free for all signed-in members.
   const isFeatureLocked = false;
   void [isSubscribed, trackingPassPlans, onSelectTrackingPass, checkoutLoadingPlanId];
@@ -568,149 +568,30 @@ export function MyPlanOverview({
   const totalProgramDays = program?.totalDays || program?.durationDays || fullProgramDays.length || 0;
 
   return (
-    <div className="w-full space-y-4 sm:space-y-5 pb-16">
-      {/* 0. Home Top Smooth Centered 5-Date Index Strip (Other dates glide smoothly to center; center opens Calendar) */}
+    <div className="w-full home-stack pb-16">
+      {/* 0. Home Top Smooth Centered 5-Date Index Strip */}
       {isStandalone && (
-        <div
-          onTouchStart={(e) => {
-            e.stopPropagation();
-            dateSwipeStartXRef.current = e.touches[0].clientX;
+        <HomeDateStripWidget
+          isId={isId}
+          isFeatureLocked={isFeatureLocked}
+          centeredNineDates={centeredNineDates}
+          stripTrackRef={stripTrackRef}
+          dateSwipeStartXRef={dateSwipeStartXRef}
+          onSelectDate={handleChooseCalendarDate}
+          onOpenCalendar={(year, month) => {
+            setCalendarViewMonth({ year, month });
+            setShowHomeCalendarModal(true);
           }}
-          onTouchEnd={(e) => {
-            e.stopPropagation();
-            const startX = dateSwipeStartXRef.current;
-            dateSwipeStartXRef.current = null;
-            if (startX === null || isFeatureLocked) return;
-            const deltaX = e.changedTouches[0].clientX - startX;
-            if (Math.abs(deltaX) < 32) return;
-            const targetOffset = deltaX > 0 ? -1 : 1;
-            const targetSlot = centeredNineDates.find((s) => s.offset === targetOffset);
-            if (targetSlot && !targetSlot.isFuture) {
-              handleChooseCalendarDate(targetSlot.dateKey);
-            }
-          }}
-          style={{
-            WebkitMaskImage: "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.75) 14%, black 24%, black 76%, rgba(0,0,0,0.75) 86%, rgba(0,0,0,0.2) 100%)",
-            maskImage: "linear-gradient(to right, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.75) 14%, black 24%, black 76%, rgba(0,0,0,0.75) 86%, rgba(0,0,0,0.2) 100%)",
-          }}
-          className={`relative w-full overflow-hidden select-none ${
-            isFeatureLocked ? "opacity-65 pointer-events-none" : ""
-          }`}
-        >
-          {/* Subtle dark edge fade overlays */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-14 z-20 bg-gradient-to-r from-zinc-950/12 via-zinc-950/[0.04] to-transparent"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 right-0 w-10 sm:w-14 z-20 bg-gradient-to-l from-zinc-950/12 via-zinc-950/[0.04] to-transparent"
-          />
-
-          {/* Fixed Center Active Backdrop Pill so date items glide seamlessly through the center slot */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-y-0 left-[40%] w-[20%] px-0.5 sm:px-1 z-0"
-          >
-            <div className="date-pill-bell w-full h-full border-0 bg-zinc-950/10 dark:bg-white/20 backdrop-blur-md" />
-          </div>
-
-          <div
-            ref={stripTrackRef}
-            style={{ transform: "translate3d(-40%, 0, 0)" }}
-            className="relative z-10 flex items-stretch will-change-transform"
-          >
-            {centeredNineDates.map((slot) => {
-              const isDisabled = isFeatureLocked || slot.isFuture || !slot.isVisibleWindow;
-              return (
-                <div
-                  key={slot.dateKey}
-                  style={{ flex: "0 0 20%" }}
-                  className="px-0.5 sm:px-1 shrink-0"
-                >
-                  <button
-                    type="button"
-                    disabled={isDisabled}
-                    tabIndex={slot.isVisibleWindow ? 0 : -1}
-                    aria-hidden={!slot.isVisibleWindow || undefined}
-                    onClick={() => {
-                      if (isDisabled) return;
-                      if (slot.isSelectedCenter) {
-                        setCalendarViewMonth({ year: slot.year, month: slot.month });
-                        setShowHomeCalendarModal(true);
-                      } else {
-                        handleChooseCalendarDate(slot.dateKey);
-                      }
-                    }}
-                    aria-pressed={slot.isSelectedCenter}
-                    aria-label={
-                      slot.isFuture
-                        ? `${slot.monthLabel} ${slot.dayLabel} (${isId ? "Akan datang" : "Upcoming"})`
-                        : slot.isSelectedCenter
-                          ? `${slot.monthLabel} ${slot.dayLabel}${slot.isToday ? (isId ? " · Hari ini" : " · Today") : ""} — ${isId ? "Buka kalender" : "Open calendar"}`
-                          : `${slot.monthLabel} ${slot.dayLabel}${slot.isToday ? (isId ? " · Hari ini" : " · Today") : ""} — ${isId ? "Pindah ke tanggal ini" : "Switch to this date"}`
-                    }
-                    className={`date-pill-bell w-full relative py-2.5 px-1 border-0 flex flex-col items-center justify-center text-center transition-[background-color,color,opacity] duration-200 ease-out ${
-                      slot.isFuture
-                        ? "opacity-35 cursor-default text-zinc-400 dark:text-white/45"
-                        : slot.isSelectedCenter
-                          ? "bg-transparent text-zinc-950 dark:text-white cursor-pointer"
-                          : slot.isToday
-                            ? "bg-zinc-950/10 dark:bg-white/20 backdrop-blur-md text-zinc-950 dark:text-white hover:bg-zinc-950/15 dark:hover:bg-white/30 cursor-pointer active:scale-95"
-                            : "bg-transparent hover:bg-zinc-950/5 dark:hover:bg-white/15 text-zinc-700 dark:text-white/85 cursor-pointer active:scale-95"
-                    }`}
-                  >
-                    <span
-                      className={`text-[10px] sm:text-[11px] font-geometric font-semibold uppercase tracking-[0.08em] leading-none transition-colors duration-200 ${
-                        slot.isFuture
-                          ? "text-zinc-400 dark:text-white/45"
-                          : slot.isSelectedCenter || slot.isToday
-                            ? "text-zinc-700 dark:text-white/90"
-                            : "text-zinc-500 dark:text-white/75"
-                      }`}
-                    >
-                      {slot.monthLabel}
-                    </span>
-
-                    <span
-                      className={`text-lg sm:text-xl font-geometric tabular-nums leading-none mt-1 transition-colors duration-200 ${
-                        slot.isFuture
-                          ? "font-medium text-zinc-400 dark:text-white/45"
-                          : slot.isSelectedCenter || slot.isToday
-                            ? "font-bold text-zinc-950 dark:text-white"
-                            : "font-semibold text-zinc-800 dark:text-white/95"
-                      }`}
-                    >
-                      {slot.dayLabel}
-                    </span>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
+        />
       )}
 
       {/* Greeting & Motivational Prompt Widget below Date Strip */}
-      {isStandalone && (
-        <div className="glass-widget glass-widget-info w-full p-4 sm:p-5 space-y-1.5">
-          <p className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
-            HI, {(userName?.trim().split(/\s+/)[0] || "Member").toUpperCase()}
-          </p>
-          <p className="text-base sm:text-lg font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-snug">
-            {isId
-              ? "Siap menaklukkan targetmu hari ini?"
-              : "Ready to lock in today’s discipline?"}
-          </p>
-        </div>
-      )}
+      {isStandalone && <HomeGreetingWidget isId={isId} userName={userName} />}
 
       {/* 1. Hero Visual: Centered Wellness Score Widget */}
       {isStandalone ? (
-        <BodyChatHero
-          isId={isId}
+        <WellnessScoreWidget
           isLoading={isHomeLoading}
-          userName={userName}
           healthPercent={(() => {
             const p = activeSelectedDay?.userProgress;
             if (!p) return 0;
@@ -725,11 +606,6 @@ export function MyPlanOverview({
               4;
             return Math.round(avgScore * 100);
           })()}
-          joinedProgramsCount={enrolledPrograms.length}
-          streakDays={streakDays}
-          graceDaysRemaining={graceDaysRemaining}
-          onOpenProfile={onOpenProfile}
-          onOpenPrograms={onOpenMyPrograms || onViewAllPrograms}
         />
       ) : (
         <section className="relative w-full bg-zinc-900 shadow-sm border border-zinc-200/80 dark:border-white/10 min-h-[195px] sm:min-h-[225px] flex flex-col justify-between p-4 sm:p-6 text-white">
@@ -977,47 +853,14 @@ export function MyPlanOverview({
                   <EmptyState title={t.myPlan.noTasksToday} description={t.myPlan.noTasksTodayDesc} />
                 )}
 
-                {/* 3. Active Coaching, Body Metrics & Monthly Progress */}
+                {/* 3. Coaching CTA, Body Metrics & Monthly Progress */}
                 {isStandalone && (
-                  <div className="space-y-4">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        activeEnrolledPrograms.length > 0
-                          ? (onOpenMyPrograms || onViewAllPrograms)?.()
-                          : onExplore()
-                      }
-                      className="glass-widget glass-widget-action w-full min-h-[76px] p-4 hover:opacity-95 flex items-center justify-between gap-2 text-left transition cursor-pointer"
-                    >
-                      <div className="w-full min-w-0">
-                        <div className="grid grid-cols-3 gap-3">
-                          <div className="space-y-1.5 min-w-0">
-                            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
-                              HYBRID COACHING
-                            </span>
-                            <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
-                              {activeHybridCount}
-                            </span>
-                          </div>
-                          <div className="space-y-1.5 min-w-0 border-l border-zinc-200/70 dark:border-white/[0.08] pl-3">
-                            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
-                              ONLINE COACHING
-                            </span>
-                            <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
-                              {activeOnlineCount}
-                            </span>
-                          </div>
-                          <div className="space-y-1.5 min-w-0 border-l border-zinc-200/70 dark:border-white/[0.08] pl-3">
-                            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
-                              ONSITE COACHING
-                            </span>
-                            <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
-                              {activeOnsiteCount}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </button>
+                  <div className="home-stack">
+                    <CoachingOverviewWidget
+                      isId={isId}
+                      activeCount={activeEnrolledPrograms.length}
+                      onClick={() => (onOpenMyPrograms || onViewAllPrograms)?.()}
+                    />
 
                     <BodyAnatomyWidget
                       bodyMetricLogs={bodyMetricLogs}

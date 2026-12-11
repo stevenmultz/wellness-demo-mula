@@ -97,18 +97,9 @@ export function SimpleMealStep({
   }, 0);
 
   return (
-    <div className="space-y-4 min-w-0">
-      <StepHeader
-        title={isId ? "Makan apa hari ini? " : "What did you eat today? "}
-        subtitle={
-          isId
-            ? "Masukkan jenis makanan dan beratnya (gram)."
-            : "Enter the food type and its weight (grams)."
-        }
-      />
-
+    <div className="home-stack min-w-0">
       {mealSyncedFromDailyLog && (
-        <div className="px-3.5 py-2.5 bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-800 dark:text-emerald-300">
+        <div className="glass-widget glass-widget-info home-widget-pad text-xs text-emerald-700 dark:text-emerald-300">
           {isId
             ? "Tersinkron dari catatan harianmu — sesuaikan bila perlu."
             : "Synced from today's daily log — adjust if needed."}
@@ -121,76 +112,77 @@ export function SimpleMealStep({
         ))}
       </datalist>
 
-      <div className="space-y-2.5">
-        {rows.map((row, idx) => (
-          <div
-            key={idx}
-            className="flex items-center gap-2 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 p-2.5"
-          >
-            <input
-              type="text"
-              list="zera-food-suggestions"
-              value={row.name}
-              onChange={(e) => {
-                const next = rows.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r));
-                syncRowsToDraft(next);
-              }}
-              placeholder={isId ? "Jenis makanan (mis. Nasi Putih)" : "Food type (e.g. Chicken Breast)"}
-              aria-label={isId ? `Jenis makanan ${idx + 1}` : `Food type ${idx + 1}`}
-              className="flex-1 min-w-0 h-10 px-3 bg-zinc-50 dark:bg-white/[0.04] text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:ring-1 focus:ring-zinc-950 dark:focus:ring-white/40"
-            />
-            <div className="relative w-24 shrink-0">
+      <div className="glass-widget glass-widget-info home-widget-pad space-y-3 min-w-0">
+        <div className="flex items-center justify-between gap-2">
+          <span className="home-widget-label">
+            {isId ? "CATATAN MAKAN" : "FOOD LOG"}
+          </span>
+          <span className="home-widget-unit tabular-nums">
+            {totalGrams}g · {mealDraft.calories ?? 0} kcal
+          </span>
+        </div>
+
+        <div className="space-y-2">
+          {rows.map((row, idx) => (
+            <div key={idx} className="flex items-center gap-2">
               <input
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={5000}
-                value={row.grams}
+                type="text"
+                list="zera-food-suggestions"
+                value={row.name}
                 onChange={(e) => {
-                  const next = rows.map((r, i) =>
-                    i === idx ? { ...r, grams: e.target.value } : r
-                  );
+                  const next = rows.map((r, i) => (i === idx ? { ...r, name: e.target.value } : r));
                   syncRowsToDraft(next);
                 }}
-                placeholder="150"
-                aria-label={isId ? `Berat gram ${idx + 1}` : `Weight grams ${idx + 1}`}
-                className="w-full h-10 pl-3 pr-7 bg-zinc-50 dark:bg-white/[0.04] text-sm font-mono tabular-nums text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:ring-1 focus:ring-zinc-950 dark:focus:ring-white/40"
+                placeholder={isId ? "Jenis makanan (mis. Nasi Putih)" : "Food type (e.g. Chicken Breast)"}
+                aria-label={isId ? `Jenis makanan ${idx + 1}` : `Food type ${idx + 1}`}
+                className="flex-1 min-w-0 h-11 px-3 bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white"
               />
-              <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-mono text-zinc-400">
-                g
-              </span>
+              <div className="relative w-24 shrink-0">
+                <input
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={5000}
+                  value={row.grams}
+                  onChange={(e) => {
+                    const next = rows.map((r, i) =>
+                      i === idx ? { ...r, grams: e.target.value } : r
+                    );
+                    syncRowsToDraft(next);
+                  }}
+                  placeholder="150"
+                  aria-label={isId ? `Berat gram ${idx + 1}` : `Weight grams ${idx + 1}`}
+                  className="w-full h-11 pl-3 pr-7 bg-white/75 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/10 text-sm font-geometric font-semibold tabular-nums text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white"
+                />
+                <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 home-widget-unit">
+                  g
+                </span>
+              </div>
+              {rows.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = rows.filter((_, i) => i !== idx);
+                    syncRowsToDraft(next);
+                  }}
+                  aria-label={isId ? "Hapus makanan" : "Remove food"}
+                  className="w-8 h-8 inline-flex items-center justify-center text-[var(--ink-muted)] hover:text-zinc-950 dark:hover:text-white transition cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
             </div>
-            {rows.length > 1 && (
-              <button
-                type="button"
-                onClick={() => {
-                  const next = rows.filter((_, i) => i !== idx);
-                  syncRowsToDraft(next);
-                }}
-                aria-label={isId ? "Hapus makanan" : "Remove food"}
-                className="w-8 h-8 inline-flex items-center justify-center text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
 
-      <button
-        type="button"
-        onClick={() => setRows((prev) => [...prev, { name: "", grams: "" }])}
-        className="w-full h-10 border border-dashed border-zinc-300 dark:border-white/20 text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-white/5 inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
-      >
-        <Plus className="w-3.5 h-3.5" />
-        <span>{isId ? "Tambah Makanan" : "Add Food"}</span>
-      </button>
-
-      <div className="p-3.5 bg-zinc-950 dark:bg-white/10 text-white flex items-center justify-between gap-3 text-xs font-mono">
-        <span className="text-zinc-400">
-          {isId ? "Total" : "Total"} · {totalGrams}g
-        </span>
-        <span>{mealDraft.calories ?? 0} kcal</span>
+        <button
+          type="button"
+          onClick={() => setRows((prev) => [...prev, { name: "", grams: "" }])}
+          className="w-full h-10 bg-white/60 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/10 text-xs font-geometric font-semibold text-zinc-900 dark:text-white hover:opacity-85 inline-flex items-center justify-center gap-1.5 transition cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          <span>{isId ? "Tambah Makanan" : "Add Food"}</span>
+        </button>
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ArrowUpRight, Check, Compass, History } from "lucide-react";
+import { Check, ChevronDown, Compass } from "lucide-react";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import {
   EmptyState,
@@ -10,7 +10,8 @@ import {
 } from "./shared";
 import type { MyPlanIndexItem } from "./my-plan/myPlanUtils";
 
-type ProgramStatusTab ="all" |"active" |"upcoming" |"history";
+type CoachingStatusFilter = "all" | "active" | "completed";
+type CoachingFormatTab = "online" | "hybrid" | "onsite";
 
 export function MyProgramsTab({
   headerVisible: _headerVisible,
@@ -41,116 +42,141 @@ export function MyProgramsTab({
   const { locale, t } = useLocale();
   const isId = locale === "id";
 
-  const [statusTab, setStatusTab] = useState<ProgramStatusTab>("all");
-  const [formatFilter, setFormatFilter] = useState<"all" |"online" |"hybrid">("all");
+  const [statusFilter, setStatusFilter] = useState<CoachingStatusFilter>("all");
+  const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+  const [formatTab, setFormatTab] = useState<CoachingFormatTab>("online");
 
-  const counts = useMemo(() => {
-    let active = 0;
-    let upcoming = 0;
-    let history = 0;
-    for (const p of enrolledPrograms) {
-      if (p.isCompleted) history += 1;
-      else if (p.isUpcoming) upcoming += 1;
-      else active += 1;
-    }
-    return {
-      all: enrolledPrograms.length,
-      active,
-      upcoming,
-      history,
-    };
-  }, [enrolledPrograms]);
-
-  const filteredPrograms = useMemo(() => {
+  const statusFilteredPrograms = useMemo(() => {
     return enrolledPrograms.filter((prog) => {
-      if (formatFilter !== "all") {
-        const loc = (prog.locationType ||"ONLINE").toUpperCase();
-        if (formatFilter === "online" && loc !== "ONLINE") return false;
-        if (formatFilter === "hybrid" && loc !== "HYBRID" && loc !== "ONSITE") return false;
-      }
-
       const isEnded = Boolean(prog.isCompleted);
-      if (statusTab === "history") return isEnded;
-      if (statusTab === "upcoming") return !isEnded && Boolean(prog.isUpcoming);
-      if (statusTab === "active") return !isEnded && !prog.isUpcoming;
+      if (statusFilter === "active") return !isEnded;
+      if (statusFilter === "completed") return isEnded;
       return true;
     });
-  }, [enrolledPrograms, formatFilter, statusTab]);
+  }, [enrolledPrograms, statusFilter]);
 
-  const statusChips: Array<{ key: ProgramStatusTab; label: string; count: number }> = [
-    { key: "all", label: isId ? "Semua" : "All", count: counts.all },
-    { key: "active", label: isId ? "Aktif" : "Active", count: counts.active },
-    { key: "upcoming", label: isId ? "Segera" : "Upcoming", count: counts.upcoming },
-    { key: "history", label: isId ? "History" : "History", count: counts.history },
+  const tabCounts = useMemo(() => {
+    let online = 0;
+    let hybrid = 0;
+    let onsite = 0;
+    for (const p of statusFilteredPrograms) {
+      const loc = (p.locationType || "ONLINE").toUpperCase();
+      if (loc === "HYBRID") hybrid += 1;
+      else if (loc === "ONSITE") onsite += 1;
+      else online += 1;
+    }
+    return { online, hybrid, onsite };
+  }, [statusFilteredPrograms]);
+
+  const filteredPrograms = useMemo(() => {
+    return statusFilteredPrograms.filter((prog) => {
+      const loc = (prog.locationType || "ONLINE").toUpperCase();
+      if (formatTab === "online") return loc === "ONLINE";
+      if (formatTab === "hybrid") return loc === "HYBRID";
+      return loc === "ONSITE";
+    });
+  }, [statusFilteredPrograms, formatTab]);
+
+  const statusOptions: Array<{ key: CoachingStatusFilter; label: string }> = [
+    { key: "all", label: isId ? "Semua" : "All" },
+    { key: "active", label: isId ? "Aktif" : "Active" },
+    { key: "completed", label: isId ? "Selesai" : "Completed" },
   ];
+
+  const activeStatusLabel =
+    statusOptions.find((o) => o.key === statusFilter)?.label || (isId ? "Semua" : "All");
 
   return (
     <>
       <div className="w-full flex-1 flex flex-col space-y-5 pb-16 pt-1">
-        {/* Explore-Style Full-Width Heading + Explore Shortcut */}
+        {/* Header: My Coaching + Status Filter Dropdown on the right end */}
         <section className="space-y-3.5">
-          <button
-            type="button"
-            onClick={onExplore}
-            className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
-          >
+          <div className="w-full flex items-center justify-between gap-3 py-1">
             <h1 className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white leading-tight">
               My Coaching
             </h1>
-            <span className="shrink-0 h-8 px-3 bg-white hover:bg-zinc-100 border border-zinc-200/80 text-xs font-geometric font-semibold text-zinc-900 inline-flex items-center gap-1 transition">
-              <span>Explore</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </span>
-          </button>
 
-          {/* Explore-Style Horizontal Filter Chips (Including History / Past Programs) */}
-          <div
-            className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0"
-            style={{ scrollbarWidth: "none" }}
-          >
-            {statusChips.map((chip) => {
-              const active = statusTab === chip.key;
+            <div className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setStatusMenuOpen((v) => !v)}
+                aria-haspopup="menu"
+                aria-expanded={statusMenuOpen}
+                className="h-9 px-3 bg-white dark:bg-white/[0.06] hover:bg-zinc-100 dark:hover:bg-white/10 border border-zinc-200/80 dark:border-white/10 text-xs font-geometric font-semibold text-zinc-900 dark:text-white inline-flex items-center gap-1.5 transition cursor-pointer"
+              >
+                <span>{activeStatusLabel}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
+                    statusMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {statusMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label={isId ? "Filter status coaching" : "Filter coaching status"}
+                  className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.35rem)] min-w-[144px] bg-white dark:bg-[#141418] border border-zinc-200/90 dark:border-white/15 shadow-xl py-1 z-[60]"
+                >
+                  {statusOptions.map((opt) => {
+                    const selected = statusFilter === opt.key;
+                    return (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        role="menuitemradio"
+                        aria-checked={selected}
+                        onClick={() => {
+                          setStatusFilter(opt.key);
+                          setStatusMenuOpen(false);
+                        }}
+                        className={`w-full px-3.5 py-2 text-left text-xs font-geometric flex items-center justify-between gap-2 transition cursor-pointer ${
+                          selected
+                            ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 font-semibold"
+                            : "text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-white/10"
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {selected && <Check className="w-3.5 h-3.5 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* 3 Coaching Format Tabs Only: Online | Hybrid | Onsite */}
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                { key: "online", label: "Online", count: tabCounts.online },
+                { key: "hybrid", label: "Hybrid", count: tabCounts.hybrid },
+                { key: "onsite", label: "Onsite", count: tabCounts.onsite },
+              ] as const
+            ).map((tab) => {
+              const active = formatTab === tab.key;
               return (
                 <button
-                  key={chip.key}
+                  key={tab.key}
                   type="button"
-                  onClick={() => setStatusTab(chip.key)}
-                  className={`h-10 px-4 shrink-0 inline-flex items-center gap-1.5 text-xs sm:text-sm font-geometric font-semibold whitespace-nowrap active:scale-[0.98] transition cursor-pointer ${
+                  onClick={() => setFormatTab(tab.key)}
+                  className={`h-10 px-3 inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-geometric font-semibold whitespace-nowrap active:scale-[0.98] transition cursor-pointer ${
                     active
-                      ? "bg-zinc-950 text-white shadow-xs"
-                      : "bg-white hover:bg-zinc-100 text-zinc-950 border border-zinc-200/80"
+                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
+                      : "bg-white dark:bg-white/[0.06] hover:bg-zinc-100 dark:hover:bg-white/10 text-zinc-950 dark:text-zinc-200 border border-zinc-200/80 dark:border-white/10"
                   }`}
                 >
-                  {chip.key === "history" && <History className="w-3.5 h-3.5 shrink-0" />}
-                  <span>{chip.label}</span>
-                  {chip.count > 0 && (
+                  <span>{tab.label}</span>
+                  {tab.count > 0 && (
                     <span
                       className={`text-[11px] font-mono tabular-nums ${
-                        active ? "opacity-80" : "text-zinc-500"
+                        active ? "opacity-80" : "text-zinc-500 dark:text-zinc-400"
                       }`}
                     >
-                      {chip.count}
+                      {tab.count}
                     </span>
                   )}
-                </button>
-              );
-            })}
-
-            {(["online","hybrid"] as const).map((fmt) => {
-              const active = formatFilter === fmt;
-              const label = fmt === "online" ? "Online" : "Hybrid";
-              return (
-                <button
-                  key={fmt}
-                  type="button"
-                  onClick={() => setFormatFilter((prev) => (prev === fmt ? "all" : fmt))}
-                  className={`h-10 px-3.5 shrink-0 inline-flex items-center text-xs sm:text-sm font-geometric font-semibold whitespace-nowrap active:scale-[0.98] transition cursor-pointer ${
-                    active
-                      ? "bg-zinc-950 text-white shadow-xs"
-                      : "bg-white hover:bg-zinc-100 text-zinc-950 border border-zinc-200/80"
-                  }`}
-                >
-                  {label}
                 </button>
               );
             })}
@@ -174,33 +200,32 @@ export function MyProgramsTab({
                 className="px-4 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
               >
                 <Compass className="w-3.5 h-3.5" />
-                <span>{isId ? "Jelajahi Program" : "Explore Programs"}</span>
+                <span>{isId ? "Jelajahi Coaching" : "Explore Coaching"}</span>
               </button>
             }
           />
         ) : filteredPrograms.length === 0 ? (
-          <div className="w-full bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-8 text-center space-y-2">
+          <div className="w-full bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-8 text-center space-y-3">
             <p className="text-sm font-geometric font-medium text-zinc-900 dark:text-white">
-              {statusTab === "history"
+              {statusFilter === "completed"
                 ? isId
-                  ? "Belum ada riwayat program yang selesai"
-                  : "No past program history yet"
+                  ? "Belum ada coaching yang selesai"
+                  : "No completed coaching yet"
                 : isId
-                  ? "Tidak ada program pada kategori ini"
-                  : "No programs in this filter"}
+                  ? "Belum ada coaching di kategori ini"
+                  : "No coaching in this category"}
             </p>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {statusTab === "history"
-                ? isId
-                  ? "Program yang telah Anda selesaikan di masa lalu akan tersimpan di sini."
-                  : "Every program cohort you complete will appear here in your history."
-                : isId
-                  ? "Coba pilih filter lain atau jelajahi program baru di Explore."
-                  : "Try switching filters or browse new cohorts in Explore."}
-            </p>
+            <button
+              type="button"
+              onClick={onExplore}
+              className="px-4 py-2 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer active:scale-95 transition"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>{isId ? "Jelajahi Coaching" : "Explore Coaching"}</span>
+            </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="columns-2 gap-3 sm:gap-3.5 space-y-3 sm:space-y-3.5">
             {filteredPrograms.map((prog) => {
               const isEnded = Boolean(prog.isCompleted);
               const locLabel =
@@ -266,17 +291,18 @@ export function MyProgramsTab({
                   key={prog.programId}
                   type="button"
                   onClick={() => onOpenProgram(prog.programId)}
-                  className="group relative w-full h-[176px] sm:h-[192px] overflow-hidden bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
+                  className="group break-inside-avoid relative w-full overflow-hidden bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
                 >
                   {prog.coverImage ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={prog.coverImage}
                       alt={prog.title}
-                      className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                      className="w-full h-auto block object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
                   ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 via-zinc-800 to-zinc-900" />
+                    <div className="w-full aspect-[4/3] bg-gradient-to-br from-zinc-700 via-zinc-800 to-zinc-900" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/15" />
 

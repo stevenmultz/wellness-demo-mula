@@ -164,11 +164,9 @@ export function FlippableMetricCard({
             }
           : undefined
       }
-      className={`glass-widget relative overflow-hidden w-full h-full p-4 sm:p-5 ${
-        onClick
-          ? "cursor-pointer hover:opacity-95 active:scale-[0.99] transition select-none"
-          : ""
-      }`}
+      className={`glass-widget glass-widget-info ${
+        onClick ? "cursor-pointer hover:opacity-95 select-none" : ""
+      } home-widget-pad relative overflow-hidden w-full h-full`}
     >
       {badgeLabel && (
         <div

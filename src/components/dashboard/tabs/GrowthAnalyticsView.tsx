@@ -211,6 +211,8 @@ export function GrowthAnalyticsView({
       ariaLabel={isId ? "Analitik Pertumbuhan 1 Tahun" : "1-Year Growth Analytics"}
       className="fixed inset-0 z-[95] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-y-auto overscroll-contain"
     >
+      {({ close }) => (
+      <>
       {/* Sticky Header */}
       <header
         style={{ paddingTop: "env(safe-area-inset-top)" }}
@@ -225,7 +227,7 @@ export function GrowthAnalyticsView({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={close}
             aria-label="Close growth analytics"
             className="w-9 h-9 bg-zinc-200/70 dark:bg-white/10 hover:bg-zinc-300/70 dark:hover:bg-white/15 flex items-center justify-center transition cursor-pointer"
           >
@@ -567,6 +569,8 @@ export function GrowthAnalyticsView({
           </>
         )}
       </div>
+      </>
+      )}
     </SwipeableDetailPage>,
     document.body
   );

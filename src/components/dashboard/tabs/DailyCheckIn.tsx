@@ -19,12 +19,12 @@ import { computeSafeSleepMinutes } from "@/wellness/utils/wellness-metrics";
 import { InfoPopupModal, getModalPortalRoot } from "./shared";
 import { SwipeableDetailPage, type OriginRect } from "@/components/common/SwipeableDetailPage";
 import {
-  HabitProgressTickGauge,
-  HabitZoneTickGauge,
   type HabitMeterTone,
   type HabitTileIndicator,
   type HabitValueParts,
 } from "./checkin/HabitMetricHero";
+import { StreakAndTasksWidget } from "./my-plan/widgets/StreakAndTasksWidget";
+import { DailyHabitTilesWidget } from "./my-plan/widgets/DailyHabitTilesWidget";
 import {
   FillCameraIcon,
   FillChecklistIcon,
@@ -209,12 +209,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
   const tasks = useMemo(() => getTasksForDay(selectedDay.dayType), [selectedDay.dayType]);
 
   const [detailOriginRect, setDetailOriginRect] = useState<OriginRect | null>(null);
-
-  const captureRect = (el?: HTMLElement | null): OriginRect | null => {
-    if (!el) return null;
-    const r = el.getBoundingClientRect();
-    return { left: r.left, top: r.top, width: r.width, height: r.height };
-  };
 
   const openDetail = (index: number, rect?: OriginRect | null) => {
     if (isFeatureLocked || isSelectedFuture) return;
@@ -655,10 +649,10 @@ export function DailyCheckIn(props: DailyCheckInProps) {
           {
             key: "core-daily-steps",
             title: "Steps",
-            durationLabel: `${(stepsDone && steps > 0 ? steps : 0).toLocaleString("en-US")} ${isId ? "langkah" : "steps"}`,
+            durationLabel: `${(stepsDone && steps > 0 ? steps : 0).toLocaleString("en-US")} steps`,
             valueParts: {
               num: (stepsDone && steps > 0 ? steps : 0).toLocaleString("en-US"),
-              unit: isId ? "langkah" : "steps",
+              unit: "steps",
             },
             isDone: stepsDone,
             Icon: FillFootprintsIcon,
@@ -917,35 +911,12 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
       {/* Standalone Streak & Tasks Row (Side-by-Side below Wellness Score, no bars) */}
       {!isProgramOnly && (
-        <div className="w-full grid grid-cols-2 gap-3 sm:gap-4">
-          <div className="glass-widget glass-widget-info w-full p-4 space-y-2 min-w-0">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
-              STREAK
-            </span>
-            <div className="flex items-baseline gap-1 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                {props.streakDays ?? 0}
-              </span>
-              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                {isId ? "Hari" : (props.streakDays ?? 0) === 1 ? "Day" : "Days"}
-              </span>
-            </div>
-          </div>
-
-          <div className="glass-widget glass-widget-info w-full p-4 space-y-2 min-w-0">
-            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
-              TASKS
-            </span>
-            <div className="flex items-baseline gap-1 leading-none">
-              <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                {completedTasks}
-              </span>
-              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] tabular-nums leading-none">
-                / {totalTasks}
-              </span>
-            </div>
-          </div>
-        </div>
+        <StreakAndTasksWidget
+          isId={isId}
+          streakDays={props.streakDays ?? 0}
+          completedTasks={completedTasks}
+          totalTasks={totalTasks}
+        />
       )}
 
       {isProgramOnly ? (
@@ -1088,143 +1059,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
           )}
         </div>
       ) : (
-        /* Home Standalone Habits: Sleep (full) -> Water & Steps (2-col) -> Calorie (full) */
-        (() => {
-          const renderHabitTile = (tile: DailyTaskTile) => {
-            const isPending = !tile.isDone && !tile.isOptional && !isSelectedFuture;
-            return (
-              <button
-                key={tile.key}
-                type="button"
-                disabled={tile.disabled}
-                onClick={(e) => tile.onOpen(captureRect(e.currentTarget))}
-                aria-label={tile.title}
-                className={`group relative w-full h-full min-h-[84px] p-4 flex flex-col justify-between gap-2.5 text-left transition cursor-pointer disabled:cursor-default ${
-                  tile.isDone
-                    ? "glass-widget glass-widget-action"
-                    : "glass-widget glass-widget-action hover:opacity-95"
-                } ${isSelectedFuture ? "opacity-65" : ""}`}
-              >
-                {isPending && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 right-0 w-3 h-3 bg-[var(--semantic-red-dot)]"
-                    style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%)" }}
-                  />
-                )}
-                <div className="flex items-center justify-between gap-2 min-w-0">
-                  <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
-                    {tile.title}
-                  </span>
-                  {isSelectedFuture ? (
-                    <FillLockIcon className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
-                  ) : !tile.meter && tile.isDone ? (
-                    <span
-                      aria-label="Completed"
-                      className="semantic-badge-box w-4 h-4 bg-[var(--semantic-green)] text-white flex items-center justify-center shrink-0"
-                    >
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </span>
-                  ) : null}
-                </div>
-
-                <div
-                  className={
-                    tile.meter?.mode === "zone" && !isSelectedFuture
-                      ? "flex items-end justify-between gap-4 min-w-0"
-                      : "min-w-0"
-                  }
-                >
-                  <div className={`min-w-0 transition-opacity ${isPending ? "opacity-55" : "opacity-100"}`}>
-                    {tile.valueParts ? (
-                      <div className="flex items-baseline gap-1 flex-wrap leading-none">
-                        <span className="inline-flex items-baseline gap-0.5">
-                          <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                            {tile.valueParts.num}
-                          </span>
-                          {tile.valueParts.unit && (
-                            <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                              {tile.valueParts.unit}
-                            </span>
-                          )}
-                        </span>
-                        {tile.valueParts.num2 !== undefined && (
-                          <span className="inline-flex items-baseline gap-0.5">
-                            <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                              {tile.valueParts.num2}
-                            </span>
-                            {tile.valueParts.unit2 && (
-                              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                                {tile.valueParts.unit2}
-                              </span>
-                            )}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
-                        {tile.durationLabel}
-                      </span>
-                    )}
-                  </div>
-
-                  {tile.meter?.mode === "zone" && !isSelectedFuture && (
-                    <HabitZoneTickGauge
-                      zone={tile.meter.zone}
-                      needlePos={tile.meter.needlePos}
-                      tone={tile.meter.tone}
-                    />
-                  )}
-                </div>
-
-                {tile.meter?.mode === "progress" && !isSelectedFuture ? (
-                  <div className="pt-0.5">
-                    <HabitProgressTickGauge
-                      pct={tile.meter.pct}
-                      tone={tile.meter.tone}
-                    />
-                  </div>
-                ) : null}
-              </button>
-            );
-          };
-
-          const sleepTile = taskTiles.find((t) => t.title.toUpperCase() === "SLEEP");
-          const waterTile = taskTiles.find((t) => t.title.toUpperCase() === "WATER");
-          const stepsTile = taskTiles.find((t) => t.key === "core-daily-steps");
-          const calorieTile = taskTiles.find((t) => t.title.toUpperCase() === "CALORIE");
-          const placedKeys = new Set(
-            [sleepTile, waterTile, stepsTile, calorieTile]
-              .filter(Boolean)
-              .map((t) => t!.key)
-          );
-          const otherTiles = taskTiles.filter((t) => !placedKeys.has(t.key));
-
-          return (
-            <div className="w-full space-y-3 sm:space-y-4">
-              {calorieTile && <div className="w-full">{renderHabitTile(calorieTile)}</div>}
-
-              {(waterTile || stepsTile) && (
-                <div className="w-full grid grid-cols-2 gap-3 sm:gap-4">
-                  {waterTile && renderHabitTile(waterTile)}
-                  {stepsTile && renderHabitTile(stepsTile)}
-                </div>
-              )}
-
-              {sleepTile && <div className="w-full">{renderHabitTile(sleepTile)}</div>}
-
-              {otherTiles.length > 0 && (
-                <ol className="w-full grid grid-cols-2 gap-3 sm:gap-4">
-                  {otherTiles.map((tile) => (
-                    <li key={tile.key} className="w-full">
-                      {renderHabitTile(tile)}
-                    </li>
-                  ))}
-                </ol>
-              )}
-            </div>
-          );
-        })()
+        <DailyHabitTilesWidget tiles={taskTiles} isSelectedFuture={isSelectedFuture} />
       )}
 
       {/* Community Group Chat Widget (moved to Info tab in Program Detail) */}

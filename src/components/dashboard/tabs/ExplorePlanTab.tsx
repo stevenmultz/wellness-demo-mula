@@ -1453,7 +1453,7 @@ export function ExplorePlanTab({
 
         {state.status === "ready" && visible.length > 0 && (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="columns-2 gap-3 sm:gap-4 space-y-3 sm:space-y-4">
               {visible.map((p) => {
                 const isOnline = p.locationType === "ONLINE";
 
@@ -1462,17 +1462,16 @@ export function ExplorePlanTab({
                     key={p.id}
                     type="button"
                     onClick={() => onViewDetails(p.id)}
-                    className="group relative w-full h-[188px] sm:h-[200px] overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
+                    className="group break-inside-avoid relative w-full overflow-hidden bg-zinc-200 dark:bg-zinc-900 text-left block active:scale-[0.98] transition cursor-pointer"
                   >
-                    <Image
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                       src={p.coverImage || (isOnline ? "/test.webp" : "/pic.webp")}
                       alt={p.title}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 50vw"
-                      unoptimized={!!p.coverImage && /^https?:/i.test(p.coverImage)}
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      loading="lazy"
+                      className="w-full h-auto block object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/10" />
 
                     {/* Top Badges: Online / Hybrid + Sport Category */}
                     <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">

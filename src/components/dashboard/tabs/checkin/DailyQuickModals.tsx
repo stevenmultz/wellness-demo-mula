@@ -88,7 +88,8 @@ export function DailyQuickModals({
             onClose={onCloseStepsModal}
             className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
           >
-            <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col">
+            {({ close }) => (
+            <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col">
               <div
                 className="w-full max-w-xl mx-auto flex-1 flex flex-col px-4 sm:px-6"
                 style={{
@@ -117,20 +118,7 @@ export function DailyQuickModals({
                   }}
                   className="flex-1 flex flex-col justify-between gap-8 pt-6 min-w-0"
                 >
-                  <div className="my-auto py-4 space-y-6 min-w-0">
-                    <div className="space-y-1.5">
-                      <h2 className="text-xl sm:text-2xl font-geometric font-normal tracking-tight text-zinc-950 dark:text-white leading-snug">
-                        {isId
-                          ? "Berapa langkah Anda hari ini? "
-                          : "How many steps did you take today? "}
-                      </h2>
-                      <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                        {isId
-                          ? "Masukkan jumlah langkah Anda atau sesuaikan dengan tombol -100 dan +100."
-                          : "Enter your step count or adjust using the -100 and +100 buttons."}
-                      </p>
-                    </div>
-
+                  <div className="pt-4 home-stack min-w-0">
                     {(() => {
                       const safeVal = Math.max(0, parsedDraftSteps);
                       const isReadOnly = selectedLocked && !isAnytime;
@@ -143,14 +131,17 @@ export function DailyQuickModals({
                       };
 
                       return (
-                        <div className="p-5 bg-white/85 dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10">
+                        <div className="glass-widget glass-widget-info home-widget-pad space-y-3">
+                          <span className="home-widget-label">
+                            {isId ? "JUMLAH LANGKAH" : "STEP COUNT"}
+                          </span>
                           <div className="flex items-center gap-2.5">
                             <button
                               type="button"
                               disabled={isReadOnly || safeVal <= 0}
                               onClick={() => adjustStepsBy(-100)}
                               aria-label="Subtract 100 steps"
-                              className="h-14 px-4 border border-zinc-200 dark:border-white/15 bg-zinc-50 dark:bg-white/[0.05] text-sm font-mono font-semibold text-zinc-900 dark:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-white/10 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
+                              className="h-12 px-4 border border-zinc-200 dark:border-white/15 bg-white/75 dark:bg-white/[0.06] text-xs font-mono font-semibold text-zinc-900 dark:text-zinc-100 hover:opacity-85 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
                             >
                               -100
                             </button>
@@ -163,14 +154,13 @@ export function DailyQuickModals({
                               max={100000}
                               aria-label={isId ? "Jumlah langkah" : "Step count"}
                               disabled={isReadOnly}
-                              autoFocus={!isReadOnly}
                               placeholder="0"
                               value={stepsInput}
                               onChange={(e) => {
                                 setStepsInput(e.target.value);
                                 setStepsError(null);
                               }}
-                              className="flex-1 min-w-0 h-14 px-3 border border-zinc-200 dark:border-white/15 bg-white dark:bg-[#18181b] text-center text-2xl font-geometric font-semibold tabular-nums text-zinc-950 dark:text-white placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white disabled:opacity-60 transition"
+                              className="flex-1 min-w-0 h-12 px-3 border border-zinc-200 dark:border-white/15 bg-white/85 dark:bg-white/[0.06] text-center home-widget-value placeholder:text-zinc-400 outline-none focus:border-zinc-950 dark:focus:border-white disabled:opacity-60 transition"
                             />
 
                             <button
@@ -178,7 +168,7 @@ export function DailyQuickModals({
                               disabled={isReadOnly || safeVal >= 100000}
                               onClick={() => adjustStepsBy(100)}
                               aria-label="Add 100 steps"
-                              className="h-14 px-4 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-sm font-mono font-semibold hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
+                              className="h-12 px-4 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-mono font-semibold hover:opacity-90 disabled:opacity-35 disabled:pointer-events-none shrink-0 transition active:scale-95 cursor-pointer"
                             >
                               +100
                             </button>
@@ -198,7 +188,7 @@ export function DailyQuickModals({
                     <div className="grid grid-cols-3 gap-3">
                       <button
                         type="button"
-                        onClick={onCloseStepsModal}
+                        onClick={close}
                         disabled={stepsBusy}
                         className="col-span-1 w-full h-11 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
                       >
@@ -223,6 +213,7 @@ export function DailyQuickModals({
                 </form>
               </div>
             </div>
+            )}
           </SwipeableDetailPage>,
           getModalPortalRoot()
         )}
@@ -233,7 +224,8 @@ export function DailyQuickModals({
             onClose={onCloseWeightModal}
             className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
           >
-            <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col">
+            {({ close }) => (
+            <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col">
               <div
                 className="w-full max-w-xl mx-auto flex-1 flex flex-col px-4 sm:px-6"
                 style={{
@@ -279,7 +271,6 @@ export function DailyQuickModals({
                           min={20}
                           max={300}
                           required
-                          autoFocus
                           value={weightInput}
                           onChange={(e) => setWeightInput(e.target.value)}
                           placeholder={latestWeightKg ? String(latestWeightKg) : "68.5"}
@@ -312,7 +303,7 @@ export function DailyQuickModals({
                   <div className="grid grid-cols-3 gap-3 pt-2">
                     <button
                       type="button"
-                      onClick={onCloseWeightModal}
+                      onClick={close}
                       disabled={weightBusy}
                       className="col-span-1 w-full h-11 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 active:scale-95 disabled:opacity-40 transition cursor-pointer"
                     >
@@ -341,6 +332,7 @@ export function DailyQuickModals({
                 </form>
               </div>
             </div>
+            )}
           </SwipeableDetailPage>,
           getModalPortalRoot()
         )}

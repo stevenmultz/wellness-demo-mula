@@ -519,6 +519,8 @@ export function CustomTaskSection({
             }}
             className="fixed inset-0 z-[120] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
           >
+            {({ close }) => (
+            <>
             {/* Header matching TaskFormModal */}
             <header
               style={{ paddingTop: "env(safe-area-inset-top)" }}
@@ -531,8 +533,7 @@ export function CustomTaskSection({
                       setErrorMsg(null);
                       setStepIdx((prev) => prev - 1);
                     } else {
-                      closeModal();
-                      onModalBack?.();
+                      close();
                     }
                   }}
                 />
@@ -905,11 +906,11 @@ export function CustomTaskSection({
                     onClick={() => {
                       setErrorMsg(null);
                       if (stepIdx > 0) {
+                        setErrorMsg(null);
                         setStepIdx((prev) => Math.max(0, prev - 1));
                         return;
                       }
-                      closeModal();
-                      onModalBack?.();
+                      close();
                     }}
                     className="h-11 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition active:scale-95 disabled:opacity-50 cursor-pointer"
                   >
@@ -944,6 +945,8 @@ export function CustomTaskSection({
                 </div>
               )}
             </div>
+            </>
+            )}
           </SwipeableDetailPage>,
           getModalPortalRoot()
         )}

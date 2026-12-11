@@ -294,6 +294,8 @@ export function ProgramDetailView({
       onScroll={handleScroll}
       className="fixed inset-0 z-[60] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
+      {({ close }) => (
+      <>
       {/* FLOATING HEADER: CONSISTENT BORDERLESS BACK BUTTON */}
       <header
         style={{ paddingTop: "env(safe-area-inset-top)" }}
@@ -303,7 +305,7 @@ export function ProgramDetailView({
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex items-center justify-between gap-3">
           <HeaderBackButton
-            onClick={onClose}
+            onClick={close}
             overlay={overHero}
             className="pointer-events-auto"
           />
@@ -325,14 +327,14 @@ export function ProgramDetailView({
         </div>
       </header>
 
-      {/* TOP HERO BANNER MATCHING GUIDE DETAIL */}
-      <div className="relative h-[340px] sm:h-[390px] w-full overflow-hidden bg-zinc-950 shrink-0">
+      {/* TOP HERO BANNER (Pinterest Natural Aspect Ratio, Zero Crop) */}
+      <div className="relative w-full overflow-hidden bg-zinc-950 shrink-0">
         {program.coverImage ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={program.coverImage} alt={program.title} className="w-full h-full object-cover" />
+          <img src={program.coverImage} alt={program.title} className="w-full h-auto block" />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src="/image.webp" alt="" className="w-full h-full object-cover" />
+          <img src="/image.webp" alt="" className="w-full h-auto block" />
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
 
@@ -885,6 +887,8 @@ export function ProgramDetailView({
           <div className="shrink-0">{action}</div>
         </div>
       </div>
+    </>
+    )}
     </SwipeableDetailPage>
   );
 
