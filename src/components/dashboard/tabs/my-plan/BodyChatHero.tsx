@@ -48,7 +48,7 @@ export function BodyChatHero({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={`Wellness Score ${safePercent}%`}
-          className="relative w-[220px] h-[126px] flex items-center justify-center select-none"
+          className="relative w-[220px] h-[126px] flex items-center justify-center select-none text-zinc-950 dark:text-white"
         >
           <svg
             viewBox="0 0 220 124"
@@ -68,12 +68,13 @@ export function BodyChatHero({
                   y1={inner.y}
                   x2={outer.x}
                   y2={outer.y}
-                  stroke={isLit ? "rgba(255,255,255,0.96)" : "rgba(255,255,255,0.2)"}
+                  stroke="currentColor"
+                  strokeOpacity={isLit ? 0.96 : 0.18}
                   strokeWidth={isMajor ? 3 : 2.1}
                   strokeLinecap="round"
                   style={
                     isLit
-                      ? { filter: "drop-shadow(0 0 4px rgba(255,255,255,0.4))" }
+                      ? { filter: "drop-shadow(0 0 4px rgba(161,161,170,0.35))" }
                       : undefined
                   }
                 />
@@ -83,11 +84,11 @@ export function BodyChatHero({
 
           {/* Center Score + Label inside semi-circle (Urbanist font-geometric) */}
           <div className="absolute inset-0 flex flex-col items-center justify-end pb-1">
-            <div className="text-4xl sm:text-5xl font-geometric font-light tracking-tight tabular-nums text-white drop-shadow-sm leading-none">
+            <div className="text-4xl sm:text-5xl font-geometric font-light tracking-tight tabular-nums text-zinc-950 dark:text-white drop-shadow-sm leading-none">
               {safePercent}
-              <span className="text-lg sm:text-xl font-geometric font-medium text-white/75 ml-0.5">%</span>
+              <span className="text-lg sm:text-xl font-geometric font-medium text-zinc-950/70 dark:text-white/75 ml-0.5">%</span>
             </div>
-            <span className="mt-1.5 text-[11px] font-geometric font-semibold uppercase tracking-[0.14em] text-white/80 drop-shadow-sm">
+            <span className="mt-1.5 text-[11px] font-geometric font-semibold uppercase tracking-[0.14em] text-zinc-600 dark:text-white/80 drop-shadow-sm">
               Wellness Score
             </span>
           </div>

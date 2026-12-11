@@ -21,7 +21,7 @@ describe("UI Component: ThemeProvider & ThemeToggle", () => {
     mockUsePathname.mockReturnValue("/");
   });
 
-  it("toggles between Light and Dark themes, syncing DOM class and localStorage", async () => {
+  it("defaults to Dark theme and toggles between Dark and Light, syncing DOM class and localStorage", async () => {
     const user = userEvent.setup();
     render(
       <ThemeProvider>
@@ -30,23 +30,23 @@ describe("UI Component: ThemeProvider & ThemeToggle", () => {
     );
 
     const btn = screen.getByRole("button", { name: /toggle visual theme/i });
-    expect(btn).toHaveTextContent("Dark");
-    expect(document.documentElement.classList.contains("dark")).toBe(false);
-
-    await user.click(btn);
     expect(btn).toHaveTextContent("Light");
     expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(localStorage.getItem("wellness-theme")).toBe("dark");
 
     await user.click(btn);
     expect(btn).toHaveTextContent("Dark");
     expect(document.documentElement.classList.contains("dark")).toBe(false);
     expect(localStorage.getItem("wellness-theme")).toBe("light");
+
+    await user.click(btn);
+    expect(btn).toHaveTextContent("Light");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(localStorage.getItem("wellness-theme")).toBe("dark");
   });
 
-  it("enforces Dark-only theme on /dashboard routes regardless of saved preference", async () => {
+  it("honors saved Light theme preference on /dashboard routes and allows switching back to Dark", async () => {
     localStorage.setItem("wellness-theme", "light");
-    document.documentElement.classList.remove("dark");
+    document.documentElement.classList.add("dark");
     mockUsePathname.mockReturnValue("/dashboard");
 
     const user = userEvent.setup();
@@ -57,11 +57,11 @@ describe("UI Component: ThemeProvider & ThemeToggle", () => {
     );
 
     const btn = screen.getByRole("button", { name: /toggle visual theme/i });
-    expect(document.documentElement.classList.contains("dark")).toBe(true);
-    expect(btn).toHaveTextContent("Light");
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(btn).toHaveTextContent("Dark");
 
-    // Clicking on /dashboard must keep dark mode enforced
     await user.click(btn);
     expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(localStorage.getItem("wellness-theme")).toBe("dark");
   });
 });

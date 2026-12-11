@@ -611,7 +611,7 @@ export function MyPlanOverview({
             aria-hidden="true"
             className="pointer-events-none absolute inset-y-0 left-[40%] w-[20%] px-0.5 sm:px-1 z-0"
           >
-            <div className="date-pill-bell w-full h-full rounded-2xl border-0 bg-white/20 backdrop-blur-md" />
+            <div className="date-pill-bell w-full h-full rounded-2xl border-0 bg-zinc-950/10 dark:bg-white/20 backdrop-blur-md" />
           </div>
 
           <div
@@ -651,21 +651,21 @@ export function MyPlanOverview({
                     }
                     className={`date-pill-bell w-full relative py-2.5 px-1 rounded-2xl border-0 flex flex-col items-center justify-center text-center transition-[background-color,color,opacity] duration-200 ease-out ${
                       slot.isFuture
-                        ? "opacity-35 cursor-default text-white/45"
+                        ? "opacity-35 cursor-default text-zinc-400 dark:text-white/45"
                         : slot.isSelectedCenter
-                          ? "bg-transparent text-white cursor-pointer"
+                          ? "bg-transparent text-zinc-950 dark:text-white cursor-pointer"
                           : slot.isToday
-                            ? "bg-white/20 backdrop-blur-md text-white hover:bg-white/30 cursor-pointer active:scale-95"
-                            : "bg-transparent hover:bg-white/15 text-white/85 cursor-pointer active:scale-95"
+                            ? "bg-zinc-950/10 dark:bg-white/20 backdrop-blur-md text-zinc-950 dark:text-white hover:bg-zinc-950/15 dark:hover:bg-white/30 cursor-pointer active:scale-95"
+                            : "bg-transparent hover:bg-zinc-950/5 dark:hover:bg-white/15 text-zinc-700 dark:text-white/85 cursor-pointer active:scale-95"
                     }`}
                   >
                     <span
                       className={`text-[10px] sm:text-[11px] font-geometric font-semibold uppercase tracking-[0.08em] leading-none transition-colors duration-200 ${
                         slot.isFuture
-                          ? "text-white/45"
+                          ? "text-zinc-400 dark:text-white/45"
                           : slot.isSelectedCenter || slot.isToday
-                            ? "text-white/90"
-                            : "text-white/75"
+                            ? "text-zinc-700 dark:text-white/90"
+                            : "text-zinc-500 dark:text-white/75"
                       }`}
                     >
                       {slot.monthLabel}
@@ -674,10 +674,10 @@ export function MyPlanOverview({
                     <span
                       className={`text-lg sm:text-xl font-geometric tabular-nums leading-none mt-1 transition-colors duration-200 ${
                         slot.isFuture
-                          ? "font-medium text-white/45"
+                          ? "font-medium text-zinc-400 dark:text-white/45"
                           : slot.isSelectedCenter || slot.isToday
-                            ? "font-bold text-white"
-                            : "font-semibold text-white/95"
+                            ? "font-bold text-zinc-950 dark:text-white"
+                            : "font-semibold text-zinc-800 dark:text-white/95"
                       }`}
                     >
                       {slot.dayLabel}
@@ -974,10 +974,10 @@ export function MyPlanOverview({
                       className="glass-widget w-full min-h-[76px] p-4 rounded-2xl hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
                     >
                       <div className="min-w-0 space-y-1">
-                        <span className="block text-sm font-semibold text-white leading-tight truncate">
+                        <span className="block text-sm font-semibold text-zinc-950 dark:text-white leading-tight truncate">
                           Active Coaching
                         </span>
-                        <span className="block text-[11px] font-mono text-zinc-400 leading-tight truncate tabular-nums">
+                        <span className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 leading-tight truncate tabular-nums">
                           {activeEnrolledPrograms.length} Coaching
                         </span>
                       </div>

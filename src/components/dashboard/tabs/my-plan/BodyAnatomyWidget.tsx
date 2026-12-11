@@ -199,18 +199,18 @@ export function BodyAnatomyWidget({
         <div className="w-full space-y-2.5">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {isId ? "Berat Badan" : "Weight"}
               </span>
-              <span className="block text-base sm:text-lg font-geometric font-semibold text-white tabular-nums">
+              <span className="block text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums">
                 {latestWeightKg !== null ? `${latestWeightKg} kg` : "— kg"}
               </span>
             </div>
             <div>
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 {isId ? "Tinggi Badan" : "Height"}
               </span>
-              <span className="block text-base sm:text-lg font-geometric font-semibold text-white tabular-nums">
+              <span className="block text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums">
                 {latestHeightCm !== null ? `${latestHeightCm} cm` : "— cm"}
               </span>
             </div>
@@ -218,18 +218,18 @@ export function BodyAnatomyWidget({
 
           <div className="grid grid-cols-2 gap-3">
             <div className="min-w-0">
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Goal
               </span>
-              <span className="block text-xs sm:text-sm font-geometric font-semibold text-white truncate">
+              <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
                 {activeGoalName}
               </span>
             </div>
             <div className="min-w-0">
-              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-400">
+              <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                 Weight Goal
               </span>
-              <span className="block text-xs sm:text-sm font-geometric font-semibold text-white truncate tabular-nums">
+              <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate tabular-nums">
                 {activeWeightGoalText}
               </span>
             </div>

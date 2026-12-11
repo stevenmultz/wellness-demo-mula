@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { formatWibDateKey } from "@/wellness/utils/timezone";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import type { MyPlanSubView } from "./tabs/my-plan/MyPlanHeader";
 import type { ExploreViewMode } from "./tabs/ExplorePlanTab";
 import type { HeaderProfileMenuActions } from "./tabs/shared";
@@ -38,6 +39,8 @@ export function DashboardClient({
   initialHomeLoaded = false,
 }: DashboardProps) {
   const router = useRouter();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
 
   // Always land on Home (my_plan) first on launch.
   const [activeTab, setActiveTab] = useState<"my_plan" | "all_plan" | "my_programs" | "profile">("my_plan");
@@ -238,15 +241,17 @@ export function DashboardClient({
   useEffect(() => {
     const html = document.documentElement;
     const prevBg = html.style.backgroundColor;
-    html.style.backgroundColor = "#08090b";
+    html.style.backgroundColor = isDark ? "#08090b" : "#FAFAFA";
     return () => {
       html.style.backgroundColor = prevBg;
     };
-  }, []);
+  }, [isDark]);
 
   return (
     <div
-      className="member-dashboard-unboxed dark dashboard-dark-canvas min-h-screen flex flex-col relative font-sans text-zinc-100"
+      className={`member-dashboard-unboxed min-h-screen flex flex-col relative font-sans ${
+        isDark ? "dark dashboard-dark-canvas text-zinc-100" : "text-zinc-900"
+      }`}
     >
       <div
         aria-hidden="true"

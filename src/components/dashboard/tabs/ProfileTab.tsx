@@ -5,19 +5,19 @@ import { useRouter } from "next/navigation";
 import { BRAND } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { LocaleToggle } from "@/components/common/LocaleToggle";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import {
   Bell,
   Camera,
   ChevronRight,
   Globe,
-  HeartHandshake,
   Inbox,
   Lock,
   LogOut,
-  Phone,
+  Moon,
   Settings,
-  Share2,
   Shield,
+  Sun,
   User as UserIcon,
 } from "lucide-react";
 import { wellnessUpdateProfile } from "@/wellness/actions/account";
@@ -26,6 +26,7 @@ import {
   type HeaderProfileMenuActions,
 } from "./shared";
 import type { UserProfile } from "../types";
+import { usePushNotifications } from "./usePushNotifications";
 import {
   Banner,
   ProfileSectionView,
@@ -96,6 +97,10 @@ export function ProfileTab({
   void _onChangeViewMode;
   const router = useRouter();
   const { locale, t } = useLocale();
+  const { theme, setTheme } = useTheme();
+  const push = usePushNotifications();
+  const isPushOn = push.status === "on";
+  const pushFeedback = push.error || push.notice || push.unsupportedReason;
   const isId = locale === "id";
 
   const [view, setView] = useState<ProfileView | null>(null);
@@ -280,14 +285,6 @@ export function ProfileTab({
   const groups = useMemo(
     () => [
       {
-        title: t.profile.groupPersonal,
-        items: [
-          { id: "basic" as const, label: t.profile.basicTitle, Icon: UserIcon },
-          { id: "contact" as const, label: t.profile.contactTitle, Icon: Phone },
-          { id: "emergency" as const, label: t.profile.emergencyTitle, Icon: HeartHandshake },
-        ],
-      },
-      {
         title: t.profile.groupAccount,
         items: [
           {
@@ -295,8 +292,6 @@ export function ProfileTab({
             label: isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History",
             Icon: Inbox,
           },
-          { id: "share_progress" as const, label: t.profile.shareProgressTitle, Icon: Share2 },
-          { id: "notifications" as const, label: t.profile.notificationsTitle, Icon: Bell },
           { id: "security" as const, label: t.profile.securityTitle, Icon: Lock },
         ],
       },
@@ -376,7 +371,7 @@ export function ProfileTab({
                 setMsg(null);
                 setView("basic");
               }}
-              className="shrink-0 h-8 px-3.5 rounded-full bg-zinc-950 text-white text-xs font-geometric font-semibold active:scale-95 transition cursor-pointer"
+              className="shrink-0 h-8 px-3.5 rounded-full bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-semibold active:scale-95 transition cursor-pointer"
             >
               {isId ? "Edit" : "Edit"}
             </button>
@@ -392,6 +387,106 @@ export function ProfileTab({
             </div>
             <LocaleToggle variant="pill" confirmReload className="shrink-0" />
           </div>
+
+          {/* Dedicated Notifications Section with Direct On/Off Switch */}
+          <section className="space-y-1.5">
+            <h2 className="px-1 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
+              {t.profile.notificationsTitle}
+            </h2>
+            <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <Bell className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                <div className="min-w-0">
+                  <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                    {isId ? "Notifikasi Push" : "Push Notifications"}
+                  </span>
+                  <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {isId
+                      ? "Pengingat harian & pembaruan program"
+                      : "Daily check-in & coaching reminders"}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isPushOn}
+                aria-label={isId ? "Aktifkan atau matikan notifikasi" : "Toggle notifications"}
+                disabled={push.busy}
+                onClick={() => {
+                  if (push.busy) return;
+                  if (isPushOn) {
+                    push.disable();
+                  } else {
+                    push.enable();
+                  }
+                }}
+                className={`w-12 h-7 rounded-full p-1 transition-colors duration-200 ease-in-out shrink-0 cursor-pointer ${
+                  isPushOn ? "bg-zinc-950 dark:bg-white" : "bg-zinc-300 dark:bg-zinc-700"
+                } ${push.busy ? "opacity-50" : ""}`}
+              >
+                <div
+                  className={`w-5 h-5 rounded-full bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
+                    isPushOn ? "translate-x-5" : "translate-x-0"
+                  }`}
+                />
+              </button>
+            </div>
+            {pushFeedback && (
+              <p className="px-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                {pushFeedback}
+              </p>
+            )}
+          </section>
+
+          {/* Dedicated Theme Section with Direct Dark / Light Switch */}
+          <section className="space-y-1.5">
+            <h2 className="px-1 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
+              {isId ? "Tema" : "Theme"}
+            </h2>
+            <div className="rounded-2xl bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {theme === "dark" ? (
+                  <Moon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                ) : (
+                  <Sun className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                )}
+                <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                  {isId ? "Tampilan" : "Appearance"}
+                </span>
+              </div>
+              <div
+                role="group"
+                aria-label={isId ? "Pilih tema tampilan" : "Choose appearance theme"}
+                className="inline-flex items-center rounded-full p-0.5 bg-black/5 dark:bg-white/10 shrink-0"
+              >
+                <button
+                  type="button"
+                  onClick={() => setTheme("dark")}
+                  aria-pressed={theme === "dark"}
+                  className={`px-3 py-1 rounded-full text-xs font-geometric font-semibold transition cursor-pointer ${
+                    theme === "dark"
+                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
+                      : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
+                  }`}
+                >
+                  {isId ? "Gelap" : "Dark"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme("light")}
+                  aria-pressed={theme === "light"}
+                  className={`px-3 py-1 rounded-full text-xs font-geometric font-semibold transition cursor-pointer ${
+                    theme === "light"
+                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
+                      : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
+                  }`}
+                >
+                  {isId ? "Terang" : "Light"}
+                </button>
+              </div>
+            </div>
+          </section>
 
           {/* Simple Grouped Settings Lists */}
           {groups.map((group) => (

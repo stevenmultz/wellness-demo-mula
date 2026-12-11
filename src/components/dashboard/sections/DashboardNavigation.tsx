@@ -2,6 +2,7 @@
 
 import { AlertTriangle, CheckCircle, Loader2 } from "lucide-react";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import type { MyPlanSubView } from "../tabs/my-plan/MyPlanHeader";
 import {
   BrandWordmark,
@@ -71,6 +72,8 @@ export function DashboardTopHeaderAndDock({
   ) => void;
 }) {
   const { t } = useLocale();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
   const isMyPlanSubView =
     activeTab === "my_plan" &&
     (myPlanView === "all" ||
@@ -96,23 +99,24 @@ export function DashboardTopHeaderAndDock({
       <FloatingHeader visible={isHeaderVisible}>
         {backHandler ? (
           <HeaderBackButton
-            overlay
+            overlay={isDark}
             onClick={backHandler}
             ariaLabel={t.common.back}
           />
         ) : (
-          <BrandWordmark light />
+          <BrandWordmark light={isDark} />
         )}
 
-        <HeaderNotificationButton light />
+        <HeaderNotificationButton light={isDark} />
       </FloatingHeader>
 
       {/* Bottom Edge Mask Blur Fade behind & above the floating dock */}
       <div
         aria-hidden="true"
         style={{
-          background:
-            "linear-gradient(to top, var(--app-bg) 0%, rgba(8, 9, 11, 0.65) 55%, transparent 100%)",
+          background: isDark
+            ? "linear-gradient(to top, var(--app-bg) 0%, rgba(8, 9, 11, 0.65) 55%, transparent 100%)"
+            : "linear-gradient(to top, var(--app-bg) 0%, rgba(250, 250, 250, 0.68) 55%, transparent 100%)",
           backdropFilter: "blur(28px)",
           WebkitBackdropFilter: "blur(28px)",
           maskImage:
@@ -163,8 +167,8 @@ export function DashboardTopHeaderAndDock({
                 onClick={() => onTabButtonClick(key, alreadyOnIndex)}
                 className={`w-12 h-12 rounded-2xl border-0 flex items-center justify-center transition-all duration-200 active:scale-95 cursor-pointer ${
                   active
-                    ? "bg-white text-zinc-950 shadow-[0_10px_28px_-4px_rgba(255,255,255,0.28),0_12px_24px_-6px_rgba(0,0,0,0.48)] scale-110"
-                    : "bg-[#121215]/95 text-zinc-400 hover:text-white shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)]"
+                    ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-[0_10px_28px_-4px_rgba(0,0,0,0.22),0_12px_24px_-6px_rgba(0,0,0,0.18)] dark:shadow-[0_10px_28px_-4px_rgba(255,255,255,0.28),0_12px_24px_-6px_rgba(0,0,0,0.48)] scale-110"
+                    : "bg-white/95 text-zinc-500 hover:text-zinc-950 dark:bg-[#121215]/95 dark:text-zinc-400 dark:hover:text-white shadow-[0_8px_18px_-6px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_18px_-6px_rgba(0,0,0,0.45)]"
                 }`}
               >
                 {isActivelyLoading ? (

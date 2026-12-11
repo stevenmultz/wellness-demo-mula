@@ -61,7 +61,7 @@ const labelSpanCls =
   "block text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold mb-1.5";
 
 export const PROFILE_TITLES: Record<ProfileView, string> = {
-  basic: "Basic Information",
+  basic: "Edit Profile",
   contact: "Contact Details",
   emergency: "Emergency Contact",
   security: "Login & Security",
@@ -73,7 +73,7 @@ export const PROFILE_TITLES: Record<ProfileView, string> = {
 };
 
 export const PROFILE_SUBTITLES: Record<ProfileView, string> = {
-  basic: "Manage your personal identity, date of birth, and avatar.",
+  basic: "Manage your personal details, contact info, and emergency contact.",
   contact: "Keep your phone number and residential address updated.",
   emergency: "Designated point of contact for safety and cohort escalations.",
   security: "Update your account password, credentials, and authentication security.",
@@ -167,7 +167,7 @@ export function ProfileSectionView({
   const { locale, t } = useLocale();
   const isId = locale === "id";
   const localizedTitles: Record<ProfileView, string> = {
-    basic: t.profile.basicTitle,
+    basic: isId ? "Ubah Profil" : "Edit Profile",
     contact: t.profile.contactTitle,
     emergency: t.profile.emergencyTitle,
     security: t.profile.securityTitle,
@@ -178,7 +178,9 @@ export function ProfileSectionView({
     account: t.profile.accountTitle,
   };
   const localizedSubtitles: Record<ProfileView, string> = {
-    basic: t.profile.basicSubtitle,
+    basic: isId
+      ? "Kelola data diri, informasi kontak, dan kontak darurat Anda."
+      : "Manage your personal details, contact info, and emergency contact.",
     contact: t.profile.contactSubtitle,
     emergency: t.profile.emergencySubtitle,
     security: t.profile.securitySubtitle,
@@ -313,6 +315,107 @@ export function ProfileSectionView({
                   placeholder="e.g. Software Engineer, Designer, Entrepreneur"
                   value={form.occupation}
                   onChange={(e) => setForm({ ...form, occupation: e.target.value })}
+                  className={inputCls}
+                />
+              </label>
+            </div>
+
+            {/* Contact Details */}
+            <div className="pt-4 border-t border-zinc-200/80 dark:border-white/10 space-y-4">
+              <h2 className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
+                {t.profile.contactTitle}
+              </h2>
+
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Mail className="w-4 h-4 text-zinc-500 shrink-0" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      Registered Email
+                    </p>
+                    <p className="text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
+                      {user.email}
+                    </p>
+                  </div>
+                </div>
+                <span className="shrink-0 px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-800 dark:bg-white/10 dark:text-zinc-200 text-[10px] font-mono">
+                  Verified
+                </span>
+              </div>
+
+              <label className="block min-w-0">
+                <span className={labelSpanCls}>Phone Number</span>
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="+62 812-3456-7890"
+                  value={form.phone}
+                  onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                  className={inputCls}
+                />
+              </label>
+
+              <label className="block min-w-0">
+                <span className={labelSpanCls}>Street Address</span>
+                <input
+                  placeholder="e.g. Jl. Senopati No. 12"
+                  value={form.address}
+                  onChange={(e) => setForm({ ...form, address: e.target.value })}
+                  className={inputCls}
+                />
+              </label>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <label className="block min-w-0">
+                  <span className={labelSpanCls}>City</span>
+                  <input
+                    placeholder="Jakarta Selatan"
+                    value={form.city}
+                    onChange={(e) => setForm({ ...form, city: e.target.value })}
+                    className={inputCls}
+                  />
+                </label>
+
+                <label className="block min-w-0">
+                  <span className={labelSpanCls}>Province / State</span>
+                  <input
+                    placeholder="DKI Jakarta"
+                    value={form.province}
+                    onChange={(e) => setForm({ ...form, province: e.target.value })}
+                    className={inputCls}
+                  />
+                </label>
+              </div>
+            </div>
+
+            {/* Emergency Contact */}
+            <div className="pt-4 border-t border-zinc-200/80 dark:border-white/10 space-y-4">
+              <h2 className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
+                {t.profile.emergencyTitle}
+              </h2>
+
+              <label className="block min-w-0">
+                <span className={labelSpanCls}>Emergency Contact Name</span>
+                <input
+                  placeholder="e.g. Jane Doe (Spouse)"
+                  value={form.emergencyContactName}
+                  onChange={(e) =>
+                    setForm({ ...form, emergencyContactName: e.target.value })
+                  }
+                  className={inputCls}
+                />
+              </label>
+
+              <label className="block min-w-0">
+                <span className={labelSpanCls}>Emergency Contact Phone</span>
+                <input
+                  type="tel"
+                  inputMode="tel"
+                  placeholder="+62 811-2233-4455"
+                  value={form.emergencyContactPhone}
+                  onChange={(e) =>
+                    setForm({ ...form, emergencyContactPhone: e.target.value })
+                  }
                   className={inputCls}
                 />
               </label>

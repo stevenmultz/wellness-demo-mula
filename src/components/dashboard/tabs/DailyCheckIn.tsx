@@ -1117,7 +1117,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                                 : undefined
                             }
                             className={`w-4 h-[2px] rounded-full transition-colors ${
-                              isFilled ? "" : "bg-white/15"
+                              isFilled ? "" : "bg-zinc-950/15 dark:bg-white/15"
                             }`}
                           />
                         );

@@ -32,11 +32,11 @@ export default async function RootLayout({
   const locale = await getServerLocale();
 
   return (
-    <html lang={locale} className={FONT_VARIABLES_CLASS} suppressHydrationWarning>
+    <html lang={locale} className={`${FONT_VARIABLES_CLASS} dark`} suppressHydrationWarning>
       <head>
         {/* Static first-byte PWA & Apple splash tags */}
-        <meta name="theme-color" content="#FAFAFA" />
-        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#08090b" />
+        <meta name="color-scheme" content="dark light" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content={BRAND.name} />
@@ -59,8 +59,8 @@ export default async function RootLayout({
               html, body {
                 margin: 0;
                 padding: 0;
-                background-color: #FAFAFA;
-                color: #171717;
+                background-color: #08090b;
+                color: #f4f4f5;
                 overflow-x: clip;
                 overscroll-behavior-x: none;
                 touch-action: pan-y;
@@ -82,12 +82,12 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var p=window.location.pathname||"";if(p.indexOf("/dashboard")===0){document.documentElement.classList.add("dark");document.documentElement.style.backgroundColor="#08090b";}else{var s=localStorage.getItem("wellness-theme");document.documentElement.classList.toggle("dark",s==="dark");}}catch(e){}`,
+            __html: `try{var s=localStorage.getItem("wellness-theme");var isLight=s==="light";document.documentElement.classList.toggle("dark",!isLight);document.documentElement.style.backgroundColor=isLight?"#FAFAFA":"#08090b";if(isLight){document.documentElement.style.color="#171717";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#FAFAFA");}}catch(e){}`,
           }}
         />
       </head>
       <body
-        className="font-sans min-h-screen text-zinc-900 relative overflow-x-clip antialiased"
+        className="font-sans min-h-screen text-zinc-900 dark:text-zinc-100 relative overflow-x-clip antialiased"
       >
         <ThemeProvider>
           <LocaleProvider initialLocale={locale}>
