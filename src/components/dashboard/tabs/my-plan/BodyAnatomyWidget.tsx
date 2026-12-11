@@ -195,52 +195,31 @@ export function BodyAnatomyWidget({
         onClick={handleOpenPage}
         className="glass-widget w-full p-4 sm:p-5 text-left hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
       >
-        {/* Weight, Height, Goal & Weight Goal */}
-        <div className="w-full space-y-3">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-                {isId ? "BERAT BADAN" : "WEIGHT"}
+        {/* Weight & Height */}
+        <div className="w-full grid grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+              {isId ? "BERAT BADAN" : "WEIGHT"}
+            </span>
+            <div className="flex items-baseline gap-0.5 leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                {latestWeightKg !== null ? latestWeightKg : "0"}
               </span>
-              <div className="flex items-baseline gap-0.5 leading-none">
-                <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                  {latestWeightKg !== null ? latestWeightKg : "0"}
-                </span>
-                <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
-                  kg
-                </span>
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-                {isId ? "TINGGI BADAN" : "HEIGHT"}
+              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                kg
               </span>
-              <div className="flex items-baseline gap-0.5 leading-none">
-                <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                  {latestHeightCm !== null ? latestHeightCm : "0"}
-                </span>
-                <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
-                  cm
-                </span>
-              </div>
             </div>
           </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="min-w-0 space-y-1">
-              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-                GOAL
+          <div className="space-y-1.5">
+            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+              {isId ? "TINGGI BADAN" : "HEIGHT"}
+            </span>
+            <div className="flex items-baseline gap-0.5 leading-none">
+              <span className="text-2xl sm:text-[26px] font-geometric font-light tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                {latestHeightCm !== null ? latestHeightCm : "0"}
               </span>
-              <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
-                {activeGoalName}
-              </span>
-            </div>
-            <div className="min-w-0 space-y-1">
-              <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-                WEIGHT GOAL
-              </span>
-              <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate tabular-nums">
-                {activeWeightGoalText}
+              <span className="text-[11px] font-geometric font-medium text-zinc-500 dark:text-zinc-400 leading-none">
+                cm
               </span>
             </div>
           </div>

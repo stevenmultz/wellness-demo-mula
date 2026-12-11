@@ -467,7 +467,7 @@ html {
 }
 
 .page-slide-in-right {
-  animation: page-slide-in-right 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: page-slide-in-right 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform;
   backface-visibility: hidden;
   contain: layout paint;
