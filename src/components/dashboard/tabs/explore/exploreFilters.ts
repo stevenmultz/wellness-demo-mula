@@ -41,6 +41,7 @@ export const PAGE_SIZE = 8;
 export const FORMAT_OPTIONS = [
   { id: "ONLINE", label: "Online" },
   { id: "HYBRID", label: "Hybrid" },
+  { id: "ONSITE", label: "Onsite" },
 ] as const;
 
 export const INTENSITY_OPTIONS = ["Low", "Moderate", "High", "Very High"] as const;

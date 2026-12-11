@@ -62,7 +62,7 @@ const sampleProgram = (overrides: Partial<ExploreProgram> = {}): ExploreProgram 
 
 describe("Frontend Utils: Explore Catalog Filters", () => {
   it("categorizes prices, intensities, experiences, durations, schedules, and availabilities", () => {
-    expect(FORMAT_OPTIONS.map((o) => o.id)).toEqual(["ONLINE", "HYBRID"]);
+    expect(FORMAT_OPTIONS.map((o) => o.id)).toEqual(["ONLINE", "HYBRID", "ONSITE"]);
     expect(priceBand(0)).toBe("free");
     expect(priceBand(50_000)).toBe("u100");
     expect(priceBand(150_000)).toBe("100-300");
