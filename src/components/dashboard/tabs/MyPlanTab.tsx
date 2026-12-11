@@ -987,22 +987,19 @@ export function MyPlanOverview({
                       }
                       className="glass-widget w-full min-h-[76px] p-4 hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
                     >
-                      <div className="w-full min-w-0 space-y-3">
-                        <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
-                          ACTIVE COACHING
-                        </span>
-                        <div className="grid grid-cols-2 gap-4 pt-0.5">
-                          <div className="space-y-1.5">
-                            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
-                              HYBRID
+                      <div className="w-full min-w-0">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-1.5 min-w-0">
+                            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
+                              HYBRID COACHING
                             </span>
                             <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
                               {activeHybridCount}
                             </span>
                           </div>
-                          <div className="space-y-1.5 border-l border-zinc-200/70 dark:border-white/[0.08] pl-4">
-                            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
-                              ONLINE
+                          <div className="space-y-1.5 min-w-0 border-l border-zinc-200/70 dark:border-white/[0.08] pl-4">
+                            <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
+                              ONLINE COACHING
                             </span>
                             <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white leading-none tabular-nums">
                               {activeOnlineCount}

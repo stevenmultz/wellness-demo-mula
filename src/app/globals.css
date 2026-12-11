@@ -317,7 +317,7 @@ html {
 /* ========================================================================= */
 /* MEMBER DASHBOARD UNBOXED & BORDERLESS SYSTEM                              */
 /* ========================================================================= */
-.member-dashboard-unboxed *:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.semantic-badge-box):not(.glass-widget):not(.task-pending-border):not(.calendar-day-cell),
+.member-dashboard-unboxed *:not(.dashboard-nav-boxed):not(.dashboard-nav-boxed *):not(.profile-detail-scope):not(.profile-detail-scope *):not(.semantic-badge-box):not(.glass-widget):not(.calendar-day-cell),
 .member-dashboard-unboxed *::before,
 .member-dashboard-unboxed *::after {
   border-width: 0 !important;
@@ -680,11 +680,6 @@ body,
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
   color: #f4f4f5;
-}
-
-.task-pending-border,
-.dashboard-dark-canvas .task-pending-border {
-  border-bottom: 1px solid var(--semantic-red-dot);
 }
 
 .dashboard-dark-canvas .skeleton-block {

@@ -20,6 +20,7 @@ import { InfoPopupModal, getModalPortalRoot } from "./shared";
 import { SwipeableDetailPage, type OriginRect } from "@/components/common/SwipeableDetailPage";
 import {
   HabitProgressTickGauge,
+  HabitRingTickGauge,
   HabitZoneTickGauge,
   type HabitMeterTone,
   type HabitTileIndicator,
@@ -917,8 +918,8 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
       {/* Standalone Task Progress Widget (Home only; hidden in Program Detail) */}
       {!isProgramOnly && (
-        <div className="w-full glass-widget p-4 sm:p-5 space-y-3">
-          <div className="space-y-2">
+        <div className="w-full glass-widget p-4 sm:p-5 flex items-center justify-between gap-4">
+          <div className="space-y-2 min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
                 TASKS
@@ -941,9 +942,9 @@ export function DailyCheckIn(props: DailyCheckInProps) {
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={`Daily Tasks Progress ${progressPct}%`}
-            className="w-full pt-0.5"
+            className="shrink-0 flex items-center justify-center"
           >
-            <HabitProgressTickGauge
+            <HabitRingTickGauge
               pct={progressPct}
               tone={
                 progressPct >= 85
@@ -985,11 +986,16 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                       className={`group relative w-full h-full min-h-[88px] p-4 flex flex-col justify-between text-left transition cursor-pointer disabled:cursor-default active:scale-[0.98] ${
                         item.isDone
                           ? "glass-widget opacity-75"
-                          : isPending
-                            ? "glass-widget task-pending-border hover:opacity-95"
-                            : "glass-widget hover:opacity-95"
+                          : "glass-widget hover:opacity-95"
                       }`}
                     >
+                      {isPending && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute top-0 right-0 w-3 h-3 bg-[var(--semantic-red-dot)]"
+                          style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%)" }}
+                        />
+                      )}
                       <div className="w-full flex items-center justify-end min-h-[16px]">
                         {item.isDone && (
                           <span
@@ -1043,11 +1049,16 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                             ? "glass-widget opacity-75"
                             : item.isPastSkipped
                               ? "glass-widget opacity-80 hover:opacity-95"
-                              : isPending
-                                ? "glass-widget task-pending-border hover:opacity-95"
-                                : "glass-widget hover:opacity-95"
+                              : "glass-widget hover:opacity-95"
                         }`}
                       >
+                        {isPending && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute top-0 right-0 w-3 h-3 bg-[var(--semantic-red-dot)]"
+                            style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%)" }}
+                          />
+                        )}
                         <div className="w-full flex items-center justify-between gap-2 min-h-[16px]">
                           {item.isPastSkipped ? (
                             <span className="text-[10px] font-mono font-medium text-zinc-500 dark:text-zinc-400">
@@ -1104,11 +1115,16 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 className={`group relative w-full h-full min-h-[84px] p-4 flex flex-col justify-between gap-2.5 text-left transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
                     ? "glass-widget opacity-90"
-                    : isPending
-                      ? "glass-widget task-pending-border hover:opacity-95"
-                      : "glass-widget hover:opacity-95"
+                    : "glass-widget hover:opacity-95"
                 } ${isSelectedFuture ? "opacity-65" : "active:scale-[0.98]"}`}
               >
+                {isPending && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 right-0 w-3 h-3 bg-[var(--semantic-red-dot)]"
+                    style={{ clipPath: "polygon(0 0, 100% 0, 100% 100%)" }}
+                  />
+                )}
                 {/* Top: Task Name + Optional Lock / Non-Meter Check */}
                 <div className="flex items-center justify-between gap-2 min-w-0">
                   <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none truncate">
@@ -1126,50 +1142,58 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   ) : null}
                 </div>
 
-                {/* Middle: Large Number + Small Unit (full width) */}
-                <div className="min-w-0">
-                  {tile.valueParts ? (
-                    <div className="flex items-baseline gap-1 flex-wrap leading-none">
-                      <span className="inline-flex items-baseline gap-0.5">
-                        <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                          {tile.valueParts.num}
-                        </span>
-                        {tile.valueParts.unit && (
-                          <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                            {tile.valueParts.unit}
-                          </span>
-                        )}
-                      </span>
-                      {tile.valueParts.num2 !== undefined && (
+                {/* Middle: Large Number + Small Unit (with 180° Radial Dial on right for Zone habits) */}
+                <div
+                  className={
+                    tile.meter?.mode === "zone" && !isSelectedFuture
+                      ? "flex items-end justify-between gap-2 min-w-0"
+                      : "min-w-0"
+                  }
+                >
+                  <div className="min-w-0">
+                    {tile.valueParts ? (
+                      <div className="flex items-baseline gap-1 flex-wrap leading-none">
                         <span className="inline-flex items-baseline gap-0.5">
                           <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
-                            {tile.valueParts.num2}
+                            {tile.valueParts.num}
                           </span>
-                          {tile.valueParts.unit2 && (
+                          {tile.valueParts.unit && (
                             <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
-                              {tile.valueParts.unit2}
+                              {tile.valueParts.unit}
                             </span>
                           )}
                         </span>
-                      )}
-                    </div>
-                  ) : (
-                    <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
-                      {tile.durationLabel}
-                    </span>
-                  )}
-                </div>
+                        {tile.valueParts.num2 !== undefined && (
+                          <span className="inline-flex items-baseline gap-0.5">
+                            <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
+                              {tile.valueParts.num2}
+                            </span>
+                            {tile.valueParts.unit2 && (
+                              <span className="text-[11px] font-geometric font-medium text-[var(--ink-muted)] leading-none">
+                                {tile.valueParts.unit2}
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="block text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none truncate">
+                        {tile.durationLabel}
+                      </span>
+                    )}
+                  </div>
 
-                {/* Bottom: Unified Precision Tick Indicators matching Wellness Score */}
-                {tile.meter?.mode === "zone" && !isSelectedFuture ? (
-                  <div className="pt-0.5">
+                  {tile.meter?.mode === "zone" && !isSelectedFuture && (
                     <HabitZoneTickGauge
                       zone={tile.meter.zone}
                       needlePos={tile.meter.needlePos}
                       tone={tile.meter.tone}
                     />
-                  </div>
-                ) : tile.meter?.mode === "progress" && !isSelectedFuture ? (
+                  )}
+                </div>
+
+                {/* Bottom: Horizontal Precision Tick Progress Bar for Water & Steps */}
+                {tile.meter?.mode === "progress" && !isSelectedFuture ? (
                   <div className="pt-0.5">
                     <HabitProgressTickGauge
                       pct={tile.meter.pct}
