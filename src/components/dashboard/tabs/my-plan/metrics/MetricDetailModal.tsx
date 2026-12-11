@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import type { MetricRating } from "@/wellness/utils/wellness-metrics";
 import { HeaderBackButton, getModalPortalRoot } from "../../shared";
 
@@ -61,18 +62,16 @@ export function MetricDetailModal({
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
+    <SwipeableDetailPage
+      onClose={onClose}
       role="dialog"
-      aria-modal="true"
-      aria-label={detailViewData.title}
-      onTouchStart={(e) => e.stopPropagation()}
-      onTouchMove={(e) => e.stopPropagation()}
-      onTouchEnd={(e) => e.stopPropagation()}
+      ariaModal
+      ariaLabel={detailViewData.title}
       style={{
         paddingTop: "env(safe-area-inset-top)",
         paddingBottom: "calc(2rem + env(safe-area-inset-bottom))",
       }}
-      className="page-slide-in-right fixed inset-0 z-[100] overflow-y-auto bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100"
+      className="fixed inset-0 z-[100] overflow-y-auto bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100"
     >
       <div className="max-w-xl mx-auto px-4 sm:px-6 py-4 space-y-5">
         <div className="flex items-center justify-between gap-3">
@@ -151,7 +150,7 @@ export function MetricDetailModal({
           )}
         </div>
       </div>
-    </div>,
+    </SwipeableDetailPage>,
     getModalPortalRoot()
   );
 }

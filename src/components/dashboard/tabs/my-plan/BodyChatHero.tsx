@@ -45,9 +45,11 @@ export function BodyChatHero({
         </div>
       ) : (
         <div className="glass-widget w-full p-5 sm:p-6 select-none text-zinc-950 dark:text-white flex flex-col items-center justify-center space-y-3">
-          <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
-            WELLNESS SCORE
-          </span>
+          <div className="w-full text-left">
+            <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+              WELLNESS SCORE
+            </span>
+          </div>
 
           {/* Center Monochrome Speedometer Gauge */}
           <div

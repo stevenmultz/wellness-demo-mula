@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, type ComponentType } from "react";
+import type { ComponentType } from "react";
 import { createPortal } from "react-dom";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import { ArrowRight, Check, ChevronLeft, Loader2 } from "lucide-react";
 import { getModalPortalRoot } from "../shared";
 import type { FillIconProps } from "../sharedFillIcons";
@@ -63,33 +64,15 @@ export function DailyQuickModals({
   nextTaskPrompt,
   onDismissNextTaskPrompt,
 }: DailyQuickModalsProps) {
-  const stepsSwipeRef = useRef<{ x: number; y: number } | null>(null);
   if (typeof document === "undefined") return null;
 
   return (
     <>
       {stepsModalOpen &&
         createPortal(
-          <div
-            onTouchStart={(e) => {
-              e.stopPropagation();
-              const touch = e.touches[0];
-              if (touch) stepsSwipeRef.current = { x: touch.clientX, y: touch.clientY };
-            }}
-            onTouchMove={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => {
-              e.stopPropagation();
-              const start = stepsSwipeRef.current;
-              stepsSwipeRef.current = null;
-              const touch = e.changedTouches[0];
-              if (!start || !touch) return;
-              const deltaX = touch.clientX - start.x;
-              const deltaY = touch.clientY - start.y;
-              if (deltaX > 65 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-                onCloseStepsModal();
-              }
-            }}
-            className="page-slide-in-right fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
+          <SwipeableDetailPage
+            onClose={onCloseStepsModal}
+            className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
           >
             <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col">
               <div
@@ -216,17 +199,15 @@ export function DailyQuickModals({
                 </form>
               </div>
             </div>
-          </div>,
+          </SwipeableDetailPage>,
           getModalPortalRoot()
         )}
 
       {weightModalOpen &&
         createPortal(
-          <div
-            onTouchStart={(e) => e.stopPropagation()}
-            onTouchMove={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => e.stopPropagation()}
-            className="page-slide-in-right fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
+          <SwipeableDetailPage
+            onClose={onCloseWeightModal}
+            className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
           >
             <div className="h-full w-full overflow-y-auto overscroll-contain bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col">
               <div
@@ -336,7 +317,7 @@ export function DailyQuickModals({
                 </form>
               </div>
             </div>
-          </div>,
+          </SwipeableDetailPage>,
           getModalPortalRoot()
         )}
 

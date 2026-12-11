@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import {
   Angry,
   ArrowUpRight,
@@ -511,11 +512,12 @@ export function CustomTaskSection({
         currentField &&
         typeof document !== "undefined" &&
         createPortal(
-          <div
-            onTouchStart={(e) => e.stopPropagation()}
-            onTouchMove={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => e.stopPropagation()}
-            className="page-slide-in-right fixed inset-0 z-[120] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
+          <SwipeableDetailPage
+            onClose={() => {
+              closeModal();
+              onModalBack?.();
+            }}
+            className="fixed inset-0 z-[120] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
           >
             {/* Header matching TaskFormModal */}
             <header
@@ -942,7 +944,7 @@ export function CustomTaskSection({
                 </div>
               )}
             </div>
-          </div>,
+          </SwipeableDetailPage>,
           getModalPortalRoot()
         )}
     </div>

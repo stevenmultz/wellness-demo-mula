@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import {
   Check,
   CheckCircle2,
@@ -298,12 +299,10 @@ export function GuideAccordionModal({
             : `${coachesList.length} specialists guiding this program.`;
 
   return createPortal(
-    <div
+    <SwipeableDetailPage
+      onClose={onClose}
       onScroll={onScroll}
-      onTouchStart={(e) => e.stopPropagation()}
-      onTouchMove={(e) => e.stopPropagation()}
-      onTouchEnd={(e) => e.stopPropagation()}
-      className="page-slide-in-right fixed inset-0 z-[80] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
+      className="fixed inset-0 z-[80] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
       <header
         style={{ paddingTop: "env(safe-area-inset-top)" }}
@@ -741,7 +740,7 @@ export function GuideAccordionModal({
         )}
         </div>
       </div>
-    </div>,
+    </SwipeableDetailPage>,
     document.body
   );
 }

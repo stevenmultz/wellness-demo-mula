@@ -17,6 +17,7 @@ import { formatWibDateKey } from "@/wellness/utils/timezone";
 import { extractNutritionFromMealNotes } from "@/wellness/utils/nutrition";
 import { computeSafeSleepMinutes } from "@/wellness/utils/wellness-metrics";
 import { InfoPopupModal, getModalPortalRoot } from "./shared";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import {
   FillCameraIcon,
   FillChecklistIcon,
@@ -116,7 +117,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
   const [openCustomTaskId, setOpenCustomTaskId] = useState<string | null>(null);
   const lastAutoOpenNonceRef = useRef<number>(0);
   const lastAutoOpenHabitNonceRef = useRef<number>(0);
-  const detailSwipeRef = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1103,7 +1103,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 disabled={tile.disabled}
                 onClick={tile.onOpen}
                 aria-label={tile.title}
-                className={`group relative w-full h-full min-h-[96px] p-4 flex flex-col justify-between gap-3 text-left transition cursor-pointer disabled:cursor-default ${
+                className={`group relative w-full h-full min-h-[84px] p-4 flex flex-col justify-between gap-2.5 text-left transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
                     ? "glass-widget opacity-90"
                     : isPending
@@ -1142,7 +1142,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   ) : null}
                 </div>
 
-                {/* Middle: Large Number + Small Unit */}
+                {/* Bottom: Large Number + Small Unit */}
                 <div className="min-w-0">
                   {tile.valueParts ? (
                     <div className="flex items-baseline gap-1 flex-wrap leading-none">
@@ -1175,41 +1175,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                     </span>
                   )}
                 </div>
-
-                {/* Bottom: 3-Zone Bar (Sleep/Calories) OR Progress Bar (Water/Steps) */}
-                {tile.meter?.mode === "zone" ? (
-                  <div aria-hidden="true" className="w-full grid grid-cols-3 gap-1">
-                    {(["under", "ideal", "over"] as const).map((seg) => {
-                      const active = tile.meter?.mode === "zone" && tile.meter.zone === seg;
-                      return (
-                        <span
-                          key={seg}
-                          style={
-                            active && meterToneColor
-                              ? { backgroundColor: meterToneColor }
-                              : undefined
-                          }
-                          className={`h-[3px] w-full transition-colors ${
-                            active ? "" : "bg-zinc-950/15 dark:bg-white/15"
-                          }`}
-                        />
-                      );
-                    })}
-                  </div>
-                ) : tile.meter?.mode === "progress" ? (
-                  <div
-                    aria-hidden="true"
-                    className="w-full h-[3px] bg-zinc-950/15 dark:bg-white/15 overflow-hidden"
-                  >
-                    <div
-                      style={{
-                        width: `${tile.meter.pct}%`,
-                        backgroundColor: meterToneColor ?? "transparent",
-                      }}
-                      className="h-full transition-[width,background-color] duration-300"
-                    />
-                  </div>
-                ) : null}
               </button>
             </li>
           );
@@ -1268,29 +1233,14 @@ export function DailyCheckIn(props: DailyCheckInProps) {
         {detailOpen &&
         typeof document !== "undefined" &&
         createPortal(
-          <div
-            onTouchStart={(e) => {
-              e.stopPropagation();
-              const touch = e.touches[0];
-              if (touch) detailSwipeRef.current = { x: touch.clientX, y: touch.clientY };
-            }}
-            onTouchMove={(e) => e.stopPropagation()}
-            onTouchEnd={(e) => {
-              e.stopPropagation();
-              const start = detailSwipeRef.current;
-              detailSwipeRef.current = null;
-              const touch = e.changedTouches[0];
-              if (!start || !touch) return;
-              const deltaX = touch.clientX - start.x;
-              const deltaY = touch.clientY - start.y;
-              if (deltaX > 65 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
-                setDetailOpen(false);
-                if (isProgramOnly) {
-                  props.onBackToHome?.();
-                }
+          <SwipeableDetailPage
+            onClose={() => {
+              setDetailOpen(false);
+              if (isProgramOnly) {
+                props.onBackToHome?.();
               }
             }}
-            className="page-slide-in-right fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
+            className="fixed inset-0 z-[80] h-[100dvh] w-full bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-hidden"
           >
             <TaskForm
               key={`${selectedDay.id}-${step}`}
@@ -1311,7 +1261,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
               }}
               props={props}
             />
-          </div>,
+          </SwipeableDetailPage>,
           getModalPortalRoot()
         )}
 

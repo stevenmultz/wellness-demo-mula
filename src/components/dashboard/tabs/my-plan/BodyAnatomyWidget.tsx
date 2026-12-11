@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { createPortal } from "react-dom";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import type { BodyMetricPoint } from "../BodyProgressWidget";
 import { getModalPortalRoot } from "../shared";
@@ -229,15 +230,16 @@ export function BodyAnatomyWidget({
       {pageOpen &&
         typeof document !== "undefined" &&
         createPortal(
-          <div
+          <SwipeableDetailPage
+            onClose={() => setPageOpen(false)}
             role="dialog"
-            aria-modal="true"
-            aria-label={isId ? "Catat Berat & Tinggi Badan" : "Body Metrics & Goal"}
+            ariaModal
+            ariaLabel={isId ? "Catat Berat & Tinggi Badan" : "Body Metrics & Goal"}
             style={{
               paddingTop: "max(1rem, env(safe-area-inset-top))",
               paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
             }}
-            className="page-slide-in-right fixed inset-0 z-[80] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
+            className="fixed inset-0 z-[80] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
           >
             <div className="w-full max-w-xl mx-auto px-4 sm:px-6 flex-1 flex flex-col justify-between gap-6">
               <div className="space-y-5">
@@ -440,7 +442,7 @@ export function BodyAnatomyWidget({
                 </button>
               </div>
             </div>
-          </div>,
+          </SwipeableDetailPage>,
           getModalPortalRoot()
         )}
     </>

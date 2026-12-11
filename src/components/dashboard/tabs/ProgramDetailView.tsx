@@ -2,6 +2,7 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import {
   Check,
   ChevronDown,
@@ -288,12 +289,10 @@ export function ProgramDetailView({
   };
 
   const view = (
-    <div
+    <SwipeableDetailPage
+      onClose={onClose}
       onScroll={handleScroll}
-      onTouchStart={(e) => e.stopPropagation()}
-      onTouchMove={(e) => e.stopPropagation()}
-      onTouchEnd={(e) => e.stopPropagation()}
-      className="page-slide-in-right fixed inset-0 z-[60] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
+      className="fixed inset-0 z-[60] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
       {/* FLOATING HEADER: CONSISTENT BORDERLESS BACK BUTTON */}
       <header
@@ -886,7 +885,7 @@ export function ProgramDetailView({
           <div className="shrink-0">{action}</div>
         </div>
       </div>
-    </div>
+    </SwipeableDetailPage>
   );
 
   return typeof document !== "undefined" ? createPortal(view, document.body) : null;

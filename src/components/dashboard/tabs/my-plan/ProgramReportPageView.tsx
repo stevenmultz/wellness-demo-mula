@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import { CheckCircle2 } from "lucide-react";
 import { wellnessSubmitCohortSupportRequest } from "@/wellness/actions/support";
 import { HeaderBackButton } from "../shared";
@@ -88,11 +89,9 @@ export function ProgramReportPageView({
   if (typeof document === "undefined") return null;
 
   return createPortal(
-    <div
-      onTouchStart={(e) => e.stopPropagation()}
-      onTouchMove={(e) => e.stopPropagation()}
-      onTouchEnd={(e) => e.stopPropagation()}
-      className="page-slide-in-right fixed inset-0 z-[85] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
+    <SwipeableDetailPage
+      onClose={onClose}
+      className="fixed inset-0 z-[85] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
       <header
         style={{ paddingTop: "env(safe-area-inset-top)" }}
@@ -279,7 +278,7 @@ export function ProgramReportPageView({
           </div>
         )}
       </main>
-    </div>,
+    </SwipeableDetailPage>,
     document.body
   );
 }

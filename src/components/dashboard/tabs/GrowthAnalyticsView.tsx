@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import {
   Activity,
   Droplets,
@@ -203,11 +204,12 @@ export function GrowthAnalyticsView({
   const isExpiredArchive = trackingAccess?.mode === "EXPIRED_ARCHIVE";
 
   return createPortal(
-    <div
+    <SwipeableDetailPage
+      onClose={onClose}
       role="dialog"
-      aria-modal="true"
-      aria-label={isId ? "Analitik Pertumbuhan 1 Tahun" : "1-Year Growth Analytics"}
-      className="page-slide-in-right fixed inset-0 z-[95] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-y-auto overscroll-contain"
+      ariaModal
+      ariaLabel={isId ? "Analitik Pertumbuhan 1 Tahun" : "1-Year Growth Analytics"}
+      className="fixed inset-0 z-[95] bg-[#f6f6f4] dark:bg-[#0e0e0e] text-zinc-900 dark:text-zinc-100 overflow-y-auto overscroll-contain"
     >
       {/* Sticky Header */}
       <header
@@ -565,7 +567,7 @@ export function GrowthAnalyticsView({
           </>
         )}
       </div>
-    </div>,
+    </SwipeableDetailPage>,
     document.body
   );
 }
