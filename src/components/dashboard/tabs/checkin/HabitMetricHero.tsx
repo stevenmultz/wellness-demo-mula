@@ -203,7 +203,13 @@ export function HabitMetricHero({
         </span>
       </div>
 
-      <div className="min-w-0">
+      <div
+        className={
+          meter?.mode === "zone"
+            ? "flex items-end justify-between gap-4 min-w-0"
+            : "min-w-0"
+        }
+      >
         <div className="flex items-baseline gap-1 flex-wrap leading-none min-w-0">
           <span className="inline-flex items-baseline gap-0.5">
             <span className="text-2xl sm:text-[26px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums leading-none">
@@ -228,17 +234,17 @@ export function HabitMetricHero({
             </span>
           )}
         </div>
-      </div>
 
-      {meter?.mode === "zone" ? (
-        <div className="pt-0.5">
+        {meter?.mode === "zone" && (
           <HabitZoneTickGauge
             zone={meter.zone}
             needlePos={meter.needlePos}
             tone={meter.tone}
           />
-        </div>
-      ) : meter?.mode === "progress" ? (
+        )}
+      </div>
+
+      {meter?.mode === "progress" ? (
         <div className="pt-0.5">
           <HabitProgressTickGauge pct={meter.pct} tone={meter.tone} />
         </div>
