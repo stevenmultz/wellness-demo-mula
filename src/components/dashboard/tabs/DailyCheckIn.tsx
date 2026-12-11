@@ -889,9 +889,6 @@ export function DailyCheckIn(props: DailyCheckInProps) {
               <span className="text-xs font-semibold text-zinc-950 dark:text-white truncate leading-normal py-[1px]">
                 Task Progress
               </span>
-              <span className="text-[10px] font-mono font-normal text-zinc-400 dark:text-zinc-500 shrink-0 leading-none">
-                / day
-              </span>
             </div>
 
             <div className="flex items-baseline gap-1">

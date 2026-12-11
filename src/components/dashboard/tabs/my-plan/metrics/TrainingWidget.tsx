@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { parseWorkoutOptionGroups } from "@/wellness/utils/json";
+import { extractNutritionFromMealNotes } from "@/wellness/utils/nutrition";
 import { getWibDayOfWeek } from "@/wellness/utils/timezone";
 import { computeTrainingDayRatio, ratePercentageScore } from "@/wellness/utils/wellness-metrics";
-import { useLocale } from "@/wellness/i18n/LocaleContext";
 import {
+  calcSleepMins,
   checkedList,
   isMovementChecked,
   movementNames,
@@ -142,10 +143,49 @@ export function TrainingWidget({
   };
 
   const trainingStatus = ratePercentageScore(pct, hasData);
-  const currentMonthTitle = `${new Intl.DateTimeFormat("en-US", {
+  const currentMonthTitle = new Intl.DateTimeFormat("en-US", {
     month: "long",
     timeZone: "Asia/Jakarta",
-  }).format(new Date())} Progress`;
+  }).format(new Date());
+
+  const loggedDaysUpToToday = sortedDays.filter((d) => d.dayNumber <= todayDayNum);
+  const sleepSamples = loggedDaysUpToToday
+    .map((d) => calcSleepMins(d.userProgress?.bedtime, d.userProgress?.wakeTime) || d.userProgress?.sleepDurationMinutes || 0)
+    .filter((v) => v > 0);
+  const waterSamples = loggedDaysUpToToday
+    .map((d) => d.userProgress?.waterMl ?? 0)
+    .filter((v) => v > 0);
+  const calorieSamples = loggedDaysUpToToday
+    .map((d) =>
+      (d.userProgress?.caloriesKcal ?? 0) > 0
+        ? d.userProgress!.caloriesKcal!
+        : extractNutritionFromMealNotes(d.userProgress?.mealNotes).calories
+    )
+    .filter((v) => v > 0);
+  const stepsSamples = loggedDaysUpToToday
+    .map((d) => d.userProgress?.stepsCount ?? 0)
+    .filter((v) => v > 0);
+
+  const avgSleepLabel = (() => {
+    if (sleepSamples.length === 0) return "—";
+    const avgMins = Math.round(sleepSamples.reduce((a, b) => a + b, 0) / sleepSamples.length);
+    const h = Math.floor(avgMins / 60);
+    const m = avgMins % 60;
+    return m > 0 ? `${h}h ${m}m` : `${h}h`;
+  })();
+  const avgWaterLabel = (() => {
+    if (waterSamples.length === 0) return "—";
+    const avgMl = Math.round(waterSamples.reduce((a, b) => a + b, 0) / waterSamples.length);
+    return avgMl >= 1000 ? `${(avgMl / 1000).toFixed(1)} L` : `${avgMl} ml`;
+  })();
+  const avgCalorieLabel =
+    calorieSamples.length === 0
+      ? "—"
+      : `${Math.round(calorieSamples.reduce((a, b) => a + b, 0) / calorieSamples.length).toLocaleString()} kcal`;
+  const avgStepsLabel =
+    stepsSamples.length === 0
+      ? "—"
+      : Math.round(stepsSamples.reduce((a, b) => a + b, 0) / stepsSamples.length).toLocaleString();
 
   return (
     <FlippableMetricCard
@@ -226,6 +266,42 @@ export function TrainingWidget({
               />
             );
           })}
+        </div>
+
+        {/* Monthly Averages: Sleep, Water, Calorie, Steps */}
+        <div className="pt-2.5 border-t border-zinc-200/70 dark:border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div className="min-w-0">
+            <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Sleep Avg
+            </span>
+            <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums truncate">
+              {avgSleepLabel}
+            </span>
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Water Avg
+            </span>
+            <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums truncate">
+              {avgWaterLabel}
+            </span>
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Calorie Avg
+            </span>
+            <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums truncate">
+              {avgCalorieLabel}
+            </span>
+          </div>
+          <div className="min-w-0">
+            <span className="block text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+              Steps Avg
+            </span>
+            <span className="block text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums truncate">
+              {avgStepsLabel}
+            </span>
+          </div>
         </div>
 
         {/* Clean separated detail bar on click — click to dismiss */}
