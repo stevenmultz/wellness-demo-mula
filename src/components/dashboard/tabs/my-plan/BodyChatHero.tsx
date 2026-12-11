@@ -52,11 +52,24 @@ export function BodyChatHero({
           <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-zinc-950/30 dark:border-white/30" />
           <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-zinc-950/30 dark:border-white/30" />
 
-          {/* Top-Left Greeting */}
-          <div className="text-left">
+          {/* Top-Left Greeting & Streak */}
+          <div className="text-left space-y-1.5">
             <p className="text-xl sm:text-2xl font-geometric font-semibold uppercase tracking-[0.06em] text-zinc-950 dark:text-white leading-tight truncate">
               HI, {firstName.toUpperCase()}
             </p>
+            <div className="flex items-center justify-start gap-2 leading-none">
+              <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">
+                STREAK
+              </span>
+              <span className="inline-flex items-baseline gap-1">
+                <span className="text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums">
+                  {safeStreak}
+                </span>
+                <span className="text-[10px] font-geometric font-medium uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+                  {isId ? "HARI" : safeStreak === 1 ? "DAY" : "DAYS"}
+                </span>
+              </span>
+            </div>
           </div>
 
           {/* Center Monochrome Speedometer Gauge */}
@@ -109,21 +122,6 @@ export function BodyChatHero({
                 WELLNESS SCORE
               </span>
             </div>
-          </div>
-
-          {/* Bottom-Left Streak Indicator */}
-          <div className="flex items-center justify-start gap-2 leading-none text-left">
-            <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400">
-              STREAK
-            </span>
-            <span className="inline-flex items-baseline gap-1">
-              <span className="text-sm font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums">
-                {safeStreak}
-              </span>
-              <span className="text-[10px] font-geometric font-medium uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
-                {isId ? "HARI" : safeStreak === 1 ? "DAY" : "DAYS"}
-              </span>
-            </span>
           </div>
         </div>
       )}
