@@ -918,7 +918,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
       {/* Standalone Streak & Tasks Row (Side-by-Side below Wellness Score, no bars) */}
       {!isProgramOnly && (
         <div className="w-full grid grid-cols-2 gap-3 sm:gap-4">
-          <div className="glass-widget w-full p-4 space-y-2 min-w-0">
+          <div className="glass-widget glass-widget-info w-full p-4 space-y-2 min-w-0">
             <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
               STREAK
             </span>
@@ -932,7 +932,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
             </div>
           </div>
 
-          <div className="glass-widget w-full p-4 space-y-2 min-w-0">
+          <div className="glass-widget glass-widget-info w-full p-4 space-y-2 min-w-0">
             <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] truncate leading-none">
               TASKS
             </span>
@@ -1101,9 +1101,9 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 aria-label={tile.title}
                 className={`group relative w-full h-full min-h-[84px] p-4 flex flex-col justify-between gap-2.5 text-left transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
-                    ? "glass-widget opacity-90"
-                    : "glass-widget hover:opacity-95"
-                } ${isSelectedFuture ? "opacity-65" : "active:scale-[0.98]"}`}
+                    ? "glass-widget glass-widget-action"
+                    : "glass-widget glass-widget-action hover:opacity-95"
+                } ${isSelectedFuture ? "opacity-65" : ""}`}
               >
                 {isPending && (
                   <span
@@ -1135,7 +1135,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                       : "min-w-0"
                   }
                 >
-                  <div className="min-w-0">
+                  <div className={`min-w-0 transition-opacity ${isPending ? "opacity-55" : "opacity-100"}`}>
                     {tile.valueParts ? (
                       <div className="flex items-baseline gap-1 flex-wrap leading-none">
                         <span className="inline-flex items-baseline gap-0.5">
@@ -1202,7 +1202,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
           return (
             <div className="w-full space-y-3 sm:space-y-4">
-              {sleepTile && <div className="w-full">{renderHabitTile(sleepTile)}</div>}
+              {calorieTile && <div className="w-full">{renderHabitTile(calorieTile)}</div>}
 
               {(waterTile || stepsTile) && (
                 <div className="w-full grid grid-cols-2 gap-3 sm:gap-4">
@@ -1211,7 +1211,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 </div>
               )}
 
-              {calorieTile && <div className="w-full">{renderHabitTile(calorieTile)}</div>}
+              {sleepTile && <div className="w-full">{renderHabitTile(sleepTile)}</div>}
 
               {otherTiles.length > 0 && (
                 <ol className="w-full grid grid-cols-2 gap-3 sm:gap-4">

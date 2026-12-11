@@ -37,14 +37,14 @@ export function BodyChatHero({
     <section className="w-full">
       {isLoading ? (
         <div
-          className="glass-widget w-full p-5 sm:p-6 flex flex-col items-center justify-center"
+          className="glass-widget glass-widget-info w-full p-5 sm:p-6 flex flex-col items-center justify-center"
           role="status"
           aria-label="Loading wellness score"
         >
           <div className="h-44 w-44 skeleton-block opacity-35" />
         </div>
       ) : (
-        <div className="glass-widget w-full p-5 sm:p-6 select-none text-zinc-950 dark:text-white flex flex-col items-center justify-center space-y-4">
+        <div className="glass-widget glass-widget-info w-full p-5 sm:p-6 select-none text-zinc-950 dark:text-white flex flex-col items-center justify-center space-y-4">
           <div className="w-full text-left">
             <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
               WELLNESS SCORE

@@ -194,7 +194,7 @@ export function BodyAnatomyWidget({
       <button
         type="button"
         onClick={handleOpenPage}
-        className="glass-widget w-full p-4 sm:p-5 text-left hover:opacity-95 active:scale-[0.99] transition cursor-pointer"
+        className="glass-widget glass-widget-action w-full p-4 sm:p-5 text-left hover:opacity-95 transition cursor-pointer"
       >
         {/* Weight & Height */}
         <div className="w-full grid grid-cols-2 gap-3">

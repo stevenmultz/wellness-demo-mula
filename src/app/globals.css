@@ -606,6 +606,34 @@ body,
     0 10px 28px -12px rgba(9, 9, 11, 0.14);
 }
 
+/* Recessed / Etched Info Readout (non-interactive telemetry) */
+.glass-widget.glass-widget-info {
+  background: rgba(244, 244, 246, 0.22);
+  border: 1px solid rgba(24, 24, 27, 0.06);
+  box-shadow: none;
+}
+
+/* Tactile Keycap Surface (interactive / actionable controls) */
+.glass-widget.glass-widget-action {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(244, 244, 246, 0.36) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 24px -12px rgba(9, 9, 11, 0.18);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 140ms ease, background 140ms ease;
+}
+
+.glass-widget.glass-widget-action:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow:
+    inset 0 1px 2px rgba(9, 9, 11, 0.08),
+    0 4px 12px -8px rgba(9, 9, 11, 0.16);
+}
+
 .home-photo-canvas .glass-widget {
   background-color: rgba(255, 255, 255, 0.2) !important;
   background-image: none !important;
@@ -680,6 +708,31 @@ body,
   border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: 0 10px 28px -12px rgba(0, 0, 0, 0.55);
   color: #f4f4f5;
+}
+
+.dashboard-dark-canvas .glass-widget.glass-widget-info {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+}
+
+.dashboard-dark-canvas .glass-widget.glass-widget-action {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 12px 26px -12px rgba(0, 0, 0, 0.68);
+}
+
+.dashboard-dark-canvas .glass-widget.glass-widget-action:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45),
+    0 4px 12px -8px rgba(0, 0, 0, 0.6);
 }
 
 .dashboard-dark-canvas .skeleton-block {

@@ -693,7 +693,7 @@ export function MyPlanOverview({
 
       {/* Greeting & Motivational Prompt Widget below Date Strip */}
       {isStandalone && (
-        <div className="glass-widget w-full p-4 sm:p-5 space-y-1.5">
+        <div className="glass-widget glass-widget-info w-full p-4 sm:p-5 space-y-1.5">
           <p className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] leading-none">
             HI, {(userName?.trim().split(/\s+/)[0] || "Member").toUpperCase()}
           </p>
@@ -987,7 +987,7 @@ export function MyPlanOverview({
                           ? (onOpenMyPrograms || onViewAllPrograms)?.()
                           : onExplore()
                       }
-                      className="glass-widget w-full min-h-[76px] p-4 hover:opacity-95 flex items-center justify-between gap-2 text-left transition active:scale-[0.98] cursor-pointer"
+                      className="glass-widget glass-widget-action w-full min-h-[76px] p-4 hover:opacity-95 flex items-center justify-between gap-2 text-left transition cursor-pointer"
                     >
                       <div className="w-full min-w-0">
                         <div className="grid grid-cols-3 gap-3">
