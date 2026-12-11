@@ -34,18 +34,20 @@ export function BodyChatHero({
   };
 
   return (
-    <section className="w-full min-h-[260px] sm:min-h-[300px] py-10 sm:py-14 px-2 flex flex-col items-center justify-center">
+    <section className="w-full">
       {isLoading ? (
-        <div className="space-y-3 py-3 flex flex-col items-center" role="status" aria-label="Loading wellness score">
-          <div className="h-36 w-64 skeleton-block opacity-35" />
+        <div
+          className="glass-widget w-full p-5 sm:p-6 flex flex-col items-center justify-center"
+          role="status"
+          aria-label="Loading wellness score"
+        >
+          <div className="h-36 w-56 skeleton-block opacity-35" />
         </div>
       ) : (
-        <div className="relative w-full max-w-[300px] px-4 py-6 select-none text-zinc-950 dark:text-white flex items-center justify-center">
-          {/* Minimalist Corner Brackets */}
-          <span aria-hidden="true" className="pointer-events-none absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-zinc-950/30 dark:border-white/30" />
-          <span aria-hidden="true" className="pointer-events-none absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-zinc-950/30 dark:border-white/30" />
-          <span aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-zinc-950/30 dark:border-white/30" />
-          <span aria-hidden="true" className="pointer-events-none absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-zinc-950/30 dark:border-white/30" />
+        <div className="glass-widget w-full p-5 sm:p-6 select-none text-zinc-950 dark:text-white flex flex-col items-center justify-center space-y-3">
+          <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
+            WELLNESS SCORE
+          </span>
 
           {/* Center Monochrome Speedometer Gauge */}
           <div
@@ -54,7 +56,7 @@ export function BodyChatHero({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-label={`Wellness Score ${safePercent}%`}
-            className="relative w-[220px] h-[126px] mx-auto flex items-center justify-center"
+            className="relative w-[220px] h-[124px] mx-auto flex items-center justify-center"
           >
             <svg
               viewBox="0 0 220 124"
@@ -87,15 +89,12 @@ export function BodyChatHero({
               })}
             </svg>
 
-            {/* Center Score + Label inside semi-circle */}
+            {/* Center Score inside semi-circle */}
             <div className="absolute inset-0 flex flex-col items-center justify-end pb-1 text-center">
               <div className="text-4xl sm:text-5xl font-geometric font-light tracking-tight tabular-nums text-zinc-950 dark:text-white drop-shadow-sm leading-none">
                 {safePercent}
                 <span className="text-lg sm:text-xl font-geometric font-medium text-zinc-500 dark:text-white/75 ml-0.5">%</span>
               </div>
-              <span className="mt-1.5 text-[10px] font-geometric font-semibold uppercase tracking-[0.14em] text-zinc-500 dark:text-white/80">
-                WELLNESS SCORE
-              </span>
             </div>
           </div>
         </div>

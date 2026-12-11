@@ -516,6 +516,20 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     }
   };
 
+  type MeterTone = "green" | "orange" | "red" | "muted";
+  type TileIndicator =
+    | {
+        mode: "zone";
+        zone: "none" | "under" | "ideal" | "over";
+        tone: MeterTone;
+      }
+    | {
+        mode: "progress";
+        pct: number;
+        tone: MeterTone;
+        overLabel?: string;
+      };
+
   interface DailyTaskTile {
     key: string;
     title: string;
@@ -526,7 +540,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     Icon: ComponentType<FillIconProps>;
     onOpen: () => void;
     disabled: boolean;
-    meter?: { activeBars: number; tone: "green" |"orange" |"red" |"muted" };
+    meter?: TileIndicator;
   }
 
   const [bodyGoalId, setBodyGoalId] = useState<string>(() => {
@@ -547,78 +561,71 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     };
   }, []);
 
-  type MeterTone ="green" |"orange" |"red" |"muted";
-  const toneFromBarCount = (bars: number, forceRed = false): MeterTone => {
-    if (bars <= 0) return "muted";
-    if (forceRed || bars <= 4) return "red";
-    if (bars <= 7) return "orange";
-    return "green";
-  };
-
-  const getCoreMeter = (
-    index: number
-  ): { activeBars: number; tone: MeterTone } | undefined => {
-    // 10 bars = 100% of goal-adjusted target. 1-4: Red, 5-7: Orange, 8-10: Green.
+  const getCoreMeter = (index: number): TileIndicator | undefined => {
     if (index === 0) {
-      if (!selectedDone[0] || loggedSleepMinutes <= 0) return { activeBars: 0, tone: "muted" };
-      const optimalMin = bodyGoalId === "bulking" ? 450 : 420;
-      let bars = 10;
-      if (loggedSleepMinutes < 360) {
-        bars = Math.max(1, Math.min(4, Math.round((loggedSleepMinutes / 360) * 4)));
-      } else if (loggedSleepMinutes < optimalMin) {
-        bars = loggedSleepMinutes >= 390 ? 7 : 6;
-      } else if (loggedSleepMinutes <= 540) {
-        bars = loggedSleepMinutes >= 460 ? 10 : 9;
-      } else {
-        bars = 7;
+      if (loggedSleepMinutes <= 0) {
+        return { mode: "zone", zone: "none", tone: "muted" };
       }
-      return { activeBars: bars, tone: toneFromBarCount(bars) };
+      const optimalMin = bodyGoalId === "bulking" ? 450 : 420;
+      if (loggedSleepMinutes < 360) {
+        return { mode: "zone", zone: "under", tone: "red" };
+      }
+      if (loggedSleepMinutes < optimalMin) {
+        return { mode: "zone", zone: "under", tone: "orange" };
+      }
+      if (loggedSleepMinutes <= 540) {
+        return { mode: "zone", zone: "ideal", tone: "green" };
+      }
+      if (loggedSleepMinutes <= 660) {
+        return { mode: "zone", zone: "over", tone: "orange" };
+      }
+      return { mode: "zone", zone: "over", tone: "red" };
     }
     if (index === 2) {
       const kcal = loggedCalories;
-      if (kcal <= 0) return { activeBars: 0, tone: "muted" };
+      if (kcal <= 0) return { mode: "zone", zone: "none", tone: "muted" };
       const minOpt = bodyGoalId === "cutting" ? 1400 : bodyGoalId === "bulking" ? 2300 : 1700;
       const maxOpt = bodyGoalId === "cutting" ? 1850 : bodyGoalId === "bulking" ? 2800 : 2250;
-      const midTarget = Math.round((minOpt + maxOpt) / 2);
       const minLow = Math.round(minOpt * 0.65);
 
       if (kcal > maxOpt + 300) {
-        return { activeBars: 10, tone: toneFromBarCount(10, true) };
+        return { mode: "zone", zone: "over", tone: "red" };
       }
       if (kcal > maxOpt) {
-        return { activeBars: 7, tone: toneFromBarCount(7) };
+        return { mode: "zone", zone: "over", tone: "orange" };
       }
       if (kcal >= minOpt) {
-        const isSweetSpot = Math.abs(kcal - midTarget) <= (maxOpt - minOpt) * 0.35;
-        const bars = isSweetSpot ? 10 : 9;
-        return { activeBars: bars, tone: toneFromBarCount(bars) };
+        return { mode: "zone", zone: "ideal", tone: "green" };
       }
       if (kcal >= minLow) {
-        const bars = Math.max(5, Math.min(7, Math.round((kcal / minOpt) * 8)));
-        return { activeBars: bars, tone: toneFromBarCount(bars) };
+        return { mode: "zone", zone: "under", tone: "orange" };
       }
-      const bars = Math.max(1, Math.min(4, Math.round((kcal / minLow) * 4)));
-      return { activeBars: bars, tone: toneFromBarCount(bars) };
+      return { mode: "zone", zone: "under", tone: "red" };
     }
     if (index === 3) {
       const ml = loggedWaterMl;
-      if (ml <= 0) return { activeBars: 0, tone: "muted" };
+      if (ml <= 0) return { mode: "progress", pct: 0, tone: "muted" };
+      if (ml > 5000) {
+        return { mode: "progress", pct: 100, tone: "red", overLabel: "OVER" };
+      }
       const waterTarget =
         latestWeightKg && latestWeightKg > 20
           ? Math.max(1800, Math.min(3500, Math.round(latestWeightKg * 33)))
           : 2000;
-      const bars = Math.min(10, Math.max(1, Math.round((ml / waterTarget) * 10)));
-      return { activeBars: bars, tone: toneFromBarCount(bars) };
+      const pct = Math.min(100, Math.max(4, Math.round((ml / waterTarget) * 100)));
+      const tone: MeterTone = pct >= 85 ? "green" : pct >= 50 ? "orange" : "red";
+      return { mode: "progress", pct, tone };
     }
     return undefined;
   };
 
-  const getStepsMeter = (): { activeBars: number; tone: MeterTone } => {
-    if (!stepsDone || steps <= 0) return { activeBars: 0, tone: "muted" };
+  const getStepsMeter = (): TileIndicator => {
+    if (!stepsDone || steps <= 0) return { mode: "progress", pct: 0, tone: "muted" };
     const stepsTarget =
       bodyGoalId === "cutting" ? 10000 : bodyGoalId === "bulking" ? 6500 : 8000;
-    const bars = Math.min(10, Math.max(1, Math.round((steps / stepsTarget) * 10)));
-    return { activeBars: bars, tone: toneFromBarCount(bars) };
+    const pct = Math.min(100, Math.max(4, Math.round((steps / stepsTarget) * 100)));
+    const tone: MeterTone = pct >= 85 ? "green" : pct >= 50 ? "orange" : "red";
+    return { mode: "progress", pct, tone };
   };
 
   const taskTiles: DailyTaskTile[] = [
@@ -1096,19 +1103,47 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                 disabled={tile.disabled}
                 onClick={tile.onOpen}
                 aria-label={tile.title}
-                className={`group relative w-full h-full min-h-[84px] p-4 flex items-center justify-between gap-2.5 text-left transition cursor-pointer disabled:cursor-default ${
+                className={`group relative w-full h-full min-h-[96px] p-4 flex flex-col justify-between gap-3 text-left transition cursor-pointer disabled:cursor-default ${
                   tile.isDone
-                    ? "glass-widget opacity-85"
+                    ? "glass-widget opacity-90"
                     : isPending
                       ? "glass-widget task-pending-border hover:opacity-95"
                       : "glass-widget hover:opacity-95"
                 } ${isSelectedFuture ? "opacity-65" : "active:scale-[0.98]"}`}
               >
-                {/* Left: Task Name + Logged Metric / Value */}
-                <div className="min-w-0 flex-1 space-y-2">
-                  <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none truncate">
+                {/* Top: Task Name + Optional Lock / Status Tag */}
+                <div className="flex items-center justify-between gap-2 min-w-0">
+                  <span className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none truncate">
                     {tile.title}
                   </span>
+                  {isSelectedFuture ? (
+                    <FillLockIcon className="w-3.5 h-3.5 text-zinc-400 dark:text-zinc-500 shrink-0" />
+                  ) : tile.meter?.mode === "zone" && tile.meter.zone !== "none" ? (
+                    <span
+                      style={meterToneColor ? { color: meterToneColor } : undefined}
+                      className="text-[9px] font-mono font-semibold uppercase tracking-wider leading-none shrink-0"
+                    >
+                      {tile.meter.zone}
+                    </span>
+                  ) : tile.meter?.mode === "progress" && tile.meter.pct > 0 ? (
+                    <span
+                      style={meterToneColor ? { color: meterToneColor } : undefined}
+                      className="text-[9px] font-mono font-semibold uppercase tracking-wider leading-none shrink-0 tabular-nums"
+                    >
+                      {tile.meter.overLabel ?? `${tile.meter.pct}%`}
+                    </span>
+                  ) : !tile.meter && tile.isDone ? (
+                    <span
+                      aria-label="Completed"
+                      className="semantic-badge-box w-4 h-4 bg-[var(--semantic-green)] text-white flex items-center justify-center shrink-0"
+                    >
+                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    </span>
+                  ) : null}
+                </div>
+
+                {/* Middle: Large Number + Small Unit */}
+                <div className="min-w-0">
                   {tile.valueParts ? (
                     <div className="flex items-baseline gap-1 flex-wrap leading-none">
                       <span className="inline-flex items-baseline gap-0.5">
@@ -1141,41 +1176,40 @@ export function DailyCheckIn(props: DailyCheckInProps) {
                   )}
                 </div>
 
-                {/* Right: Lock or 10-Bar Vertical Status Meter */}
-                <div className="shrink-0 flex items-center">
-                  {isSelectedFuture ? (
-                    <FillLockIcon className="w-4 h-4 text-zinc-400 dark:text-zinc-500" />
-                  ) : tile.meter ? (
+                {/* Bottom: 3-Zone Bar (Sleep/Calories) OR Progress Bar (Water/Steps) */}
+                {tile.meter?.mode === "zone" ? (
+                  <div aria-hidden="true" className="w-full grid grid-cols-3 gap-1">
+                    {(["under", "ideal", "over"] as const).map((seg) => {
+                      const active = tile.meter?.mode === "zone" && tile.meter.zone === seg;
+                      return (
+                        <span
+                          key={seg}
+                          style={
+                            active && meterToneColor
+                              ? { backgroundColor: meterToneColor }
+                              : undefined
+                          }
+                          className={`h-[3px] w-full transition-colors ${
+                            active ? "" : "bg-zinc-950/15 dark:bg-white/15"
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                ) : tile.meter?.mode === "progress" ? (
+                  <div
+                    aria-hidden="true"
+                    className="w-full h-[3px] bg-zinc-950/15 dark:bg-white/15 overflow-hidden"
+                  >
                     <div
-                      aria-hidden="true"
-                      className="flex flex-col-reverse gap-[2.5px]"
-                    >
-                      {Array.from({ length: 10 }, (_, idx) => {
-                        const isFilled = idx < (tile.meter?.activeBars ?? 0);
-                        return (
-                          <span
-                            key={idx}
-                            style={
-                              isFilled && meterToneColor
-                                ? { backgroundColor: meterToneColor }
-                                : undefined
-                            }
-                            className={`w-4 h-[2px] transition-colors ${
-                              isFilled ? "" : "bg-zinc-950/15 dark:bg-white/15"
-                            }`}
-                          />
-                        );
-                      })}
-                    </div>
-                  ) : tile.isDone ? (
-                    <span
-                      aria-label="Completed"
-                      className="semantic-badge-box w-4 h-4 bg-[var(--semantic-green)] text-white flex items-center justify-center"
-                    >
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
-                    </span>
-                  ) : null}
-                </div>
+                      style={{
+                        width: `${tile.meter.pct}%`,
+                        backgroundColor: meterToneColor ?? "transparent",
+                      }}
+                      className="h-full transition-[width,background-color] duration-300"
+                    />
+                  </div>
+                ) : null}
               </button>
             </li>
           );
