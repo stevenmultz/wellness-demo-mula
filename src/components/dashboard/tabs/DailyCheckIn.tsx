@@ -302,13 +302,39 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     return Number.isNaN(n) ? -1 : n;
   }, [stepsInput]);
 
+  const nutritionSummary = useMemo(
+    () => extractNutritionFromMealNotes(selectedDay.userProgress?.mealNotes),
+    [selectedDay.userProgress?.mealNotes]
+  );
+  const loggedCalories =
+    (selectedDay.userProgress?.caloriesKcal ?? 0) > 0
+      ? selectedDay.userProgress!.caloriesKcal!
+      : nutritionSummary.calories;
+  const loggedWaterMl =
+    (selectedDay.userProgress?.waterMl ?? 0) > 0
+      ? selectedDay.userProgress!.waterMl!
+      : nutritionSummary.waterMl;
+  const loggedSleepMinutes =
+    selectedDay.userProgress?.sleepDurationMinutes ??
+    computeSafeSleepMinutes(
+      selectedDay.userProgress?.bedtime ?? null,
+      selectedDay.userProgress?.wakeTime ?? null
+    );
+
+  const isCoreDone = (index: number) => {
+    if (index === 0) return Boolean(selectedDone[0] || loggedSleepMinutes > 0);
+    if (index === 2) return Boolean(selectedDone[2] || loggedCalories > 0);
+    if (index === 3) return Boolean(selectedDone[3] || loggedWaterMl > 0);
+    return Boolean(selectedDone[index]);
+  };
+
   const stepsDone = steps > 0 || Boolean(selectedDay.userProgress?.isCompleted);
   const activeCoreTaskEntries = tasks
     .map((t, index) => ({ t, index }))
     .filter(({ index }) =>
       isProgramOnly ? index === 1 : isStandalone ? index !== 1 : true
     );
-  const coreDoneCount = activeCoreTaskEntries.filter(({ index }) => selectedDone[index]).length;
+  const coreDoneCount = activeCoreTaskEntries.filter(({ index }) => isCoreDone(index)).length;
   const customDoneCount = isStandalone
     ? 0
     : customTasksList.filter((ct) => Boolean(ct.submission)).length;
@@ -438,20 +464,9 @@ export function DailyCheckIn(props: DailyCheckInProps) {
     }
   };
 
-  const nutritionSummary = useMemo(
-    () => extractNutritionFromMealNotes(selectedDay.userProgress?.mealNotes),
-    [selectedDay.userProgress?.mealNotes]
-  );
-  const loggedSleepMinutes =
-    selectedDay.userProgress?.sleepDurationMinutes ??
-    computeSafeSleepMinutes(
-      selectedDay.userProgress?.bedtime ?? null,
-      selectedDay.userProgress?.wakeTime ?? null
-    );
-
   const getCoreValueParts = (index: number): { num: string; unit?: string; num2?: string; unit2?: string } => {
     if (index === 0) {
-      if (selectedDone[0] && loggedSleepMinutes > 0) {
+      if ((selectedDone[0] || loggedSleepMinutes > 0) && loggedSleepMinutes > 0) {
         const hrs = Math.floor(loggedSleepMinutes / 60);
         const mins = loggedSleepMinutes % 60;
         return { num: String(hrs), unit: "h", num2: String(mins), unit2: "m" };
@@ -462,10 +477,10 @@ export function DailyCheckIn(props: DailyCheckInProps) {
       return { num: selectedDone[1] ? "1" : "0", unit: "done" };
     }
     if (index === 2) {
-      const val = selectedDone[2] && nutritionSummary.calories > 0 ? nutritionSummary.calories : 0;
+      const val = (selectedDone[2] || loggedCalories > 0) && loggedCalories > 0 ? loggedCalories : 0;
       return { num: val.toLocaleString("en-US"), unit: "kcal" };
     }
-    const ml = selectedDone[3] && nutritionSummary.waterMl > 0 ? nutritionSummary.waterMl : 0;
+    const ml = (selectedDone[3] || loggedWaterMl > 0) && loggedWaterMl > 0 ? loggedWaterMl : 0;
     return { num: ml.toLocaleString("en-US"), unit: "ml" };
   };
 
@@ -559,8 +574,8 @@ export function DailyCheckIn(props: DailyCheckInProps) {
       return { activeBars: bars, tone: toneFromBarCount(bars) };
     }
     if (index === 2) {
-      const kcal = nutritionSummary.calories;
-      if (!selectedDone[2] || kcal <= 0) return { activeBars: 0, tone: "muted" };
+      const kcal = loggedCalories;
+      if (kcal <= 0) return { activeBars: 0, tone: "muted" };
       const minOpt = bodyGoalId === "cutting" ? 1400 : bodyGoalId === "bulking" ? 2300 : 1700;
       const maxOpt = bodyGoalId === "cutting" ? 1850 : bodyGoalId === "bulking" ? 2800 : 2250;
       const midTarget = Math.round((minOpt + maxOpt) / 2);
@@ -585,8 +600,8 @@ export function DailyCheckIn(props: DailyCheckInProps) {
       return { activeBars: bars, tone: toneFromBarCount(bars) };
     }
     if (index === 3) {
-      const ml = nutritionSummary.waterMl;
-      if (!selectedDone[3] || ml <= 0) return { activeBars: 0, tone: "muted" };
+      const ml = loggedWaterMl;
+      if (ml <= 0) return { activeBars: 0, tone: "muted" };
       const waterTarget =
         latestWeightKg && latestWeightKg > 20
           ? Math.max(1800, Math.min(3500, Math.round(latestWeightKg * 33)))
@@ -607,7 +622,7 @@ export function DailyCheckIn(props: DailyCheckInProps) {
 
   const taskTiles: DailyTaskTile[] = [
     ...activeCoreTaskEntries.map(({ t, index }) => {
-      const isDone = selectedDone[index];
+      const isDone = isCoreDone(index);
       return {
         key: `core-${t.title}`,
         title: t.title,

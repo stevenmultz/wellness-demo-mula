@@ -244,7 +244,7 @@ export function TrainingWidget({
         </div>
 
         {/* Monthly Avg (default) OR Selected Day Values */}
-        <div className="pt-3 border-t border-zinc-200/70 dark:border-white/10 grid grid-cols-2 gap-3">
+        <div className="mt-4 pt-5 border-t border-zinc-200/70 dark:border-white/10 grid grid-cols-2 gap-x-6 gap-y-5">
           <div className="min-w-0 space-y-1.5">
             <span className="block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-zinc-500 dark:text-zinc-400 leading-none">
               {selectedDay ? "SLEEP" : "SLEEP AVG"}
