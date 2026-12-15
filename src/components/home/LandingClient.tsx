@@ -167,12 +167,15 @@ export function LandingClient({
       {/* LEFT COLUMN: LOGO AT TOP, FORM IN CENTER, STACKED FOOTER AT BOTTOM  */}
       {/* =================================================================== */}
       <div
-        style={{ paddingTop: "calc(4.5rem + env(safe-area-inset-top))" }}
-        className="relative z-10 w-full lg:w-[48%] xl:w-[44%] min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 lg:px-14 xl:px-16 pb-4 sm:pb-6"
+        style={{
+          paddingTop: "calc(4.5rem + env(safe-area-inset-top))",
+          paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))",
+        }}
+        className="relative z-10 w-full lg:w-[48%] xl:w-[44%] min-h-[100dvh] flex flex-col px-5 sm:px-8 lg:px-14 xl:px-16"
       >
-        {/* CENTER: SIGN IN / SIGN UP FORM (CONSISTENT VERTICAL SPACING) */}
-        <main className="my-auto py-8 w-full max-w-sm sm:max-w-md mx-auto lg:mx-0">
-          <div className="animate-in fade-in duration-150">
+        {/* CENTERED AUTH FLOW WITH PINNED BOTTOM LEGAL NOTICE */}
+        <main className="flex-1 flex flex-col w-full max-w-sm sm:max-w-md mx-auto lg:mx-0 py-4">
+          <div className="flex-1 flex flex-col animate-in fade-in duration-150">
             {!sessionUser ? (
               <AuthGatewayCard
                 initialTab={authTab}

@@ -91,10 +91,14 @@ export function AuthGatewayCard({
   const [isResendingVerify, setIsResendingVerify] = useState(false);
 
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState<string | null>(null);
   const [otpDigits, setOtpDigits] = useState<string[]>(Array(OTP_LENGTH).fill(""));
   const [resendCooldown, setResendCooldown] = useState(0);
   const [password, setPassword] = useState("");
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [peekPassword, setPeekPassword] = useState(false);
+
+  const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
 
   const otpInputRefs = useRef<Array<HTMLInputElement | null>>([]);
   const verifyingOtpRef = useRef(false);
@@ -143,6 +147,8 @@ export function AuthGatewayCard({
   const resetStatus = () => {
     setErrorMsg(null);
     setSuccessMsg(null);
+    setEmailError(null);
+    setPasswordError(null);
     setDevResetUrl(null);
     setDevVerifyUrl(null);
     setDevOtpCode(null);
@@ -184,10 +190,8 @@ export function AuthGatewayCard({
     resetStatus();
 
     const trimmedEmail = email.trim().toLowerCase();
-    if (!trimmedEmail || !trimmedEmail.includes("@")) {
-      setErrorMsg(
-        isId ? "Masukkan alamat email yang valid." : "Please enter a valid email address."
-      );
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
+      setEmailError(isId ? "Masukkan alamat email yang valid." : "Enter a valid email address.");
       return;
     }
 
@@ -391,10 +395,19 @@ export function AuthGatewayCard({
     e.preventDefault();
     resetStatus();
 
-    if (!email.trim() || !password) {
-      setErrorMsg("Please fill in your email and password.");
-      return;
+    const trimmedEmail = email.trim();
+    let hasFieldError = false;
+    if (!trimmedEmail || !isValidEmail(trimmedEmail)) {
+      setEmailError(isId ? "Masukkan alamat email yang valid." : "Enter a valid email address.");
+      hasFieldError = true;
     }
+    if (!password || password.length < 6) {
+      setPasswordError(
+        isId ? "Kata sandi minimal 6 karakter." : "Password must be at least 6 characters."
+      );
+      hasFieldError = true;
+    }
+    if (hasFieldError) return;
 
     setIsLoading(true);
     try {
@@ -424,8 +437,8 @@ export function AuthGatewayCard({
     e.preventDefault();
     resetStatus();
 
-    if (!email.trim()) {
-      setErrorMsg("Please enter your registered email.");
+    if (!email.trim() || !isValidEmail(email)) {
+      setEmailError(isId ? "Masukkan alamat email yang valid." : "Enter a valid email address.");
       return;
     }
 
@@ -452,10 +465,12 @@ export function AuthGatewayCard({
 
   return (
     <div
-      className={`w-full text-zinc-950 dark:text-zinc-100 space-y-4 sm:space-y-5 ${
+      className={`w-full text-zinc-950 dark:text-zinc-100 ${
         isModal
-          ? "bg-[#FAFAFA] dark:bg-[#08090b] border border-zinc-200/80 dark:border-white/10 p-5 sm:p-8 shadow-2xl"
-          : ""
+          ? "bg-[#FAFAFA] dark:bg-[#08090b] border border-zinc-200/80 dark:border-white/10 p-5 sm:p-8 shadow-2xl space-y-5"
+          : step === "choice"
+            ? "flex-1 flex flex-col justify-between gap-6"
+            : "my-auto space-y-5"
       }`}
     >
       {/* Modal Close Button */}
@@ -485,12 +500,39 @@ export function AuthGatewayCard({
         </div>
       )}
 
-      {/* Heading per Step (Concise) */}
       {step === "choice" && (
-        <div>
-          <h1 className="page-title text-zinc-950 dark:text-white">
+        <div className={isModal ? "space-y-5" : "my-auto w-full space-y-6"}>
+          <h1 className="page-title text-zinc-950 dark:text-white text-center">
             {t.auth.signInTitle}
           </h1>
+
+          <div className="space-y-3">
+            <button
+              type="button"
+              onClick={() => goToStep("password")}
+              className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
+            >
+              <KeyRound className="w-4 h-4 shrink-0" />
+              <span>Password</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => goToStep("email")}
+              className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
+            >
+              <Mail className="w-4 h-4 shrink-0" />
+              <span>Email</span>
+            </button>
+
+            <a
+              href="/api/auth/google"
+              className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
+            >
+              <GoogleIcon />
+              <span>Google</span>
+            </a>
+          </div>
         </div>
       )}
 
@@ -532,15 +574,7 @@ export function AuthGatewayCard({
       )}
 
       {step === "password" && (
-        <div className="space-y-2">
-          <button
-            type="button"
-            onClick={() => goToStep("choice")}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition cursor-pointer"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{t.common.back}</span>
-          </button>
+        <div>
           <h1 className="section-title text-zinc-950 dark:text-white">
             {isId ? "Masuk dengan Kata Sandi" : "Sign in with Password"}
           </h1>
@@ -633,74 +667,48 @@ export function AuthGatewayCard({
       {/* STEP 1: ENTRY OPTIONS (PASSWORD, EMAIL OTP & GOOGLE)                */}
       {/* =================================================================== */}
       {step === "choice" && (
-        <div className="space-y-3 pt-1">
-          <button
-            type="button"
-            onClick={() => goToStep("password")}
-            className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
-          >
-            <KeyRound className="w-4 h-4 shrink-0" />
-            <span>Password</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => goToStep("email")}
-            className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
-          >
-            <Mail className="w-4 h-4 shrink-0" />
-            <span>Email</span>
-          </button>
-
-          <a
-            href="/api/auth/google"
-            className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
-          >
-            <GoogleIcon />
-            <span>Google</span>
-          </a>
-
-          <div className="pt-4 border-t border-zinc-200/70 dark:border-white/10">
-            <p className="px-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400 text-center">
-              {isId ? (
-                <>
-                  Dengan mendaftar, Anda menyetujui{" "}
-                  <Link
-                    href="/terms"
-                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                  >
-                    Ketentuan Layanan
-                  </Link>{" "}
-                  &amp;{" "}
-                  <Link
-                    href="/privacy"
-                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                  >
-                    Kebijakan Privasi
-                  </Link>
-                  .
-                </>
-              ) : (
-                <>
-                  By signing up, you agree to our{" "}
-                  <Link
-                    href="/terms"
-                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                  >
-                    Terms of Service
-                  </Link>{" "}
-                  and{" "}
-                  <Link
-                    href="/privacy"
-                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                  >
-                    Privacy Policy
-                  </Link>
-                  .
-                </>
-              )}
-            </p>
-          </div>
+        <div className="pt-4 border-t border-zinc-200/70 dark:border-white/10">
+          <p className="text-[11px] leading-[1.6] text-zinc-500 dark:text-zinc-400 text-center">
+            {isId ? (
+              <>
+                Dengan mendaftar, Anda menyetujui
+                <br />
+                <Link
+                  href="/terms"
+                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                >
+                  Ketentuan Layanan
+                </Link>{" "}
+                &amp;{" "}
+                <Link
+                  href="/privacy"
+                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                >
+                  Kebijakan Privasi
+                </Link>
+                .
+              </>
+            ) : (
+              <>
+                By signing up, you agree to our
+                <br />
+                <Link
+                  href="/terms"
+                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                >
+                  Terms of Service
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/privacy"
+                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                >
+                  Privacy Policy
+                </Link>
+                .
+              </>
+            )}
+          </p>
         </div>
       )}
 
@@ -708,7 +716,7 @@ export function AuthGatewayCard({
       {/* STEP 2: EMAIL INPUT (SENDS VERIFICATION OTP + MAGIC LINK)           */}
       {/* =================================================================== */}
       {step === "email" && (
-        <form onSubmit={handleRequestEmailCode} className="space-y-3.5">
+        <form onSubmit={handleRequestEmailCode} noValidate className="space-y-4">
           <div>
             <label htmlFor="auth-email-input" className={labelBaseCls}>
               Email
@@ -719,10 +727,18 @@ export function AuthGatewayCard({
               required
               autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (emailError) setEmailError(null);
+              }}
               placeholder="Enter your email"
-              className={inputBaseCls}
+              className={`${inputBaseCls} ${emailError ? "border-red-500 dark:border-red-400" : ""}`}
             />
+            {emailError && (
+              <p role="alert" className="mt-1.5 text-[11px] font-medium text-red-600 dark:text-red-400">
+                {emailError}
+              </p>
+            )}
           </div>
 
           <button
@@ -835,7 +851,7 @@ export function AuthGatewayCard({
       {/* STEP 4: PASSWORD SIGN IN (ADMIN / STAFF / EXISTING PASSWORD USERS)  */}
       {/* =================================================================== */}
       {step === "password" && (
-        <form onSubmit={handlePasswordSignIn} className="space-y-3">
+        <form onSubmit={handlePasswordSignIn} noValidate className="space-y-4">
           <div>
             <label htmlFor="auth-pwd-email" className={labelBaseCls}>
               Email
@@ -846,24 +862,29 @@ export function AuthGatewayCard({
               required
               autoComplete="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (emailError) setEmailError(null);
+              }}
               placeholder="Enter your email"
-              className={inputBaseCls}
+              className={`${inputBaseCls} ${emailError ? "border-red-500 dark:border-red-400" : ""}`}
             />
+            {emailError && (
+              <p role="alert" className="mt-1.5 text-[11px] font-medium text-red-600 dark:text-red-400">
+                {emailError}
+              </p>
+            )}
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label
-                htmlFor="auth-pwd-input"
-                className="text-[11px] sm:text-xs font-medium text-zinc-700 dark:text-zinc-300"
-              >
+              <label htmlFor="auth-pwd-input" className="text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)]">
                 Password
               </label>
               <button
                 type="button"
                 onClick={() => goToStep("forgot")}
-                className="text-[11px] sm:text-xs text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition"
+                className="text-[11px] text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition cursor-pointer"
               >
                 {t.auth.forgotLink}
               </button>
@@ -875,9 +896,12 @@ export function AuthGatewayCard({
                 required
                 autoComplete="current-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (passwordError) setPasswordError(null);
+                }}
                 placeholder="Enter your password"
-                className={`${inputBaseCls} pr-10`}
+                className={`${inputBaseCls} pr-10 ${passwordError ? "border-red-500 dark:border-red-400" : ""}`}
               />
               <button
                 type="button"
@@ -888,28 +912,45 @@ export function AuthGatewayCard({
                 {peekPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
+            {passwordError && (
+              <p role="alert" className="mt-1.5 text-[11px] font-medium text-red-600 dark:text-red-400">
+                {passwordError}
+              </p>
+            )}
           </div>
 
-          <div className="pt-1 space-y-2">
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <>
-                  <span>Sign In</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </>
-              )}
-            </button>
+          <div className="pt-2 space-y-3">
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => goToStep("choice")}
+                disabled={isLoading}
+                className="col-span-1 w-full h-12 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.99] disabled:opacity-50 transition cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{t.common.back}</span>
+              </button>
 
-            <div className="text-center pt-0.5">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="col-span-2 w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Signing in...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Sign In</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
+
+            <div className="text-center">
               <button
                 type="button"
                 onClick={() => goToStep("email")}
