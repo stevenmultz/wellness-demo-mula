@@ -6,12 +6,9 @@ import { useRouter } from "next/navigation";
 import { BRAND } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import {
+  ArrowUpRight,
   Camera,
-  ChevronRight,
-  Inbox,
   LogOut,
-  Settings,
-  SlidersHorizontal,
   User as UserIcon,
 } from "lucide-react";
 import { wellnessUpdateProfile } from "@/wellness/actions/account";
@@ -401,7 +398,7 @@ export function ProfileTab({
               aria-label={isId ? "Ubah profil" : "Edit profile"}
               className="shrink-0 p-1.5 text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition cursor-pointer"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ArrowUpRight className="w-4 h-4" />
             </button>
           </section>
 
@@ -419,18 +416,15 @@ export function ProfileTab({
                 }}
                 className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <SlidersHorizontal className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  <div className="min-w-0">
-                    <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                      {isId ? "Preferensi" : "Preferences"}
-                    </span>
-                    <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                      {isId ? "Bahasa, tema & notifikasi" : "Language, theme & notifications"}
-                    </span>
-                  </div>
+                <div className="min-w-0">
+                  <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                    {isId ? "Preferensi" : "Preferences"}
+                  </span>
+                  <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {isId ? "Bahasa, tema & notifikasi" : "Language, theme & notifications"}
+                  </span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
               </button>
 
               <button
@@ -441,18 +435,15 @@ export function ProfileTab({
                 }}
                 className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Inbox className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  <div className="min-w-0">
-                    <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                      {isId ? "Riwayat" : "History"}
-                    </span>
-                    <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                      {isId ? "Kotak masuk & riwayat pembayaran" : "Inbox & payment history"}
-                    </span>
-                  </div>
+                <div className="min-w-0">
+                  <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                    {isId ? "Riwayat" : "History"}
+                  </span>
+                  <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {isId ? "Kotak masuk & riwayat pembayaran" : "Inbox & payment history"}
+                  </span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
               </button>
 
               <button
@@ -463,18 +454,15 @@ export function ProfileTab({
                 }}
                 className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
               >
-                <div className="flex items-center gap-3 min-w-0">
-                  <Settings className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  <div className="min-w-0">
-                    <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                      {isId ? "Akun" : "Account"}
-                    </span>
-                    <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                      {isId ? "Kata sandi, data, bantuan & hapus akun" : "Password, data, support & delete"}
-                    </span>
-                  </div>
+                <div className="min-w-0">
+                  <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                    {isId ? "Akun" : "Account"}
+                  </span>
+                  <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {isId ? "Kata sandi, data, bantuan & hapus akun" : "Password, data, support & delete"}
+                  </span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+                <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
               </button>
             </div>
           </section>

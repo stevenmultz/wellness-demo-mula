@@ -2,21 +2,14 @@
 
 import { useState, type RefObject } from "react";
 import {
-  Bell,
+  ArrowUpRight,
   Camera,
   Check,
   ChevronDown,
-  ChevronRight,
-  Download,
-  Globe,
-  LifeBuoy,
   Loader2,
   Lock,
   Mail,
-  Moon,
-  RotateCcw,
   ShieldCheck,
-  Sun,
   Trash2,
   User as UserIcon,
 } from "lucide-react";
@@ -67,8 +60,6 @@ const inputCls =
   "w-full h-11 sm:h-12 min-w-0 max-w-full box-border px-3.5 bg-white/95 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/15 text-xs sm:text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white transition";
 const labelSpanCls =
   "block eyebrow-label text-[var(--ink-muted)] mb-1.5";
-const backButtonCls =
-  "h-12 px-6 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center active:scale-[0.99] disabled:opacity-50 transition cursor-pointer";
 
 export function Banner({ msg }: { msg: Msg }) {
   if (!msg) return null;
@@ -163,30 +154,6 @@ export function ProfileSectionView({
     privacy: isId ? "Akun" : "Account",
     account: isId ? "Akun" : "Account",
   };
-  const localizedSubtitles: Record<ProfileView, string> = {
-    basic: isId
-      ? "Kelola foto profil, data diri, informasi kontak, dan kontak darurat Anda."
-      : "Manage your profile picture, personal details, contact info, and emergency contact.",
-    preferences: isId
-      ? "Atur bahasa aplikasi, tema tampilan, dan notifikasi push."
-      : "Choose your app language, appearance theme, and push notifications.",
-    contact: t.profile.contactSubtitle,
-    emergency: t.profile.emergencySubtitle,
-    security: t.profile.securitySubtitle,
-    notifications: t.profile.notificationsSubtitle,
-    inbox_history: isId
-      ? "Lihat kotak masuk notifikasi dan riwayat pembayaran Anda."
-      : "Review your notification inbox and payment transaction history.",
-    privacy: isId
-      ? "Ringkasan akun, kata sandi, ekspor data, bantuan, dan penghapusan akun."
-      : "Account overview, password, data export, support, and account deletion.",
-    account: isId
-      ? "Ringkasan akun, kata sandi, ekspor data, bantuan, dan penghapusan akun."
-      : "Account overview, password, data export, support, and account deletion.",
-  };
-
-  const isAccountView = view === "account" || view === "privacy";
-  const hasOwnSubmitBar = view === "basic" || view === "security";
 
   return (
     <SwipeableDetailPage
@@ -194,18 +161,12 @@ export function ProfileSectionView({
       onClose={onBack}
       className="profile-detail-scope max-w-2xl w-full mx-auto space-y-6 pt-2 pb-12"
     >
-      {({ close }) => (
+      {() => (
         <>
-          <div className="space-y-1.5 pb-4 border-b border-zinc-200/80 dark:border-white/10">
-            <span className="eyebrow-label text-[var(--ink-muted)] block">
-              {t.profile.accountSettings}
-            </span>
+          <div className="pb-3 border-b border-zinc-200/80 dark:border-white/10">
             <h1 className="section-title text-zinc-950 dark:text-white">
               {localizedTitles[view]}
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-              {localizedSubtitles[view]}
-            </p>
           </div>
 
           <Banner msg={msg} />
@@ -215,26 +176,16 @@ export function ProfileSectionView({
               <div className="space-y-3">
                 <div className={`${surfaceCardCls} divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden`}>
                   <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                      <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                        {t.common.languageLabel}
-                      </span>
-                    </div>
+                    <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                      {t.common.languageLabel}
+                    </span>
                     <LocaleToggle variant="pill" confirmReload className="shrink-0" />
                   </div>
 
                   <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      {theme === "dark" ? (
-                        <Moon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                      ) : (
-                        <Sun className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                      )}
-                      <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                        {isId ? "Tampilan" : "Appearance"}
-                      </span>
-                    </div>
+                    <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                      {isId ? "Tampilan" : "Appearance"}
+                    </span>
                     <div
                       role="group"
                       aria-label={isId ? "Pilih tema tampilan" : "Choose appearance theme"}
@@ -268,18 +219,15 @@ export function ProfileSectionView({
                   </div>
 
                   <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Bell className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                      <div className="min-w-0">
-                        <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                          {isId ? "Notifikasi Push" : "Push Notifications"}
-                        </span>
-                        <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                          {isId
-                            ? "Pengingat harian & pembaruan program"
-                            : "Daily check-in & coaching reminders"}
-                        </span>
-                      </div>
+                    <div className="min-w-0">
+                      <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                        {isId ? "Notifikasi Push" : "Push Notifications"}
+                      </span>
+                      <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                        {isId
+                          ? "Pengingat harian & pembaruan program"
+                          : "Daily check-in & coaching reminders"}
+                      </span>
                     </div>
                     <button
                       type="button"
@@ -543,30 +491,20 @@ export function ProfileSectionView({
                   </div>
                 </div>
 
-                {/* Back & Save Action Bar */}
-                <div className="grid grid-cols-3 gap-3 pt-1">
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={close}
-                    className={`col-span-1 w-full ${backButtonCls}`}
-                  >
-                    <span>{t.common.back}</span>
-                  </button>
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={saveProfile}
-                    className="col-span-2 w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99] transition cursor-pointer"
-                  >
-                    {saving ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Check className="w-4 h-4" />
-                    )}
-                    <span>{t.common.saveChanges}</span>
-                  </button>
-                </div>
+                {/* Save Button */}
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={saveProfile}
+                  className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99] transition cursor-pointer"
+                >
+                  {saving ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Check className="w-4 h-4" />
+                  )}
+                  <span>{t.common.saveChanges}</span>
+                </button>
               </div>
             )}
 
@@ -659,28 +597,18 @@ export function ProfileSectionView({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-3">
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={close}
-                      className={`col-span-1 w-full ${backButtonCls}`}
-                    >
-                      <span>{t.common.back}</span>
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={saving}
-                      className="col-span-2 w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99] transition cursor-pointer"
-                    >
-                      {saving ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        <Lock className="w-4 h-4" />
-                      )}
-                      <span>{isId ? "Perbarui Kata Sandi" : "Update Password"}</span>
-                    </button>
-                  </div>
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99] transition cursor-pointer"
+                  >
+                    {saving ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <Lock className="w-4 h-4" />
+                    )}
+                    <span>{isId ? "Perbarui Kata Sandi" : "Update Password"}</span>
+                  </button>
                 </form>
 
                 <div className={`${surfaceCardCls} p-4 space-y-1.5`}>
@@ -703,7 +631,7 @@ export function ProfileSectionView({
 
             {view === "inbox_history" && <InboxAndHistorySection />}
 
-            {isAccountView && (
+            {(view === "account" || view === "privacy") && (
               <div className="space-y-4">
                 <dl className={`${surfaceCardCls} divide-y divide-zinc-200/60 dark:divide-white/10 text-xs overflow-hidden`}>
                   <div className="px-4 py-3.5 flex items-center justify-between gap-3">
@@ -741,10 +669,7 @@ export function ProfileSectionView({
                       aria-expanded={showPasswordForm}
                       className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white hover:opacity-80 transition cursor-pointer"
                     >
-                      <span className="inline-flex items-center gap-2.5">
-                        <Lock className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                        <span>{isId ? "Ubah Kata Sandi" : "Change Password"}</span>
-                      </span>
+                      <span>{isId ? "Ubah Kata Sandi" : "Change Password"}</span>
                       <ChevronDown
                         className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${
                           showPasswordForm ? "rotate-180" : ""
@@ -861,11 +786,8 @@ export function ProfileSectionView({
                     onClick={handleExportData}
                     className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white hover:opacity-80 transition cursor-pointer"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <Download className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                      <span>{isId ? "Unduh Data Akun (.json)" : "Download Account Data (.json)"}</span>
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-zinc-400" />
+                    <span>{isId ? "Unduh Data Akun (.json)" : "Download Account Data (.json)"}</span>
+                    <ArrowUpRight className="w-4 h-4 text-zinc-400" />
                   </button>
 
                   <button
@@ -873,11 +795,8 @@ export function ProfileSectionView({
                     onClick={handleClearCache}
                     className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white hover:opacity-80 transition cursor-pointer"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <RotateCcw className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                      <span>{isId ? "Bersihkan Cache Lokal" : "Clear Local Cache"}</span>
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-zinc-400" />
+                    <span>{isId ? "Bersihkan Cache Lokal" : "Clear Local Cache"}</span>
+                    <ArrowUpRight className="w-4 h-4 text-zinc-400" />
                   </button>
 
                   <a
@@ -888,11 +807,8 @@ export function ProfileSectionView({
                     rel="noopener noreferrer"
                     className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white hover:opacity-80 transition"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <LifeBuoy className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
-                      <span>{isId ? "Hubungi Layanan Bantuan" : "Contact Concierge Support"}</span>
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-zinc-400" />
+                    <span>{isId ? "Hubungi Layanan Bantuan" : "Contact Concierge Support"}</span>
+                    <ArrowUpRight className="w-4 h-4 text-zinc-400" />
                   </a>
 
                   <button
@@ -900,21 +816,10 @@ export function ProfileSectionView({
                     onClick={onDeleteAccount}
                     className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-geometric font-medium text-[var(--semantic-red)] hover:opacity-80 transition cursor-pointer"
                   >
-                    <span className="inline-flex items-center gap-2.5">
-                      <Trash2 className="w-4 h-4" />
-                      <span>{isId ? "Hapus Akun Permanen" : "Delete Account Permanently"}</span>
-                    </span>
-                    <ChevronRight className="w-4 h-4 opacity-60" />
+                    <span>{isId ? "Hapus Akun Permanen" : "Delete Account Permanently"}</span>
+                    <ArrowUpRight className="w-4 h-4 opacity-60" />
                   </button>
                 </div>
-              </div>
-            )}
-
-            {!hasOwnSubmitBar && (
-              <div className="pt-2">
-                <button type="button" onClick={close} className={backButtonCls}>
-                  <span>{t.common.back}</span>
-                </button>
               </div>
             )}
           </div>
