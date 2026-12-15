@@ -24,6 +24,7 @@ import {
   PublicBottomNavbar,
   PublicMobileBackdrop,
 } from "@/components/home/PublicNavbar";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { wellnessSignOut } from "@/wellness/actions/auth";
 import { isAdminRole } from "@/wellness/security/roles";
 import { BRAND } from "@/wellness/brand";
@@ -52,6 +53,8 @@ export function LandingClient({
   const searchParams = useSearchParams();
   const router = useRouter();
   const { t } = useLocale();
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
 
   const [showIntro, setShowIntro] = useState(
     Boolean(initialShowIntro) && !sessionUser
@@ -132,9 +135,16 @@ export function LandingClient({
   };
 
   return (
-    <div className="relative min-h-[100dvh] flex flex-col lg:flex-row bg-[#f6f6f4] text-zinc-900 selection:bg-zinc-900 selection:text-white font-sans overflow-x-clip">
+    <div
+      className={`relative min-h-[100dvh] flex flex-col lg:flex-row bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 selection:bg-zinc-900 selection:text-white font-sans overflow-x-clip ${
+        isDark ? "dark dashboard-dark-canvas" : ""
+      }`}
+    >
       {/* MOBILE FULL-SCREEN BACKDROP (< lg) */}
       <PublicMobileBackdrop />
+
+      {/* GLOBAL HEADER (SHARED WITH DASHBOARD) */}
+      <PublicTopBrand />
 
       {/* Account Deletion Notice */}
       {deletedNotice && (
@@ -157,10 +167,10 @@ export function LandingClient({
       {/* =================================================================== */}
       {/* LEFT COLUMN: LOGO AT TOP, FORM IN CENTER, STACKED FOOTER AT BOTTOM  */}
       {/* =================================================================== */}
-      <div className="relative z-10 w-full lg:w-[48%] xl:w-[44%] min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 lg:px-14 xl:px-16 pt-0 pb-4 sm:pb-6">
-        {/* TOP: LOGO + LOCALE TOGGLE (SAFE-AREA FLUSH) */}
-        <PublicTopBrand />
-
+      <div
+        style={{ paddingTop: "calc(4.5rem + env(safe-area-inset-top))" }}
+        className="relative z-10 w-full lg:w-[48%] xl:w-[44%] min-h-[100dvh] flex flex-col justify-between px-5 sm:px-8 lg:px-14 xl:px-16 pb-4 sm:pb-6"
+      >
         {/* CENTER: SIGN IN / SIGN UP FORM (CONSISTENT VERTICAL SPACING) */}
         <main className="my-auto py-8 w-full max-w-sm sm:max-w-md mx-auto lg:mx-0">
           <div className="animate-in fade-in duration-150">
@@ -231,12 +241,12 @@ export function LandingClient({
       {/* =================================================================== */}
       <div className="hidden lg:flex lg:w-[52%] xl:w-[56%] relative min-h-screen overflow-hidden flex-col justify-between p-12 xl:p-16 bg-zinc-950 border-l border-zinc-200/80 dark:border-white/10">
         <Image
-          src="/pic.webp"
+          src="/programs/pilates.webp"
           alt={BRAND.fullName}
           fill
           priority
           sizes="(min-width: 1024px) 56vw, 100vw"
-          className="object-cover object-center grayscale contrast-[1.08] brightness-[0.75] transition-all duration-700"
+          className="object-cover object-center brightness-[0.75] transition-all duration-700"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30 pointer-events-none" />
 
@@ -258,24 +268,24 @@ export function LandingClient({
           </p>
 
           <div className="pt-2 grid grid-cols-3 gap-3 max-w-md">
-            <div className="rounded-2xl bg-black/40 backdrop-blur-md border border-white/20 p-3.5 space-y-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/60 block">
+            <div className="bg-black/40 backdrop-blur-md border border-white/20 p-3.5 space-y-1">
+              <span className="text-[10px] font-geometric tabular-nums uppercase tracking-wider text-white/60 block">
                 01
               </span>
               <span className="text-xs font-semibold text-white block">
                 Movement
               </span>
             </div>
-            <div className="rounded-2xl bg-black/40 backdrop-blur-md border border-white/20 p-3.5 space-y-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/60 block">
+            <div className="bg-black/40 backdrop-blur-md border border-white/20 p-3.5 space-y-1">
+              <span className="text-[10px] font-geometric tabular-nums uppercase tracking-wider text-white/60 block">
                 02
               </span>
               <span className="text-xs font-semibold text-white block">
                 Nutrition
               </span>
             </div>
-            <div className="rounded-2xl bg-black/40 backdrop-blur-md border border-white/20 p-3.5 space-y-1">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-white/60 block">
+            <div className="bg-black/40 backdrop-blur-md border border-white/20 p-3.5 space-y-1">
+              <span className="text-[10px] font-geometric tabular-nums uppercase tracking-wider text-white/60 block">
                 03
               </span>
               <span className="text-xs font-semibold text-white block">
@@ -285,8 +295,8 @@ export function LandingClient({
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between text-[11px] font-mono text-white/70 border-t border-white/15 pt-5">
-          <span>Online · Hybrid Cohorts</span>
+        <div className="relative z-10 flex items-center justify-between text-[11px] font-geometric tabular-nums text-white/70 border-t border-white/15 pt-5">
+          <span>Online · Hybrid · Onsite</span>
           <span>00:00 – 23:59 WIB</span>
         </div>
       </div>

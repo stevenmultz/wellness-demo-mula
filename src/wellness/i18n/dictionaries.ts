@@ -63,7 +63,7 @@ export const DICTIONARIES = {
       enterDashboard: "Enter Member Dashboard",
       openAdmin: "Open Admin Console",
       accountDeleted: "Your account has been deleted.",
-      aboutEyebrow: "About zera.id",
+      aboutEyebrow: "About ZERA",
       aboutHeadline: "Consistency over intensity.",
       aboutIntro:
         "is a daily movement, whole-food nutrition, and sleep restoration platform. Cohorts unlock at 00:00 WIB and pair guided digital tracking with live sessions in",
@@ -86,7 +86,7 @@ export const DICTIONARIES = {
       days: "Days",
     },
     auth: {
-      signInTitle: "Sign in to zera.id",
+      signInTitle: "Sign in to ZERA",
       signUpTitle: "Create your account",
       signInSubtitle: "Enter your details to access your daily 00:00 WIB cohort protocol.",
       signUpSubtitle: "Join private athletic cohorts and track your daily longevity rituals.",
@@ -380,7 +380,7 @@ export const DICTIONARIES = {
       enterDashboard: "Masuk ke Dashboard Member",
       openAdmin: "Buka Admin Console",
       accountDeleted: "Akun Anda telah dihapus.",
-      aboutEyebrow: "Tentang zera.id",
+      aboutEyebrow: "Tentang ZERA",
       aboutHeadline: "Konsistensi di atas intensitas.",
       aboutIntro:
         "adalah platform latihan harian, nutrisi whole-food, dan pemulihan tidur. Setiap cohort terbuka pukul 00:00 WIB dan memadukan pelacakan digital terstruktur dengan sesi tatap muka di",
@@ -403,7 +403,7 @@ export const DICTIONARIES = {
       days: "Hari",
     },
     auth: {
-      signInTitle: "Masuk ke zera.id",
+      signInTitle: "Masuk ke ZERA",
       signUpTitle: "Buat akun baru",
       signInSubtitle: "Masukkan detail Anda untuk mengakses protokol harian pukul 00:00 WIB.",
       signUpSubtitle: "Bergabung dengan cohort privat dan pantau ritual kebugaran harian Anda.",

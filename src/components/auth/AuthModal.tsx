@@ -446,15 +446,15 @@ export function AuthGatewayCard({
   };
 
   const inputBaseCls =
-    "w-full h-11 sm:h-12 px-4 rounded-2xl bg-white/95 lg:bg-zinc-200/65 dark:bg-zinc-900/90 lg:dark:bg-white/[0.08] border border-zinc-200/80 lg:border-0 dark:border-white/10 text-[15px] sm:text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-400 focus:bg-white lg:focus:bg-zinc-200/95 dark:focus:bg-zinc-900 lg:dark:focus:bg-white/[0.12] transition";
+    "w-full h-11 sm:h-12 px-4 bg-white/95 lg:bg-zinc-200/65 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/15 text-[15px] sm:text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white transition";
   const labelBaseCls =
-    "block text-[11px] sm:text-xs font-medium text-zinc-700 dark:text-zinc-300 mb-1.5";
+    "block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] mb-1.5";
 
   return (
     <div
-      className={`w-full text-zinc-900 dark:text-zinc-100 space-y-4 sm:space-y-5 ${
+      className={`w-full text-zinc-950 dark:text-zinc-100 space-y-4 sm:space-y-5 ${
         isModal
-          ? "rounded-3xl bg-[#f6f6f4] dark:bg-[#141414] p-5 sm:p-8 shadow-2xl"
+          ? "bg-[#FAFAFA] dark:bg-[#08090b] border border-zinc-200/80 dark:border-white/10 p-5 sm:p-8 shadow-2xl"
           : ""
       }`}
     >
@@ -465,7 +465,7 @@ export function AuthGatewayCard({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-zinc-200/60 dark:bg-white/10 text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition active:scale-95"
+            className="w-8 h-8 bg-zinc-200/60 dark:bg-white/10 text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition active:scale-95"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
@@ -485,17 +485,12 @@ export function AuthGatewayCard({
         </div>
       )}
 
-      {/* Heading per Step */}
+      {/* Heading per Step (Concise) */}
       {step === "choice" && (
-        <div className="space-y-1.5">
-          <h1 className="text-2xl sm:text-3xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white">
+        <div>
+          <h1 className="page-title text-zinc-950 dark:text-white">
             {t.auth.signInTitle}
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-            {isId
-              ? "Masuk atau daftar otomatis dengan email maupun akun Google Anda."
-              : "Sign in or get started instantly with your email or Google account."}
-          </p>
         </div>
       )}
 
@@ -509,16 +504,9 @@ export function AuthGatewayCard({
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{t.common.back}</span>
           </button>
-          <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white">
-              {isId ? "Masuk dengan Email" : "Sign in with Email"}
-            </h1>
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              {isId
-                ? "Kami akan langsung mengirimkan kode verifikasi ke email Anda."
-                : "We will send a 6-digit verification code straight to your inbox."}
-            </p>
-          </div>
+          <h1 className="section-title text-zinc-950 dark:text-white">
+            {isId ? "Masuk dengan Email" : "Sign in with Email"}
+          </h1>
         </div>
       )}
 
@@ -533,15 +521,11 @@ export function AuthGatewayCard({
             <span>{isId ? "Ganti email" : "Change email"}</span>
           </button>
           <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white">
+            <h1 className="section-title text-zinc-950 dark:text-white">
               {isId ? "Cek email Anda" : "Check your email"}
             </h1>
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              {isId ? "Masukkan kode 6 digit yang dikirim ke " : "Enter the 6-digit code sent to "}
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               <span className="font-semibold text-zinc-950 dark:text-white break-all">{email}</span>
-              {isId
-                ? " atau klik tautan di dalam email."
-                : ", or tap the verification link inside."}
             </p>
           </div>
         </div>
@@ -557,27 +541,17 @@ export function AuthGatewayCard({
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>{t.common.back}</span>
           </button>
-          <div className="space-y-1">
-            <h1 className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white">
-              {isId ? "Masuk dengan Kata Sandi" : "Sign in with Password"}
-            </h1>
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              {isId
-                ? "Masukkan email dan kata sandi akun Anda."
-                : "Enter your registered email and password."}
-            </p>
-          </div>
+          <h1 className="section-title text-zinc-950 dark:text-white">
+            {isId ? "Masuk dengan Kata Sandi" : "Sign in with Password"}
+          </h1>
         </div>
       )}
 
       {step === "forgot" && (
-        <div className="space-y-1">
-          <h1 className="text-xl sm:text-2xl font-geometric font-medium tracking-tight text-zinc-950 dark:text-white">
+        <div>
+          <h1 className="section-title text-zinc-950 dark:text-white">
             {t.auth.forgotTitle}
           </h1>
-          <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300">
-            {t.auth.forgotSubtitle}
-          </p>
         </div>
       )}
 
@@ -585,7 +559,7 @@ export function AuthGatewayCard({
       {errorMsg && (
         <div
           role="alert"
-          className="py-2.5 px-3.5 rounded-2xl bg-red-500/12 text-red-700 dark:text-red-300 text-xs flex items-start gap-2 leading-relaxed"
+          className="py-2.5 px-3.5 bg-red-500/12 text-red-700 dark:text-red-300 text-xs flex items-start gap-2 leading-relaxed"
         >
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
           <span>{errorMsg}</span>
@@ -595,7 +569,7 @@ export function AuthGatewayCard({
       {successMsg && (
         <div
           role="status"
-          className="py-2.5 px-3.5 rounded-2xl bg-zinc-900/8 dark:bg-white/12 text-zinc-950 dark:text-white text-xs flex items-start gap-2 leading-relaxed"
+          className="py-2.5 px-3.5 bg-zinc-900/8 dark:bg-white/12 text-zinc-950 dark:text-white text-xs flex items-start gap-2 leading-relaxed"
         >
           <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
           <div className="space-y-1.5 min-w-0">
@@ -639,7 +613,7 @@ export function AuthGatewayCard({
       )}
 
       {pendingVerificationEmail && (
-        <div className="py-2.5 px-3.5 rounded-2xl bg-zinc-200/70 dark:bg-white/10 text-xs flex items-center justify-between gap-2">
+        <div className="py-2.5 px-3.5 bg-zinc-200/70 dark:bg-white/10 text-xs flex items-center justify-between gap-2">
           <span className="text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
             <Mail className="w-3.5 h-3.5 shrink-0" />
             <span className="truncate">Didn&apos;t receive the link?</span>
@@ -663,61 +637,61 @@ export function AuthGatewayCard({
           <button
             type="button"
             onClick={() => goToStep("password")}
-            className="w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
+            className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
           >
             <KeyRound className="w-4 h-4 shrink-0" />
-            <span>{isId ? "Masuk dengan Kata Sandi" : "Sign in with Password"}</span>
+            <span>Password</span>
           </button>
 
           <button
             type="button"
             onClick={() => goToStep("email")}
-            className="w-full h-12 rounded-full border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-900 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
+            className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
           >
             <Mail className="w-4 h-4 shrink-0" />
-            <span>{isId ? "Masuk dengan Kode OTP Email" : "Sign in with Email"}</span>
+            <span>Email</span>
           </button>
 
           <a
             href="/api/auth/google"
-            className="w-full h-12 rounded-full border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-900 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
+            className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
           >
             <GoogleIcon />
-            <span>Sign in with Google</span>
+            <span>Google</span>
           </a>
 
-          <p className="pt-2 text-[11px] leading-relaxed text-zinc-500 text-center">
+          <p className="pt-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400 text-center">
             {isId ? (
               <>
-                Dengan mendaftar atau melanjutkan, Anda menyetujui{" "}
+                Dengan melanjutkan, Anda menyetujui{" "}
                 <Link
                   href="/terms"
-                  className="text-zinc-800 underline underline-offset-2 hover:text-zinc-950 font-medium"
+                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
                 >
                   Ketentuan Layanan
                 </Link>{" "}
-                dan{" "}
+                &amp;{" "}
                 <Link
                   href="/privacy"
-                  className="text-zinc-800 underline underline-offset-2 hover:text-zinc-950 font-medium"
+                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
                 >
                   Kebijakan Privasi
-                </Link>{" "}
-                kami.
+                </Link>
+                .
               </>
             ) : (
               <>
                 By signing up or continuing, you agree to our{" "}
                 <Link
                   href="/terms"
-                  className="text-zinc-800 underline underline-offset-2 hover:text-zinc-950 font-medium"
+                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
                 >
                   Terms of Service
                 </Link>{" "}
                 and{" "}
                 <Link
                   href="/privacy"
-                  className="text-zinc-800 underline underline-offset-2 hover:text-zinc-950 font-medium"
+                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
                 >
                   Privacy Policy
                 </Link>
@@ -741,7 +715,6 @@ export function AuthGatewayCard({
               id="auth-email-input"
               type="email"
               required
-              autoFocus
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -753,7 +726,7 @@ export function AuthGatewayCard({
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+            className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
           >
             {isLoading ? (
               <>
@@ -812,7 +785,7 @@ export function AuthGatewayCard({
                 onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                 onPaste={handleOtpPaste}
                 disabled={isLoading}
-                className="w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-mono font-semibold rounded-2xl bg-white/95 lg:bg-zinc-200/70 dark:bg-zinc-900/90 lg:dark:bg-white/[0.08] border border-zinc-300/90 dark:border-white/15 text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white focus:ring-1 focus:ring-zinc-950 dark:focus:ring-white transition"
+                className="w-full h-12 sm:h-14 text-center text-lg sm:text-xl font-mono font-semibold bg-white/95 lg:bg-zinc-200/70 dark:bg-zinc-900/90 lg:dark:bg-white/[0.08] border border-zinc-300/90 dark:border-white/15 text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white focus:ring-1 focus:ring-zinc-950 dark:focus:ring-white transition"
               />
             ))}
           </div>
@@ -820,7 +793,7 @@ export function AuthGatewayCard({
           <button
             type="submit"
             disabled={isLoading || otpDigits.join("").length < OTP_LENGTH}
-            className="w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-50 cursor-pointer"
+            className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-50 cursor-pointer"
           >
             {isLoading ? (
               <>
@@ -898,7 +871,6 @@ export function AuthGatewayCard({
                 id="auth-pwd-input"
                 type={peekPassword ? "text" : "password"}
                 required
-                autoFocus={Boolean(email.trim())}
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -920,7 +892,7 @@ export function AuthGatewayCard({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+              className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
                 <>
@@ -962,7 +934,6 @@ export function AuthGatewayCard({
               id="auth-forgot-email"
               type="email"
               required
-              autoFocus
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
@@ -974,7 +945,7 @@ export function AuthGatewayCard({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full h-12 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+              className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
             >
               {isLoading ? (
                 <>

@@ -64,9 +64,9 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
 
     expect(screen.getByText("21-Day Somatic Reset")).toBeInTheDocument();
     expect(screen.getByText(/this account is suspended/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /sign in with password/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /sign in with email/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /sign in with google/i })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: /^password$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^email$/i })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^google$/i })).toHaveAttribute(
       "href",
       "/api/auth/google"
     );
@@ -99,7 +99,7 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
 
     renderAuthCard({ isModal: true, onClose });
 
-    await user.click(screen.getByRole("button", { name: /sign in with email/i }));
+    await user.click(screen.getByRole("button", { name: /^email$/i }));
     // Verify "Use password instead" option is present in email step
     expect(screen.getByRole("button", { name: /use password instead/i })).toBeInTheDocument();
 
@@ -148,7 +148,7 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
 
     renderAuthCard({ isModal: true, onClose });
 
-    await user.click(screen.getByRole("button", { name: /sign in with password/i }));
+    await user.click(screen.getByRole("button", { name: /^password$/i }));
     expect(screen.getByRole("heading", { name: /sign in with password/i })).toBeInTheDocument();
 
     const emailInput = screen.getByPlaceholderText(/enter your email/i);

@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LocaleToggle } from "@/components/common/LocaleToggle";
-import { BrandLogo } from "@/components/common/BrandLogo";
+import { BrandWordmark, FloatingHeader } from "@/components/common/AppHeader";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { BRAND } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -22,53 +23,59 @@ export function PublicMobileBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-0 lg:hidden pointer-events-none bg-[#f6f6f4]"
+      className="fixed inset-0 z-0 lg:hidden pointer-events-none bg-[#FAFAFA] dark:bg-[#08090b]"
     />
   );
 }
 
 /**
- * Top bar: zera.id logo on top-left and language toggle on top-right (Light-only, safe-area flush).
+ * Global seamless top header shared with Dashboard (Light & Dark aware, safe-area flush).
  */
 export function PublicTopBrand() {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+
   return (
-    <header
-      style={{
-        paddingTop: "max(0.75rem, env(safe-area-inset-top))",
-      }}
-      className="w-full min-h-14 flex items-center justify-between gap-3 pb-3 border-b border-zinc-200/70 shrink-0"
-    >
+    <FloatingHeader visible>
       <Link
         href="/"
         className="flex items-center text-left group shrink-0"
         title={BRAND.fullName}
       >
-        <BrandLogo size="sm" tone="dark" className="sm:hidden" />
-        <BrandLogo size="md" tone="dark" className="hidden sm:inline-flex" />
+        <BrandWordmark light={isDark} />
       </Link>
 
       <div className="flex items-center text-[11px] sm:text-xs">
         <LocaleToggle className="text-[11px] sm:text-xs" />
       </div>
-    </header>
+    </FloatingHeader>
   );
 }
 
 /**
- * Consistent spacing shell across every public information page (Light-only, full-screen safe-area).
+ * Consistent spacing shell across every public information page (Light & Dark aware).
  */
 export function PublicPageShell({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { theme } = useTheme();
+  const isDark = theme === "dark";
+
   return (
-    <div className="relative min-h-[100dvh] flex flex-col justify-between bg-[#f6f6f4] text-zinc-900 selection:bg-zinc-900 selection:text-white font-sans overflow-x-clip">
+    <div
+      className={`relative min-h-[100dvh] flex flex-col justify-between bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 selection:bg-zinc-900 selection:text-white font-sans overflow-x-clip ${
+        isDark ? "dark dashboard-dark-canvas" : ""
+      }`}
+    >
       <PublicMobileBackdrop />
+      <PublicTopBrand />
 
-      <div className="relative z-10 max-w-4xl w-full mx-auto px-5 sm:px-8 pt-0 pb-4 flex-1 flex flex-col justify-between gap-8 sm:gap-12">
-        <PublicTopBrand />
-
+      <div
+        style={{ paddingTop: "calc(4.5rem + env(safe-area-inset-top))" }}
+        className="relative z-10 max-w-4xl w-full mx-auto px-5 sm:px-8 pb-4 flex-1 flex flex-col justify-between gap-8 sm:gap-12"
+      >
         <main className="my-auto py-4 sm:py-6 w-full space-y-8 sm:space-y-12">
           {children}
         </main>
@@ -131,7 +138,7 @@ export function PublicBottomNavbar() {
         paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))",
       }}
       aria-label="Public navigation"
-      className="w-full border-t border-zinc-200/70 pt-5 flex flex-col items-center gap-3 text-center shrink-0"
+      className="w-full border-t border-zinc-200/70 dark:border-white/10 pt-5 flex flex-col items-center gap-3 text-center shrink-0"
     >
       <nav
         aria-label="Footer navigation"
@@ -145,8 +152,8 @@ export function PublicBottomNavbar() {
               href={href}
               className={`shrink-0 transition ${
                 isActive
-                  ? "text-zinc-950 font-semibold underline underline-offset-4"
-                  : "text-zinc-600 hover:text-zinc-950"
+                  ? "text-zinc-950 dark:text-white font-semibold underline underline-offset-4"
+                  : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
               }`}
             >
               {t.nav[key]}
@@ -155,29 +162,29 @@ export function PublicBottomNavbar() {
         })}
       </nav>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-zinc-500">
+      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
         <Link
           href="/terms"
-          className={`transition hover:text-zinc-950 ${
-            pathname === "/terms" ? "text-zinc-950 font-medium underline underline-offset-4" : ""
+          className={`transition hover:text-zinc-950 dark:hover:text-white ${
+            pathname === "/terms" ? "text-zinc-950 dark:text-white font-medium underline underline-offset-4" : ""
           }`}
         >
           {isId ? "Ketentuan Layanan" : "Terms of Service"}
         </Link>
-        <span aria-hidden="true" className="text-zinc-300">
+        <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
           ·
         </span>
         <Link
           href="/privacy"
-          className={`transition hover:text-zinc-950 ${
-            pathname === "/privacy" ? "text-zinc-950 font-medium underline underline-offset-4" : ""
+          className={`transition hover:text-zinc-950 dark:hover:text-white ${
+            pathname === "/privacy" ? "text-zinc-950 dark:text-white font-medium underline underline-offset-4" : ""
           }`}
         >
           {isId ? "Kebijakan Privasi" : "Privacy Policy"}
         </Link>
       </div>
 
-      <span className="text-[10px] font-mono text-zinc-400 pt-0.5">
+      <span className="text-[10px] font-geometric tabular-nums text-zinc-400 dark:text-zinc-500 pt-0.5">
         {BRAND.copyright}
       </span>
     </footer>
