@@ -25,7 +25,7 @@ export const BRAND = {
   coachFallback: "ZERA Coach",
   facultyFallback: "ZERA Faculty",
   /** Copyright notice */
-  copyright: "© 2026 ZERA",
+  copyright: "© 2026 ZERA. All rights reserved.",
   /** Web Push notification tag prefix */
   notificationTagPrefix: "zera-cadence",
   /** Concierge WhatsApp phone number (E.164 digits without `+`) */

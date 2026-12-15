@@ -108,16 +108,28 @@ export function AuthGatewayCard({
     if (typeof window === "undefined") return;
     const authError = new URLSearchParams(window.location.search).get("authError");
     if (!authError) return;
-    const map: Record<string, string> = {
-      google_not_configured: "Google Sign-In is not configured on this environment yet.",
-      google_oauth_cancelled: "Google Sign-In was cancelled.",
-      google_state_invalid: "Google Sign-In session expired. Please try again.",
-      google_token_exchange_failed: "Could not complete Google Sign-In. Please try again.",
-      google_email_unverified: "Your Google account email is not verified by Google.",
-      account_suspended: "This account is suspended. Please contact support.",
-    };
-    setErrorMsg(map[authError] || "Google Sign-In failed. Please try again.");
-  }, []);
+    const map: Record<string, string> = isId
+      ? {
+          google_not_configured: "Masuk dengan Google belum dikonfigurasi pada lingkungan ini.",
+          google_oauth_cancelled: "Masuk dengan Google dibatalkan.",
+          google_state_invalid: "Sesi Masuk dengan Google kedaluwarsa. Silakan coba lagi.",
+          google_token_exchange_failed: "Gagal menyelesaikan Masuk dengan Google. Silakan coba lagi.",
+          google_email_unverified: "Email akun Google Anda belum terverifikasi oleh Google.",
+          account_suspended: "Akun ini ditangguhkan. Silakan hubungi dukungan.",
+        }
+      : {
+          google_not_configured: "Google Sign-In is not configured on this environment yet.",
+          google_oauth_cancelled: "Google Sign-In was cancelled.",
+          google_state_invalid: "Google Sign-In session expired. Please try again.",
+          google_token_exchange_failed: "Could not complete Google Sign-In. Please try again.",
+          google_email_unverified: "Your Google account email is not verified by Google.",
+          account_suspended: "This account is suspended. Please contact support.",
+        };
+    setErrorMsg(
+      map[authError] ||
+        (isId ? "Masuk dengan Google gagal. Silakan coba lagi." : "Google Sign-In failed. Please try again.")
+    );
+  }, [isId]);
 
   const prevTabOverrideRef = useRef<AuthTabMode | undefined>(activeTabOverride);
   useEffect(() => {
@@ -222,7 +234,11 @@ export function AuthGatewayCard({
         setErrorMsg(result.message || "Could not send verification email.");
       }
     } catch {
-      setErrorMsg("Connection error. Please try again in a moment.");
+      setErrorMsg(
+        isId
+          ? "Terjadi kesalahan koneksi. Silakan coba lagi sebentar."
+          : "Connection error. Please try again in a moment."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -263,10 +279,19 @@ export function AuthGatewayCard({
         );
         navigateAfterAuth(result.data.role, result.data.needsOnboarding);
       } else {
-        setErrorMsg(result.message || "Invalid or expired verification code.");
+        setErrorMsg(
+          result.message ||
+            (isId
+              ? "Kode verifikasi tidak valid atau kedaluwarsa."
+              : "Invalid or expired verification code.")
+        );
       }
     } catch {
-      setErrorMsg("Connection error. Please try again in a moment.");
+      setErrorMsg(
+        isId
+          ? "Terjadi kesalahan koneksi. Silakan coba lagi sebentar."
+          : "Connection error. Please try again in a moment."
+      );
     } finally {
       setIsLoading(false);
       verifyingOtpRef.current = false;
@@ -364,10 +389,17 @@ export function AuthGatewayCard({
           }
         });
       } else {
-        setErrorMsg(res.message || "Could not resend verification code.");
+        setErrorMsg(
+          res.message ||
+            (isId ? "Gagal mengirim ulang kode verifikasi." : "Could not resend verification code.")
+        );
       }
     } catch {
-      setErrorMsg("Could not resend verification code. Please try again.");
+      setErrorMsg(
+        isId
+          ? "Gagal mengirim ulang kode verifikasi. Silakan coba lagi."
+          : "Could not resend verification code. Please try again."
+      );
     } finally {
       setIsResendingVerify(false);
     }
@@ -380,13 +412,24 @@ export function AuthGatewayCard({
     try {
       const res = await wellnessResendVerificationEmail(pendingVerificationEmail);
       if (res.success) {
-        setSuccessMsg(res.message || "Verification email sent.");
+        setSuccessMsg(
+          res.message || (isId ? "Email verifikasi terkirim." : "Verification email sent.")
+        );
         if (res.devVerifyUrl) setDevVerifyUrl(res.devVerifyUrl);
       } else {
-        setErrorMsg(res.message || "Could not resend verification email.");
+        setErrorMsg(
+          res.message ||
+            (isId
+              ? "Gagal mengirim ulang email verifikasi."
+              : "Could not resend verification email.")
+        );
       }
     } catch {
-      setErrorMsg("Could not resend verification email. Please try again.");
+      setErrorMsg(
+        isId
+          ? "Gagal mengirim ulang email verifikasi. Silakan coba lagi."
+          : "Could not resend verification email. Please try again."
+      );
     } finally {
       setIsResendingVerify(false);
     }
@@ -414,7 +457,9 @@ export function AuthGatewayCard({
     try {
       const result = await wellnessSignIn({ email, password });
       if (result.success && result.data) {
-        setSuccessMsg("Signed in successfully. Redirecting...");
+        setSuccessMsg(
+          isId ? "Berhasil masuk! Mengalihkan..." : "Signed in successfully. Redirecting..."
+        );
         navigateAfterAuth(result.data.role, result.data.needsOnboarding);
       } else {
         if (result.requiresVerification) {
@@ -422,13 +467,19 @@ export function AuthGatewayCard({
         }
         if (result.errors) {
           const detail = Object.values(result.errors).flat().join(". ");
-          setErrorMsg(detail || result.message || "Invalid credentials.");
+          setErrorMsg(detail || result.message || (isId ? "Kredensial tidak valid." : "Invalid credentials."));
         } else {
-          setErrorMsg(result.message || "Invalid email or password.");
+          setErrorMsg(
+            result.message || (isId ? "Email atau kata sandi salah." : "Invalid email or password.")
+          );
         }
       }
     } catch {
-      setErrorMsg("Connection error. Please try again in a moment.");
+      setErrorMsg(
+        isId
+          ? "Terjadi kesalahan koneksi. Silakan coba lagi sebentar."
+          : "Connection error. Please try again in a moment."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -447,13 +498,25 @@ export function AuthGatewayCard({
     try {
       const result = await wellnessRequestPasswordReset(email);
       if (result.success) {
-        setSuccessMsg(result.message || "Password recovery instructions sent.");
+        setSuccessMsg(
+          result.message ||
+            (isId
+              ? "Instruksi pemulihan kata sandi telah dikirim."
+              : "Password recovery instructions sent.")
+        );
         if (result.devResetUrl) setDevResetUrl(result.devResetUrl);
       } else {
-        setErrorMsg(result.message || "Unable to process password reset.");
+        setErrorMsg(
+          result.message ||
+            (isId ? "Tidak dapat memproses reset kata sandi." : "Unable to process password reset.")
+        );
       }
     } catch {
-      setErrorMsg("Connection error. Please try again in a moment.");
+      setErrorMsg(
+        isId
+          ? "Terjadi kesalahan koneksi. Silakan coba lagi sebentar."
+          : "Connection error. Please try again in a moment."
+      );
     } finally {
       setIsLoading(false);
     }
@@ -529,7 +592,9 @@ export function AuthGatewayCard({
         <div className="py-2.5 px-3.5 bg-zinc-200/70 dark:bg-white/10 text-xs flex items-center justify-between gap-2">
           <span className="text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
             <Mail className="w-3.5 h-3.5 shrink-0" />
-            <span className="truncate">Didn&apos;t receive the link?</span>
+            <span className="truncate">
+              {isId ? "Belum menerima tautan?" : "Didn\u2019t receive the link?"}
+            </span>
           </span>
           <button
             type="button"
@@ -537,7 +602,13 @@ export function AuthGatewayCard({
             onClick={handleResendVerification}
             className="font-semibold underline text-zinc-950 dark:text-white hover:opacity-80 shrink-0 disabled:opacity-50"
           >
-            {isResendingVerify ? "Sending..." : "Resend verification"}
+            {isId
+              ? isResendingVerify
+                ? "Mengirim..."
+                : "Kirim ulang verifikasi"
+              : isResendingVerify
+                ? "Sending..."
+                : "Resend verification"}
           </button>
         </div>
       )}
@@ -739,7 +810,7 @@ export function AuthGatewayCard({
                 setEmail(e.target.value);
                 if (emailError) setEmailError(null);
               }}
-              placeholder="Enter your email"
+              placeholder={isId ? "Masukkan email Anda" : "Enter your email"}
               className={`${inputBaseCls} ${emailError ? "border-red-500 dark:border-red-400" : ""}`}
             />
             {emailError && (
@@ -771,7 +842,7 @@ export function AuthGatewayCard({
                     <span>{isId ? "Mengirim kode..." : "Sending code..."}</span>
                   </>
                 ) : (
-                  <span>Sign In</span>
+                  <span>{t.common.signIn}</span>
                 )}
               </button>
             </div>
@@ -867,7 +938,7 @@ export function AuthGatewayCard({
                 setEmail(e.target.value);
                 if (emailError) setEmailError(null);
               }}
-              placeholder="Enter your email"
+              placeholder={isId ? "Masukkan email Anda" : "Enter your email"}
               className={`${inputBaseCls} ${emailError ? "border-red-500 dark:border-red-400" : ""}`}
             />
             {emailError && (
@@ -901,7 +972,7 @@ export function AuthGatewayCard({
                   setPassword(e.target.value);
                   if (passwordError) setPasswordError(null);
                 }}
-                placeholder="Enter your password"
+                placeholder={isId ? "Masukkan kata sandi Anda" : "Enter your password"}
                 className={`${inputBaseCls} pr-10 ${passwordError ? "border-red-500 dark:border-red-400" : ""}`}
               />
               <button
@@ -939,10 +1010,10 @@ export function AuthGatewayCard({
                 {isLoading ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Signing in...</span>
+                    <span>{isId ? "Sedang masuk..." : "Signing in..."}</span>
                   </>
                 ) : (
-                  <span>Sign In</span>
+                  <span>{t.common.signIn}</span>
                 )}
               </button>
             </div>
@@ -957,7 +1028,7 @@ export function AuthGatewayCard({
         <form onSubmit={handleForgotPassword} className="space-y-3.5">
           <div>
             <label htmlFor="auth-forgot-email" className={labelBaseCls}>
-              Registered Email
+              {isId ? "Email Terdaftar" : "Registered Email"}
             </label>
             <input
               id="auth-forgot-email"
@@ -965,7 +1036,7 @@ export function AuthGatewayCard({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email"
+              placeholder={isId ? "Masukkan email Anda" : "Enter your email"}
               className={inputBaseCls}
             />
           </div>
@@ -979,7 +1050,7 @@ export function AuthGatewayCard({
               {isLoading ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Sending...</span>
+                  <span>{isId ? "Mengirim..." : "Sending..."}</span>
                 </>
               ) : (
                 <>
