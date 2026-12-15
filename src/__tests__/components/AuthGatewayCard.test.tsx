@@ -64,6 +64,7 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
 
     expect(screen.getByText("21-Day Somatic Reset")).toBeInTheDocument();
     expect(screen.getByText(/this account is suspended/i)).toBeInTheDocument();
+    expect(screen.getByText(/sign in with/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^password$/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /^email$/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /^google$/i })).toHaveAttribute(
@@ -104,7 +105,7 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
 
     const emailInput = screen.getByPlaceholderText(/enter your email/i);
     await user.type(emailInput, "newbie@zera.id");
-    await user.click(screen.getByRole("button", { name: /continue/i }));
+    await user.click(screen.getByRole("button", { name: /^sign in$/i }));
 
     expect(mockRequestEmailSignIn).toHaveBeenCalledWith({ email: "newbie@zera.id" });
     expect(await screen.findByText(/check your email/i)).toBeInTheDocument();

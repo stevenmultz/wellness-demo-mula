@@ -233,6 +233,12 @@ export function LandingClient({
             )}
           </div>
         </main>
+
+        <footer className="w-full max-w-sm sm:max-w-md mx-auto lg:mx-0 pt-3 text-center shrink-0">
+          <span className="text-[10px] font-geometric tabular-nums text-zinc-400 dark:text-zinc-500">
+            {BRAND.copyright}
+          </span>
+        </footer>
       </div>
 
       {/* =================================================================== */}

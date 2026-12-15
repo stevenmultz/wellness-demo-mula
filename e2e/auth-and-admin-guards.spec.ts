@@ -11,27 +11,27 @@ test.describe("Desktop Auth Redirects & Public Navigation", () => {
     await expect(page).toHaveURL(/\/\?auth=signin&target=dashboard/);
   });
 
-  test("renders public marketing pages (/about, /programs) and Auth modal tabs without error", async ({
+  test("renders public legal pages (/terms, /privacy) and Auth gateway without error", async ({
     page,
   }) => {
     const pageErrors: string[] = [];
     page.on("pageerror", (err) => pageErrors.push(err.message));
 
-    const aboutRes = await page.goto("/about", { waitUntil: "domcontentloaded" });
-    expect(aboutRes?.status()).toBe(200);
+    const termsRes = await page.goto("/terms", { waitUntil: "domcontentloaded" });
+    expect(termsRes?.status()).toBe(200);
 
-    const programsRes = await page.goto("/programs", { waitUntil: "domcontentloaded" });
-    expect(programsRes?.status()).toBe(200);
+    const privacyRes = await page.goto("/privacy", { waitUntil: "domcontentloaded" });
+    expect(privacyRes?.status()).toBe(200);
 
-    // Open sign-in screen via query param and verify the clean 2-button Email / Google entry
+    // Open sign-in screen via query param and verify the Password / Email / Google entry
     await page.goto("/?auth=signin", { waitUntil: "networkidle" });
     await expect(page.locator("[data-theme-mounted='true']")).toBeAttached({ timeout: 15_000 });
-    const emailSignInBtn = page.getByRole("button", { name: /sign in with email/i });
-    const googleSignInLink = page.getByRole("link", { name: /sign in with google/i });
+    const emailSignInBtn = page.getByRole("button", { name: /email/i });
+    const googleSignInLink = page.getByRole("link", { name: /google/i });
     await expect(emailSignInBtn).toBeVisible();
     await expect(googleSignInLink).toBeVisible();
 
-    // Tapping "Sign in with Email" reveals the email input
+    // Tapping "Email" reveals the email input
     await emailSignInBtn.click();
     await expect(page.getByPlaceholder("Enter your email")).toBeVisible();
 

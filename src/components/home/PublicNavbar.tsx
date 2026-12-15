@@ -9,13 +9,6 @@ import { BRAND } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-const PUBLIC_NAV_KEYS = [
-  { href: "/about", key: "about" },
-  { href: "/curriculum", key: "curriculum" },
-  { href: "/programs", key: "programs" },
-  { href: "/coaches", key: "coaches" },
-] as const;
-
 /**
  * Clean solid Light Theme mobile backdrop extending full-bleed across the entire viewport.
  */
@@ -129,7 +122,7 @@ export function PublicPageActions({
  */
 export function PublicBottomNavbar() {
   const pathname = usePathname();
-  const { locale, t } = useLocale();
+  const { locale } = useLocale();
   const isId = locale === "id";
 
   return (
@@ -140,28 +133,6 @@ export function PublicBottomNavbar() {
       aria-label="Public navigation"
       className="w-full border-t border-zinc-200/70 dark:border-white/10 pt-5 flex flex-col items-center gap-3 text-center shrink-0"
     >
-      <nav
-        aria-label="Footer navigation"
-        className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs"
-      >
-        {PUBLIC_NAV_KEYS.map(({ href, key }) => {
-          const isActive = pathname === href;
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={`shrink-0 transition ${
-                isActive
-                  ? "text-zinc-950 dark:text-white font-semibold underline underline-offset-4"
-                  : "text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white"
-              }`}
-            >
-              {t.nav[key]}
-            </Link>
-          );
-        })}
-      </nav>
-
       <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
         <Link
           href="/terms"

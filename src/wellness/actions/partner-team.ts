@@ -31,7 +31,6 @@ function generateTempStaffPassword(): string {
 function revalidateTeamRoutes() {
   try {
     revalidatePath("/admin", "layout");
-    revalidatePath("/coaches");
   } catch {
     // Ignore outside Next.js request context
   }

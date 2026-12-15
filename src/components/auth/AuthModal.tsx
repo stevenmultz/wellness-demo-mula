@@ -502,9 +502,14 @@ export function AuthGatewayCard({
 
       {step === "choice" && (
         <div className={isModal ? "space-y-5" : "my-auto w-full space-y-6"}>
-          <h1 className="page-title text-zinc-950 dark:text-white text-center">
-            {t.auth.signInTitle}
-          </h1>
+          <div className="space-y-1.5 text-center">
+            <h1 className="page-title text-zinc-950 dark:text-white">
+              {t.auth.signInTitle}
+            </h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              {isId ? "Masuk dengan" : "Sign in with"}
+            </p>
+          </div>
 
           <div className="space-y-3">
             <button
@@ -739,9 +744,8 @@ export function AuthGatewayCard({
                 type="button"
                 onClick={() => goToStep("choice")}
                 disabled={isLoading}
-                className="col-span-1 w-full h-12 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.99] disabled:opacity-50 transition cursor-pointer"
+                className="col-span-1 w-full h-12 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center active:scale-[0.99] disabled:opacity-50 transition cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{t.common.back}</span>
               </button>
 
@@ -756,10 +760,7 @@ export function AuthGatewayCard({
                     <span>{isId ? "Mengirim kode..." : "Sending code..."}</span>
                   </>
                 ) : (
-                  <>
-                    <span>{isId ? "Kirim Kode Verifikasi" : "Continue"}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </>
+                  <span>Sign In</span>
                 )}
               </button>
             </div>
@@ -914,9 +915,8 @@ export function AuthGatewayCard({
                 type="button"
                 onClick={() => goToStep("choice")}
                 disabled={isLoading}
-                className="col-span-1 w-full h-12 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.99] disabled:opacity-50 transition cursor-pointer"
+                className="col-span-1 w-full h-12 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center active:scale-[0.99] disabled:opacity-50 transition cursor-pointer"
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
                 <span>{t.common.back}</span>
               </button>
 
@@ -931,10 +931,7 @@ export function AuthGatewayCard({
                     <span>Signing in...</span>
                   </>
                 ) : (
-                  <>
-                    <span>Sign In</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </>
+                  <span>Sign In</span>
                 )}
               </button>
             </div>
