@@ -537,15 +537,7 @@ export function AuthGatewayCard({
       )}
 
       {step === "email" && (
-        <div className="space-y-2">
-          <button
-            type="button"
-            onClick={() => goToStep("choice")}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{t.common.back}</span>
-          </button>
+        <div>
           <h1 className="section-title text-zinc-950 dark:text-white">
             {isId ? "Masuk dengan Email" : "Sign in with Email"}
           </h1>
@@ -741,40 +733,48 @@ export function AuthGatewayCard({
             )}
           </div>
 
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>{isId ? "Mengirim kode..." : "Sending code..."}</span>
-              </>
-            ) : (
-              <>
-                <span>{isId ? "Kirim Kode Verifikasi" : "Continue"}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </>
-            )}
-          </button>
+          <div className="pt-2 space-y-3">
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => goToStep("password")}
+                className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5" />
+                <span>{isId ? "Gunakan kata sandi" : "Use password instead"}</span>
+              </button>
+            </div>
 
-          <div className="pt-1 text-center">
-            <button
-              type="button"
-              onClick={() => goToStep("password")}
-              className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition cursor-pointer"
-            >
-              <KeyRound className="w-3.5 h-3.5" />
-              <span>{isId ? "Gunakan kata sandi" : "Use password instead"}</span>
-            </button>
+            <div className="grid grid-cols-3 gap-3">
+              <button
+                type="button"
+                onClick={() => goToStep("choice")}
+                disabled={isLoading}
+                className="col-span-1 w-full h-12 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.99] disabled:opacity-50 transition cursor-pointer"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>{t.common.back}</span>
+              </button>
+
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="col-span-2 w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition active:scale-[0.99] disabled:opacity-60 cursor-pointer"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>{isId ? "Mengirim kode..." : "Sending code..."}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{isId ? "Kirim Kode Verifikasi" : "Continue"}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </>
+                )}
+              </button>
+            </div>
           </div>
-
-          <p className="pt-1 text-center text-[11px] text-zinc-500 dark:text-zinc-400">
-            {isId
-              ? "Login menggunakan kode OTP 6 digit ke email untuk keamanan akun."
-              : "Sign in is secured with a one-time 6-digit email verification code."}
-          </p>
         </form>
       )}
 
@@ -920,6 +920,17 @@ export function AuthGatewayCard({
           </div>
 
           <div className="pt-2 space-y-3">
+            <div className="text-center">
+              <button
+                type="button"
+                onClick={() => goToStep("email")}
+                className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>{isId ? "Masuk dengan kode OTP email" : "Sign in with email OTP instead"}</span>
+              </button>
+            </div>
+
             <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
@@ -947,17 +958,6 @@ export function AuthGatewayCard({
                     <ArrowRight className="w-3.5 h-3.5" />
                   </>
                 )}
-              </button>
-            </div>
-
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => goToStep("email")}
-                className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition cursor-pointer"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>{isId ? "Masuk dengan kode OTP email" : "Sign in with email OTP instead"}</span>
               </button>
             </div>
           </div>
