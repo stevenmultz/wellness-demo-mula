@@ -86,7 +86,7 @@ export const DICTIONARIES = {
       days: "Days",
     },
     auth: {
-      signInTitle: "Sign in to ZERA",
+      signInTitle: "Sign in",
       signUpTitle: "Create your account",
       signInSubtitle: "Enter your details to access your daily 00:00 WIB cohort protocol.",
       signUpSubtitle: "Join private athletic cohorts and track your daily longevity rituals.",
@@ -403,7 +403,7 @@ export const DICTIONARIES = {
       days: "Hari",
     },
     auth: {
-      signInTitle: "Masuk ke ZERA",
+      signInTitle: "Masuk",
       signUpTitle: "Buat akun baru",
       signInSubtitle: "Masukkan detail Anda untuk mengakses protokol harian pukul 00:00 WIB.",
       signUpSubtitle: "Bergabung dengan cohort privat dan pantau ritual kebugaran harian Anda.",

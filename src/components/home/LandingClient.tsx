@@ -21,7 +21,6 @@ const AuthModal = dynamic(
 );
 import {
   PublicTopBrand,
-  PublicBottomNavbar,
   PublicMobileBackdrop,
 } from "@/components/home/PublicNavbar";
 import { useTheme } from "@/components/theme/ThemeProvider";
@@ -231,9 +230,6 @@ export function LandingClient({
             )}
           </div>
         </main>
-
-        {/* BOTTOM: SINGLE NAVBAR */}
-        <PublicBottomNavbar />
       </div>
 
       {/* =================================================================== */}

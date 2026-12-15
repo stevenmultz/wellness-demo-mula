@@ -660,45 +660,47 @@ export function AuthGatewayCard({
             <span>Google</span>
           </a>
 
-          <p className="pt-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400 text-center">
-            {isId ? (
-              <>
-                Dengan melanjutkan, Anda menyetujui{" "}
-                <Link
-                  href="/terms"
-                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                >
-                  Ketentuan Layanan
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  href="/privacy"
-                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                >
-                  Kebijakan Privasi
-                </Link>
-                .
-              </>
-            ) : (
-              <>
-                By signing up or continuing, you agree to our{" "}
-                <Link
-                  href="/terms"
-                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                >
-                  Terms of Service
-                </Link>{" "}
-                and{" "}
-                <Link
-                  href="/privacy"
-                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </>
-            )}
-          </p>
+          <div className="pt-4 border-t border-zinc-200/70 dark:border-white/10">
+            <p className="px-2 text-[11px] leading-relaxed text-zinc-500 dark:text-zinc-400 text-center">
+              {isId ? (
+                <>
+                  Dengan mendaftar, Anda menyetujui{" "}
+                  <Link
+                    href="/terms"
+                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                  >
+                    Ketentuan Layanan
+                  </Link>{" "}
+                  &amp;{" "}
+                  <Link
+                    href="/privacy"
+                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                  >
+                    Kebijakan Privasi
+                  </Link>
+                  .
+                </>
+              ) : (
+                <>
+                  By signing up, you agree to our{" "}
+                  <Link
+                    href="/terms"
+                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                  >
+                    Terms of Service
+                  </Link>{" "}
+                  and{" "}
+                  <Link
+                    href="/privacy"
+                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                  >
+                    Privacy Policy
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
+          </div>
         </div>
       )}
 
