@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/common/BrandLogo";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import {
   wellnessRequestEmailSignIn,
@@ -463,125 +464,11 @@ export function AuthGatewayCard({
   const labelBaseCls =
     "block text-[10px] font-geometric font-semibold uppercase tracking-[0.12em] text-[var(--ink-muted)] mb-1.5";
 
-  return (
-    <div
-      className={`w-full text-zinc-950 dark:text-zinc-100 ${
-        isModal
-          ? "bg-[#FAFAFA] dark:bg-[#08090b] border border-zinc-200/80 dark:border-white/10 p-5 sm:p-8 shadow-2xl space-y-5"
-          : step === "choice"
-            ? "flex-1 flex flex-col justify-between gap-6"
-            : "my-auto space-y-5"
-      }`}
-    >
-      {/* Modal Close Button */}
-      {isModal && onClose && (
-        <div className="flex items-center justify-between">
-          <BrandLogo size="sm" />
-          <button
-            type="button"
-            onClick={onClose}
-            className="w-8 h-8 bg-zinc-200/60 dark:bg-white/10 text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition active:scale-95"
-            aria-label="Close dialog"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+  const backTarget: AuthFlowStep =
+    step === "otp" ? "email" : step === "forgot" ? "password" : "choice";
 
-      {/* Selected Cohort Context */}
-      {contextProgramTitle && (
-        <div className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
-          <span className="font-mono text-[10px] uppercase tracking-widest shrink-0">
-            Cohort:
-          </span>
-          <span className="font-semibold text-zinc-950 dark:text-white truncate">
-            {contextProgramTitle}
-          </span>
-        </div>
-      )}
-
-      {step === "choice" && (
-        <div className={isModal ? "space-y-5" : "my-auto w-full space-y-6"}>
-          <h1 className="page-title text-zinc-950 dark:text-white text-center">
-            {isId ? "Masuk dengan" : "Sign in with"}
-          </h1>
-
-          <div className="space-y-3">
-            <button
-              type="button"
-              onClick={() => goToStep("password")}
-              className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
-            >
-              <KeyRound className="w-4 h-4 shrink-0" />
-              <span>Password</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => goToStep("email")}
-              className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
-            >
-              <Mail className="w-4 h-4 shrink-0" />
-              <span>Email</span>
-            </button>
-
-            <a
-              href="/api/auth/google"
-              className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
-            >
-              <GoogleIcon />
-              <span>Google</span>
-            </a>
-          </div>
-        </div>
-      )}
-
-      {step === "email" && (
-        <div>
-          <h1 className="section-title text-zinc-950 dark:text-white">
-            {isId ? "Masuk dengan Email" : "Sign in with Email"}
-          </h1>
-        </div>
-      )}
-
-      {step === "otp" && (
-        <div className="space-y-2">
-          <button
-            type="button"
-            onClick={() => goToStep("email")}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{isId ? "Ganti email" : "Change email"}</span>
-          </button>
-          <div className="space-y-1">
-            <h1 className="section-title text-zinc-950 dark:text-white">
-              {isId ? "Cek email Anda" : "Check your email"}
-            </h1>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              <span className="font-semibold text-zinc-950 dark:text-white break-all">{email}</span>
-            </p>
-          </div>
-        </div>
-      )}
-
-      {step === "password" && (
-        <div>
-          <h1 className="section-title text-zinc-950 dark:text-white">
-            {isId ? "Masuk dengan Kata Sandi" : "Sign in with Password"}
-          </h1>
-        </div>
-      )}
-
-      {step === "forgot" && (
-        <div>
-          <h1 className="section-title text-zinc-950 dark:text-white">
-            {t.auth.forgotTitle}
-          </h1>
-        </div>
-      )}
-
-      {/* Alerts */}
+  const alertsBlock = (
+    <>
       {errorMsg && (
         <div
           role="alert"
@@ -654,55 +541,184 @@ export function AuthGatewayCard({
           </button>
         </div>
       )}
+    </>
+  );
 
-      {/* =================================================================== */}
-      {/* STEP 1: ENTRY OPTIONS (PASSWORD, EMAIL OTP & GOOGLE)                */}
-      {/* =================================================================== */}
-      {step === "choice" && (
-        <div className="pt-4 border-t border-zinc-200/70 dark:border-white/10">
-          <p className="text-[11px] leading-[1.6] text-zinc-500 dark:text-zinc-400 text-center">
-            {isId ? (
-              <>
-                Dengan mendaftar, Anda menyetujui
-                <br />
-                <Link
-                  href="/terms"
-                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                >
-                  Ketentuan Layanan
-                </Link>{" "}
-                &amp;{" "}
-                <Link
-                  href="/privacy"
-                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                >
-                  Kebijakan Privasi
-                </Link>
-                .
-              </>
-            ) : (
-              <>
-                By signing up, you agree to our
-                <br />
-                <Link
-                  href="/terms"
-                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                >
-                  Terms of Service
-                </Link>{" "}
-                and{" "}
-                <Link
-                  href="/privacy"
-                  className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
-                >
-                  Privacy Policy
-                </Link>
-                .
-              </>
-            )}
-          </p>
+  return (
+    <div
+      className={`w-full overflow-x-hidden text-zinc-950 dark:text-zinc-100 ${
+        isModal
+          ? "bg-[#FAFAFA] dark:bg-[#08090b] border border-zinc-200/80 dark:border-white/10 p-5 sm:p-8 shadow-2xl space-y-5"
+          : step === "choice"
+            ? "flex-1 flex flex-col justify-between gap-6"
+            : "my-auto space-y-5"
+      }`}
+    >
+      {/* Modal Close Button */}
+      {isModal && onClose && (
+        <div className="flex items-center justify-between">
+          <BrandLogo size="sm" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 bg-zinc-200/60 dark:bg-white/10 text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition active:scale-95"
+            aria-label="Close dialog"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
       )}
+
+      {/* Selected Cohort Context */}
+      {contextProgramTitle && (
+        <div className="flex items-center gap-2 text-xs text-zinc-700 dark:text-zinc-300">
+          <span className="font-mono text-[10px] uppercase tracking-widest shrink-0">
+            Cohort:
+          </span>
+          <span className="font-semibold text-zinc-950 dark:text-white truncate">
+            {contextProgramTitle}
+          </span>
+        </div>
+      )}
+
+      {step === "choice" && (
+        <>
+          <div className={isModal ? "space-y-5" : "my-auto w-full space-y-6"}>
+            <h1 className="page-title text-zinc-950 dark:text-white text-center">
+              {isId ? "Masuk dengan" : "Sign in with"}
+            </h1>
+
+            {alertsBlock}
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => goToStep("password")}
+                className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
+              >
+                <KeyRound className="w-4 h-4 shrink-0" />
+                <span>Password</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => goToStep("email")}
+                className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
+              >
+                <Mail className="w-4 h-4 shrink-0" />
+                <span>Email</span>
+              </button>
+
+              <a
+                href="/api/auth/google"
+                className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
+              >
+                <GoogleIcon />
+                <span>Google</span>
+              </a>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-zinc-200/70 dark:border-white/10">
+            <p className="text-[11px] leading-[1.6] text-zinc-500 dark:text-zinc-400 text-center">
+              {isId ? (
+                <>
+                  Dengan mendaftar, Anda menyetujui
+                  <br />
+                  <Link
+                    href="/terms"
+                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                  >
+                    Ketentuan Layanan
+                  </Link>{" "}
+                  &amp;{" "}
+                  <Link
+                    href="/privacy"
+                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                  >
+                    Kebijakan Privasi
+                  </Link>
+                  .
+                </>
+              ) : (
+                <>
+                  By signing up, you agree to our
+                  <br />
+                  <Link
+                    href="/terms"
+                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                  >
+                    Terms of Service
+                  </Link>{" "}
+                  and{" "}
+                  <Link
+                    href="/privacy"
+                    className="text-zinc-900 dark:text-zinc-200 underline underline-offset-2 hover:text-zinc-950 dark:hover:text-white font-medium"
+                  >
+                    Privacy Policy
+                  </Link>
+                  .
+                </>
+              )}
+            </p>
+          </div>
+        </>
+      )}
+
+      {step !== "choice" && (
+        <SwipeableDetailPage
+          key={step}
+          onClose={() => goToStep(backTarget)}
+          className="w-full space-y-5"
+        >
+          {({ close }) => (
+            <>
+              {step === "email" && (
+                <div>
+                  <h1 className="section-title text-zinc-950 dark:text-white">
+                    {isId ? "Masuk dengan Email" : "Sign in with Email"}
+                  </h1>
+                </div>
+              )}
+
+              {step === "otp" && (
+                <div className="space-y-2">
+                  <button
+                    type="button"
+                    onClick={close}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition"
+                  >
+                    <ArrowLeft className="w-3.5 h-3.5" />
+                    <span>{isId ? "Ganti email" : "Change email"}</span>
+                  </button>
+                  <div className="space-y-1">
+                    <h1 className="section-title text-zinc-950 dark:text-white">
+                      {isId ? "Cek email Anda" : "Check your email"}
+                    </h1>
+                    <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                      <span className="font-semibold text-zinc-950 dark:text-white break-all">{email}</span>
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {step === "password" && (
+                <div>
+                  <h1 className="section-title text-zinc-950 dark:text-white">
+                    {isId ? "Masuk dengan Kata Sandi" : "Sign in with Password"}
+                  </h1>
+                </div>
+              )}
+
+              {step === "forgot" && (
+                <div>
+                  <h1 className="section-title text-zinc-950 dark:text-white">
+                    {t.auth.forgotTitle}
+                  </h1>
+                </div>
+              )}
+
+              {alertsBlock}
 
       {/* =================================================================== */}
       {/* STEP 2: EMAIL INPUT (SENDS VERIFICATION OTP + MAGIC LINK)           */}
@@ -737,7 +753,7 @@ export function AuthGatewayCard({
             <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
-                onClick={() => goToStep("choice")}
+                onClick={close}
                 disabled={isLoading}
                 className="col-span-1 w-full h-12 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center active:scale-[0.99] disabled:opacity-50 transition cursor-pointer"
               >
@@ -908,7 +924,7 @@ export function AuthGatewayCard({
             <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
-                onClick={() => goToStep("choice")}
+                onClick={close}
                 disabled={isLoading}
                 className="col-span-1 w-full h-12 px-4 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center active:scale-[0.99] disabled:opacity-50 transition cursor-pointer"
               >
@@ -975,14 +991,17 @@ export function AuthGatewayCard({
 
             <button
               type="button"
-              onClick={() => goToStep("password")}
+              onClick={close}
               className="w-full py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center gap-1.5 transition cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
               <span>{t.auth.backToSignIn}</span>
             </button>
           </div>
         </form>
+      )}
+            </>
+          )}
+        </SwipeableDetailPage>
       )}
     </div>
   );

@@ -120,9 +120,9 @@ export function PublicPageActions() {
       <button
         type="button"
         onClick={handleClose}
-        className="h-11 sm:h-12 px-6 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center transition active:scale-[0.99] cursor-pointer"
+        className="h-12 px-6 bg-[#ECECEA] dark:bg-white/10 text-zinc-900 dark:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-white/15 text-xs font-semibold inline-flex items-center justify-center active:scale-[0.99] transition cursor-pointer"
       >
-        <span>{t.auth.backToSignIn}</span>
+        <span>{t.common.back}</span>
       </button>
     </section>
   );
