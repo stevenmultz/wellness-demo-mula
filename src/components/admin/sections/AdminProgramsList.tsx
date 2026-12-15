@@ -255,7 +255,7 @@ export function AdminProgramsList({
               const defaultCovers = [
                 "/test.webp",
                 "/pic.webp",
-                "/image.webp",
+                "/programs/pilates.webp",
                 "/coach.webp",
                 "/coach2.webp",
               ];

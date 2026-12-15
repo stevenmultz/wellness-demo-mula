@@ -28,12 +28,12 @@ export function PublicMobileBackdrop() {
 /**
  * Global seamless top header shared with Dashboard (Light & Dark aware, safe-area flush).
  */
-export function PublicTopBrand() {
+export function PublicTopBrand({ fullWidth = false }: { fullWidth?: boolean }) {
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
   return (
-    <FloatingHeader visible>
+    <FloatingHeader visible fullWidth={fullWidth}>
       <Link
         href="/"
         className="flex items-center text-left group shrink-0"
@@ -42,7 +42,13 @@ export function PublicTopBrand() {
         <BrandWordmark light={isDark} />
       </Link>
 
-      <div className="flex items-center text-[11px] sm:text-xs">
+      <div
+        className={`flex items-center text-[11px] sm:text-xs ${
+          fullWidth
+            ? "lg:bg-[#FAFAFA]/85 lg:dark:bg-[#08090b]/80 lg:backdrop-blur-md lg:px-2.5 lg:py-1"
+            : ""
+        }`}
+      >
         <LocaleToggle className="text-[11px] sm:text-xs" />
       </div>
     </FloatingHeader>
@@ -85,7 +91,7 @@ export function PublicPageShell({
 
         <div
           style={{ paddingTop: "calc(4.5rem + env(safe-area-inset-top))" }}
-          className="relative z-10 max-w-4xl w-full mx-auto px-5 sm:px-8 pb-4 flex-1 flex flex-col justify-between gap-8 sm:gap-12"
+          className="relative z-10 max-w-5xl w-full mx-auto px-4 sm:px-8 pb-4 flex-1 flex flex-col justify-between gap-8 sm:gap-12"
         >
           <main className="my-auto py-4 sm:py-6 w-full space-y-8 sm:space-y-12">
             {children}

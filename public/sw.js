@@ -1,5 +1,5 @@
 // ZERA Wellness PWA Service Worker (Light Monochrome App Shell + Safe Chunk Cache + Web Push)
-const CACHE_NAME = "zera-wellness-pwa-v73";
+const CACHE_NAME = "zera-wellness-pwa-v74";
 const CHUNK_CACHE = "zera-next-chunks-v1";
 const MAX_CHUNK_CACHE_ENTRIES = 120;
 
@@ -8,12 +8,12 @@ const STATIC_ASSETS = [
   "/offline.html",
   "/manifest.json",
   "/manifest.json?v=8",
-  "/zera-logo.png?v=6",
-  "/zera-logo-dark.png?v=6",
-  "/icon-v2-192.png?v=6",
-  "/icon-v2-512.png?v=6",
-  "/icon-maskable-v2-512.png?v=6",
-  "/apple-touch-icon-v2.png?v=6",
+  "/brand/zera-logo.png?v=6",
+  "/brand/zera-logo-dark.png?v=6",
+  "/brand/icon-v2-192.png?v=6",
+  "/brand/icon-v2-512.png?v=6",
+  "/brand/icon-maskable-v2-512.png?v=6",
+  "/brand/apple-touch-icon-v2.png?v=6",
   "/splash/splash-1179x2556.png?v=5",
 ];
 
@@ -119,10 +119,7 @@ self.addEventListener("fetch", (event) => {
   if (
     url.origin === self.location.origin &&
     (url.pathname.startsWith("/splash/") ||
-      url.pathname === "/icon-v2-192.png" ||
-      url.pathname === "/icon-v2-512.png" ||
-      url.pathname === "/icon-maskable-v2-512.png" ||
-      url.pathname === "/apple-touch-icon-v2.png")
+      url.pathname.startsWith("/brand/"))
   ) {
     event.respondWith(
       caches
@@ -226,8 +223,8 @@ self.addEventListener("push", (event) => {
 
   const options = {
     body: data.body,
-    icon: "/icon-v2-192.png?v=5",
-    badge: "/icon-v2-192.png?v=5",
+    icon: "/brand/icon-v2-192.png?v=5",
+    badge: "/brand/icon-v2-192.png?v=5",
     tag: data.tag || undefined,
     data: {
       url: data.url || "/dashboard",

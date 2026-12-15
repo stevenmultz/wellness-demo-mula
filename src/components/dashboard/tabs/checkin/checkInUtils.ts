@@ -165,7 +165,7 @@ export function getTasksForDay(dayType: string) {
             title: "Online Training",
             description: "Daily workout & exercise checklist",
             Icon: Dumbbell,
-            image: "/image.webp",
+            image: "/programs/pilates.webp",
           },
     {
       title: "Calorie",

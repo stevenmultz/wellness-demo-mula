@@ -284,7 +284,7 @@ export function ProgramFormCoreSections({
                     <img
                       src={extractVideoThumbnail(
                         form.introVideoUrl,
-                        form.coverImage || "/image.webp"
+                        form.coverImage || "/programs/pilates.webp"
                       )}
                       alt="Introduction Video Thumbnail Preview"
                       className="w-full h-full object-cover opacity-85"

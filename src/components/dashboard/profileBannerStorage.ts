@@ -1,7 +1,7 @@
-export const DEFAULT_PROFILE_BANNER = "/image.webp";
+export const DEFAULT_PROFILE_BANNER = "/banner.webp";
 
 export const PROFILE_BANNER_PRESETS = [
-  { id: "sanctuary", label: "Sanctuary", src: "/image.webp" },
+  { id: "sanctuary", label: "Sanctuary", src: "/banner.webp" },
   { id: "movement", label: "Movement", src: "/test.webp" },
   { id: "cohort", label: "Cohort", src: "/pic.webp" },
 ] as const;

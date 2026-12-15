@@ -5,12 +5,6 @@ import dynamic from "next/dynamic";
 import { useSearchParams, useRouter } from "next/navigation";
 import Image from "next/image";
 import type { AuthTabMode } from "@/components/auth/AuthModal";
-import { IntroOnboardingCarousel } from "@/components/home/IntroOnboardingCarousel";
-import {
-  hasSeenIntroClient,
-  persistIntroSeenClient,
-  shouldBypassIntroForSearchParams,
-} from "@/wellness/pwa/intro-carousel";
 
 const AuthGatewayCard = dynamic(
   () => import("@/components/auth/AuthModal").then((m) => m.AuthGatewayCard)
@@ -42,22 +36,15 @@ interface LandingClientProps {
     fullName: string;
     role: string;
   } | null;
-  initialShowIntro?: boolean;
 }
 
-export function LandingClient({
-  sessionUser,
-  initialShowIntro = false,
-}: LandingClientProps) {
+export function LandingClient({ sessionUser }: LandingClientProps) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { t } = useLocale();
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
-  const [showIntro, setShowIntro] = useState(
-    Boolean(initialShowIntro) && !sessionUser
-  );
   const [authTab, setAuthTab] = useState<AuthTabMode>("signin");
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [selectedProgramTitle, setSelectedProgramTitle] = useState<
@@ -95,34 +82,6 @@ export function LandingClient({
     }
   }, [sessionUser]);
 
-  useEffect(() => {
-    if (!showIntro) return;
-    const bypass = shouldBypassIntroForSearchParams({
-      auth: searchParams.get("auth"),
-      target: searchParams.get("target"),
-      authError: searchParams.get("authError"),
-      deleted: searchParams.get("deleted"),
-      program: searchParams.get("program"),
-    });
-    if (bypass || hasSeenIntroClient()) {
-      if (hasSeenIntroClient()) {
-        persistIntroSeenClient();
-      }
-      setShowIntro(false);
-    }
-  }, [showIntro, searchParams]);
-
-  if (showIntro && !sessionUser) {
-    return (
-      <IntroOnboardingCarousel
-        onComplete={() => {
-          persistIntroSeenClient();
-          setShowIntro(false);
-        }}
-      />
-    );
-  }
-
   const handleLogout = async () => {
     setSigningOut(true);
     try {
@@ -142,8 +101,8 @@ export function LandingClient({
       {/* MOBILE FULL-SCREEN BACKDROP (< lg) */}
       <PublicMobileBackdrop />
 
-      {/* GLOBAL HEADER (SHARED WITH DASHBOARD) */}
-      <PublicTopBrand />
+      {/* GLOBAL HEADER (FULL-WIDTH ALIGNED WITH LOGIN SPLIT LAYOUT) */}
+      <PublicTopBrand fullWidth />
 
       {/* Account Deletion Notice */}
       {deletedNotice && (
@@ -242,68 +201,17 @@ export function LandingClient({
       </div>
 
       {/* =================================================================== */}
-      {/* RIGHT COLUMN: DESKTOP IMAGE SHOWCASE NEXT TO SIGN IN                */}
+      {/* RIGHT COLUMN: PURE BANNER IMAGE ON DESKTOP                          */}
       {/* =================================================================== */}
-      <div className="hidden lg:flex lg:w-[52%] xl:w-[56%] relative min-h-screen overflow-hidden flex-col justify-between p-12 xl:p-16 bg-zinc-950 border-l border-zinc-200/80 dark:border-white/10">
+      <div className="hidden lg:block lg:w-[52%] xl:w-[56%] relative min-h-screen overflow-hidden bg-zinc-950 border-l border-zinc-200/80 dark:border-white/10">
         <Image
-          src="/programs/pilates.webp"
+          src="/banner.webp"
           alt={BRAND.fullName}
           fill
           priority
           sizes="(min-width: 1024px) 56vw, 100vw"
-          className="object-cover object-center brightness-[0.75] transition-all duration-700"
+          className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/30 pointer-events-none" />
-
-        <div className="relative z-10 flex items-center justify-between text-[11px] font-mono uppercase tracking-[0.2em] text-white/80">
-          <span>{BRAND.fullName}</span>
-          <span>{t.public.heroLocationTag}</span>
-        </div>
-
-        <div className="relative z-10 max-w-lg space-y-6 text-white">
-          <span className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.22em] text-white/70">
-            <span className="w-6 h-px bg-white/40" />
-            <span>{t.public.heroCaptionTag}</span>
-          </span>
-          <h2 className="text-4xl xl:text-5xl font-geometric font-light tracking-tight text-white leading-[1.1]">
-            {t.public.heroCaptionTitle}
-          </h2>
-          <p className="text-sm text-white/80 leading-relaxed max-w-md">
-            {t.public.curriculumIntro}
-          </p>
-
-          <div className="pt-2 grid grid-cols-3 gap-3 max-w-md">
-            <div className="bg-black/40 backdrop-blur-md border border-white/20 p-3.5 space-y-1">
-              <span className="text-[10px] font-geometric tabular-nums uppercase tracking-wider text-white/60 block">
-                01
-              </span>
-              <span className="text-xs font-semibold text-white block">
-                Movement
-              </span>
-            </div>
-            <div className="bg-black/40 backdrop-blur-md border border-white/20 p-3.5 space-y-1">
-              <span className="text-[10px] font-geometric tabular-nums uppercase tracking-wider text-white/60 block">
-                02
-              </span>
-              <span className="text-xs font-semibold text-white block">
-                Nutrition
-              </span>
-            </div>
-            <div className="bg-black/40 backdrop-blur-md border border-white/20 p-3.5 space-y-1">
-              <span className="text-[10px] font-geometric tabular-nums uppercase tracking-wider text-white/60 block">
-                03
-              </span>
-              <span className="text-xs font-semibold text-white block">
-                Recovery
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="relative z-10 flex items-center justify-between text-[11px] font-geometric tabular-nums text-white/70 border-t border-white/15 pt-5">
-          <span>Online · Hybrid · Onsite</span>
-          <span>00:00 – 23:59 WIB</span>
-        </div>
       </div>
 
       {/* Fallback AuthModal */}

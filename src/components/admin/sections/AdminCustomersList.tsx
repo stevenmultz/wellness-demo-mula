@@ -190,7 +190,7 @@ export function AdminCustomersList({
                 "/coach3.webp",
                 "/pic.webp",
                 "/test.webp",
-                "/image.webp",
+                "/banner.webp",
               ];
               const fallbackCover = defaultCustomerCovers[idx % defaultCustomerCovers.length];
               const coverSrc = fallbackCover;

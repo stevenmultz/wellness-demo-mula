@@ -23,10 +23,12 @@ export function BrandWordmark({ light = false }: { light?: boolean }) {
 export function FloatingHeader({
   visible = true,
   transparent = false,
+  fullWidth = false,
   children,
 }: {
   visible?: boolean;
   transparent?: boolean;
+  fullWidth?: boolean;
   children: ReactNode;
 }) {
   const [scrolled, setScrolled] = useState(false);
@@ -55,7 +57,13 @@ export function FloatingHeader({
         visible ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0 pointer-events-none"
       }`}
     >
-      <div className="max-w-5xl mx-auto px-4 sm:px-8 min-h-14 py-2 flex items-center justify-between gap-3">
+      <div
+        className={`${
+          fullWidth
+            ? "w-full px-5 sm:px-8 lg:px-14 xl:px-16"
+            : "max-w-5xl mx-auto px-4 sm:px-8"
+        } min-h-14 py-2 flex items-center justify-between gap-3`}
+      >
         {children}
       </div>
     </header>

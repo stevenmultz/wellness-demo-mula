@@ -197,7 +197,7 @@ async function main() {
       name: "ZERA Sanctuary",
       slug: "zera-sanctuary",
       tagline: "Integrated Longevity & Mindful Movement",
-      logoPath: "/image.webp",
+      logoPath: "/banner.webp",
       isVerified: true,
     },
   });
@@ -345,13 +345,13 @@ async function main() {
     { fullName: "Dimas Anggara", email: "dimas.anggara@wellness.test", phone: "+6281723456703", age: 34, cover: "/coach3.webp", weightKg: 78, heightCm: 176 },
     { fullName: "Maya Indah", email: "maya.indah@wellness.test", phone: "+6281834567804", age: 27, cover: "/pic.webp", weightKg: 55, heightCm: 165 },
     { fullName: "Ari Wibowo", email: "ari.wibowo@wellness.test", phone: "+6281945678905", age: 38, cover: "/test.webp", weightKg: 82, heightCm: 179 },
-    { fullName: "Gita Gutawa", email: "gita.gutawa@wellness.test", phone: "+6282156789006", age: 24, cover: "/image.webp", weightKg: 49, heightCm: 160 },
+    { fullName: "Gita Gutawa", email: "gita.gutawa@wellness.test", phone: "+6282156789006", age: 24, cover: "/banner.webp", weightKg: 49, heightCm: 160 },
     { fullName: "Kevin Sanjaya", email: "kevin.sanjaya@wellness.test", phone: "+6282267890107", age: 28, cover: "/coach.webp", weightKg: 70, heightCm: 173 },
     { fullName: "Rina Nose", email: "rina.nose@wellness.test", phone: "+6282378901208", age: 33, cover: "/coach2.webp", weightKg: 56, heightCm: 163 },
     { fullName: "Fajar Alfian", email: "fajar.alfian@wellness.test", phone: "+6285289012309", age: 30, cover: "/coach3.webp", weightKg: 73, heightCm: 177 },
     { fullName: "Amanda Manopo", email: "amanda.manopo@wellness.test", phone: "+6285390123410", age: 26, cover: "/pic.webp", weightKg: 53, heightCm: 166 },
     { fullName: "Rizky Febian", email: "rizky.febian@wellness.test", phone: "+6285601234511", age: 27, cover: "/test.webp", weightKg: 69, heightCm: 175 },
-    { fullName: "Chelsea Islan", email: "chelsea.islan@wellness.test", phone: "+6285712345612", age: 29, cover: "/image.webp", weightKg: 54, heightCm: 167 },
+    { fullName: "Chelsea Islan", email: "chelsea.islan@wellness.test", phone: "+6285712345612", age: 29, cover: "/banner.webp", weightKg: 54, heightCm: 167 },
   ];
 
   for (let idx = 0; idx < additionalSeedMembers.length; idx++) {

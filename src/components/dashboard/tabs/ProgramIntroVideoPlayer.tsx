@@ -29,7 +29,7 @@ export function ProgramIntroVideoPlayer({
   const embed = normalizeVideoEmbed(videoUrl);
   if (!embed.embedUrl) return null;
   const safeUrl = safeHttpUrl(videoUrl);
-  const thumb = extractVideoThumbnail(videoUrl, fallbackImage ||"/image.webp");
+  const thumb = extractVideoThumbnail(videoUrl, fallbackImage ||"/programs/pilates.webp");
   const isProtected = isProtectedStreamProvider(embed.provider);
   const isEmbeddable =
     embed.provider === "BUNNY_STREAM" ||

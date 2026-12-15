@@ -16,9 +16,9 @@ export const BRAND = {
   /** Platform label for exports/diagnostics */
   platform: "ZERA PWA",
   /** Centralized PNG logo & icon paths */
-  logoLightSrc: "/zera-logo.png?v=6",
-  logoDarkSrc: "/zera-logo-dark.png?v=6",
-  iconPngSrc: "/icon-v2-192.png?v=6",
+  logoLightSrc: "/brand/zera-logo.png?v=6",
+  logoDarkSrc: "/brand/zera-logo-dark.png?v=6",
+  iconPngSrc: "/brand/icon-v2-192.png?v=6",
   /** Support email */
   supportEmail: "support@zera.id",
   /** Fallback coach & faculty labels */
