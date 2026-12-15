@@ -5,18 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
-import { LocaleToggle } from "@/components/common/LocaleToggle";
-import { useTheme } from "@/components/theme/ThemeProvider";
 import {
-  Bell,
   Camera,
   ChevronRight,
-  Globe,
   Inbox,
   LogOut,
-  Moon,
   Settings,
-  Sun,
+  SlidersHorizontal,
   User as UserIcon,
 } from "lucide-react";
 import { wellnessUpdateProfile } from "@/wellness/actions/account";
@@ -96,10 +91,7 @@ export function ProfileTab({
   void _onChangeViewMode;
   const router = useRouter();
   const { locale, t } = useLocale();
-  const { theme, setTheme } = useTheme();
   const push = usePushNotifications();
-  const isPushOn = push.status === "on";
-  const pushFeedback = push.error || push.notice || push.unsupportedReason;
   const isId = locale === "id";
 
   const [view, setView] = useState<ProfileView | null>(null);
@@ -332,9 +324,16 @@ export function ProfileTab({
         <div className="profile-detail-scope max-w-2xl w-full mx-auto space-y-6 pt-1 pb-12">
           <Banner msg={msg} />
 
-          {/* Clean Standard App Profile Header */}
+          {/* Profile Card (click to edit picture, bio, contact & emergency contact) */}
           <section className="bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/60 dark:border-white/10 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                setMsg(null);
+                setView("basic");
+              }}
+              className="flex items-center gap-3.5 min-w-0 flex-1 text-left cursor-pointer group"
+            >
               <div className="relative shrink-0">
                 <div className="w-14 h-14 sm:w-16 sm:h-16 overflow-hidden bg-zinc-200 dark:bg-zinc-800 border border-zinc-300/70 dark:border-white/15 flex items-center justify-center">
                   {avatarUrl ? (
@@ -358,16 +357,26 @@ export function ProfileTab({
                     e.currentTarget.value ="";
                   }}
                 />
-                <button
-                  type="button"
-                  disabled={avatarBusy}
-                  onClick={() => quickAvatarRef.current?.click()}
+                <span
+                  role="button"
+                  tabIndex={0}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!avatarBusy) quickAvatarRef.current?.click();
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      if (!avatarBusy) quickAvatarRef.current?.click();
+                    }
+                  }}
                   aria-label="Update profile picture"
                   title="Update profile picture"
-                  className="absolute -bottom-0.5 -right-0.5 w-6 h-6 bg-zinc-950 text-white border border-white/80 flex items-center justify-center active:scale-95 transition cursor-pointer disabled:opacity-50"
+                  className="absolute -bottom-0.5 -right-0.5 w-6 h-6 bg-zinc-950 text-white border border-white/80 flex items-center justify-center active:scale-95 transition cursor-pointer"
                 >
                   <Camera className="w-3 h-3" />
-                </button>
+                </span>
               </div>
 
               <div className="min-w-0 space-y-0.5">
@@ -377,13 +386,11 @@ export function ProfileTab({
                 <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400 truncate">
                   {user.email}
                 </p>
-                {(form.city || form.phone) && (
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                    {[form.city, form.phone].filter(Boolean).join(" ·")}
-                  </p>
-                )}
+                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                  {isId ? "Ubah foto, biodata & kontak" : "Edit photo, bio & contacts"}
+                </p>
               </div>
-            </div>
+            </button>
 
             <button
               type="button"
@@ -391,124 +398,41 @@ export function ProfileTab({
                 setMsg(null);
                 setView("basic");
               }}
-              className="shrink-0 h-8 px-3.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-xs font-geometric font-semibold active:scale-95 transition cursor-pointer"
+              aria-label={isId ? "Ubah profil" : "Edit profile"}
+              className="shrink-0 p-1.5 text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition cursor-pointer"
             >
-              {isId ? "Edit" : "Edit"}
+              <ChevronRight className="w-4 h-4" />
             </button>
           </section>
 
-          {/* Preferences Group: Language, Appearance & Push Notifications */}
+          {/* Clean Settings Menu: Preferences, History, Account */}
           <section className="space-y-1.5">
             <h2 className="px-1 eyebrow-label text-[var(--ink-muted)]">
-              {isId ? "Preferensi" : "Preferences"}
+              {isId ? "Pengaturan" : "Settings"}
             </h2>
             <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
-              <div className="px-4 py-3 flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMsg(null);
+                  setView("preferences");
+                }}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
+              >
                 <div className="flex items-center gap-3 min-w-0">
-                  <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                    {t.common.languageLabel}
-                  </span>
-                </div>
-                <LocaleToggle variant="pill" confirmReload className="shrink-0" />
-              </div>
-
-              <div className="px-4 py-3 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  {theme === "dark" ? (
-                    <Moon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  ) : (
-                    <Sun className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  )}
-                  <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                    {isId ? "Tampilan" : "Appearance"}
-                  </span>
-                </div>
-                <div
-                  role="group"
-                  aria-label={isId ? "Pilih tema tampilan" : "Choose appearance theme"}
-                  className="inline-flex items-center p-0.5 bg-black/5 dark:bg-white/10 shrink-0"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setTheme("dark")}
-                    aria-pressed={theme === "dark"}
-                    className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
-                      theme === "dark"
-                        ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                        : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
-                    }`}
-                  >
-                    {isId ? "Gelap" : "Dark"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setTheme("light")}
-                    aria-pressed={theme === "light"}
-                    className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
-                      theme === "light"
-                        ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                        : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
-                    }`}
-                  >
-                    {isId ? "Terang" : "Light"}
-                  </button>
-                </div>
-              </div>
-
-              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0">
-                  <Bell className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                  <SlidersHorizontal className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
                   <div className="min-w-0">
                     <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                      {isId ? "Notifikasi Push" : "Push Notifications"}
+                      {isId ? "Preferensi" : "Preferences"}
                     </span>
                     <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                      {isId
-                        ? "Pengingat harian & pembaruan program"
-                        : "Daily check-in & coaching reminders"}
+                      {isId ? "Bahasa, tema & notifikasi" : "Language, theme & notifications"}
                     </span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={isPushOn}
-                  aria-label={isId ? "Aktifkan atau matikan notifikasi" : "Toggle notifications"}
-                  disabled={push.busy}
-                  onClick={() => {
-                    if (push.busy) return;
-                    if (isPushOn) {
-                      push.disable();
-                    } else {
-                      push.enable();
-                    }
-                  }}
-                  className={`w-12 h-7 p-1 transition-colors duration-200 ease-in-out shrink-0 cursor-pointer ${
-                    isPushOn ? "bg-zinc-950 dark:bg-white" : "bg-zinc-300 dark:bg-zinc-700"
-                  } ${push.busy ? "opacity-50" : ""}`}
-                >
-                  <div
-                    className={`w-5 h-5 bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
-                      isPushOn ? "translate-x-5" : "translate-x-0"
-                    }`}
-                  />
-                </button>
-              </div>
-            </div>
-            {pushFeedback && (
-              <p className="px-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-                {pushFeedback}
-              </p>
-            )}
-          </section>
+                <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+              </button>
 
-          {/* History Group */}
-          <section className="space-y-1.5">
-            <h2 className="px-1 eyebrow-label text-[var(--ink-muted)]">
-              {isId ? "Riwayat" : "History"}
-            </h2>
-            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 overflow-hidden">
               <button
                 type="button"
                 onClick={() => {
@@ -519,21 +443,18 @@ export function ProfileTab({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Inbox className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
-                    {isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History"}
-                  </span>
+                  <div className="min-w-0">
+                    <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                      {isId ? "Riwayat" : "History"}
+                    </span>
+                    <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                      {isId ? "Kotak masuk & riwayat pembayaran" : "Inbox & payment history"}
+                    </span>
+                  </div>
                 </div>
                 <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
               </button>
-            </div>
-          </section>
 
-          {/* Account Group */}
-          <section className="space-y-1.5">
-            <h2 className="px-1 eyebrow-label text-[var(--ink-muted)]">
-              {isId ? "Akun" : "Account"}
-            </h2>
-            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 overflow-hidden">
               <button
                 type="button"
                 onClick={() => {
@@ -544,9 +465,14 @@ export function ProfileTab({
               >
                 <div className="flex items-center gap-3 min-w-0">
                   <Settings className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
-                    {isId ? "Akun, Keamanan & Bantuan" : "Account, Security & Support"}
-                  </span>
+                  <div className="min-w-0">
+                    <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                      {isId ? "Akun" : "Account"}
+                    </span>
+                    <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                      {isId ? "Kata sandi, data, bantuan & hapus akun" : "Password, data, support & delete"}
+                    </span>
+                  </div>
                 </div>
                 <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
               </button>
@@ -612,6 +538,7 @@ export function ProfileTab({
           handleExportData={handleExportData}
           handleClearCache={handleClearCache}
           onDeleteAccount={onDeleteAccount}
+          push={push}
         />
       )}
     </>

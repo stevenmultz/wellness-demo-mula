@@ -2,21 +2,27 @@
 
 import { useState, type RefObject } from "react";
 import {
+  Bell,
   Camera,
   Check,
   ChevronDown,
   ChevronRight,
   Download,
+  Globe,
   LifeBuoy,
   Loader2,
   Lock,
   Mail,
+  Moon,
   RotateCcw,
   ShieldCheck,
+  Sun,
   Trash2,
   User as UserIcon,
 } from "lucide-react";
+import { LocaleToggle } from "@/components/common/LocaleToggle";
 import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
+import { useTheme } from "@/components/theme/ThemeProvider";
 import { wellnessChangePassword } from "@/wellness/actions/account";
 import { BRAND, buildConciergeWhatsAppUrl } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
@@ -27,6 +33,7 @@ import { InboxAndHistorySection, NotificationPrefs } from "./NotificationPrefs";
 export type Msg = { type: "success" | "error"; text: string } | null;
 export type ProfileView =
   | "basic"
+  | "preferences"
   | "contact"
   | "emergency"
   | "security"
@@ -104,6 +111,15 @@ interface ProfileSectionViewProps {
   handleExportData: () => void;
   handleClearCache: () => Promise<void>;
   onDeleteAccount: () => void;
+  push: {
+    status: string;
+    busy: boolean;
+    error: string | null;
+    notice: string | null;
+    unsupportedReason: string | null;
+    enable: () => void;
+    disable: () => void;
+  };
 }
 
 export function ProfileSectionView({
@@ -127,32 +143,40 @@ export function ProfileSectionView({
   handleExportData,
   handleClearCache,
   onDeleteAccount,
+  push,
 }: ProfileSectionViewProps) {
   const { locale, t } = useLocale();
+  const { theme, setTheme } = useTheme();
   const isId = locale === "id";
   const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const isPushOn = push.status === "on";
+  const pushFeedback = push.error || push.notice || push.unsupportedReason;
 
   const localizedTitles: Record<ProfileView, string> = {
     basic: isId ? "Ubah Profil" : "Edit Profile",
+    preferences: isId ? "Preferensi" : "Preferences",
     contact: t.profile.contactTitle,
     emergency: t.profile.emergencyTitle,
     security: t.profile.securityTitle,
     notifications: t.profile.notificationsTitle,
-    inbox_history: isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History",
-    privacy: isId ? "Akun, Keamanan & Bantuan" : "Account, Security & Support",
-    account: isId ? "Akun, Keamanan & Bantuan" : "Account, Security & Support",
+    inbox_history: isId ? "Riwayat" : "History",
+    privacy: isId ? "Akun" : "Account",
+    account: isId ? "Akun" : "Account",
   };
   const localizedSubtitles: Record<ProfileView, string> = {
     basic: isId
-      ? "Kelola data diri, informasi kontak, dan kontak darurat Anda."
-      : "Manage your personal details, contact info, and emergency contact.",
+      ? "Kelola foto profil, data diri, informasi kontak, dan kontak darurat Anda."
+      : "Manage your profile picture, personal details, contact info, and emergency contact.",
+    preferences: isId
+      ? "Atur bahasa aplikasi, tema tampilan, dan notifikasi push."
+      : "Choose your app language, appearance theme, and push notifications.",
     contact: t.profile.contactSubtitle,
     emergency: t.profile.emergencySubtitle,
     security: t.profile.securitySubtitle,
     notifications: t.profile.notificationsSubtitle,
     inbox_history: isId
-      ? "Lihat notifikasi program, pengingat harian, dan bukti transaksi QRIS Anda."
-      : "Review cohort alerts, daily reminders, and your QRIS transaction receipts.",
+      ? "Lihat kotak masuk notifikasi dan riwayat pembayaran Anda."
+      : "Review your notification inbox and payment transaction history.",
     privacy: isId
       ? "Ringkasan akun, kata sandi, ekspor data, bantuan, dan penghapusan akun."
       : "Account overview, password, data export, support, and account deletion.",
@@ -187,6 +211,111 @@ export function ProfileSectionView({
           <Banner msg={msg} />
 
           <div className="space-y-5">
+            {view === "preferences" && (
+              <div className="space-y-3">
+                <div className={`${surfaceCardCls} divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden`}>
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                      <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                        {t.common.languageLabel}
+                      </span>
+                    </div>
+                    <LocaleToggle variant="pill" confirmReload className="shrink-0" />
+                  </div>
+
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      {theme === "dark" ? (
+                        <Moon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                      ) : (
+                        <Sun className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                      )}
+                      <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                        {isId ? "Tampilan" : "Appearance"}
+                      </span>
+                    </div>
+                    <div
+                      role="group"
+                      aria-label={isId ? "Pilih tema tampilan" : "Choose appearance theme"}
+                      className="inline-flex items-center p-0.5 bg-black/5 dark:bg-white/10 shrink-0"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setTheme("dark")}
+                        aria-pressed={theme === "dark"}
+                        className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
+                          theme === "dark"
+                            ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
+                            : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
+                        }`}
+                      >
+                        {isId ? "Gelap" : "Dark"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTheme("light")}
+                        aria-pressed={theme === "light"}
+                        className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
+                          theme === "light"
+                            ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
+                            : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
+                        }`}
+                      >
+                        {isId ? "Terang" : "Light"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Bell className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                      <div className="min-w-0">
+                        <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                          {isId ? "Notifikasi Push" : "Push Notifications"}
+                        </span>
+                        <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                          {isId
+                            ? "Pengingat harian & pembaruan program"
+                            : "Daily check-in & coaching reminders"}
+                        </span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isPushOn}
+                      aria-label={isId ? "Aktifkan atau matikan notifikasi" : "Toggle notifications"}
+                      disabled={push.busy}
+                      onClick={() => {
+                        if (push.busy) return;
+                        if (isPushOn) {
+                          push.disable();
+                        } else {
+                          push.enable();
+                        }
+                      }}
+                      className={`w-12 h-7 p-1 transition-colors duration-200 ease-in-out shrink-0 cursor-pointer ${
+                        isPushOn ? "bg-zinc-950 dark:bg-white" : "bg-zinc-300 dark:bg-zinc-700"
+                      } ${push.busy ? "opacity-50" : ""}`}
+                    >
+                      <div
+                        className={`w-5 h-5 bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
+                          isPushOn ? "translate-x-5" : "translate-x-0"
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                {pushFeedback && (
+                  <p className="px-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+                    {pushFeedback}
+                  </p>
+                )}
+              </div>
+            )}
+
             {view === "basic" && (
               <div className="space-y-5">
                 {/* Profile Picture */}

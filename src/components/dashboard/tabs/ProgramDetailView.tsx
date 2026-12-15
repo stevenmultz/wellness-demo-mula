@@ -318,7 +318,7 @@ export function ProgramDetailView({
               <HeaderBackButton
                 onClick={close}
                 overlay={overHero}
-                className="pointer-events-auto"
+                className="pointer-events-auto bg-black/50 backdrop-blur-md px-3 py-1.5"
               />
 
               {!hideHeaderAction && (
@@ -326,7 +326,7 @@ export function ProgramDetailView({
                   href={conciergeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pointer-events-auto py-1.5 text-xs sm:text-sm font-medium text-white hover:text-white/80 drop-shadow-xs active:scale-95 transition inline-flex items-center justify-center"
+                  className="pointer-events-auto bg-black/50 backdrop-blur-md px-3 py-1.5 text-xs sm:text-sm font-medium text-white hover:text-white/85 active:scale-95 transition inline-flex items-center justify-center"
                 >
                   <span>{community ? (isId ? "Komunitas" : "Community") : "Concierge"}</span>
                 </a>
@@ -339,16 +339,16 @@ export function ProgramDetailView({
               alt={program.title}
               className="w-full h-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
+            <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/90 via-black/55 to-black/45 pointer-events-none" />
 
-            <div className="absolute inset-x-0 bottom-10 sm:bottom-12 z-0">
+            <div className="absolute inset-x-0 bottom-8 sm:bottom-10 z-10">
               <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-block px-2.5 py-0.5 bg-white/15 backdrop-blur-md text-[10px] font-medium tracking-[0.03em] text-white">
+                  <span className="inline-block px-2.5 py-0.5 bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-medium tracking-[0.03em] text-white">
                     {enrolled ? (isId ? "Terdaftar" : "Enrolled") : badge}
                   </span>
                   {program.batchNumber ? (
-                    <span className="inline-block px-2.5 py-0.5 bg-white/20 backdrop-blur-md text-[10px] font-mono font-semibold uppercase tracking-wider text-white">
+                    <span className="inline-block px-2.5 py-0.5 bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-mono font-semibold uppercase tracking-wider text-white">
                       Batch {program.batchNumber}
                     </span>
                   ) : null}
