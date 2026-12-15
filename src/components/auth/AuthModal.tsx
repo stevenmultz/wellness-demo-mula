@@ -502,20 +502,15 @@ export function AuthGatewayCard({
 
       {step === "choice" && (
         <div className={isModal ? "space-y-5" : "my-auto w-full space-y-6"}>
-          <div className="space-y-1.5 text-center">
-            <h1 className="page-title text-zinc-950 dark:text-white">
-              {t.auth.signInTitle}
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              {isId ? "Masuk dengan" : "Sign in with"}
-            </p>
-          </div>
+          <h1 className="page-title text-zinc-950 dark:text-white text-center">
+            {isId ? "Masuk dengan" : "Sign in with"}
+          </h1>
 
           <div className="space-y-3">
             <button
               type="button"
               onClick={() => goToStep("password")}
-              className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold tracking-wide flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
+              className="w-full h-12 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
             >
               <KeyRound className="w-4 h-4 shrink-0" />
               <span>Password</span>
@@ -524,7 +519,7 @@ export function AuthGatewayCard({
             <button
               type="button"
               onClick={() => goToStep("email")}
-              className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
+              className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2.5 transition active:scale-[0.99] cursor-pointer"
             >
               <Mail className="w-4 h-4 shrink-0" />
               <span>Email</span>
@@ -532,7 +527,7 @@ export function AuthGatewayCard({
 
             <a
               href="/api/auth/google"
-              className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-medium flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
+              className="w-full h-12 border border-zinc-300 dark:border-white/20 bg-white/90 dark:bg-white/[0.06] hover:bg-white dark:hover:bg-white/[0.12] text-zinc-950 dark:text-white text-xs sm:text-sm font-semibold uppercase tracking-wider flex items-center justify-center gap-2.5 transition active:scale-[0.99]"
             >
               <GoogleIcon />
               <span>Google</span>

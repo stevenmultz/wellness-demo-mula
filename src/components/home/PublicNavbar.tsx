@@ -1,13 +1,17 @@
 "use client";
 
+import { useCallback } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { LocaleToggle } from "@/components/common/LocaleToggle";
 import { BrandWordmark, FloatingHeader } from "@/components/common/AppHeader";
+import {
+  SwipeableDetailPage,
+  useDetailPageClose,
+} from "@/components/common/SwipeableDetailPage";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { BRAND } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 
 /**
  * Clean solid Light Theme mobile backdrop extending full-bleed across the entire viewport.
@@ -53,109 +57,90 @@ export function PublicPageShell({
 }: {
   children: React.ReactNode;
 }) {
+  const router = useRouter();
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
+  const handleClose = useCallback(() => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/");
+    }
+  }, [router]);
+
   return (
     <div
-      className={`relative min-h-[100dvh] flex flex-col justify-between bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 selection:bg-zinc-900 selection:text-white font-sans overflow-x-clip ${
+      className={`relative min-h-[100dvh] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 selection:bg-zinc-900 selection:text-white font-sans overflow-x-clip ${
         isDark ? "dark dashboard-dark-canvas" : ""
       }`}
     >
       <PublicMobileBackdrop />
-      <PublicTopBrand />
 
-      <div
-        style={{ paddingTop: "calc(4.5rem + env(safe-area-inset-top))" }}
-        className="relative z-10 max-w-4xl w-full mx-auto px-5 sm:px-8 pb-4 flex-1 flex flex-col justify-between gap-8 sm:gap-12"
+      <SwipeableDetailPage
+        onClose={handleClose}
+        className="relative min-h-[100dvh] flex flex-col justify-between bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100"
       >
-        <main className="my-auto py-4 sm:py-6 w-full space-y-8 sm:space-y-12">
-          {children}
-        </main>
+        <PublicTopBrand />
 
-        <PublicBottomNavbar />
-      </div>
+        <div
+          style={{ paddingTop: "calc(4.5rem + env(safe-area-inset-top))" }}
+          className="relative z-10 max-w-4xl w-full mx-auto px-5 sm:px-8 pb-4 flex-1 flex flex-col justify-between gap-8 sm:gap-12"
+        >
+          <main className="my-auto py-4 sm:py-6 w-full space-y-8 sm:space-y-12">
+            {children}
+          </main>
+
+          <PublicBottomNavbar />
+        </div>
+      </SwipeableDetailPage>
     </div>
   );
 }
 
 /**
- * Compact action row for "Sign In" and the next destination button.
+ * Compact action row with animated Back to Sign In button.
  */
-export function PublicPageActions({
-  nextHref,
-  nextLabel,
-}: {
-  nextHref?: string;
-  nextLabel?: string;
-}) {
+export function PublicPageActions() {
+  const router = useRouter();
   const { t } = useLocale();
+  const handleClose = useDetailPageClose(() => {
+    if (typeof window !== "undefined" && window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/");
+    }
+  });
 
   return (
     <section
       aria-label="Page navigation actions"
-      className="pt-4 flex items-center justify-between gap-3"
+      className="pt-4 flex items-center justify-start"
     >
-      <Link
-        href="/"
-        className="h-9 sm:h-10 px-4 sm:px-5 rounded-full bg-zinc-950 text-white hover:bg-zinc-800 text-[11px] sm:text-xs font-medium tracking-wide inline-flex items-center justify-center gap-1.5 transition shrink-0"
+      <button
+        type="button"
+        onClick={handleClose}
+        className="h-11 sm:h-12 px-6 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center transition active:scale-[0.99] cursor-pointer"
       >
-        <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
-        <span>{t.common.signIn}</span>
-      </Link>
-
-      {nextHref && nextLabel && (
-        <Link
-          href={nextHref}
-          className="h-9 sm:h-10 px-4 sm:px-5 rounded-full bg-zinc-900/10 hover:bg-zinc-900/15 text-zinc-950 text-[11px] sm:text-xs font-medium tracking-wide inline-flex items-center justify-center gap-1.5 transition shrink-0"
-        >
-          <span>{nextLabel}</span>
-          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-        </Link>
-      )}
+        <span>{t.auth.backToSignIn}</span>
+      </button>
     </section>
   );
 }
 
 /**
- * Stacked public footer with consistent global spacing and copyright at the very bottom.
+ * Stacked public footer with copyright at the very bottom.
  */
 export function PublicBottomNavbar() {
-  const pathname = usePathname();
-  const { locale } = useLocale();
-  const isId = locale === "id";
-
   return (
     <footer
       style={{
         paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))",
       }}
-      aria-label="Public navigation"
-      className="w-full border-t border-zinc-200/70 dark:border-white/10 pt-5 flex flex-col items-center gap-3 text-center shrink-0"
+      aria-label="Public footer"
+      className="w-full pt-4 flex flex-col items-center text-center shrink-0"
     >
-      <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-        <Link
-          href="/terms"
-          className={`transition hover:text-zinc-950 dark:hover:text-white ${
-            pathname === "/terms" ? "text-zinc-950 dark:text-white font-medium underline underline-offset-4" : ""
-          }`}
-        >
-          {isId ? "Ketentuan Layanan" : "Terms of Service"}
-        </Link>
-        <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
-          ·
-        </span>
-        <Link
-          href="/privacy"
-          className={`transition hover:text-zinc-950 dark:hover:text-white ${
-            pathname === "/privacy" ? "text-zinc-950 dark:text-white font-medium underline underline-offset-4" : ""
-          }`}
-        >
-          {isId ? "Kebijakan Privasi" : "Privacy Policy"}
-        </Link>
-      </div>
-
-      <span className="text-[10px] font-geometric tabular-nums text-zinc-400 dark:text-zinc-500 pt-0.5">
+      <span className="text-[10px] font-geometric tabular-nums text-zinc-400 dark:text-zinc-500">
         {BRAND.copyright}
       </span>
     </footer>
