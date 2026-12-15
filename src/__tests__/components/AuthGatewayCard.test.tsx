@@ -100,8 +100,7 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
     renderAuthCard({ isModal: true, onClose });
 
     await user.click(screen.getByRole("button", { name: /^email$/i }));
-    // Verify "Use password instead" option is present in email step
-    expect(screen.getByRole("button", { name: /use password instead/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /use password instead/i })).not.toBeInTheDocument();
 
     const emailInput = screen.getByPlaceholderText(/enter your email/i);
     await user.type(emailInput, "newbie@zera.id");

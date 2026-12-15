@@ -733,18 +733,7 @@ export function AuthGatewayCard({
             )}
           </div>
 
-          <div className="pt-2 space-y-3">
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => goToStep("password")}
-                className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition cursor-pointer"
-              >
-                <KeyRound className="w-3.5 h-3.5" />
-                <span>{isId ? "Gunakan kata sandi" : "Use password instead"}</span>
-              </button>
-            </div>
-
+          <div className="pt-2">
             <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
@@ -919,18 +908,7 @@ export function AuthGatewayCard({
             )}
           </div>
 
-          <div className="pt-2 space-y-3">
-            <div className="text-center">
-              <button
-                type="button"
-                onClick={() => goToStep("email")}
-                className="inline-flex items-center gap-1.5 text-xs text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition cursor-pointer"
-              >
-                <Mail className="w-3.5 h-3.5" />
-                <span>{isId ? "Masuk dengan kode OTP email" : "Sign in with email OTP instead"}</span>
-              </button>
-            </div>
-
+          <div className="pt-2">
             <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
