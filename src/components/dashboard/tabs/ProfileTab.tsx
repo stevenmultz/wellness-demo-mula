@@ -5,12 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
-import {
-  ArrowUpRight,
-  Camera,
-  LogOut,
-  User as UserIcon,
-} from "lucide-react";
+import { ArrowUpRight, User as UserIcon } from "lucide-react";
+import { DEFAULT_PROFILE_BANNER } from "../profileBannerStorage";
 import { wellnessUpdateProfile } from "@/wellness/actions/account";
 import { calculateAgeFromDob } from "@/wellness/validators/auth";
 import {
@@ -321,93 +317,80 @@ export function ProfileTab({
         <div className="profile-detail-scope max-w-2xl w-full mx-auto space-y-6 pt-1 pb-12">
           <Banner msg={msg} />
 
-          {/* Profile Card (click to edit picture, bio, contact & emergency contact) */}
-          <section className="bg-[#ececea] dark:bg-white/[0.04] p-4 sm:p-5 border border-zinc-200/60 dark:border-white/10 flex items-center justify-between gap-4">
-            <button
-              type="button"
-              onClick={() => {
-                setMsg(null);
-                setView("basic");
-              }}
-              className="flex items-center gap-3.5 min-w-0 flex-1 text-left cursor-pointer group"
-            >
-              <div className="relative shrink-0">
-                <div className="w-14 h-14 sm:w-16 sm:h-16 overflow-hidden bg-zinc-200 dark:bg-zinc-800 border border-zinc-300/70 dark:border-white/15 flex items-center justify-center">
-                  {avatarUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={avatarUrl}
-                      alt={form.fullName ||"Profile"}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <UserIcon className="w-7 h-7 text-zinc-500 dark:text-zinc-400" />
-                  )}
-                </div>
-                <input
-                  ref={quickAvatarRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={(e) => {
-                    void onPickAvatar(e.target.files?.[0]);
-                    e.currentTarget.value ="";
-                  }}
-                />
-                <span
-                  role="button"
-                  tabIndex={0}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (!avatarBusy) quickAvatarRef.current?.click();
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      if (!avatarBusy) quickAvatarRef.current?.click();
-                    }
-                  }}
-                  aria-label="Update profile picture"
-                  title="Update profile picture"
-                  className="absolute -bottom-0.5 -right-0.5 w-6 h-6 bg-zinc-950 text-white border border-white/80 flex items-center justify-center active:scale-95 transition cursor-pointer"
-                >
-                  <Camera className="w-3 h-3" />
-                </span>
-              </div>
+          {/* Profile Banner Header: Centered Photo (click to change) & Username Only */}
+          <section className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 overflow-hidden">
+            <div className="relative h-28 sm:h-36 w-full bg-zinc-900 overflow-hidden">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={DEFAULT_PROFILE_BANNER}
+                alt=""
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-black/25 pointer-events-none" />
+            </div>
 
-              <div className="min-w-0 space-y-0.5">
-                <h1 className="text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white truncate leading-snug">
-                  {form.fullName || t.profile.memberProfile}
-                </h1>
-                <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400 truncate">
-                  {user.email}
-                </p>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                  {isId ? "Ubah foto, biodata & kontak" : "Edit photo, bio & contacts"}
-                </p>
-              </div>
-            </button>
+            <div className="px-4 pb-5 -mt-10 sm:-mt-12 relative z-10 flex flex-col items-center text-center gap-2.5">
+              <input
+                ref={quickAvatarRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                className="hidden"
+                onChange={(e) => {
+                  void onPickAvatar(e.target.files?.[0]);
+                  e.currentTarget.value = "";
+                }}
+              />
+              <button
+                type="button"
+                disabled={avatarBusy}
+                onClick={() => quickAvatarRef.current?.click()}
+                aria-label={isId ? "Ubah foto profil" : "Change profile picture"}
+                title={isId ? "Ketuk untuk ubah foto" : "Tap to change photo"}
+                className="w-20 h-20 sm:w-24 sm:h-24 overflow-hidden bg-zinc-200 dark:bg-zinc-800 border-4 border-[#FAFAFA] dark:border-[#08090b] flex items-center justify-center shadow-md active:scale-95 transition cursor-pointer disabled:opacity-50"
+              >
+                {avatarUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={avatarUrl}
+                    alt={form.fullName || "Profile"}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <UserIcon className="w-8 h-8 text-zinc-500 dark:text-zinc-400" />
+                )}
+              </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMsg(null);
-                setView("basic");
-              }}
-              aria-label={isId ? "Ubah profil" : "Edit profile"}
-              className="shrink-0 p-1.5 text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition cursor-pointer"
-            >
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
+              <h1 className="text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white truncate max-w-full">
+                {form.fullName || t.profile.memberProfile}
+              </h1>
+            </div>
           </section>
 
-          {/* Clean Settings Menu: Preferences, History, Account */}
+          {/* Clean Settings Menu: Profile, Preferences, History, Account */}
           <section className="space-y-1.5">
             <h2 className="px-1 eyebrow-label text-[var(--ink-muted)]">
               {isId ? "Pengaturan" : "Settings"}
             </h2>
             <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMsg(null);
+                  setView("basic");
+                }}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
+              >
+                <div className="min-w-0">
+                  <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                    {isId ? "Profil" : "Profile"}
+                  </span>
+                  <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    {isId ? "Biodata, kontak & kontak darurat" : "Personal details & contacts"}
+                  </span>
+                </div>
+                <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
+              </button>
+
               <button
                 type="button"
                 onClick={() => {
@@ -421,7 +404,7 @@ export function ProfileTab({
                     {isId ? "Preferensi" : "Preferences"}
                   </span>
                   <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                    {isId ? "Bahasa, tema & notifikasi" : "Language, theme & notifications"}
+                    {isId ? "Bahasa, tampilan & notifikasi" : "Language, appearance & notifications"}
                   </span>
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
@@ -437,10 +420,10 @@ export function ProfileTab({
               >
                 <div className="min-w-0">
                   <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                    {isId ? "Riwayat" : "History"}
+                    {isId ? "Riwayat Transaksi" : "Transaction History"}
                   </span>
                   <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                    {isId ? "Kotak masuk & riwayat pembayaran" : "Inbox & payment history"}
+                    {isId ? "Pembelian program" : "Program purchases"}
                   </span>
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
@@ -459,43 +442,45 @@ export function ProfileTab({
                     {isId ? "Akun" : "Account"}
                   </span>
                   <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                    {isId ? "Kata sandi, data, bantuan & hapus akun" : "Password, data, support & delete"}
+                    {isId ? "Kata sandi, bantuan & hapus akun" : "Password, support & delete"}
                   </span>
                 </div>
                 <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
               </button>
+
+              <Link
+                href="/terms"
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition"
+              >
+                <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                  {isId ? "Ketentuan Layanan" : "Terms of Service"}
+                </span>
+                <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
+              </Link>
+
+              <Link
+                href="/privacy"
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition"
+              >
+                <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                  {isId ? "Kebijakan Privasi" : "Privacy Policy"}
+                </span>
+                <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
+              </Link>
             </div>
           </section>
 
-          {/* Direct Log Out Button */}
+          {/* Direct Log Out Button (No Icon) */}
           <button
             type="button"
             onClick={onLogout}
-            className="w-full bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3.5 flex items-center justify-center gap-2 text-sm font-geometric font-semibold text-[var(--semantic-red)] hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
+            className="w-full bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3.5 flex items-center justify-center text-sm font-geometric font-semibold text-[var(--semantic-red)] hover:opacity-90 active:scale-[0.99] transition cursor-pointer"
           >
-            <LogOut className="w-4 h-4 shrink-0" />
             <span>{isId ? "Keluar Akun" : "Log Out"}</span>
           </button>
 
-          {/* Legal Links & Copyright */}
-          <footer className="pt-2 flex flex-col items-center gap-2 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
-              <Link
-                href="/terms"
-                className="hover:text-zinc-950 dark:hover:text-white transition"
-              >
-                {isId ? "Ketentuan Layanan" : "Terms of Service"}
-              </Link>
-              <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
-                ·
-              </span>
-              <Link
-                href="/privacy"
-                className="hover:text-zinc-950 dark:hover:text-white transition"
-              >
-                {isId ? "Kebijakan Privasi" : "Privacy Policy"}
-              </Link>
-            </div>
+          {/* Copyright */}
+          <footer className="pt-2 flex flex-col items-center text-center">
             <span className="text-[10px] font-geometric tabular-nums text-zinc-400 dark:text-zinc-500">
               {BRAND.copyright}
             </span>

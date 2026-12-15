@@ -62,7 +62,7 @@ export function ProgramIntroVideoPlayer({
 
       <div
         onContextMenu={isProtected ? (e) => e.preventDefault() : undefined}
-        className="relative aspect-video w-full bg-zinc-950"
+        className="relative aspect-video w-full bg-black"
       >
         {playing && embed.embedUrl ? (
           isEmbeddable ? (

@@ -269,10 +269,8 @@ export function ProgramDetailView({
 
   const lastScrollYRef = useRef(0);
   const [headerVisible, setHeaderVisible] = useState(true);
-  const [overHero, setOverHero] = useState(true);
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
     const y = e.currentTarget.scrollTop;
-    setOverHero(y < 240);
     const delta = y - lastScrollYRef.current;
     if (y < 40) {
       setHeaderVisible(true);
@@ -309,7 +307,7 @@ export function ProgramDetailView({
       {({ close }) => (
         <>
           {/* HERO COVER */}
-          <div className="relative h-[320px] sm:h-[380px] w-full overflow-hidden bg-zinc-950 shrink-0">
+          <div className="relative h-[320px] sm:h-[380px] w-full overflow-hidden bg-black shrink-0">
             <div
               className={`absolute top-3 inset-x-0 z-20 max-w-5xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-3 transition-opacity duration-200 ${
                 headerVisible ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -317,7 +315,7 @@ export function ProgramDetailView({
             >
               <HeaderBackButton
                 onClick={close}
-                overlay={overHero}
+                overlay
                 className="pointer-events-auto bg-black/50 backdrop-blur-md px-3 py-1.5"
               />
 
@@ -436,35 +434,35 @@ export function ProgramDetailView({
 
                 {/* Key Info & Timeline */}
                 <dl className="pt-3 border-t border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 text-xs sm:text-sm">
-                  <div className="py-2.5 flex items-baseline justify-between gap-3">
-                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                  <div className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+                    <dt className="eyebrow-label text-[var(--ink-muted)] shrink-0">
                       {isId ? "Format" : "Format"}
                     </dt>
-                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                    <dd className="font-medium text-zinc-950 dark:text-white sm:text-right break-words">
                       {formatLabel(program.locationType, isId)}
                     </dd>
                   </div>
-                  <div className="py-2.5 flex items-baseline justify-between gap-3">
-                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                  <div className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+                    <dt className="eyebrow-label text-[var(--ink-muted)] shrink-0">
                       {isId ? "Intensitas" : "Intensity"}
                     </dt>
-                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                    <dd className="font-medium text-zinc-950 dark:text-white sm:text-right break-words">
                       {difficultyLabel(program.difficultyLevel, isId)}
                     </dd>
                   </div>
-                  <div className="py-2.5 flex items-baseline justify-between gap-3">
-                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                  <div className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+                    <dt className="eyebrow-label text-[var(--ink-muted)] shrink-0">
                       {isId ? "Komitmen" : "Commitment"}
                     </dt>
-                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                    <dd className="font-medium text-zinc-950 dark:text-white sm:text-right break-words">
                       {program.dailyCommitment || (isId ? "20–30 mnt/hari" : "20–30 mins/day")}
                     </dd>
                   </div>
-                  <div className="py-2.5 flex items-baseline justify-between gap-3">
-                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                  <div className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+                    <dt className="eyebrow-label text-[var(--ink-muted)] shrink-0">
                       {isId ? "Lokasi" : "Location"}
                     </dt>
-                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                    <dd className="font-medium text-zinc-950 dark:text-white sm:text-right break-words">
                       {isOnline
                         ? isId
                           ? "Akses Global · Kapan Saja"
@@ -473,20 +471,20 @@ export function ProgramDetailView({
                     </dd>
                   </div>
                   {!isOnline && program.venueAddress && (
-                    <div className="py-2.5 flex items-baseline justify-between gap-3">
-                      <dt className="eyebrow-label text-[var(--ink-muted)]">
+                    <div className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+                      <dt className="eyebrow-label text-[var(--ink-muted)] shrink-0">
                         {isId ? "Tempat" : "Venue"}
                       </dt>
-                      <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                      <dd className="font-medium text-zinc-950 dark:text-white sm:text-right break-words">
                         {program.venueAddress}
                       </dd>
                     </div>
                   )}
-                  <div className="py-2.5 flex items-baseline justify-between gap-3">
-                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                  <div className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+                    <dt className="eyebrow-label text-[var(--ink-muted)] shrink-0">
                       {isId ? "Pendaftaran" : "Registration"}
                     </dt>
-                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                    <dd className="font-medium text-zinc-950 dark:text-white sm:text-right break-words">
                       {isOnline
                         ? isId
                           ? "Selalu Buka"
@@ -500,11 +498,11 @@ export function ProgramDetailView({
                           } – ${formatDateWib(program.registrationDeadline)}`}
                     </dd>
                   </div>
-                  <div className="py-2.5 flex items-baseline justify-between gap-3">
-                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                  <div className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-4">
+                    <dt className="eyebrow-label text-[var(--ink-muted)] shrink-0">
                       {isId ? "Jadwal Program" : "Program Dates"}
                     </dt>
-                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                    <dd className="font-medium text-zinc-950 dark:text-white sm:text-right break-words">
                       {isOnline || !program.startDate
                         ? `${isId ? "Fleksibel" : "Flexible"} (${totalDays} ${isId ? "modul" : "modules"})`
                         : `${formatDateWib(program.startDate)} – ${formatDateWib(program.endDate)} (${totalDays} ${isId ? "hari" : "days"})`}
@@ -713,24 +711,24 @@ export function ProgramDetailView({
 
           {/* FLOATING STICKY BOTTOM DOCK */}
           <div className="fixed bottom-3 sm:bottom-4 inset-x-0 z-[61] px-5 sm:px-8 pointer-events-none">
-            <div className="max-w-2xl mx-auto border border-zinc-200/80 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-2xl shadow-xl p-3.5 sm:px-5 flex items-center justify-between gap-3 pointer-events-auto">
-              <div className="min-w-0">
+            <div className="max-w-2xl mx-auto border border-zinc-200/80 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-2xl shadow-xl px-4 py-3 sm:px-5 flex items-center justify-between gap-3 pointer-events-auto">
+              <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
                   {enrolled ? (isId ? "Member Aktif" : "Active Member") : badge} · {seatsLeft}{" "}
                   {isId ? "slot tersisa" : "slots left"}
                 </p>
-                <div className="flex items-baseline gap-2">
-                  <p className="text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white">
+                <div className="flex items-baseline gap-2 flex-wrap">
+                  <p className="text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white whitespace-nowrap">
                     {program.price > 0 ? formatIdr(program.price) : isId ? "Gratis" : "Free"}
                   </p>
                   {discountPct > 0 && !enrolled && (
-                    <span className="text-xs text-zinc-400 line-through">
+                    <span className="text-xs text-zinc-400 line-through whitespace-nowrap">
                       {formatIdr(actualPrice)}
                     </span>
                   )}
                 </div>
               </div>
-              <div className="shrink-0">{action}</div>
+              <div className="shrink-0 whitespace-nowrap">{action}</div>
             </div>
           </div>
         </>

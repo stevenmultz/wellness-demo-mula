@@ -9,15 +9,12 @@ import {
   Loader2,
   Lock,
   Mail,
-  ShieldCheck,
   Trash2,
   User as UserIcon,
 } from "lucide-react";
-import { LocaleToggle } from "@/components/common/LocaleToggle";
 import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import { useTheme } from "@/components/theme/ThemeProvider";
 import { wellnessChangePassword } from "@/wellness/actions/account";
-import { BRAND, buildConciergeWhatsAppUrl } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { GENDER_OPTIONS } from "@/wellness/validators/auth";
 import { formatDateWib } from "../shared";
@@ -131,12 +128,10 @@ export function ProfileSectionView({
   setPw,
   msg,
   setMsg,
-  handleExportData,
-  handleClearCache,
   onDeleteAccount,
   push,
 }: ProfileSectionViewProps) {
-  const { locale, t } = useLocale();
+  const { locale, setLocale, t } = useLocale();
   const { theme, setTheme } = useTheme();
   const isId = locale === "id";
   const [showPasswordForm, setShowPasswordForm] = useState(false);
@@ -150,7 +145,7 @@ export function ProfileSectionView({
     emergency: t.profile.emergencyTitle,
     security: t.profile.securityTitle,
     notifications: t.profile.notificationsTitle,
-    inbox_history: isId ? "Riwayat" : "History",
+    inbox_history: isId ? "Riwayat Transaksi" : "Transaction History",
     privacy: isId ? "Akun" : "Account",
     account: isId ? "Akun" : "Account",
   };
@@ -175,85 +170,58 @@ export function ProfileSectionView({
             {view === "preferences" && (
               <div className="space-y-3">
                 <div className={`${surfaceCardCls} divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden`}>
-                  <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                  <label className="px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer">
                     <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
                       {t.common.languageLabel}
                     </span>
-                    <LocaleToggle variant="pill" confirmReload className="shrink-0" />
-                  </div>
+                    <select
+                      aria-label={t.common.languageLabel}
+                      value={locale}
+                      onChange={(e) => setLocale(e.target.value as "en" | "id")}
+                      className="h-9 px-3 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/15 text-xs font-geometric font-medium text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white cursor-pointer"
+                    >
+                      <option value="id">Indonesia</option>
+                      <option value="en">English</option>
+                    </select>
+                  </label>
 
-                  <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                  <label className="px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer">
                     <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
                       {isId ? "Tampilan" : "Appearance"}
                     </span>
-                    <div
-                      role="group"
-                      aria-label={isId ? "Pilih tema tampilan" : "Choose appearance theme"}
-                      className="inline-flex items-center p-0.5 bg-black/5 dark:bg-white/10 shrink-0"
+                    <select
+                      aria-label={isId ? "Tampilan" : "Appearance"}
+                      value={theme}
+                      onChange={(e) => setTheme(e.target.value as "dark" | "light")}
+                      className="h-9 px-3 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/15 text-xs font-geometric font-medium text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white cursor-pointer"
                     >
-                      <button
-                        type="button"
-                        onClick={() => setTheme("dark")}
-                        aria-pressed={theme === "dark"}
-                        className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
-                          theme === "dark"
-                            ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                            : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
-                        }`}
-                      >
-                        {isId ? "Gelap" : "Dark"}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTheme("light")}
-                        aria-pressed={theme === "light"}
-                        className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
-                          theme === "light"
-                            ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                            : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
-                        }`}
-                      >
-                        {isId ? "Terang" : "Light"}
-                      </button>
-                    </div>
-                  </div>
+                      <option value="dark">{isId ? "Gelap" : "Dark"}</option>
+                      <option value="light">{isId ? "Terang" : "Light"}</option>
+                    </select>
+                  </label>
 
-                  <div className="px-4 py-3.5 flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                        {isId ? "Notifikasi Push" : "Push Notifications"}
-                      </span>
-                      <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                        {isId
-                          ? "Pengingat harian & pembaruan program"
-                          : "Daily check-in & coaching reminders"}
-                      </span>
-                    </div>
-                    <button
-                      type="button"
-                      role="switch"
-                      aria-checked={isPushOn}
-                      aria-label={isId ? "Aktifkan atau matikan notifikasi" : "Toggle notifications"}
+                  <label className="px-4 py-3.5 flex items-center justify-between gap-3 cursor-pointer">
+                    <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                      {isId ? "Notifikasi Push" : "Push Notifications"}
+                    </span>
+                    <select
+                      aria-label={isId ? "Notifikasi Push" : "Push Notifications"}
                       disabled={push.busy}
-                      onClick={() => {
+                      value={isPushOn ? "on" : "off"}
+                      onChange={(e) => {
                         if (push.busy) return;
-                        if (isPushOn) {
-                          push.disable();
-                        } else {
+                        if (e.target.value === "on") {
                           push.enable();
+                        } else {
+                          push.disable();
                         }
                       }}
-                      className={`w-12 h-7 p-1 transition-colors duration-200 ease-in-out shrink-0 cursor-pointer ${
-                        isPushOn ? "bg-zinc-950 dark:bg-white" : "bg-zinc-300 dark:bg-zinc-700"
-                      } ${push.busy ? "opacity-50" : ""}`}
+                      className="h-9 px-3 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/15 text-xs font-geometric font-medium text-zinc-950 dark:text-white outline-none focus:border-zinc-950 dark:focus:border-white disabled:opacity-50 cursor-pointer"
                     >
-                      <div
-                        className={`w-5 h-5 bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
-                          isPushOn ? "translate-x-5" : "translate-x-0"
-                        }`}
-                      />
-                    </button>
-                  </div>
+                      <option value="on">{isId ? "Aktif" : "On"}</option>
+                      <option value="off">{isId ? "Nonaktif" : "Off"}</option>
+                    </select>
+                  </label>
                 </div>
 
                 {pushFeedback && (
@@ -612,11 +580,8 @@ export function ProfileSectionView({
                 </form>
 
                 <div className={`${surfaceCardCls} p-4 space-y-1.5`}>
-                  <div className="flex items-center gap-2 text-xs font-geometric font-semibold text-zinc-950 dark:text-white">
-                    <ShieldCheck className="w-4 h-4 text-zinc-700 dark:text-zinc-200" />
-                    <span>
-                      {isId ? "Keamanan Sesi & Kredensial" : "Session & Credential Security"}
-                    </span>
+                  <div className="text-xs font-geometric font-semibold text-zinc-950 dark:text-white">
+                    {isId ? "Keamanan Sesi & Kredensial" : "Session & Credential Security"}
                   </div>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-relaxed">
                     {isId
@@ -646,9 +611,8 @@ export function ProfileSectionView({
                     <dt className="text-zinc-500 dark:text-zinc-400">
                       {isId ? "Status Akun" : "Account Status"}
                     </dt>
-                    <dd className="inline-flex items-center gap-1.5 font-medium capitalize text-zinc-950 dark:text-zinc-100">
-                      <ShieldCheck className="w-3.5 h-3.5" />
-                      <span>{user.status.toLowerCase()}</span>
+                    <dd className="font-medium capitalize text-zinc-950 dark:text-zinc-100">
+                      {user.status.toLowerCase()}
                     </dd>
                   </div>
                   <div className="px-4 py-3.5 flex items-center justify-between gap-3">
@@ -781,34 +745,19 @@ export function ProfileSectionView({
                     )}
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleExportData}
-                    className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white hover:opacity-80 transition cursor-pointer"
-                  >
-                    <span>{isId ? "Unduh Data Akun (.json)" : "Download Account Data (.json)"}</span>
-                    <ArrowUpRight className="w-4 h-4 text-zinc-400" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleClearCache}
-                    className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white hover:opacity-80 transition cursor-pointer"
-                  >
-                    <span>{isId ? "Bersihkan Cache Lokal" : "Clear Local Cache"}</span>
-                    <ArrowUpRight className="w-4 h-4 text-zinc-400" />
-                  </button>
-
                   <a
-                    href={buildConciergeWhatsAppUrl(
-                      `Hello ${BRAND.name} Concierge, I need assistance with my account (${user.email}).`
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="mailto:stevenmulya@gmail.com"
                     className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white hover:opacity-80 transition"
                   >
-                    <span>{isId ? "Hubungi Layanan Bantuan" : "Contact Concierge Support"}</span>
-                    <ArrowUpRight className="w-4 h-4 text-zinc-400" />
+                    <div className="min-w-0">
+                      <span className="block">
+                        {isId ? "Hubungi Bantuan" : "Contact Support"}
+                      </span>
+                      <span className="block text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                        stevenmulya@gmail.com
+                      </span>
+                    </div>
+                    <ArrowUpRight className="w-4 h-4 text-zinc-400 shrink-0" />
                   </a>
 
                   <button

@@ -1,15 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
-import { Bell, CheckCheck, Loader2, Mail, Receipt, Smartphone, Users } from "lucide-react";
+import { Bell, Loader2, Mail, Smartphone, Users } from "lucide-react";
 import {
   wellnessGetHistory,
-  wellnessGetNotifications,
-  wellnessMarkAllNotificationsRead,
-  wellnessMarkNotificationRead,
   type HistoryPayload,
-  type InboxNotification,
 } from "@/wellness/actions/activity";
+import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { formatDateTimeWib, formatIdr } from "../shared";
 import { usePushNotifications } from "../usePushNotifications";
 
@@ -204,23 +201,17 @@ export function NotificationPrefs() {
 }
 
 export function InboxAndHistorySection() {
-  const [subtab, setSubtab] = useState<"inbox" |"payments">("inbox");
+  const { locale } = useLocale();
+  const isId = locale === "id";
   const [loading, setLoading] = useState(true);
-  const [markingAll, setMarkingAll] = useState(false);
-  const [items, setItems] = useState<InboxNotification[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
   const [history, setHistory] = useState<HistoryPayload | null>(null);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    void Promise.all([wellnessGetNotifications(), wellnessGetHistory()])
-      .then(([nRes, hRes]) => {
+    void wellnessGetHistory()
+      .then((hRes) => {
         if (!active) return;
-        if (nRes.success && nRes.data) {
-          setItems(nRes.data.items);
-          setUnreadCount(nRes.data.unreadCount);
-        }
         if (hRes.success && hRes.data) {
           setHistory(hRes.data);
         }
@@ -233,136 +224,41 @@ export function InboxAndHistorySection() {
     };
   }, []);
 
-  const handleMarkRead = async (n: InboxNotification) => {
-    if (n.isRead) return;
-    setItems((prev) => prev.map((it) => (it.id === n.id ? { ...it, isRead: true } : it)));
-    setUnreadCount((c) => Math.max(0, c - 1));
-    await wellnessMarkNotificationRead(n.id);
-  };
-
-  const handleMarkAll = async () => {
-    if (unreadCount === 0 || markingAll) return;
-    setMarkingAll(true);
-    try {
-      const res = await wellnessMarkAllNotificationsRead();
-      if (res.success) {
-        setItems((prev) => prev.map((it) => ({ ...it, isRead: true })));
-        setUnreadCount(0);
-      }
-    } finally {
-      setMarkingAll(false);
-    }
-  };
-
   const payments = history?.payments ?? [];
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="inline-flex items-center p-0.5 bg-black/5 dark:bg-white/10">
-          <button
-            type="button"
-            onClick={() => setSubtab("inbox")}
-            className={`h-8 px-3 text-xs font-geometric font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
-              subtab === "inbox"
-                ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
-            }`}
-          >
-            <Bell className="w-3.5 h-3.5" />
-            <span>Inbox</span>
-            {unreadCount > 0 && (
-              <span className="semantic-badge-box px-1.5 py-0.2 bg-[var(--semantic-red)] text-white text-[10px] font-mono">
-                {unreadCount}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubtab("payments")}
-            className={`h-8 px-3 text-xs font-geometric font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
-              subtab === "payments"
-                ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
-            }`}
-          >
-            <Receipt className="w-3.5 h-3.5" />
-            <span>Transactions</span>
-          </button>
-        </div>
-
-        {subtab === "inbox" && unreadCount > 0 && (
-          <button
-            type="button"
-            disabled={markingAll}
-            onClick={handleMarkAll}
-            className="text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white inline-flex items-center gap-1 transition cursor-pointer"
-          >
-            <CheckCheck className="w-3.5 h-3.5" />
-            <span>Mark all read</span>
-          </button>
-        )}
+  if (loading) {
+    return (
+      <div className="py-10 flex items-center justify-center text-zinc-400">
+        <Loader2 className="w-5 h-5 animate-spin" />
       </div>
+    );
+  }
 
-      {loading ? (
-        <div className="py-10 flex items-center justify-center text-zinc-400">
-          <Loader2 className="w-5 h-5 animate-spin" />
-        </div>
-      ) : subtab === "inbox" ? (
-        items.length === 0 ? (
-          <div className="p-6 bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 text-center text-xs text-zinc-500 dark:text-zinc-400">
-            No notifications yet.
+  if (payments.length === 0) {
+    return (
+      <div className="p-6 bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 text-center text-xs text-zinc-500 dark:text-zinc-400">
+        {isId ? "Belum ada riwayat pembelian program." : "No program purchases recorded yet."}
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
+      {payments.map((p) => (
+        <div key={p.enrollmentId} className="p-4 flex items-center justify-between gap-3">
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
+              {p.programTitle}
+            </p>
+            <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              {formatDateTimeWib(p.transactionDate)} · {p.statusLabel}
+            </p>
           </div>
-        ) : (
-          <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
-            {items.map((n) => (
-              <button
-                key={n.id}
-                type="button"
-                onClick={() => void handleMarkRead(n)}
-                className="w-full p-4 text-left hover:opacity-85 transition space-y-1 cursor-pointer"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white">
-                    {n.title}
-                  </span>
-                  {!n.isRead && (
-                    <span className="semantic-badge-box w-2 h-2 bg-[var(--semantic-red-dot)] shrink-0" />
-                  )}
-                </div>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  {n.body}
-                </p>
-                <span className="block text-[10px] font-mono text-zinc-400">
-                  {formatDateTimeWib(n.createdAt)}
-                </span>
-              </button>
-            ))}
-          </div>
-        )
-      ) : payments.length === 0 ? (
-        <div className="p-6 bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 text-center text-xs text-zinc-500 dark:text-zinc-400">
-          No payment transactions recorded yet.
+          <span className="text-xs font-mono font-semibold text-zinc-950 dark:text-white shrink-0">
+            {p.isFree ? (isId ? "Gratis" : "Free") : formatIdr(p.amount)}
+          </span>
         </div>
-      ) : (
-        <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
-          {payments.map((p) => (
-            <div key={p.enrollmentId} className="p-4 flex items-center justify-between gap-3">
-              <div className="min-w-0 space-y-0.5">
-                <p className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
-                  {p.programTitle}
-                </p>
-                <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                  {formatDateTimeWib(p.transactionDate)} · {p.statusLabel}
-                </p>
-              </div>
-              <span className="text-xs font-mono font-semibold text-zinc-950 dark:text-white shrink-0">
-                {p.isFree ? "Free" : formatIdr(p.amount)}
-              </span>
-            </div>
-          ))}
-        </div>
-      )}
+      ))}
     </div>
   );
 }
