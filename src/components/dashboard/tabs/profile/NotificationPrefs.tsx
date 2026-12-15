@@ -155,7 +155,7 @@ export function NotificationPrefs() {
 
   return (
     <div className="space-y-2.5">
-      <div className="bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
+      <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
         <PreferenceSwitchRow
           icon={<Bell className="w-4 h-4" />}
           iconTone="primary"
@@ -259,14 +259,14 @@ export function InboxAndHistorySection() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div className="inline-flex items-center gap-1 p-1 bg-zinc-200/70 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-white/10">
+        <div className="inline-flex items-center p-0.5 bg-black/5 dark:bg-white/10">
           <button
             type="button"
             onClick={() => setSubtab("inbox")}
-            className={`h-8 px-3 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
+            className={`h-8 px-3 text-xs font-geometric font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
               subtab === "inbox"
-                ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
-                : "text-zinc-600 dark:text-zinc-400"
+                ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
+                : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
             }`}
           >
             <Bell className="w-3.5 h-3.5" />
@@ -280,10 +280,10 @@ export function InboxAndHistorySection() {
           <button
             type="button"
             onClick={() => setSubtab("payments")}
-            className={`h-8 px-3 text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
+            className={`h-8 px-3 text-xs font-geometric font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
               subtab === "payments"
-                ? "bg-white dark:bg-zinc-900 text-zinc-950 dark:text-white shadow-xs"
-                : "text-zinc-600 dark:text-zinc-400"
+                ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
+                : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
             }`}
           >
             <Receipt className="w-3.5 h-3.5" />
@@ -310,17 +310,17 @@ export function InboxAndHistorySection() {
         </div>
       ) : subtab === "inbox" ? (
         items.length === 0 ? (
-          <div className="p-6 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 text-center text-xs text-zinc-500">
+          <div className="p-6 bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 text-center text-xs text-zinc-500 dark:text-zinc-400">
             No notifications yet.
           </div>
         ) : (
-          <div className="bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
+          <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
             {items.map((n) => (
               <button
                 key={n.id}
                 type="button"
                 onClick={() => void handleMarkRead(n)}
-                className="w-full p-4 text-left hover:bg-zinc-50 dark:hover:bg-white/[0.03] transition space-y-1 cursor-pointer"
+                className="w-full p-4 text-left hover:opacity-85 transition space-y-1 cursor-pointer"
               >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white">
@@ -341,11 +341,11 @@ export function InboxAndHistorySection() {
           </div>
         )
       ) : payments.length === 0 ? (
-        <div className="p-6 bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 text-center text-xs text-zinc-500">
+        <div className="p-6 bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 text-center text-xs text-zinc-500 dark:text-zinc-400">
           No payment transactions recorded yet.
         </div>
       ) : (
-        <div className="bg-white dark:bg-[#141414] border border-zinc-200/80 dark:border-white/10 divide-y divide-zinc-200/70 dark:divide-white/10 overflow-hidden">
+        <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
           {payments.map((p) => (
             <div key={p.enrollmentId} className="p-4 flex items-center justify-between gap-3">
               <div className="min-w-0 space-y-0.5">

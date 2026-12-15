@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
@@ -12,7 +13,6 @@ import {
   ChevronRight,
   Globe,
   Inbox,
-  Lock,
   LogOut,
   Moon,
   Settings,
@@ -326,23 +326,6 @@ export function ProfileTab({
     }
   };
 
-  const accountItems = useMemo(
-    () => [
-      {
-        id: "inbox_history" as const,
-        label: isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History",
-        Icon: Inbox,
-      },
-      { id: "security" as const, label: t.profile.securityTitle, Icon: Lock },
-      {
-        id: "account" as const,
-        label: isId ? "Pengelolaan Akun" : "Account Management",
-        Icon: Settings,
-      },
-    ],
-    [isId, t]
-  );
-
   return (
     <>
       {!view ? (
@@ -520,31 +503,53 @@ export function ProfileTab({
             )}
           </section>
 
-          {/* Account & Security Group */}
+          {/* History Group */}
           <section className="space-y-1.5">
             <h2 className="px-1 eyebrow-label text-[var(--ink-muted)]">
-              {t.profile.groupAccount}
+              {isId ? "Riwayat" : "History"}
             </h2>
-            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
-              {accountItems.map(({ id, label, Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setMsg(null);
-                    setView(id);
-                  }}
-                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <Icon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                    <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
-                      {label}
-                    </span>
-                  </div>
-                  <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-                </button>
-              ))}
+            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMsg(null);
+                  setView("inbox_history");
+                }}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Inbox className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                  <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
+                    {isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History"}
+                  </span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+              </button>
+            </div>
+          </section>
+
+          {/* Account Group */}
+          <section className="space-y-1.5">
+            <h2 className="px-1 eyebrow-label text-[var(--ink-muted)]">
+              {isId ? "Akun" : "Account"}
+            </h2>
+            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 overflow-hidden">
+              <button
+                type="button"
+                onClick={() => {
+                  setMsg(null);
+                  setView("account");
+                }}
+                className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
+              >
+                <div className="flex items-center gap-3 min-w-0">
+                  <Settings className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                  <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
+                    {isId ? "Akun, Keamanan & Bantuan" : "Account, Security & Support"}
+                  </span>
+                </div>
+                <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
+              </button>
             </div>
           </section>
 
@@ -557,6 +562,30 @@ export function ProfileTab({
             <LogOut className="w-4 h-4 shrink-0" />
             <span>{isId ? "Keluar Akun" : "Log Out"}</span>
           </button>
+
+          {/* Legal Links & Copyright */}
+          <footer className="pt-2 flex flex-col items-center gap-2 text-center">
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-zinc-500 dark:text-zinc-400">
+              <Link
+                href="/terms"
+                className="hover:text-zinc-950 dark:hover:text-white transition"
+              >
+                {isId ? "Ketentuan Layanan" : "Terms of Service"}
+              </Link>
+              <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">
+                ·
+              </span>
+              <Link
+                href="/privacy"
+                className="hover:text-zinc-950 dark:hover:text-white transition"
+              >
+                {isId ? "Kebijakan Privasi" : "Privacy Policy"}
+              </Link>
+            </div>
+            <span className="text-[10px] font-geometric tabular-nums text-zinc-400 dark:text-zinc-500">
+              {BRAND.copyright}
+            </span>
+          </footer>
         </div>
       ) : (
         <ProfileSectionView

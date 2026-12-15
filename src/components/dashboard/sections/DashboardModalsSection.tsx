@@ -151,9 +151,9 @@ export function DashboardModalsSection({
           ariaModal
           ariaLabel="Loading program details"
           style={{ paddingTop: "calc(3.75rem + env(safe-area-inset-top))" }}
-          className="fixed inset-0 z-[100] bg-[#FAFAFA] dark:bg-[#08090b] overflow-y-auto px-4 sm:px-8 pb-20"
+          className="fixed inset-0 z-[100] bg-[#FAFAFA] dark:bg-[#08090b] overflow-y-auto px-5 sm:px-8 pb-20"
         >
-          <div className="max-w-5xl mx-auto space-y-5 pt-2">
+          <div className="max-w-2xl mx-auto space-y-5 pt-2">
             <div className="h-6 w-20 skeleton-block" />
             <div className="h-56 sm:h-72 w-full skeleton-block" />
             <div className="h-8 w-2/3 skeleton-block" />

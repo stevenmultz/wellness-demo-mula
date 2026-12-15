@@ -435,7 +435,7 @@ export function ProgramDetailView({
                 </div>
 
                 {/* Key Info & Timeline */}
-                <dl className="pt-2 border-t border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 text-xs sm:text-sm">
+                <dl className="pt-3 border-t border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 text-xs sm:text-sm">
                   <div className="py-2.5 flex items-baseline justify-between gap-3">
                     <dt className="eyebrow-label text-[var(--ink-muted)]">
                       {isId ? "Format" : "Format"}
@@ -514,7 +514,7 @@ export function ProgramDetailView({
 
                 {/* Day Breakdown */}
                 <div
-                  className={`pt-2 border-t border-zinc-200/60 dark:border-white/10 grid ${
+                  className={`pt-4 border-t border-zinc-200/60 dark:border-white/10 grid ${
                     isOnline ? "grid-cols-2" : "grid-cols-3"
                   } divide-x divide-zinc-200/60 dark:divide-white/10 text-center`}
                 >
@@ -712,7 +712,7 @@ export function ProgramDetailView({
           </div>
 
           {/* FLOATING STICKY BOTTOM DOCK */}
-          <div className="fixed bottom-3 sm:bottom-4 inset-x-0 z-[61] px-4 pointer-events-none">
+          <div className="fixed bottom-3 sm:bottom-4 inset-x-0 z-[61] px-5 sm:px-8 pointer-events-none">
             <div className="max-w-2xl mx-auto border border-zinc-200/80 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-2xl shadow-xl p-3.5 sm:px-5 flex items-center justify-between gap-3 pointer-events-auto">
               <div className="min-w-0">
                 <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">

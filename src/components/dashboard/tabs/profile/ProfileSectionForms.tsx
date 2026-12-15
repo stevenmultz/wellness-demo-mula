@@ -1,9 +1,10 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
 import {
   Camera,
   Check,
+  ChevronDown,
   ChevronRight,
   Download,
   LifeBuoy,
@@ -129,6 +130,7 @@ export function ProfileSectionView({
 }: ProfileSectionViewProps) {
   const { locale, t } = useLocale();
   const isId = locale === "id";
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
 
   const localizedTitles: Record<ProfileView, string> = {
     basic: isId ? "Ubah Profil" : "Edit Profile",
@@ -137,8 +139,8 @@ export function ProfileSectionView({
     security: t.profile.securityTitle,
     notifications: t.profile.notificationsTitle,
     inbox_history: isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History",
-    privacy: isId ? "Pengelolaan Akun" : "Account Management",
-    account: isId ? "Pengelolaan Akun" : "Account Management",
+    privacy: isId ? "Akun, Keamanan & Bantuan" : "Account, Security & Support",
+    account: isId ? "Akun, Keamanan & Bantuan" : "Account, Security & Support",
   };
   const localizedSubtitles: Record<ProfileView, string> = {
     basic: isId
@@ -152,11 +154,11 @@ export function ProfileSectionView({
       ? "Lihat notifikasi program, pengingat harian, dan bukti transaksi QRIS Anda."
       : "Review cohort alerts, daily reminders, and your QRIS transaction receipts.",
     privacy: isId
-      ? "Ringkasan akun, ekspor data, bersihkan cache, bantuan, dan penghapusan akun."
-      : "Account overview, data export, cache cleanup, support, and account deletion.",
+      ? "Ringkasan akun, kata sandi, ekspor data, bantuan, dan penghapusan akun."
+      : "Account overview, password, data export, support, and account deletion.",
     account: isId
-      ? "Ringkasan akun, ekspor data, bersihkan cache, bantuan, dan penghapusan akun."
-      : "Account overview, data export, cache cleanup, support, and account deletion.",
+      ? "Ringkasan akun, kata sandi, ekspor data, bantuan, dan penghapusan akun."
+      : "Account overview, password, data export, support, and account deletion.",
   };
 
   const isAccountView = view === "account" || view === "privacy";
@@ -603,6 +605,128 @@ export function ProfileSectionView({
                 </dl>
 
                 <div className={`${surfaceCardCls} divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden`}>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswordForm((prev) => !prev)}
+                      aria-expanded={showPasswordForm}
+                      className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white hover:opacity-80 transition cursor-pointer"
+                    >
+                      <span className="inline-flex items-center gap-2.5">
+                        <Lock className="w-4 h-4 text-zinc-500 dark:text-zinc-400" />
+                        <span>{isId ? "Ubah Kata Sandi" : "Change Password"}</span>
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-zinc-400 transition-transform duration-200 ${
+                          showPasswordForm ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    {showPasswordForm && (
+                      <form
+                        className="px-4 pb-4 pt-2 border-t border-zinc-200/60 dark:border-white/10 space-y-3.5"
+                        onSubmit={async (e) => {
+                          e.preventDefault();
+                          setMsg(null);
+                          setSaving(true);
+                          try {
+                            const res = await wellnessChangePassword(pw);
+                            setMsg(
+                              res.success
+                                ? {
+                                    type: "success",
+                                    text: isId
+                                      ? "Kata sandi berhasil diperbarui."
+                                      : "Password successfully updated.",
+                                  }
+                                : {
+                                    type: "error",
+                                    text:
+                                      res.message ||
+                                      (isId
+                                        ? "Gagal memperbarui kata sandi."
+                                        : "Failed to update password."),
+                                  }
+                            );
+                            if (res.success) {
+                              setPw({ currentPassword: "", newPassword: "", confirmPassword: "" });
+                              setShowPasswordForm(false);
+                            }
+                          } catch {
+                            setMsg({
+                              type: "error",
+                              text: isId
+                                ? "Terjadi kesalahan koneksi. Silakan coba lagi."
+                                : "Connection error. Please try again.",
+                            });
+                          } finally {
+                            setSaving(false);
+                          }
+                        }}
+                      >
+                        <label className="block min-w-0">
+                          <span className={labelSpanCls}>
+                            {isId ? "Kata Sandi Saat Ini" : "Current Password"}
+                          </span>
+                          <input
+                            type="password"
+                            placeholder={
+                              isId
+                                ? "Kosongkan jika akun hanya login Google"
+                                : "Leave blank if Google-only account"
+                            }
+                            value={pw.currentPassword}
+                            onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })}
+                            className={inputCls}
+                          />
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <label className="block min-w-0">
+                            <span className={labelSpanCls}>
+                              {isId ? "Kata Sandi Baru" : "New Password"}
+                            </span>
+                            <input
+                              type="password"
+                              placeholder={
+                                isId ? "Masukkan kata sandi baru" : "Enter your new password"
+                              }
+                              value={pw.newPassword}
+                              onChange={(e) => setPw({ ...pw, newPassword: e.target.value })}
+                              className={inputCls}
+                            />
+                          </label>
+                          <label className="block min-w-0">
+                            <span className={labelSpanCls}>
+                              {isId ? "Konfirmasi Kata Sandi Baru" : "Confirm New Password"}
+                            </span>
+                            <input
+                              type="password"
+                              placeholder={
+                                isId ? "Masukkan ulang kata sandi baru" : "Re-enter your new password"
+                              }
+                              value={pw.confirmPassword}
+                              onChange={(e) => setPw({ ...pw, confirmPassword: e.target.value })}
+                              className={inputCls}
+                            />
+                          </label>
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={saving}
+                          className="w-full h-11 bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-white dark:text-zinc-950 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-2 disabled:opacity-50 active:scale-[0.99] transition cursor-pointer"
+                        >
+                          {saving ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Lock className="w-4 h-4" />
+                          )}
+                          <span>{isId ? "Perbarui Kata Sandi" : "Update Password"}</span>
+                        </button>
+                      </form>
+                    )}
+                  </div>
+
                   <button
                     type="button"
                     onClick={handleExportData}

@@ -38,8 +38,8 @@ export function ProgramIntroVideoPlayer({
     embed.provider === "YOUTUBE";
 
   return (
-    <div className="border border-zinc-200 dark:border-white/10 bg-zinc-50/70 dark:bg-white/[0.03] overflow-hidden">
-      <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-zinc-200/80 dark:border-white/10">
+    <div className="border border-zinc-200/60 dark:border-white/10 bg-white/60 dark:bg-white/[0.04] overflow-hidden">
+      <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-white/10">
         <div className="flex items-center gap-2 min-w-0">
           <Video className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400 shrink-0" />
           <span className="text-[11px] font-mono uppercase tracking-wider font-semibold text-zinc-800 dark:text-zinc-200 truncate">
