@@ -159,7 +159,6 @@ export function DashboardClient({
 
   const profileMenuActions: HeaderProfileMenuActions = {
     onEditProfile: () => openProfileSection("basic"),
-    onShareProgress: () => openProfileSection("share_progress"),
     onAddAccount: actions.handleAddAccount,
     onLogout: actions.handleSignOut,
   };
@@ -394,7 +393,8 @@ export function DashboardClient({
         onCloseGrowthAnalytics={() => setShowGrowthAnalytics(false)}
         onOpenRenewalHome={() => openHomeIntro(true)}
         detailedProgram={actions.detailedProgram}
-        onCloseDetailedProgram={() => actions.setDetailedProgram(null)}
+        isProgramDetailLoading={actions.isProgramDetailLoading}
+        onCloseDetailedProgram={actions.closeProgramDetail}
         onOpenDetailedPlan={(id) => {
           actions.setDetailedProgram(null);
           openProgramDetail(id, false);

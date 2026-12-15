@@ -178,22 +178,20 @@ export function AuthGatewayCard({
   };
 
   const navigateAfterAuth = (role?: string, needsOnboarding?: boolean) => {
-    setTimeout(() => {
-      onClose?.();
-      const searchParams = new URLSearchParams(window.location.search);
-      const target = searchParams.get("target");
-      const isStaffRole = isAdminRole(role);
+    onClose?.();
+    const searchParams = new URLSearchParams(window.location.search);
+    const target = searchParams.get("target");
+    const isStaffRole = isAdminRole(role);
 
-      if (target === "admin" && isStaffRole) {
-        router.push("/admin");
-      } else if (isStaffRole) {
-        router.push("/admin");
-      } else if (needsOnboarding) {
-        router.push("/onboarding");
-      } else {
-        router.push("/dashboard");
-      }
-    }, 300);
+    if (target === "admin" && isStaffRole) {
+      router.push("/admin");
+    } else if (isStaffRole) {
+      router.push("/admin");
+    } else if (needsOnboarding) {
+      router.push("/onboarding");
+    } else {
+      router.push("/dashboard");
+    }
   };
 
   const handleRequestEmailCode = async (e: React.FormEvent) => {
@@ -266,15 +264,6 @@ export function AuthGatewayCard({
       });
 
       if (result.success && result.data) {
-        setSuccessMsg(
-          result.data.needsOnboarding
-            ? isId
-              ? "Email terverifikasi! Menyiapkan profil Anda..."
-              : "Email verified! Setting up your profile..."
-            : isId
-              ? "Berhasil masuk! Mengalihkan ke dashboard..."
-              : "Signed in! Redirecting..."
-        );
         navigateAfterAuth(result.data.role, result.data.needsOnboarding);
       } else {
         setErrorMsg(
@@ -455,9 +444,6 @@ export function AuthGatewayCard({
     try {
       const result = await wellnessSignIn({ email, password });
       if (result.success && result.data) {
-        setSuccessMsg(
-          isId ? "Berhasil masuk! Mengalihkan..." : "Signed in successfully. Redirecting..."
-        );
         navigateAfterAuth(result.data.role, result.data.needsOnboarding);
       } else {
         if (result.requiresVerification) {

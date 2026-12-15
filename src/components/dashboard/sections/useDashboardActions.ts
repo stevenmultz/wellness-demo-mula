@@ -50,6 +50,7 @@ export function useDashboardActions({
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [showFirstTimeTour, setShowFirstTimeTour] = useState(false);
   const [detailedProgram, setDetailedProgram] = useState<ProgramItem | null>(null);
+  const [isProgramDetailLoading, setIsProgramDetailLoading] = useState(false);
   const detailRequestIdRef = useRef(0);
 
   const setActionNotice = useCallback(
@@ -75,16 +76,26 @@ export function useDashboardActions({
     };
   }, []);
 
+  const closeProgramDetail = useCallback(() => {
+    detailRequestIdRef.current += 1;
+    setIsProgramDetailLoading(false);
+    setDetailedProgram(null);
+  }, []);
+
   const openProgramDetailById = (programId: string) => {
     const cached = programById.get(programId);
     if (cached) {
       detailRequestIdRef.current += 1;
+      setIsProgramDetailLoading(false);
       setDetailedProgram(cached);
       return;
     }
     const reqId = ++detailRequestIdRef.current;
+    setDetailedProgram(null);
+    setIsProgramDetailLoading(true);
     void resolveProgramDetail(programId).then((prog) => {
       if (detailRequestIdRef.current !== reqId) return;
+      setIsProgramDetailLoading(false);
       if (prog) setDetailedProgram(prog);
       else {
         setActionNotice(
@@ -362,7 +373,9 @@ export function useDashboardActions({
     setDeleteModalOpen,
     showFirstTimeTour,
     detailedProgram,
+    isProgramDetailLoading,
     setDetailedProgram,
+    closeProgramDetail,
     openProgramDetailById,
     handleSignOut,
     handleAddAccount,

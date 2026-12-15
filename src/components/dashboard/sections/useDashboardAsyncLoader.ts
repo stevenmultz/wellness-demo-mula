@@ -85,9 +85,7 @@ export function useDashboardAsyncLoader({
       const cached = programById.get(programId);
       if (cached) return cached;
       try {
-        const res = await fetch(`/api/programs/${encodeURIComponent(programId)}`, {
-          cache: "no-store",
-        });
+        const res = await fetch(`/api/programs/${encodeURIComponent(programId)}`);
         if (!res.ok) return null;
         const json = (await res.json()) as { success?: boolean; program?: ProgramItem };
         if (json.success && json.program) {
@@ -106,6 +104,7 @@ export function useDashboardAsyncLoader({
   );
 
   useEffect(() => {
+    void import("../tabs/ProgramDetailView");
     return () => {
       if (tabRefreshTimerRef.current) clearTimeout(tabRefreshTimerRef.current);
       if (tabButtonReloadTimerRef.current) clearTimeout(tabButtonReloadTimerRef.current);

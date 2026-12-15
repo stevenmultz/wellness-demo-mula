@@ -4,7 +4,6 @@ import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import {
-  Check,
   ChevronDown,
   ExternalLink,
   Lock,
@@ -14,6 +13,7 @@ import {
 } from "lucide-react";
 import { resolvePublicBadge } from "@/wellness/utils/timeline";
 import { buildConciergeWhatsAppUrl } from "@/wellness/brand";
+import { useLocale } from "@/wellness/i18n/LocaleContext";
 import type { ProgramTermChapter } from "@/wellness/utils/json";
 import { HeaderBackButton, formatDateWib, formatIdr, safeHttpUrl } from "./shared";
 import { ProgramIntroVideoPlayer } from "./ProgramIntroVideoPlayer";
@@ -60,13 +60,13 @@ export interface DetailProgram {
   locationType?: string;
   city?: string | null;
   venueAddress?: string | null;
-  communityLink: string | null;
-  startDate: Date | string | null;
-  endDate: Date | string | null;
-  registrationOpenDate?: Date | string | null;
-  registrationDeadline: Date | string | null;
+  communityLink?: string | null;
   status?: string;
-  dayCount: number;
+  registrationOpenDate?: string | Date | null;
+  registrationDeadline?: string | Date | null;
+  startDate?: string | Date | null;
+  endDate?: string | Date | null;
+  dayCount?: number;
   targetState?: string | null;
   methodology?: string | null;
   expectedBenefits?: string[];
@@ -78,33 +78,29 @@ export interface DetailProgram {
   days: DetailDay[];
 }
 
-function difficultyLabel(level?: string) {
-  const value = (level ||"").toUpperCase();
-  if (value.includes("HIGH") || value === "HIGH_INTENSITY") return "High Intensity";
-  if (value === "ADVANCED") return "Advanced";
-  if (value === "INTERMEDIATE") return "Intermediate";
-  if (value === "MODERATE") return "Moderate";
-  if (value === "BEGINNER") return "Beginner";
-  return level ||"All Levels";
+function difficultyLabel(level: string | undefined, isId: boolean) {
+  const value = (level || "").toUpperCase();
+  if (value.includes("HIGH") || value === "HIGH_INTENSITY") {
+    return isId ? "Intensitas Tinggi" : "High Intensity";
+  }
+  if (value === "ADVANCED") return isId ? "Lanjutan" : "Advanced";
+  if (value === "INTERMEDIATE") return isId ? "Menengah" : "Intermediate";
+  if (value === "MODERATE") return isId ? "Sedang" : "Moderate";
+  if (value === "BEGINNER") return isId ? "Pemula" : "Beginner";
+  return level || (isId ? "Semua Level" : "All Levels");
 }
 
-function formatLabel(type?: string) {
-  if (type === "HYBRID") return "Hybrid (Onsite + Online)";
-  return "Online (Anytime)";
+function formatLabel(type: string | undefined, isId: boolean) {
+  const normalized = (type || "ONLINE").toUpperCase();
+  if (normalized === "HYBRID") return isId ? "Hybrid (Onsite + Online)" : "Hybrid (Onsite + Online)";
+  if (normalized === "ONSITE") return isId ? "Onsite (Tatap Muka)" : "Onsite (In-Person)";
+  return isId ? "Online (Fleksibel)" : "Online (Anytime)";
 }
 
-function dayLabel(type: string) {
-  if (type === "REST_DAY") return "Rest";
-  if (type === "TRAINING_DAY") return "Training";
-  return "Connect";
-}
-
-function splitLines(text: string | null | undefined): string[] {
-  if (!text) return [];
-  return text
-    .split(/\r?\n|•|;/)
-    .map((s) => s.trim())
-    .filter(Boolean);
+function dayLabel(type: string, isId: boolean) {
+  if (type === "REST_DAY") return isId ? "Istirahat" : "Rest";
+  if (type === "TRAINING_DAY") return isId ? "Latihan" : "Training";
+  return isId ? "Pertemuan" : "Connect";
 }
 
 function ProgramAccordion({
@@ -112,34 +108,42 @@ function ProgramAccordion({
   count,
   open,
   onToggle,
+  showLabel,
+  hideLabel,
   children,
 }: {
   title: string;
   count?: number;
   open: boolean;
   onToggle: () => void;
+  showLabel: string;
+  hideLabel: string;
   children: ReactNode;
 }) {
   return (
-    <div className="space-y-2">
+    <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
-        className="w-full py-3.5 border-b border-zinc-200 dark:border-white/10 flex items-center justify-between gap-3 text-xs sm:text-[13px] text-zinc-700 dark:text-zinc-200 hover:text-zinc-950 dark:hover:text-white transition"
+        className="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 hover:opacity-85 transition cursor-pointer"
       >
-        <span className="font-medium text-left truncate">
+        <span className="font-geometric font-semibold text-left truncate">
           {title}
           {typeof count === "number" ? ` (${count})` : ""}
         </span>
-        <span className="inline-flex items-center gap-1 shrink-0 text-xs text-zinc-400">
-          <span>{open ? "Hide" : "Show"}</span>
+        <span className="inline-flex items-center gap-1 shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
+          <span>{open ? hideLabel : showLabel}</span>
           <ChevronDown
             className={`w-3.5 h-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
           />
         </span>
       </button>
-      {open && <div className="pt-2 pb-3">{children}</div>}
+      {open && (
+        <div className="px-4 sm:px-5 pb-4 pt-2 border-t border-zinc-200/60 dark:border-white/10">
+          {children}
+        </div>
+      )}
     </div>
   );
 }
@@ -153,13 +157,16 @@ export function ProgramDetailView({
   onEnroll,
 }: {
   program: DetailProgram;
-  enrollmentStatus: "ACTIVE" |"PENDING" | null;
+  enrollmentStatus: "ACTIVE" | "PENDING" | null;
   hideHeaderAction?: boolean;
   onClose: () => void;
   onOpenPlan: () => void;
   onEnroll: () => void;
 }) {
-  const isOnline = (program.locationType ||"ONLINE").toUpperCase() === "ONLINE";
+  const { locale } = useLocale();
+  const isId = locale === "id";
+  const isOnline = (program.locationType || "ONLINE").toUpperCase() === "ONLINE";
+
   const badge =
     resolvePublicBadge({
       status: program.status,
@@ -170,16 +177,21 @@ export function ProgramDetailView({
       endDate: program.endDate,
       maxQuota: program.maxQuota,
       enrolledCount: program.enrolledCount,
-    }) ||"Open Registration";
+    }) || "Open Registration";
 
   const totalDays = program.durationDays || program.dayCount || program.days.length;
   const trainingDaysCount = program.days.filter((d) => d.dayType === "TRAINING_DAY").length;
   const restDaysCount = program.days.filter((d) => d.dayType === "REST_DAY").length;
-  const connectDaysCount = program.days.filter((d) => d.dayType !== "TRAINING_DAY" && d.dayType !== "REST_DAY").length;
+  const connectDaysCount = program.days.filter(
+    (d) => d.dayType !== "TRAINING_DAY" && d.dayType !== "REST_DAY"
+  ).length;
 
   const community = safeHttpUrl(program.communityLink);
   const enrolled = enrollmentStatus === "ACTIVE";
-  const actualPrice = program.actualPrice && program.actualPrice > program.price ? program.actualPrice : program.price;
+  const actualPrice =
+    program.actualPrice && program.actualPrice > program.price
+      ? program.actualPrice
+      : program.price;
   const discountPct =
     program.discountPercentage && program.discountPercentage > 0
       ? program.discountPercentage
@@ -198,7 +210,6 @@ export function ProgramDetailView({
       Boolean(d.eventTitle)
   );
 
-  const equipmentList = splitLines(program.equipment ||"Movement Mat, Hydration Flask");
   const baseTime = program.startDate ? new Date(program.startDate).getTime() : NaN;
 
   let action: React.ReactNode = null;
@@ -207,9 +218,9 @@ export function ProgramDetailView({
       <button
         type="button"
         onClick={onOpenPlan}
-        className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 text-xs font-medium tracking-wide active:scale-95 transition shadow-sm"
+        className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider active:scale-95 transition cursor-pointer"
       >
-        Open Program
+        {isId ? "Buka Program" : "Open Program"}
       </button>
     );
   } else if (enrollmentStatus === "PENDING" || badge === "Open Registration") {
@@ -217,76 +228,76 @@ export function ProgramDetailView({
       <button
         type="button"
         onClick={onEnroll}
-        className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 text-xs font-medium tracking-wide active:scale-95 transition shadow-sm"
+        className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider active:scale-95 transition cursor-pointer"
       >
-        {enrollmentStatus === "PENDING" ? "Complete Payment" : program.price > 0 ? "Enroll Now" : "Join Program"}
+        {enrollmentStatus === "PENDING"
+          ? isId
+            ? "Selesaikan Pembayaran"
+            : "Complete Payment"
+          : program.price > 0
+            ? isId
+              ? "Daftar Sekarang"
+              : "Enroll Now"
+            : isId
+              ? "Gabung Program"
+              : "Join Program"}
       </button>
     );
   } else if (badge === "Coming Soon") {
     action = (
       <a
-        href={buildConciergeWhatsAppUrl(`Hello Concierge, I would like to join the waitlist for: ${program.title}`)}
+        href={buildConciergeWhatsAppUrl(
+          `Hello Concierge, I would like to join the waitlist for: ${program.title}`
+        )}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-100 text-xs font-medium tracking-wide inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition"
+        className="px-5 py-2.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 active:scale-95 transition"
       >
-        Join Waitlist
+        {isId ? "Daftar Waitlist" : "Join Waitlist"}
       </a>
     );
   } else {
-    action = <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Closed</span>;
+    action = (
+      <span className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+        {isId ? "Ditutup" : "Closed"}
+      </span>
+    );
   }
 
-  type SectionKey ="overview" |"coach" |"timeline" |"sessions" |"meals" |"equipment" |"blueprint" |"terms";
-  const [openSections, setOpenSections] = useState<Record<SectionKey, boolean>>({
-    overview: true,
-    coach: true,
-    timeline: true,
-    sessions: false,
-    meals: false,
-    equipment: false,
-    blueprint: false,
-    terms: false,
-  });
+  const [sessionsOpen, setSessionsOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
 
-  const allExpanded = Object.values(openSections).every(Boolean);
-
-  const toggleSection = (key: SectionKey) => {
-    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  const toggleAll = () => {
-    const nextVal = !allExpanded;
-    setOpenSections({
-      overview: nextVal,
-      coach: nextVal,
-      timeline: nextVal,
-      sessions: nextVal,
-      meals: nextVal,
-      equipment: nextVal,
-      blueprint: nextVal,
-      terms: nextVal,
-    });
-  };
-
-  const conciergeUrl =
-    community ||
-    buildConciergeWhatsAppUrl(`Hello Concierge, I would like to inquire about program: ${program.title}`);
-
+  const lastScrollYRef = useRef(0);
   const [headerVisible, setHeaderVisible] = useState(true);
   const [overHero, setOverHero] = useState(true);
-  const lastScrollYRef = useRef(0);
-
   const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const currentScrollY = e.currentTarget.scrollTop;
-    setOverHero(currentScrollY < 220);
-    if (currentScrollY > lastScrollYRef.current && currentScrollY > 40) {
+    const y = e.currentTarget.scrollTop;
+    setOverHero(y < 240);
+    const delta = y - lastScrollYRef.current;
+    if (y < 40) {
+      setHeaderVisible(true);
+    } else if (delta > 6) {
       setHeaderVisible(false);
-    } else {
+    } else if (delta < -6) {
       setHeaderVisible(true);
     }
-    lastScrollYRef.current = currentScrollY;
+    lastScrollYRef.current = y;
   };
+
+  const conciergeUrl = community
+    ? community
+    : buildConciergeWhatsAppUrl(`Hello Concierge, I have a question about program: ${program.title}`);
+
+  const coachAvatarSrc =
+    program.coachName.toLowerCase().includes("marcus") ||
+    program.coachName.toLowerCase().includes("vance")
+      ? "/coach2.webp"
+      : program.coachName.toLowerCase().includes("elena")
+        ? "/coach3.webp"
+        : "/coach.webp";
+
+  const showLabel = isId ? "Tampilkan" : "Show";
+  const hideLabel = isId ? "Sembunyikan" : "Hide";
 
   const view = (
     <SwipeableDetailPage
@@ -296,592 +307,434 @@ export function ProgramDetailView({
       className="fixed inset-0 z-[60] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
       {({ close }) => (
-      <>
-      {/* TOP HERO BANNER MATCHING GUIDE DETAIL */}
-      <div className="relative h-[340px] sm:h-[390px] w-full overflow-hidden bg-zinc-950 shrink-0">
-        {/* Back + Concierge action bar cleanly positioned inside Hero below Global Header */}
-        <div
-          className={`absolute top-3 inset-x-0 z-20 max-w-5xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-3 transition-opacity duration-200 ${
-            headerVisible ? "opacity-100" : "opacity-0 pointer-events-none"
-          }`}
-        >
-          <HeaderBackButton
-            onClick={close}
-            overlay={overHero}
-            className="pointer-events-auto"
-          />
-
-          {!hideHeaderAction && (
-            <a
-              href={conciergeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pointer-events-auto py-1.5 text-xs sm:text-sm font-medium text-white hover:text-white/80 drop-shadow-xs active:scale-95 transition inline-flex items-center justify-center"
+        <>
+          {/* HERO COVER */}
+          <div className="relative h-[320px] sm:h-[380px] w-full overflow-hidden bg-zinc-950 shrink-0">
+            <div
+              className={`absolute top-3 inset-x-0 z-20 max-w-5xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-3 transition-opacity duration-200 ${
+                headerVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+              }`}
             >
-              <span>{community ? "Community" : "Concierge"}</span>
-            </a>
-          )}
-        </div>
-        {program.coverImage ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={program.coverImage} alt={program.title} className="w-full h-full object-cover" />
-        ) : (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src="/programs/pilates.webp" alt="" className="w-full h-full object-cover" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
-
-        <div className="absolute inset-x-0 bottom-14 sm:bottom-16 z-0">
-          <div className="max-w-2xl mx-auto w-full px-6 sm:px-10 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-block px-2.5 py-0.5 bg-white/15 backdrop-blur-md text-[10px] font-medium tracking-[0.03em] text-white">
-                {enrolled ? "Enrolled" : badge}
-              </span>
-              {program.batchNumber ? (
-                <span className="inline-block px-2.5 py-0.5 bg-white/20 backdrop-blur-md text-[10px] font-mono font-semibold uppercase tracking-wider text-white">
-                  Batch {program.batchNumber}
-                </span>
-              ) : null}
-              {program.organizationName && (
-                <span className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 bg-black/50 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-white/95">
-                  {program.organizationLogo && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={program.organizationLogo}
-                      alt={program.organizationName}
-                      className="w-4 h-4 object-contain bg-white shrink-0"
-                    />
-                  )}
-                  <span>{program.organizationName}</span>
-                </span>
-              )}
-            </div>
-
-            <h1 className="text-2xl sm:text-4xl font-geometric font-light tracking-tight text-white leading-tight drop-shadow-md">
-              {program.title}
-            </h1>
-
-            <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-lg">
-              {program.organizationName ? `${program.organizationName} · ` : ""}
-              Coach {program.coachName} · {isOnline ? `${totalDays} modules` : `${totalDays} days`} · {program.dailyCommitment ||"20–30 mins/day"}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* CURVED SHEET CONTAINER MATCHING GUIDE DETAIL */}
-      <div className="relative -mt-8 sm:-mt-10 z-10 border-t border-x border-zinc-200 dark:border-white/15 bg-white dark:bg-[#141414] shadow-2xl pt-8 sm:pt-10 px-6 sm:px-10 pb-36 max-w-2xl mx-auto w-full flex-1 space-y-4">
-        <div className="flex items-center justify-between pb-1">
-          <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
-            Program Overview &amp; Curriculum
-          </span>
-          <button
-            type="button"
-            onClick={toggleAll}
-            className="text-xs font-medium text-zinc-500 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white transition"
-          >
-            {allExpanded ? "Collapse all" : "Expand all"}
-          </button>
-        </div>
-
-        <div className="space-y-4">
-          {/* 1. PROGRAM OVERVIEW */}
-          <ProgramAccordion
-            title="Program Overview"
-            open={openSections.overview}
-            onToggle={() => toggleSection("overview")}
-          >
-            <div className="space-y-4">
-              <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
-                {program.description}
-              </p>
-
-              <ProgramIntroVideoPlayer
-                videoUrl={program.introVideoUrl}
-                fallbackImage={program.coverImage}
-                coachName={program.coachName}
-                programTitle={program.title}
+              <HeaderBackButton
+                onClick={close}
+                overlay={overHero}
+                className="pointer-events-auto"
               />
 
-              <dl className="divide-y divide-zinc-200/80 dark:divide-white/10 border-y border-zinc-200/80 dark:border-white/10 text-xs sm:text-sm">
-                <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                  <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Intensity</dt>
-                  <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                    {difficultyLabel(program.difficultyLevel)}
-                  </dd>
-                </div>
-                <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                  <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Commitment</dt>
-                  <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                    {program.dailyCommitment ||"20–30 mins/day"}
-                  </dd>
-                </div>
-                <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                  <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Format</dt>
-                  <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                    {formatLabel(program.locationType)}
-                  </dd>
-                </div>
-                <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                  <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Location</dt>
-                  <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                    {isOnline ? "Global · Anytime Access" : program.city ||"Jakarta"}
-                  </dd>
-                </div>
-                {!isOnline && program.venueAddress && (
-                  <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                    <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Venue</dt>
-                    <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                      {program.venueAddress}
-                    </dd>
-                  </div>
-                )}
-              </dl>
-            </div>
-          </ProgramAccordion>
-
-          {/* 2. LEAD COACH & MENTORSHIP */}
-          <ProgramAccordion
-            title="Lead Coach & Mentorship"
-            open={openSections.coach}
-            onToggle={() => toggleSection("coach")}
-          >
-            <div className="space-y-4">
-              <div className="flex items-start gap-4">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={
-                    program.coachName.toLowerCase().includes("marcus") || program.coachName.toLowerCase().includes("vance")
-                      ? "/coach2.webp"
-                      : program.coachName.toLowerCase().includes("elena")
-                        ? "/coach3.webp"
-                        : "/coach.webp"
-                  }
-                  alt={program.coachName}
-                  className="w-16 h-16 object-cover object-top shrink-0 bg-zinc-200 dark:bg-zinc-800"
-                />
-                <div className="min-w-0 flex-1 space-y-1">
-                  <h3 className="text-sm sm:text-base font-geometric font-medium text-zinc-950 dark:text-white">
-                    Coach {program.coachName}
-                  </h3>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    {program.coachTitle ||"Lead Coach"}
-                  </p>
-                  <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed pt-1">
-                    Leads daily training sessions, technique feedback, and structured progression across this cohort.
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-3 border-t border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3 flex-wrap text-xs">
-                <span className="text-zinc-500 dark:text-zinc-400">Cohort Support &amp; Form Feedback</span>
+              {!hideHeaderAction && (
                 <a
-                  href={buildConciergeWhatsAppUrl(
-                    `Hello Concierge, I have a question for Coach ${program.coachName} regarding program: ${program.title}`
-                  )}
+                  href={conciergeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-medium text-zinc-950 dark:text-white hover:underline inline-flex items-center gap-1"
+                  className="pointer-events-auto py-1.5 text-xs sm:text-sm font-medium text-white hover:text-white/80 drop-shadow-xs active:scale-95 transition inline-flex items-center justify-center"
                 >
-                  <span>Ask Coach via Concierge</span>
-                  <ExternalLink className="w-3 h-3" />
+                  <span>{community ? (isId ? "Komunitas" : "Community") : "Concierge"}</span>
                 </a>
-              </div>
+              )}
             </div>
-          </ProgramAccordion>
 
-          {/* 3. TIMELINE & SCHEDULE */}
-          <ProgramAccordion
-            title="Timeline & Schedule"
-            open={openSections.timeline}
-            onToggle={() => toggleSection("timeline")}
-          >
-            <div className="space-y-4">
-              <dl className="divide-y divide-zinc-200/80 dark:divide-white/10 border-b border-zinc-200/80 dark:border-white/10 text-xs sm:text-sm">
-                <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                  <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Registration</dt>
-                  <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                    {isOnline
-                      ? "Always Open (Enroll Anytime)"
-                      : `${program.registrationOpenDate ? formatDateWib(program.registrationOpenDate) : "Open"} – ${formatDateWib(program.registrationDeadline)}`}
-                  </dd>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={program.coverImage || "/programs/pilates.webp"}
+              alt={program.title}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/15" />
+
+            <div className="absolute inset-x-0 bottom-10 sm:bottom-12 z-0">
+              <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-block px-2.5 py-0.5 bg-white/15 backdrop-blur-md text-[10px] font-medium tracking-[0.03em] text-white">
+                    {enrolled ? (isId ? "Terdaftar" : "Enrolled") : badge}
+                  </span>
+                  {program.batchNumber ? (
+                    <span className="inline-block px-2.5 py-0.5 bg-white/20 backdrop-blur-md text-[10px] font-mono font-semibold uppercase tracking-wider text-white">
+                      Batch {program.batchNumber}
+                    </span>
+                  ) : null}
+                  {program.organizationName && (
+                    <span className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 bg-black/50 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-white/95">
+                      {program.organizationLogo && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                          src={program.organizationLogo}
+                          alt={program.organizationName}
+                          className="w-4 h-4 object-contain bg-white shrink-0"
+                        />
+                      )}
+                      <span>{program.organizationName}</span>
+                    </span>
+                  )}
                 </div>
-                <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                  <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Program Dates</dt>
-                  <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                    {isOnline || !program.startDate
-                      ? `Flexible · Access Anytime (${totalDays} modules)`
-                      : `${formatDateWib(program.startDate)} – ${formatDateWib(program.endDate)} (${totalDays} days)`}
-                  </dd>
-                </div>
-                {program.category && (
-                  <div className="py-3 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-                    <dt className="text-zinc-500 dark:text-zinc-400 text-[11px] font-mono uppercase tracking-wider">Sport</dt>
-                    <dd className="font-medium text-zinc-950 dark:text-white sm:text-right">
-                      {program.category}
-                    </dd>
-                  </div>
-                )}
-              </dl>
 
-              <div className={`grid ${isOnline ? "grid-cols-2" : "grid-cols-3"} divide-x divide-zinc-200/80 dark:divide-white/10 text-center py-1`}>
-                <div>
-                  <span className="text-base sm:text-lg font-geometric font-medium text-zinc-950 dark:text-white block">{trainingDaysCount}</span>
-                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Training</span>
-                </div>
-                {!isOnline && (
-                  <div>
-                    <span className="text-base sm:text-lg font-geometric font-medium text-zinc-950 dark:text-white block">{connectDaysCount}</span>
-                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Connect</span>
-                  </div>
-                )}
-                <div>
-                  <span className="text-base sm:text-lg font-geometric font-medium text-zinc-950 dark:text-white block">{restDaysCount}</span>
-                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400">Rest</span>
-                </div>
-              </div>
-            </div>
-          </ProgramAccordion>
+                <h1 className="page-title text-white drop-shadow-md">
+                  {program.title}
+                </h1>
 
-          {/* 4. MEETUPS & LIVE SESSIONS (Hybrid Only) */}
-          {!isOnline && (
-            <ProgramAccordion
-              title="Meetups & Live Sessions"
-              count={liveSessions.length}
-              open={openSections.sessions}
-              onToggle={() => toggleSection("sessions")}
-            >
-              {liveSessions.length > 0 ? (
-                <div className="divide-y divide-zinc-200/80 dark:divide-white/10 border-b border-zinc-200/80 dark:border-white/10">
-                  {liveSessions.map((session) => {
-                    const sessionDate = Number.isFinite(baseTime)
-                      ? new Date(baseTime + (session.dayNumber - 1) * 86400000)
-                      : null;
-                    const meetUrl = safeHttpUrl(session.meetupLink);
-                    const mapUrl = safeHttpUrl(session.mapLink);
-
-                    return (
-                      <article key={session.dayNumber} className="py-4 space-y-2">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="space-y-1">
-                            <span className="text-[10px] font-mono tracking-[0.04em] text-zinc-500 dark:text-zinc-400 block">
-                              Day {session.dayNumber}
-                              {sessionDate ? ` · ${formatDateWib(sessionDate)}` : ""}
-                            </span>
-                            <h3 className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                              {session.eventTitle || session.title ||"Live Cohort Session"}
-                            </h3>
-                          </div>
-
-                          {session.onsiteSchedule && (
-                            <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 shrink-0">
-                              {session.onsiteSchedule}
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="text-xs text-zinc-600 dark:text-zinc-300 space-y-1">
-                          <p className="flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-                            <span>
-                              {session.onsiteVenue ||
-                                (program.city ? `Studio ${program.city}` : "Online Room")}
-                            </span>
-                          </p>
-                          {session.eventHost && (
-                            <p className="text-zinc-500 dark:text-zinc-400">Host: {session.eventHost}</p>
-                          )}
-                        </div>
-
-                        <div className="pt-1 flex items-center justify-between gap-3">
-                          {enrolled && meetUrl ? (
-                            <a
-                              href={meetUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs font-medium text-zinc-950 dark:text-white underline inline-flex items-center gap-1"
-                            >
-                              <Video className="w-3.5 h-3.5" />
-                              <span>Join Session</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          ) : (
-                            <span className="text-[11px] text-zinc-400 inline-flex items-center gap-1">
-                              <Lock className="w-3 h-3" />
-                              <span>Meeting link unlocks after enrollment</span>
-                            </span>
-                          )}
-
-                          {mapUrl && (
-                            <a
-                              href={mapUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:underline inline-flex items-center gap-1"
-                            >
-                              <MapPin className="w-3 h-3" />
-                              <span>Map</span>
-                            </a>
-                          )}
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
-                  Continuous asynchronous coaching, daily check-ins, and direct feedback throughout the {totalDays} days.
+                <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-lg">
+                  {program.organizationName ? `${program.organizationName} · ` : ""}
+                  Coach {program.coachName} ·{" "}
+                  {isOnline
+                    ? `${totalDays} ${isId ? "modul" : "modules"}`
+                    : `${totalDays} ${isId ? "hari" : "days"}`}{" "}
+                  · {program.dailyCommitment || (isId ? "20–30 mnt/hari" : "20–30 mins/day")}
                 </p>
-              )}
-            </ProgramAccordion>
-          )}
-
-          {/* 5. NUTRITION PROTOCOL */}
-          <ProgramAccordion
-            title="Meal Guide"
-            count={program.days.length}
-            open={openSections.meals}
-            onToggle={() => toggleSection("meals")}
-          >
-            <div className="divide-y divide-zinc-200/80 dark:divide-white/10 border-b border-zinc-200/80 dark:border-white/10 max-h-96 overflow-y-auto pr-1">
-              {program.days.map((day) => {
-                const dayDate = !isOnline && Number.isFinite(baseTime)
-                  ? new Date(baseTime + (day.dayNumber - 1) * 86400000)
-                  : null;
-                const mealLines = splitLines(day.mealRecommendation);
-
-                return (
-                  <div key={day.dayNumber} className="py-3.5 space-y-1.5 text-xs sm:text-sm">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
-                        Day {day.dayNumber}
-                        {dayDate ? ` · ${formatDateWib(dayDate)}` : ""}
-                      </span>
-                      <span className="text-[11px] text-zinc-400">
-                        {dayLabel(day.dayType)}
-                      </span>
-                    </div>
-
-                    {mealLines.length > 1 ? (
-                      <ul className="space-y-1 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                        {mealLines.map((line, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <span className="w-1 h-1 bg-zinc-400 mt-2 shrink-0" />
-                            <span>{line}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                        {day.mealRecommendation && day.mealRecommendation.trim()
-                          ? day.mealRecommendation
-                          : "No custom nutrition note set for this session."}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </ProgramAccordion>
-
-          {/* 6. REQUIRED GEAR & EQUIPMENT */}
-          <ProgramAccordion
-            title="Required Gear"
-            count={equipmentList.length}
-            open={openSections.equipment}
-            onToggle={() => toggleSection("equipment")}
-          >
-            <ul className="divide-y divide-zinc-200/80 dark:divide-white/10 border-b border-zinc-200/80 dark:border-white/10 text-xs sm:text-sm">
-              {equipmentList.map((item, idx) => (
-                <li key={idx} className="py-3 flex items-center gap-2.5 text-zinc-700 dark:text-zinc-200">
-                  <Check className="w-3.5 h-3.5 text-zinc-950 dark:text-white shrink-0" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </ProgramAccordion>
-
-          {/* 7. METHODOLOGY & OUTCOMES */}
-          <ProgramAccordion
-            title="Methodology & Blueprint"
-            open={openSections.blueprint}
-            onToggle={() => toggleSection("blueprint")}
-          >
-            <div className="space-y-4 text-xs sm:text-sm">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block">
-                    Target State
-                  </span>
-                  <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    {program.targetState ||"Establish deep somatic stability, circadian alignment, and elevated metabolic stamina."}
-                  </p>
-                </div>
-
-                <div className="space-y-1">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block">
-                    Methodology
-                  </span>
-                  <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    {program.methodology ||"Micro-dosed resistance stimulus coupled with restorative parasympathetic protocols."}
-                  </p>
-                </div>
               </div>
-
-              {program.expectedBenefits && program.expectedBenefits.length > 0 && (
-                <div className="pt-3 border-t border-zinc-200/80 dark:border-white/10 space-y-2">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block">
-                    Expected Outcomes
-                  </span>
-                  <ul className="space-y-2">
-                    {program.expectedBenefits.map((benefit, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-zinc-600 dark:text-zinc-300">
-                        <Check className="w-3.5 h-3.5 text-zinc-950 dark:text-white shrink-0 mt-1" />
-                        <span>{benefit}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {program.programGuidelines && program.programGuidelines.length > 0 && (
-                <div className="pt-3 border-t border-zinc-200/80 dark:border-white/10 space-y-2">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block">
-                    Program Guidelines
-                  </span>
-                  <ol className="space-y-1.5 text-zinc-600 dark:text-zinc-300">
-                    {program.programGuidelines.map((guide, idx) => (
-                      <li key={idx} className="flex items-start gap-2">
-                        <span className="font-mono text-[11px] text-zinc-400 mt-0.5">{idx + 1}.</span>
-                        <span>{guide}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              )}
-
-              {program.scientificReferences && program.scientificReferences.length > 0 && (
-                <div className="pt-3 border-t border-zinc-200/80 dark:border-white/10 space-y-2">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 block">
-                    Scientific References
-                  </span>
-                  <ul className="divide-y divide-zinc-200/60 dark:divide-white/10">
-                    {program.scientificReferences.map((ref, idx) => {
-                      const url = safeHttpUrl(ref.url);
-                      return (
-                        <li key={idx} className="py-2 text-zinc-600 dark:text-zinc-300 flex items-center justify-between gap-2">
-                          <span className="truncate">{ref.title}</span>
-                          {url && (
-                            <a
-                              href={url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-xs font-medium text-zinc-950 dark:text-white shrink-0 inline-flex items-center gap-1 underline"
-                            >
-                              <span>Read</span>
-                              <ExternalLink className="w-3 h-3" />
-                            </a>
-                          )}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              )}
-            </div>
-          </ProgramAccordion>
-
-          {/* 8. TERMS & COMMUNITY */}
-          <ProgramAccordion
-            title="Rules & Terms"
-            open={openSections.terms}
-            onToggle={() => toggleSection("terms")}
-          >
-            <div className="space-y-4 text-xs sm:text-sm">
-              <div className="pb-3 border-b border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Users className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                  <div className="min-w-0">
-                    <span className="font-medium text-zinc-950 dark:text-white block">
-                      Cohort Community
-                    </span>
-                    <span className="text-xs text-zinc-500 dark:text-zinc-400 block truncate">
-                      {enrolled && community ? "Direct access to coach chat" : "Unlocked upon enrollment"}
-                    </span>
-                  </div>
-                </div>
-                {enrolled && community ? (
-                  <a
-                    href={community}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-medium text-zinc-950 dark:text-white underline inline-flex items-center gap-1 shrink-0"
-                  >
-                    <span>Join</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                ) : (
-                  <span className="text-[11px] text-zinc-400 inline-flex items-center gap-1 shrink-0">
-                    <Lock className="w-3 h-3" />
-                    <span>Members</span>
-                  </span>
-                )}
-              </div>
-
-              <div className="space-y-2 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                {program.termsChapters && program.termsChapters.length > 0 ? (
-                  <div className="divide-y divide-zinc-200/80 dark:divide-white/10">
-                    {program.termsChapters.map((ch, idx) => (
-                      <div key={idx} className="py-3 space-y-1.5">
-                        <p className="font-medium text-zinc-950 dark:text-white">{ch.chapter}</p>
-                        <ul className="space-y-1 pl-4 list-disc">
-                          {ch.clauses.map((item, i) => (
-                            <li key={i}>{item}</li>
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                ) : program.termsList && program.termsList.length > 0 ? (
-                  <ul className="space-y-1.5 pl-4 list-disc">
-                    {program.termsList.map((term, idx) => (
-                      <li key={idx}>{term}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <ul className="space-y-1.5 pl-4 list-disc text-zinc-500 dark:text-zinc-400">
-                    <li>Daily task logs reset automatically at 00:00 WIB (UTC+7).</li>
-                    <li>Consult a physician prior to commencing high-intensity physical routines.</li>
-                    <li>Cohort registrations are non-transferable once the start date commences.</li>
-                  </ul>
-                )}
-              </div>
-            </div>
-          </ProgramAccordion>
-        </div>
-      </div>
-
-      {/* FLOATING STICKY BOTTOM DOCK */}
-      <div className="fixed bottom-3 sm:bottom-4 inset-x-0 z-[61] px-4 pointer-events-none">
-        <div className="max-w-xl mx-auto border border-zinc-200/80 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-2xl shadow-xl p-3.5 sm:px-5 flex items-center justify-between gap-3 pointer-events-auto">
-          <div className="min-w-0">
-            <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
-              {enrolled ? "Active Member" : badge} · {seatsLeft} slots left
-            </p>
-            <div className="flex items-baseline gap-2">
-              <p className="text-base sm:text-lg font-geometric font-medium text-zinc-950 dark:text-white">
-                {program.price > 0 ? formatIdr(program.price) : "Free"}
-              </p>
-              {discountPct > 0 && !enrolled && (
-                <span className="text-xs text-zinc-400 line-through">{formatIdr(actualPrice)}</span>
-              )}
             </div>
           </div>
-          <div className="shrink-0">{action}</div>
-        </div>
-      </div>
-    </>
-    )}
+
+          {/* CLEAN CONTENT CONTAINER */}
+          <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 pt-6 pb-36 flex-1 space-y-5">
+            {/* 1. OVERVIEW (OPEN BY DEFAULT: DESCRIPTION + COACH + TIMELINE) */}
+            <section className="space-y-4">
+              <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-4 sm:p-5 space-y-4">
+                <span className="eyebrow-label text-[var(--ink-muted)] block">
+                  {isId ? "Ringkasan Program" : "Program Overview"}
+                </span>
+
+                <p className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed whitespace-pre-line">
+                  {program.description}
+                </p>
+
+                <ProgramIntroVideoPlayer
+                  videoUrl={program.introVideoUrl}
+                  fallbackImage={program.coverImage}
+                  coachName={program.coachName}
+                  programTitle={program.title}
+                />
+
+                {/* Lead Coach */}
+                <div className="pt-4 border-t border-zinc-200/60 dark:border-white/10 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={coachAvatarSrc}
+                      alt={program.coachName}
+                      className="w-12 h-12 object-cover object-top shrink-0 bg-zinc-200 dark:bg-zinc-800"
+                    />
+                    <div className="min-w-0">
+                      <p className="card-title text-zinc-950 dark:text-white truncate">
+                        Coach {program.coachName}
+                      </p>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+                        {program.coachTitle || (isId ? "Pelatih Utama" : "Lead Coach")}
+                      </p>
+                    </div>
+                  </div>
+                  <a
+                    href={buildConciergeWhatsAppUrl(
+                      `Hello Concierge, I have a question for Coach ${program.coachName} regarding program: ${program.title}`
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 text-xs font-medium text-zinc-950 dark:text-white hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>{isId ? "Tanya Coach" : "Ask Coach"}</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+
+                {/* Key Info & Timeline */}
+                <dl className="pt-2 border-t border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 text-xs sm:text-sm">
+                  <div className="py-2.5 flex items-baseline justify-between gap-3">
+                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                      {isId ? "Format" : "Format"}
+                    </dt>
+                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                      {formatLabel(program.locationType, isId)}
+                    </dd>
+                  </div>
+                  <div className="py-2.5 flex items-baseline justify-between gap-3">
+                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                      {isId ? "Intensitas" : "Intensity"}
+                    </dt>
+                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                      {difficultyLabel(program.difficultyLevel, isId)}
+                    </dd>
+                  </div>
+                  <div className="py-2.5 flex items-baseline justify-between gap-3">
+                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                      {isId ? "Komitmen" : "Commitment"}
+                    </dt>
+                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                      {program.dailyCommitment || (isId ? "20–30 mnt/hari" : "20–30 mins/day")}
+                    </dd>
+                  </div>
+                  <div className="py-2.5 flex items-baseline justify-between gap-3">
+                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                      {isId ? "Lokasi" : "Location"}
+                    </dt>
+                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                      {isOnline
+                        ? isId
+                          ? "Akses Global · Kapan Saja"
+                          : "Global · Anytime Access"
+                        : program.city || "Jakarta"}
+                    </dd>
+                  </div>
+                  {!isOnline && program.venueAddress && (
+                    <div className="py-2.5 flex items-baseline justify-between gap-3">
+                      <dt className="eyebrow-label text-[var(--ink-muted)]">
+                        {isId ? "Tempat" : "Venue"}
+                      </dt>
+                      <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                        {program.venueAddress}
+                      </dd>
+                    </div>
+                  )}
+                  <div className="py-2.5 flex items-baseline justify-between gap-3">
+                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                      {isId ? "Pendaftaran" : "Registration"}
+                    </dt>
+                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                      {isOnline
+                        ? isId
+                          ? "Selalu Buka"
+                          : "Always Open"
+                        : `${
+                            program.registrationOpenDate
+                              ? formatDateWib(program.registrationOpenDate)
+                              : isId
+                                ? "Buka"
+                                : "Open"
+                          } – ${formatDateWib(program.registrationDeadline)}`}
+                    </dd>
+                  </div>
+                  <div className="py-2.5 flex items-baseline justify-between gap-3">
+                    <dt className="eyebrow-label text-[var(--ink-muted)]">
+                      {isId ? "Jadwal Program" : "Program Dates"}
+                    </dt>
+                    <dd className="font-medium text-zinc-950 dark:text-white text-right">
+                      {isOnline || !program.startDate
+                        ? `${isId ? "Fleksibel" : "Flexible"} (${totalDays} ${isId ? "modul" : "modules"})`
+                        : `${formatDateWib(program.startDate)} – ${formatDateWib(program.endDate)} (${totalDays} ${isId ? "hari" : "days"})`}
+                    </dd>
+                  </div>
+                </dl>
+
+                {/* Day Breakdown */}
+                <div
+                  className={`pt-2 border-t border-zinc-200/60 dark:border-white/10 grid ${
+                    isOnline ? "grid-cols-2" : "grid-cols-3"
+                  } divide-x divide-zinc-200/60 dark:divide-white/10 text-center`}
+                >
+                  <div>
+                    <span className="text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white block">
+                      {trainingDaysCount}
+                    </span>
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {isId ? "Latihan" : "Training"}
+                    </span>
+                  </div>
+                  {!isOnline && (
+                    <div>
+                      <span className="text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white block">
+                        {connectDaysCount}
+                      </span>
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                        {isId ? "Pertemuan" : "Connect"}
+                      </span>
+                    </div>
+                  )}
+                  <div>
+                    <span className="text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white block">
+                      {restDaysCount}
+                    </span>
+                    <span className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                      {isId ? "Istirahat" : "Rest"}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* 2. MEETUPS & LIVE SESSIONS (Hybrid / Onsite Only) */}
+            {!isOnline && (
+              <ProgramAccordion
+                title={isId ? "Sesi Langsung & Pertemuan" : "Meetups & Live Sessions"}
+                count={liveSessions.length}
+                open={sessionsOpen}
+                onToggle={() => setSessionsOpen((p) => !p)}
+                showLabel={showLabel}
+                hideLabel={hideLabel}
+              >
+                {liveSessions.length === 0 ? (
+                  <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed py-2">
+                    {isId
+                      ? "Jadwal pertemuan tatap muka akan diumumkan di grup komunitas setelah pendaftaran."
+                      : "Live session dates will be announced inside your cohort community."}
+                  </p>
+                ) : (
+                  <div className="divide-y divide-zinc-200/60 dark:divide-white/10">
+                    {liveSessions.map((d) => {
+                      const sessionDate = !Number.isNaN(baseTime)
+                        ? formatDateWib(new Date(baseTime + (d.dayNumber - 1) * 86400000))
+                        : null;
+                      const venue = d.onsiteVenue || program.venueAddress || program.city || "Jakarta";
+                      const meetUrl = safeHttpUrl(d.meetupLink);
+                      const mapUrl = safeHttpUrl(d.mapLink);
+                      return (
+                        <div key={d.dayNumber} className="py-3.5 space-y-1.5">
+                          <div className="flex items-center justify-between gap-2 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                            <span>
+                              {isId ? `Hari ${d.dayNumber}` : `Day ${d.dayNumber}`} ·{" "}
+                              {dayLabel(d.dayType, isId)}
+                            </span>
+                            {sessionDate && <span>{sessionDate}</span>}
+                          </div>
+                          <h3 className="card-title text-zinc-950 dark:text-white">
+                            {d.eventTitle || d.title}
+                          </h3>
+                          {d.onsiteSchedule && (
+                            <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                              {d.onsiteSchedule}
+                            </p>
+                          )}
+                          <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500 dark:text-zinc-400">
+                            {mapUrl ? (
+                              <a
+                                href={mapUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1 hover:text-zinc-950 dark:hover:text-white underline underline-offset-4"
+                              >
+                                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                                <span>{venue}</span>
+                              </a>
+                            ) : (
+                              <span className="inline-flex items-center gap-1">
+                                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                                <span>{venue}</span>
+                              </span>
+                            )}
+                            {meetUrl && (
+                              <span className="inline-flex items-center gap-1">
+                                <Video className="w-3.5 h-3.5 shrink-0" />
+                                <span>{isId ? "Tautan sesi tersedia" : "Live stream link"}</span>
+                              </span>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </ProgramAccordion>
+            )}
+
+            {/* 3. TERMS & COMMUNITY */}
+            <ProgramAccordion
+              title={isId ? "Syarat & Ketentuan" : "Terms & Conditions"}
+              open={termsOpen}
+              onToggle={() => setTermsOpen((p) => !p)}
+              showLabel={showLabel}
+              hideLabel={hideLabel}
+            >
+              <div className="space-y-4 text-xs sm:text-sm">
+                <div className="pb-3 border-b border-zinc-200/60 dark:border-white/10 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Users className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                    <div className="min-w-0">
+                      <span className="font-medium text-zinc-950 dark:text-white block">
+                        {isId ? "Komunitas Program" : "Cohort Community"}
+                      </span>
+                      <span className="text-xs text-zinc-500 dark:text-zinc-400 block truncate">
+                        {enrolled && community
+                          ? isId
+                            ? "Akses langsung ke grup coach"
+                            : "Direct access to coach chat"
+                          : isId
+                            ? "Terbuka setelah mendaftar"
+                            : "Unlocked upon enrollment"}
+                      </span>
+                    </div>
+                  </div>
+                  {enrolled && community ? (
+                    <a
+                      href={community}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-medium text-zinc-950 dark:text-white underline inline-flex items-center gap-1 shrink-0"
+                    >
+                      <span>{isId ? "Gabung" : "Join"}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
+                  ) : (
+                    <span className="text-[11px] text-zinc-400 inline-flex items-center gap-1 shrink-0">
+                      <Lock className="w-3 h-3" />
+                      <span>{isId ? "Member" : "Members"}</span>
+                    </span>
+                  )}
+                </div>
+
+                <div className="space-y-2 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                  {program.termsChapters && program.termsChapters.length > 0 ? (
+                    <div className="divide-y divide-zinc-200/60 dark:divide-white/10">
+                      {program.termsChapters.map((ch, idx) => (
+                        <div key={idx} className="py-3 space-y-1.5">
+                          <p className="font-medium text-zinc-950 dark:text-white">{ch.chapter}</p>
+                          <ul className="space-y-1 pl-4 list-disc">
+                            {ch.clauses.map((item, i) => (
+                              <li key={i}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                  ) : program.termsList && program.termsList.length > 0 ? (
+                    <ul className="space-y-1.5 pl-4 list-disc">
+                      {program.termsList.map((term, idx) => (
+                        <li key={idx}>{term}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ul className="space-y-1.5 pl-4 list-disc text-zinc-500 dark:text-zinc-400">
+                      <li>
+                        {isId
+                          ? "Catatan tugas harian direset otomatis pukul 00:00 WIB (UTC+7)."
+                          : "Daily task logs reset automatically at 00:00 WIB (UTC+7)."}
+                      </li>
+                      <li>
+                        {isId
+                          ? "Konsultasikan dengan dokter sebelum memulai latihan intensitas tinggi."
+                          : "Consult a physician prior to commencing high-intensity physical routines."}
+                      </li>
+                      <li>
+                        {isId
+                          ? "Pendaftaran program tidak dapat dipindahtangankan setelah tanggal mulai."
+                          : "Cohort registrations are non-transferable once the start date commences."}
+                      </li>
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </ProgramAccordion>
+          </div>
+
+          {/* FLOATING STICKY BOTTOM DOCK */}
+          <div className="fixed bottom-3 sm:bottom-4 inset-x-0 z-[61] px-4 pointer-events-none">
+            <div className="max-w-2xl mx-auto border border-zinc-200/80 dark:border-white/15 bg-white/95 dark:bg-[#121215]/95 backdrop-blur-2xl shadow-xl p-3.5 sm:px-5 flex items-center justify-between gap-3 pointer-events-auto">
+              <div className="min-w-0">
+                <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                  {enrolled ? (isId ? "Member Aktif" : "Active Member") : badge} · {seatsLeft}{" "}
+                  {isId ? "slot tersisa" : "slots left"}
+                </p>
+                <div className="flex items-baseline gap-2">
+                  <p className="text-base sm:text-lg font-geometric font-semibold text-zinc-950 dark:text-white">
+                    {program.price > 0 ? formatIdr(program.price) : isId ? "Gratis" : "Free"}
+                  </p>
+                  {discountPct > 0 && !enrolled && (
+                    <span className="text-xs text-zinc-400 line-through">
+                      {formatIdr(actualPrice)}
+                    </span>
+                  )}
+                </div>
+              </div>
+              <div className="shrink-0">{action}</div>
+            </div>
+          </div>
+        </>
+      )}
     </SwipeableDetailPage>
   );
 

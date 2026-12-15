@@ -16,7 +16,6 @@ import {
   LogOut,
   Moon,
   Settings,
-  Shield,
   Sun,
   User as UserIcon,
 } from "lucide-react";
@@ -152,12 +151,18 @@ export function ProfileTab({
     setMsg(null);
     const name = form.fullName.trim();
     if (name.length < 3) {
-      return setMsg({ type: "error", text: "Full name must be at least 3 characters." });
+      return setMsg({
+        type: "error",
+        text: isId ? "Nama lengkap minimal 3 karakter." : "Full name must be at least 3 characters.",
+      });
     }
     if (form.dateOfBirth) {
       const age = calculateAgeFromDob(form.dateOfBirth);
       if (age < 10 || age > 120) {
-        return setMsg({ type: "error", text: "Enter a realistic date of birth." });
+        return setMsg({
+          type: "error",
+          text: isId ? "Masukkan tanggal lahir yang valid." : "Enter a realistic date of birth.",
+        });
       }
     }
     setSaving(true);
@@ -175,13 +180,22 @@ export function ProfileTab({
         emergencyContactPhone: form.emergencyContactPhone.trim(),
       });
       if (!res.success) {
-        setMsg({ type: "error", text: res.message ||"Failed to save." });
+        setMsg({
+          type: "error",
+          text: res.message || (isId ? "Gagal menyimpan perubahan." : "Failed to save."),
+        });
         return;
       }
-      setMsg({ type: "success", text: "Changes saved successfully." });
+      setMsg({
+        type: "success",
+        text: isId ? "Perubahan berhasil disimpan." : "Changes saved successfully.",
+      });
       router.refresh();
     } catch {
-      setMsg({ type: "error", text: "Connection error. Please try again." });
+      setMsg({
+        type: "error",
+        text: isId ? "Terjadi kesalahan koneksi. Silakan coba lagi." : "Connection error. Please try again.",
+      });
     } finally {
       setSaving(false);
     }
@@ -191,7 +205,10 @@ export function ProfileTab({
     if (!file) return;
     setMsg(null);
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
-      return setMsg({ type: "error", text: "Please choose a JPEG, PNG, or WebP image." });
+      return setMsg({
+        type: "error",
+        text: isId ? "Pilih gambar berformat JPEG, PNG, atau WebP." : "Please choose a JPEG, PNG, or WebP image.",
+      });
     }
     setAvatarBusy(true);
     try {
@@ -202,12 +219,20 @@ export function ProfileTab({
         body: JSON.stringify({ dataUrl }),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message ||"Upload failed.");
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.message || (isId ? "Gagal mengunggah foto." : "Upload failed."));
+      }
       setAvatarUrl(json.avatarUrl);
-      setMsg({ type: "success", text: "Profile picture updated." });
+      setMsg({
+        type: "success",
+        text: isId ? "Foto profil berhasil diperbarui." : "Profile picture updated.",
+      });
       router.refresh();
     } catch (err) {
-      setMsg({ type: "error", text: err instanceof Error ? err.message : "Upload failed." });
+      setMsg({
+        type: "error",
+        text: err instanceof Error ? err.message : isId ? "Gagal mengunggah foto." : "Upload failed.",
+      });
     } finally {
       setAvatarBusy(false);
     }
@@ -219,14 +244,24 @@ export function ProfileTab({
     try {
       const res = await fetch("/api/profile/avatar", { method: "DELETE" });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message ||"Failed to remove picture.");
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.message || (isId ? "Gagal menghapus foto." : "Failed to remove picture."));
+      }
       setAvatarUrl(null);
-      setMsg({ type: "success", text: "Profile picture removed." });
+      setMsg({
+        type: "success",
+        text: isId ? "Foto profil dihapus." : "Profile picture removed.",
+      });
       router.refresh();
     } catch (err) {
       setMsg({
         type: "error",
-        text: err instanceof Error ? err.message : "Failed to remove picture.",
+        text:
+          err instanceof Error
+            ? err.message
+            : isId
+              ? "Gagal menghapus foto."
+              : "Failed to remove picture.",
       });
     } finally {
       setAvatarBusy(false);
@@ -261,7 +296,10 @@ export function ProfileTab({
     a.download = `wellness-profile-${user.id.slice(0, 8)}.json`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMsg({ type: "success", text: "Profile data archive exported successfully." });
+    setMsg({
+      type: "success",
+      text: isId ? "Arsip data profil berhasil diunduh." : "Profile data archive exported successfully.",
+    });
   };
 
   const handleClearCache = async () => {
@@ -276,31 +314,30 @@ export function ProfileTab({
       } catch {
         // ignore
       }
-      setMsg({ type: "success", text: "Local cache and temporary storage successfully cleared." });
+      setMsg({
+        type: "success",
+        text: isId ? "Cache lokal berhasil dibersihkan." : "Local cache successfully cleared.",
+      });
     } catch {
-      setMsg({ type: "error", text: "Failed to clear browser cache." });
+      setMsg({
+        type: "error",
+        text: isId ? "Gagal membersihkan cache browser." : "Failed to clear browser cache.",
+      });
     }
   };
 
-  const groups = useMemo(
+  const accountItems = useMemo(
     () => [
       {
-        title: t.profile.groupAccount,
-        items: [
-          {
-            id: "inbox_history" as const,
-            label: isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History",
-            Icon: Inbox,
-          },
-          { id: "security" as const, label: t.profile.securityTitle, Icon: Lock },
-        ],
+        id: "inbox_history" as const,
+        label: isId ? "Kotak Masuk & Riwayat Pembayaran" : "Inbox & Payment History",
+        Icon: Inbox,
       },
+      { id: "security" as const, label: t.profile.securityTitle, Icon: Lock },
       {
-        title: t.profile.groupData,
-        items: [
-          { id: "privacy" as const, label: t.profile.privacyTitle, Icon: Shield },
-          { id: "account" as const, label: t.profile.accountTitle, Icon: Settings },
-        ],
+        id: "account" as const,
+        label: isId ? "Pengelolaan Akun" : "Account Management",
+        Icon: Settings,
       },
     ],
     [isId, t]
@@ -309,7 +346,7 @@ export function ProfileTab({
   return (
     <>
       {!view ? (
-        <div className="profile-detail-scope max-w-xl w-full mx-auto space-y-5 pt-1 pb-12">
+        <div className="profile-detail-scope max-w-2xl w-full mx-auto space-y-6 pt-1 pb-12">
           <Banner msg={msg} />
 
           {/* Clean Standard App Profile Header */}
@@ -377,60 +414,104 @@ export function ProfileTab({
             </button>
           </section>
 
-          {/* Language Row */}
-          <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-              <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                {t.common.languageLabel}
-              </span>
-            </div>
-            <LocaleToggle variant="pill" confirmReload className="shrink-0" />
-          </div>
-
-          {/* Dedicated Notifications Section with Direct On/Off Switch */}
+          {/* Preferences Group: Language, Appearance & Push Notifications */}
           <section className="space-y-1.5">
-            <h2 className="px-1 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
-              {t.profile.notificationsTitle}
+            <h2 className="px-1 eyebrow-label text-[var(--ink-muted)]">
+              {isId ? "Preferensi" : "Preferences"}
             </h2>
-            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3.5 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                <Bell className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                <div className="min-w-0">
-                  <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                    {isId ? "Notifikasi Push" : "Push Notifications"}
-                  </span>
-                  <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
-                    {isId
-                      ? "Pengingat harian & pembaruan program"
-                      : "Daily check-in & coaching reminders"}
+            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
+              <div className="px-4 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Globe className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                  <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                    {t.common.languageLabel}
                   </span>
                 </div>
+                <LocaleToggle variant="pill" confirmReload className="shrink-0" />
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={isPushOn}
-                aria-label={isId ? "Aktifkan atau matikan notifikasi" : "Toggle notifications"}
-                disabled={push.busy}
-                onClick={() => {
-                  if (push.busy) return;
-                  if (isPushOn) {
-                    push.disable();
-                  } else {
-                    push.enable();
-                  }
-                }}
-                className={`w-12 h-7 p-1 transition-colors duration-200 ease-in-out shrink-0 cursor-pointer ${
-                  isPushOn ? "bg-zinc-950 dark:bg-white" : "bg-zinc-300 dark:bg-zinc-700"
-                } ${push.busy ? "opacity-50" : ""}`}
-              >
+
+              <div className="px-4 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  {theme === "dark" ? (
+                    <Moon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                  ) : (
+                    <Sun className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                  )}
+                  <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                    {isId ? "Tampilan" : "Appearance"}
+                  </span>
+                </div>
                 <div
-                  className={`w-5 h-5 bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
-                    isPushOn ? "translate-x-5" : "translate-x-0"
-                  }`}
-                />
-              </button>
+                  role="group"
+                  aria-label={isId ? "Pilih tema tampilan" : "Choose appearance theme"}
+                  className="inline-flex items-center p-0.5 bg-black/5 dark:bg-white/10 shrink-0"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setTheme("dark")}
+                    aria-pressed={theme === "dark"}
+                    className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
+                      theme === "dark"
+                        ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
+                        : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
+                    }`}
+                  >
+                    {isId ? "Gelap" : "Dark"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setTheme("light")}
+                    aria-pressed={theme === "light"}
+                    className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
+                      theme === "light"
+                        ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
+                        : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
+                    }`}
+                  >
+                    {isId ? "Terang" : "Light"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="px-4 py-3.5 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3 min-w-0">
+                  <Bell className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                  <div className="min-w-0">
+                    <span className="block text-sm font-geometric font-medium text-zinc-950 dark:text-white">
+                      {isId ? "Notifikasi Push" : "Push Notifications"}
+                    </span>
+                    <span className="block text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                      {isId
+                        ? "Pengingat harian & pembaruan program"
+                        : "Daily check-in & coaching reminders"}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={isPushOn}
+                  aria-label={isId ? "Aktifkan atau matikan notifikasi" : "Toggle notifications"}
+                  disabled={push.busy}
+                  onClick={() => {
+                    if (push.busy) return;
+                    if (isPushOn) {
+                      push.disable();
+                    } else {
+                      push.enable();
+                    }
+                  }}
+                  className={`w-12 h-7 p-1 transition-colors duration-200 ease-in-out shrink-0 cursor-pointer ${
+                    isPushOn ? "bg-zinc-950 dark:bg-white" : "bg-zinc-300 dark:bg-zinc-700"
+                  } ${push.busy ? "opacity-50" : ""}`}
+                >
+                  <div
+                    className={`w-5 h-5 bg-white dark:bg-zinc-950 shadow-sm transition-transform duration-200 ease-in-out ${
+                      isPushOn ? "translate-x-5" : "translate-x-0"
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
             {pushFeedback && (
               <p className="px-1 text-[11px] text-zinc-500 dark:text-zinc-400">
@@ -439,84 +520,33 @@ export function ProfileTab({
             )}
           </section>
 
-          {/* Dedicated Theme Section with Direct Dark / Light Switch */}
+          {/* Account & Security Group */}
           <section className="space-y-1.5">
-            <h2 className="px-1 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
-              {isId ? "Tema" : "Theme"}
+            <h2 className="px-1 eyebrow-label text-[var(--ink-muted)]">
+              {t.profile.groupAccount}
             </h2>
-            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 min-w-0">
-                {theme === "dark" ? (
-                  <Moon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                ) : (
-                  <Sun className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                )}
-                <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white">
-                  {isId ? "Tampilan" : "Appearance"}
-                </span>
-              </div>
-              <div
-                role="group"
-                aria-label={isId ? "Pilih tema tampilan" : "Choose appearance theme"}
-                className="inline-flex items-center p-0.5 bg-black/5 dark:bg-white/10 shrink-0"
-              >
+            <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
+              {accountItems.map(({ id, label, Icon }) => (
                 <button
+                  key={id}
                   type="button"
-                  onClick={() => setTheme("dark")}
-                  aria-pressed={theme === "dark"}
-                  className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
-                    theme === "dark"
-                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                      : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
-                  }`}
+                  onClick={() => {
+                    setMsg(null);
+                    setView(id);
+                  }}
+                  className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
                 >
-                  {isId ? "Gelap" : "Dark"}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <Icon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
+                    <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
+                      {label}
+                    </span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setTheme("light")}
-                  aria-pressed={theme === "light"}
-                  className={`px-3 py-1 text-xs font-geometric font-semibold transition cursor-pointer ${
-                    theme === "light"
-                      ? "bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 shadow-xs"
-                      : "text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white"
-                  }`}
-                >
-                  {isId ? "Terang" : "Light"}
-                </button>
-              </div>
+              ))}
             </div>
           </section>
-
-          {/* Simple Grouped Settings Lists */}
-          {groups.map((group) => (
-            <section key={group.title} className="space-y-1.5">
-              <h2 className="px-1 text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-semibold">
-                {group.title}
-              </h2>
-              <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
-                {group.items.map(({ id, label, Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setMsg(null);
-                      setView(id);
-                    }}
-                    className="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-85 active:opacity-75 transition cursor-pointer"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Icon className="w-4 h-4 text-zinc-500 dark:text-zinc-400 shrink-0" />
-                      <span className="text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
-                        {label}
-                      </span>
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-zinc-400 shrink-0" />
-                  </button>
-                ))}
-              </div>
-            </section>
-          ))}
 
           {/* Direct Log Out Button */}
           <button
@@ -531,6 +561,10 @@ export function ProfileTab({
       ) : (
         <ProfileSectionView
           view={view}
+          onBack={() => {
+            setView(null);
+            setMsg(null);
+          }}
           user={user}
           avatarUrl={avatarUrl}
           avatarBusy={avatarBusy}
@@ -548,7 +582,6 @@ export function ProfileTab({
           setMsg={setMsg}
           handleExportData={handleExportData}
           handleClearCache={handleClearCache}
-          onLogout={onLogout}
           onDeleteAccount={onDeleteAccount}
         />
       )}

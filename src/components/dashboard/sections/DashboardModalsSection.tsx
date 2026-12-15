@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import type { QrisInvoiceData } from "@/components/checkout/QrisCheckoutModal";
 import type { TrackingPassPlanDTO } from "@/wellness/actions/tracking-pass";
 import type { TrackingAccessStatusDTO } from "@/wellness/services/tracking-entitlement";
@@ -46,6 +47,7 @@ export function DashboardModalsSection({
   onCloseGrowthAnalytics,
   onOpenRenewalHome,
   detailedProgram,
+  isProgramDetailLoading = false,
   onCloseDetailedProgram,
   onOpenDetailedPlan,
   onEnrollDetailedProgram,
@@ -70,6 +72,7 @@ export function DashboardModalsSection({
   onCloseGrowthAnalytics: () => void;
   onOpenRenewalHome: () => void;
   detailedProgram: ProgramItem | null;
+  isProgramDetailLoading?: boolean;
   onCloseDetailedProgram: () => void;
   onOpenDetailedPlan: (programId: string) => void;
   onEnrollDetailedProgram: (programId: string) => void;
@@ -139,6 +142,26 @@ export function DashboardModalsSection({
           trackingAccess={resolvedTrackingAccess}
           onOpenRenewal={onOpenRenewalHome}
         />
+      )}
+
+      {isProgramDetailLoading && !detailedProgram && (
+        <SwipeableDetailPage
+          onClose={onCloseDetailedProgram}
+          role="dialog"
+          ariaModal
+          ariaLabel="Loading program details"
+          style={{ paddingTop: "calc(3.75rem + env(safe-area-inset-top))" }}
+          className="fixed inset-0 z-[100] bg-[#FAFAFA] dark:bg-[#08090b] overflow-y-auto px-4 sm:px-8 pb-20"
+        >
+          <div className="max-w-5xl mx-auto space-y-5 pt-2">
+            <div className="h-6 w-20 skeleton-block" />
+            <div className="h-56 sm:h-72 w-full skeleton-block" />
+            <div className="h-8 w-2/3 skeleton-block" />
+            <div className="h-4 w-full skeleton-block" />
+            <div className="h-4 w-4/5 skeleton-block" />
+            <div className="h-24 w-full skeleton-block" />
+          </div>
+        </SwipeableDetailPage>
       )}
 
       {detailedProgram && (
