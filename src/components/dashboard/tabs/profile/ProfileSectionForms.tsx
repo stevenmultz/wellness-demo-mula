@@ -1,16 +1,12 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import { useState } from "react";
 import {
   ArrowUpRight,
-  Camera,
   Check,
   ChevronDown,
   Loader2,
   Lock,
-  Mail,
-  Trash2,
-  User as UserIcon,
 } from "lucide-react";
 import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import { useTheme } from "@/components/theme/ThemeProvider";
@@ -54,7 +50,7 @@ export interface PasswordFormState {
 const surfaceCardCls =
   "bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10";
 const inputCls =
-  "w-full h-11 sm:h-12 min-w-0 max-w-full box-border px-3.5 bg-white/95 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/15 text-xs sm:text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white transition";
+  "w-full h-11 sm:h-12 min-w-0 max-w-full box-border appearance-none px-3.5 bg-white/95 dark:bg-white/[0.06] border border-zinc-200/80 dark:border-white/15 text-xs sm:text-sm text-zinc-950 dark:text-white placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-950 dark:focus:border-white transition";
 const labelSpanCls =
   "block eyebrow-label text-[var(--ink-muted)] mb-1.5";
 
@@ -82,11 +78,6 @@ interface ProfileSectionViewProps {
     status: string;
     createdAt: Date | string;
   };
-  avatarUrl: string | null;
-  avatarBusy: boolean;
-  fileRef: RefObject<HTMLInputElement>;
-  onPickAvatar: (file: File | undefined) => void;
-  onRemoveAvatar: () => void;
   form: ProfileFormState;
   setForm: React.Dispatch<React.SetStateAction<ProfileFormState>>;
   saving: boolean;
@@ -114,11 +105,6 @@ export function ProfileSectionView({
   view,
   onBack,
   user,
-  avatarUrl,
-  avatarBusy,
-  fileRef,
-  onPickAvatar,
-  onRemoveAvatar,
   form,
   setForm,
   saving,
@@ -234,65 +220,6 @@ export function ProfileSectionView({
 
             {view === "basic" && (
               <div className="space-y-5">
-                {/* Profile Picture */}
-                <div className={`${surfaceCardCls} p-4 flex items-center justify-between gap-3`}>
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-14 h-14 overflow-hidden bg-zinc-200/70 dark:bg-zinc-800 flex items-center justify-center shrink-0">
-                      {avatarUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={avatarUrl} alt="" className="w-full h-full object-cover" />
-                      ) : (
-                        <UserIcon className="w-6 h-6 text-zinc-400" />
-                      )}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="card-title text-zinc-950 dark:text-white">
-                        {isId ? "Foto Profil" : "Profile Picture"}
-                      </p>
-                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                        JPEG, PNG, WebP
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {avatarUrl && (
-                      <button
-                        type="button"
-                        disabled={avatarBusy}
-                        onClick={onRemoveAvatar}
-                        className="h-9 px-3 border border-zinc-200 dark:border-white/15 bg-transparent text-xs font-geometric font-medium text-zinc-600 dark:text-zinc-300 inline-flex items-center gap-1 hover:bg-zinc-100 dark:hover:bg-white/10 transition active:scale-95 disabled:opacity-50 cursor-pointer"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>{isId ? "Hapus" : "Remove"}</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      disabled={avatarBusy}
-                      onClick={() => fileRef.current?.click()}
-                      className="h-9 px-4 border border-zinc-300 dark:border-white/20 bg-white/80 dark:bg-white/5 text-xs font-geometric font-medium text-zinc-900 dark:text-zinc-100 inline-flex items-center gap-1.5 shrink-0 hover:bg-white dark:hover:bg-white/10 transition active:scale-95 cursor-pointer"
-                    >
-                      {avatarBusy ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Camera className="w-3.5 h-3.5" />
-                      )}
-                      <span>{isId ? "Unggah" : "Upload"}</span>
-                    </button>
-                  </div>
-                  <input
-                    ref={fileRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={(e) => {
-                      const picked = e.target.files?.[0];
-                      e.currentTarget.value = "";
-                      onPickAvatar(picked);
-                    }}
-                  />
-                </div>
-
                 {/* Personal Details */}
                 <div className={`${surfaceCardCls} p-4 sm:p-5 space-y-4`}>
                   <h2 className="eyebrow-label text-[var(--ink-muted)]">
@@ -358,21 +285,16 @@ export function ProfileSectionView({
                     {t.profile.contactTitle}
                   </h2>
 
-                  <div className="px-3.5 py-3 bg-white/70 dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/10 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <Mail className="w-4 h-4 text-zinc-500 shrink-0" />
-                      <div className="min-w-0">
-                        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                          {isId ? "Email Terdaftar" : "Registered Email"}
-                        </p>
-                        <p className="text-xs sm:text-sm font-geometric font-medium text-zinc-950 dark:text-white truncate">
-                          {user.email}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="shrink-0 px-2.5 py-0.5 bg-zinc-200/80 text-zinc-800 dark:bg-white/10 dark:text-zinc-200 text-[10px] font-mono">
-                      {isId ? "Terverifikasi" : "Verified"}
+                  <div className="min-w-0">
+                    <span className={labelSpanCls}>
+                      {isId ? "Email Terdaftar" : "Registered Email"}
                     </span>
+                    <div className={`${inputCls} flex items-center justify-between gap-2 opacity-80`}>
+                      <span className="truncate">{user.email}</span>
+                      <span className="shrink-0 text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                        {isId ? "Terverifikasi" : "Verified"}
+                      </span>
+                    </div>
                   </div>
 
                   <label className="block min-w-0">

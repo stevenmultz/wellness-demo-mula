@@ -91,7 +91,6 @@ export function ProfileTab({
   const [avatarUrl, setAvatarUrl] = useState<string | null>(user.avatarUrl ?? null);
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
-  const fileRef = useRef<HTMLInputElement>(null);
   const quickAvatarRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -217,36 +216,6 @@ export function ProfileTab({
       setMsg({
         type: "error",
         text: err instanceof Error ? err.message : isId ? "Gagal mengunggah foto." : "Upload failed.",
-      });
-    } finally {
-      setAvatarBusy(false);
-    }
-  };
-
-  const onRemoveAvatar = async () => {
-    setMsg(null);
-    setAvatarBusy(true);
-    try {
-      const res = await fetch("/api/profile/avatar", { method: "DELETE" });
-      const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) {
-        throw new Error(json?.message || (isId ? "Gagal menghapus foto." : "Failed to remove picture."));
-      }
-      setAvatarUrl(null);
-      setMsg({
-        type: "success",
-        text: isId ? "Foto profil dihapus." : "Profile picture removed.",
-      });
-      router.refresh();
-    } catch (err) {
-      setMsg({
-        type: "error",
-        text:
-          err instanceof Error
-            ? err.message
-            : isId
-              ? "Gagal menghapus foto."
-              : "Failed to remove picture.",
       });
     } finally {
       setAvatarBusy(false);
@@ -494,11 +463,6 @@ export function ProfileTab({
             setMsg(null);
           }}
           user={user}
-          avatarUrl={avatarUrl}
-          avatarBusy={avatarBusy}
-          fileRef={fileRef}
-          onPickAvatar={onPickAvatar}
-          onRemoveAvatar={onRemoveAvatar}
           form={form}
           setForm={setForm}
           saving={saving}

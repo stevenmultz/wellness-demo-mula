@@ -306,83 +306,78 @@ export function ProgramDetailView({
     >
       {({ close }) => (
         <>
-          {/* HERO COVER */}
-          <div className="relative h-[320px] sm:h-[380px] w-full overflow-hidden bg-black shrink-0">
+          <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 pt-2 pb-36 flex-1 space-y-4">
+            {/* TOP ACTION BAR (ON CANVAS, NOT OVER IMAGE) */}
             <div
-              className={`absolute top-3 inset-x-0 z-20 max-w-5xl mx-auto px-4 sm:px-8 flex items-center justify-between gap-3 transition-opacity duration-200 ${
-                headerVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+              className={`flex items-center justify-between gap-3 transition-opacity duration-200 ${
+                headerVisible ? "opacity-100" : "opacity-60"
               }`}
             >
-              <HeaderBackButton
-                onClick={close}
-                overlay
-                className="pointer-events-auto bg-black/50 backdrop-blur-md px-3 py-1.5"
-              />
+              <HeaderBackButton onClick={close} />
 
               {!hideHeaderAction && (
                 <a
                   href={conciergeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="pointer-events-auto bg-black/50 backdrop-blur-md px-3 py-1.5 text-xs sm:text-sm font-medium text-white hover:text-white/85 active:scale-95 transition inline-flex items-center justify-center"
+                  className="py-1.5 text-xs sm:text-sm font-medium text-zinc-700 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white active:scale-95 transition inline-flex items-center gap-1"
                 >
                   <span>{community ? (isId ? "Komunitas" : "Community") : "Concierge"}</span>
+                  <ExternalLink className="w-3 h-3" />
                 </a>
               )}
             </div>
 
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={program.coverImage || "/programs/pilates.webp"}
-              alt={program.title}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 z-[1] bg-gradient-to-t from-black/90 via-black/55 to-black/45 pointer-events-none" />
-
-            <div className="absolute inset-x-0 bottom-8 sm:bottom-10 z-10">
-              <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 space-y-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-block px-2.5 py-0.5 bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-medium tracking-[0.03em] text-white">
-                    {enrolled ? (isId ? "Terdaftar" : "Enrolled") : badge}
-                  </span>
-                  {program.batchNumber ? (
-                    <span className="inline-block px-2.5 py-0.5 bg-black/55 backdrop-blur-md border border-white/15 text-[10px] font-mono font-semibold uppercase tracking-wider text-white">
-                      Batch {program.batchNumber}
-                    </span>
-                  ) : null}
-                  {program.organizationName && (
-                    <span className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 bg-black/50 backdrop-blur-md border border-white/20 text-[10px] font-mono uppercase tracking-wider text-white/95">
-                      {program.organizationLogo && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={program.organizationLogo}
-                          alt={program.organizationName}
-                          className="w-4 h-4 object-contain bg-white shrink-0"
-                        />
-                      )}
-                      <span>{program.organizationName}</span>
-                    </span>
-                  )}
-                </div>
-
-                <h1 className="page-title text-white drop-shadow-md">
-                  {program.title}
-                </h1>
-
-                <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-lg">
-                  {program.organizationName ? `${program.organizationName} · ` : ""}
-                  Coach {program.coachName} ·{" "}
-                  {isOnline
-                    ? `${totalDays} ${isId ? "modul" : "modules"}`
-                    : `${totalDays} ${isId ? "hari" : "days"}`}{" "}
-                  · {program.dailyCommitment || (isId ? "20–30 mnt/hari" : "20–30 mins/day")}
-                </p>
-              </div>
+            {/* PURE COVER IMAGE (NO TEXT OVERLAY) */}
+            <div className="w-full h-52 sm:h-64 overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-zinc-200/60 dark:border-white/10">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={program.coverImage || "/programs/pilates.webp"}
+                alt={program.title}
+                className="w-full h-full object-cover"
+              />
             </div>
-          </div>
 
-          {/* CLEAN CONTENT CONTAINER */}
-          <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 pt-6 pb-36 flex-1 space-y-5">
+            {/* TITLE & STATUS CARD */}
+            <section className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-4 sm:p-5 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-block px-2.5 py-0.5 bg-black/5 dark:bg-white/10 text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
+                  {enrolled ? (isId ? "Terdaftar" : "Enrolled") : badge}
+                </span>
+                {program.batchNumber ? (
+                  <span className="inline-block px-2.5 py-0.5 bg-black/5 dark:bg-white/10 text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                    Batch {program.batchNumber}
+                  </span>
+                ) : null}
+                {program.organizationName && (
+                  <span className="inline-flex items-center gap-1.5 pl-1 pr-2.5 py-0.5 bg-black/5 dark:bg-white/10 text-[10px] font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                    {program.organizationLogo && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={program.organizationLogo}
+                        alt={program.organizationName}
+                        className="w-4 h-4 object-contain bg-white shrink-0"
+                      />
+                    )}
+                    <span>{program.organizationName}</span>
+                  </span>
+                )}
+              </div>
+
+              <h1 className="page-title text-zinc-950 dark:text-white">
+                {program.title}
+              </h1>
+
+              <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                {program.organizationName ? `${program.organizationName} · ` : ""}
+                Coach {program.coachName} ·{" "}
+                {isOnline
+                  ? `${totalDays} ${isId ? "modul" : "modules"}`
+                  : `${totalDays} ${isId ? "hari" : "days"}`}{" "}
+                · {program.dailyCommitment || (isId ? "20–30 mnt/hari" : "20–30 mins/day")}
+              </p>
+            </section>
+
             {/* 1. OVERVIEW (OPEN BY DEFAULT: DESCRIPTION + COACH + TIMELINE) */}
             <section className="space-y-4">
               <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 p-4 sm:p-5 space-y-4">
