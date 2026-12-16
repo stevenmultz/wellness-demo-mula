@@ -103,11 +103,12 @@ export function ProgramDetailView({
   const isId = locale === "id";
   const isOnline = (program.locationType || "ONLINE").toUpperCase() === "ONLINE";
 
-  const [step, setStep] = useState<"detail" | "review">("detail");
+  const [step, setStep] = useState<"detail" | "review" | "terms">("detail");
   const [videoOpen, setVideoOpen] = useState(false);
   const [agreeScheduleLocation, setAgreeScheduleLocation] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [reviewError, setReviewError] = useState<string | null>(null);
+  const [termsError, setTermsError] = useState<string | null>(null);
 
   useEffect(() => {
     setStep("detail");
@@ -115,6 +116,7 @@ export function ProgramDetailView({
     setAgreeScheduleLocation(false);
     setAgreeTerms(false);
     setReviewError(null);
+    setTermsError(null);
   }, [program.id]);
 
   useEffect(() => {
@@ -247,16 +249,30 @@ export function ProgramDetailView({
       : "Online · Global Access"
     : [program.venueAddress, program.city].filter(Boolean).join(", ") || "Jakarta";
 
-  const handleProceedToPayment = () => {
-    if (!agreeScheduleLocation || !agreeTerms) {
+  const handleContinueToTerms = () => {
+    if (!agreeScheduleLocation) {
       setReviewError(
         isId
-          ? "Harap centang persetujuan waktu/tempat dan Syarat & Ketentuan terlebih dahulu."
-          : "Please confirm both the schedule/location and Terms & Conditions checkboxes."
+          ? "Harap centang persetujuan waktu, jadwal, dan lokasi coaching terlebih dahulu."
+          : "Please confirm the coaching schedule, timing, and location checkbox."
       );
       return;
     }
     setReviewError(null);
+    setTermsError(null);
+    setStep("terms");
+  };
+
+  const handleProceedToPayment = () => {
+    if (!agreeTerms) {
+      setTermsError(
+        isId
+          ? "Harap centang persetujuan bahwa Anda telah membaca dan mengikuti Syarat & Ketentuan coaching."
+          : "Please confirm that you have read and agree to follow the coaching Terms & Conditions."
+      );
+      return;
+    }
+    setTermsError(null);
     onEnroll();
   };
 
@@ -323,6 +339,10 @@ export function ProgramDetailView({
   return (
     <SwipeableDetailPage
       onClose={() => {
+        if (step === "terms") {
+          setStep("review");
+          return;
+        }
         if (step === "review") {
           setStep("detail");
           return;
@@ -333,7 +353,94 @@ export function ProgramDetailView({
       className="profile-detail-scope fixed inset-0 z-[60] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
       {() =>
-        step === "review" ? (
+        step === "terms" ? (
+          <div className="min-h-full flex flex-col">
+            <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 py-4 flex-1 space-y-6">
+              <div className="flex items-center justify-between gap-3">
+                <HeaderBackButton onClick={() => setStep("review")} />
+                <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  {isId ? "Syarat & Ketentuan" : "Terms & Conditions"}
+                </span>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block">
+                  {program.title} · Coach {program.coachName}
+                </span>
+                <h1 className="text-xl sm:text-2xl font-geometric font-light tracking-tight text-zinc-950 dark:text-white leading-tight">
+                  {isId ? "Syarat & Ketentuan Coaching" : "Coaching Terms & Conditions"}
+                </h1>
+              </div>
+
+              <section className="border-t border-zinc-200/80 dark:border-white/10 pt-5 space-y-4">
+                <ol className="space-y-2.5 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 list-decimal list-inside leading-relaxed">
+                  {termsItems.map((term, idx) => (
+                    <li key={idx}>{term}</li>
+                  ))}
+                </ol>
+
+                <div className="pt-4 border-t border-zinc-200/70 dark:border-white/10">
+                  <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={agreeTerms}
+                      onChange={(e) => {
+                        setAgreeTerms(e.target.checked);
+                        if (e.target.checked) setTermsError(null);
+                      }}
+                      className="mt-0.5 w-4 h-4 accent-zinc-950 dark:accent-white shrink-0"
+                    />
+                    <span className="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed">
+                      {isId
+                        ? "Saya telah membaca, memahami, dan bersedia mengikuti seluruh Syarat & Ketentuan dari coaching program di atas."
+                        : "I have read, understood, and agree to follow all Terms & Conditions of the coaching program above."}
+                    </span>
+                  </label>
+                </div>
+              </section>
+
+              {termsError && (
+                <p className="text-xs text-red-600 dark:text-red-400 font-medium">
+                  {termsError}
+                </p>
+              )}
+            </div>
+
+            <footer
+              style={{ paddingBottom: "calc(0.875rem + env(safe-area-inset-bottom))" }}
+              className="sticky bottom-0 z-[70] mt-auto w-full bg-[#FAFAFA]/95 dark:bg-[#08090b]/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-white/10 px-5 sm:px-8 pt-3"
+            >
+              <div className="max-w-2xl mx-auto">
+                <button
+                  type="button"
+                  onClick={handleProceedToPayment}
+                  disabled={isEnrolling}
+                  className="w-full h-11 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer"
+                >
+                  {isEnrolling ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>{isId ? "Memproses..." : "Processing..."}</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>
+                        {program.price > 0
+                          ? isId
+                            ? "Lanjut ke Pembayaran"
+                            : "Proceed to Payment"
+                          : isId
+                            ? "Konfirmasi & Gabung"
+                            : "Confirm & Join"}
+                      </span>
+                    </>
+                  )}
+                </button>
+              </div>
+            </footer>
+          </div>
+        ) : step === "review" ? (
           <div className="min-h-full flex flex-col">
             <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 py-4 flex-1 space-y-6">
               <div className="flex items-center justify-between gap-3">
@@ -416,33 +523,15 @@ export function ProgramDetailView({
                     )}
                   </div>
                 </div>
-              </section>
 
-              {/* Terms & Conditions + Mandatory Checklists (Box-Free) */}
-              <section className="border-t border-zinc-200/80 dark:border-white/10 pt-5 space-y-4">
-                <div className="flex items-center justify-between">
-                  <h2 className="text-sm sm:text-base font-geometric font-semibold text-zinc-950 dark:text-white">
-                    {isId ? "Syarat & Ketentuan" : "Terms & Conditions"}
-                  </h2>
-                  <span className="text-[10px] font-mono uppercase text-zinc-400">
-                    {isId ? "Wajib" : "Required"}
-                  </span>
-                </div>
-
-                <ol className="space-y-2 text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 list-decimal list-inside leading-relaxed">
-                  {termsItems.map((term, idx) => (
-                    <li key={idx}>{term}</li>
-                  ))}
-                </ol>
-
-                <div className="pt-4 border-t border-zinc-200/70 dark:border-white/10 space-y-3">
+                <div className="pt-4 border-t border-zinc-200/70 dark:border-white/10">
                   <label className="flex items-start gap-2.5 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={agreeScheduleLocation}
                       onChange={(e) => {
                         setAgreeScheduleLocation(e.target.checked);
-                        if (e.target.checked && agreeTerms) setReviewError(null);
+                        if (e.target.checked) setReviewError(null);
                       }}
                       className="mt-0.5 w-4 h-4 accent-zinc-950 dark:accent-white shrink-0"
                     />
@@ -450,23 +539,6 @@ export function ProgramDetailView({
                       {isId
                         ? "Saya menyetujui waktu, jadwal, dan tempat pelaksanaan coaching yang tertera di atas."
                         : "I confirm and agree to the coaching schedule, timing, and location stated above."}
-                    </span>
-                  </label>
-
-                  <label className="flex items-start gap-2.5 cursor-pointer select-none">
-                    <input
-                      type="checkbox"
-                      checked={agreeTerms}
-                      onChange={(e) => {
-                        setAgreeTerms(e.target.checked);
-                        if (e.target.checked && agreeScheduleLocation) setReviewError(null);
-                      }}
-                      className="mt-0.5 w-4 h-4 accent-zinc-950 dark:accent-white shrink-0"
-                    />
-                    <span className="text-xs text-zinc-700 dark:text-zinc-200 leading-relaxed">
-                      {isId
-                        ? "Saya telah membaca dan menyetujui Syarat & Ketentuan Program di atas."
-                        : "I have read and agree to the Program Terms & Conditions above."}
                     </span>
                   </label>
                 </div>
@@ -486,29 +558,10 @@ export function ProgramDetailView({
               <div className="max-w-2xl mx-auto">
                 <button
                   type="button"
-                  onClick={handleProceedToPayment}
-                  disabled={isEnrolling}
-                  className="w-full h-11 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer"
+                  onClick={handleContinueToTerms}
+                  className="w-full h-11 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
                 >
-                  {isEnrolling ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>{isId ? "Memproses..." : "Processing..."}</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShieldCheck className="w-4 h-4" />
-                      <span>
-                        {program.price > 0
-                          ? isId
-                            ? "Lanjut ke Pembayaran"
-                            : "Proceed to Payment"
-                          : isId
-                            ? "Konfirmasi & Gabung"
-                            : "Confirm & Join"}
-                      </span>
-                    </>
-                  )}
+                  {isId ? "Lanjut ke Syarat & Ketentuan" : "Continue to Terms & Conditions"}
                 </button>
               </div>
             </footer>

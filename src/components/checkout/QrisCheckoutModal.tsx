@@ -54,8 +54,9 @@ export function QrisCheckoutModal({
   onSuccess,
   programLocationType,
   programVenue,
-  programTerms,
+  programTerms: _programTerms,
 }: QrisCheckoutModalProps) {
+  void _programTerms;
   const { locale } = useLocale();
   const isId = locale === "id";
 
@@ -68,8 +69,6 @@ export function QrisCheckoutModal({
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [paidSuccess, setPaidSuccess] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(false);
-  const [scrolledDown, setScrolledDown] = useState(false);
 
   useEffect(() => {
     setCurrentInvoice(invoice);
@@ -78,7 +77,6 @@ export function QrisCheckoutModal({
     }
     setErrorMsg(null);
     setPaidSuccess(false);
-    setAgreedToTerms(false);
   }, [invoice]);
 
   useEffect(() => {
@@ -127,20 +125,12 @@ export function QrisCheckoutModal({
   };
 
   const handleVerifyPayment = async () => {
-    if (!agreedToTerms) {
-      setErrorMsg(
-        isId
-          ? "Harap setujui Syarat & Ketentuan sebelum konfirmasi pembayaran."
-          : "Please agree to the Terms & Conditions before confirming payment."
-      );
-      return;
-    }
     setIsProcessing(true);
     setErrorMsg(null);
     try {
       const res = isTrackingPass
-        ? await wellnessConfirmTrackingPassQrisPayment(currentInvoice.id, agreedToTerms)
-        : await wellnessConfirmQrisPayment(currentInvoice.id, agreedToTerms);
+        ? await wellnessConfirmTrackingPassQrisPayment(currentInvoice.id, true)
+        : await wellnessConfirmQrisPayment(currentInvoice.id, true);
       if (res.success) {
         setPaidSuccess(true);
         setTimeout(() => {
@@ -197,46 +187,9 @@ export function QrisCheckoutModal({
     !isTrackingPass &&
     (programLocationType === "HYBRID" || currentInvoice.locationType === "HYBRID");
 
-  const termsList =
-    programTerms && programTerms.length > 0
-      ? programTerms
-      : isTrackingPass
-        ? isId
-          ? [
-              "Tracking Pass membuka akses penuh pencatatan harian (Sleep, Water, Steps, Nutrition, Extra Workouts) dan analitik 1 tahun.",
-              "Masa aktif Tracking Pass baru otomatis terakumulasi ke sisa hari aktif Anda.",
-              "Semua biaya pass bersifat final dan tidak dapat dikembalikan setelah aktif.",
-              "Setelah masa aktif berakhir, riwayat tetap tersimpan aman dalam mode arsip.",
-            ]
-          : [
-              "Tracking Pass unlocks full daily biomarker logging (Sleep, Water, Steps, Nutrition, Extra Workouts) and 1-year growth analytics.",
-              "New Tracking Pass days automatically stack onto any remaining active tracking access without losing existing days.",
-              "All digital pass fees are final and non-refundable once access is activated.",
-              "After your pass expires, all historical records remain safely viewable in Read-Only Archive mode.",
-            ]
-        : isId
-          ? [
-              "Peserta menyatakan dalam kondisi fisik sehat dan siap mengikuti protokol latihan harian.",
-              "Seluruh biaya program bersifat final, tidak dapat dikembalikan, dan tidak dapat dipindahtangankan setelah terkonfirmasi.",
-              "Seluruh materi video, panduan nutrisi, dan komunitas hanya untuk penggunaan pribadi member terdaftar.",
-              "Catatan progres harian mengikuti batas waktu reset pukul 23:59 WIB.",
-            ]
-          : [
-              "Participants confirm they are in good physical health and medically cleared to engage in daily movement protocols.",
-              "All program tuition fees are final, non-refundable, and non-transferable once enrollment is confirmed.",
-              "All video routines, nutrition protocols, and community materials are strictly for personal use by enrolled members.",
-              "Daily progress logs and checklists must be completed before the 23:59 WIB daily cutoff time.",
-            ];
-
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const next = e.currentTarget.scrollTop > 10;
-    setScrolledDown((prev) => (prev === next ? prev : next));
-  };
-
   return (
     <SwipeableDetailPage
       onClose={onClose}
-      onScroll={handleScroll}
       role="dialog"
       ariaModal
       ariaLabel={isId ? "Pembayaran QRIS" : "QRIS Checkout"}
@@ -245,15 +198,6 @@ export function QrisCheckoutModal({
     >
       {({ close }) => (
         <div className="min-h-full flex flex-col">
-          <div
-            aria-hidden="true"
-            style={{ height: "calc(4.5rem + env(safe-area-inset-top))" }}
-            className={`fixed top-0 inset-x-0 z-[65] pointer-events-none transition-colors duration-200 ${
-              scrolledDown
-                ? "bg-[#FAFAFA]/95 dark:bg-[#08090b]/95 backdrop-blur-md"
-                : "bg-transparent"
-            }`}
-          />
 
           <div className="max-w-xl mx-auto w-full px-5 sm:px-8 pt-1 pb-8 flex-1 space-y-5">
             {/* Top Bar: Back + Payment Timer */}
@@ -417,57 +361,6 @@ export function QrisCheckoutModal({
                 <AlertCircle className="w-4 h-4 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
-            )}
-
-            {/* Terms & Conditions + Mandatory Checkbox */}
-            {!paidSuccess && (
-              <section className="bg-white dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/10 p-4 sm:p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="eyebrow-label text-zinc-500 dark:text-zinc-400">
-                    {isId ? "Syarat & Ketentuan" : "Terms & Conditions"} ({termsList.length})
-                  </span>
-                  <span className="text-[10px] font-mono uppercase text-zinc-400">
-                    {isId ? "Wajib" : "Required"}
-                  </span>
-                </div>
-
-                <ol className="max-h-36 overflow-y-auto pr-1 space-y-1.5 text-xs text-zinc-600 dark:text-zinc-300 list-decimal list-inside leading-relaxed">
-                  {termsList.map((term, idx) => (
-                    <li key={idx}>{term}</li>
-                  ))}
-                </ol>
-
-                <label className="pt-3 border-t border-zinc-200/70 dark:border-white/10 flex items-start gap-2.5 cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={agreedToTerms}
-                    onChange={(e) => {
-                      setAgreedToTerms(e.target.checked);
-                      if (e.target.checked && errorMsg) setErrorMsg(null);
-                    }}
-                    className="mt-0.5 w-4 h-4 accent-zinc-950 dark:accent-white shrink-0"
-                  />
-                  <span className="text-xs text-zinc-700 dark:text-zinc-200 leading-snug">
-                    {isId ? (
-                      <>
-                        Saya telah membaca dan menyetujui{" "}
-                        <strong className="font-semibold text-zinc-950 dark:text-white">
-                          Syarat &amp; Ketentuan Program
-                        </strong>{" "}
-                        di atas.
-                      </>
-                    ) : (
-                      <>
-                        I have read, understood, and agree to the{" "}
-                        <strong className="font-semibold text-zinc-950 dark:text-white">
-                          Program Terms &amp; Conditions
-                        </strong>{" "}
-                        above.
-                      </>
-                    )}
-                  </span>
-                </label>
-              </section>
             )}
 
             {paidSuccess && (
