@@ -24,6 +24,7 @@ export function DashboardProfileSection({
   profileMenuActions,
   onLogout,
   onDeleteAccount,
+  onResumePayment,
 }: {
   visitedOrActive: boolean;
   isActive: boolean;
@@ -37,6 +38,7 @@ export function DashboardProfileSection({
   profileMenuActions: HeaderProfileMenuActions;
   onLogout: () => void;
   onDeleteAccount: () => void;
+  onResumePayment?: (programId: string) => void;
 }) {
   if (!visitedOrActive) return null;
 
@@ -53,6 +55,7 @@ export function DashboardProfileSection({
         profileMenuActions={profileMenuActions}
         onLogout={onLogout}
         onDeleteAccount={onDeleteAccount}
+        onResumePayment={onResumePayment}
       />
     </div>
   );

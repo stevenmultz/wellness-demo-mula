@@ -392,6 +392,7 @@ export function DashboardClient({
           profileMenuActions={profileMenuActions}
           onLogout={actions.handleSignOut}
           onDeleteAccount={() => actions.setDeleteModalOpen(true)}
+          onResumePayment={(programId) => void actions.handleOpenQrisCheckout(programId)}
         />
       </main>
 

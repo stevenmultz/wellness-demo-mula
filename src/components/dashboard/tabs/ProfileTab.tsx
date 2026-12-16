@@ -68,6 +68,7 @@ export function ProfileTab({
   profileMenuActions,
   onLogout,
   onDeleteAccount,
+  onResumePayment,
 }: {
   user: ProfileUser;
   headerVisible: boolean;
@@ -79,6 +80,7 @@ export function ProfileTab({
   profileMenuActions?: HeaderProfileMenuActions;
   onLogout: () => void;
   onDeleteAccount: () => void;
+  onResumePayment?: (programId: string) => void;
 }) {
   void _viewMode;
   void _onChangeViewMode;
@@ -503,6 +505,7 @@ export function ProfileTab({
           handleExportData={handleExportData}
           handleClearCache={handleClearCache}
           onDeleteAccount={onDeleteAccount}
+          onResumePayment={onResumePayment}
           push={push}
         />
       )}

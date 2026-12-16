@@ -90,6 +90,7 @@ interface ProfileSectionViewProps {
   handleExportData: () => void;
   handleClearCache: () => Promise<void>;
   onDeleteAccount: () => void;
+  onResumePayment?: (programId: string) => void;
   push: {
     status: string;
     busy: boolean;
@@ -115,6 +116,7 @@ export function ProfileSectionView({
   msg,
   setMsg,
   onDeleteAccount,
+  onResumePayment,
   push,
 }: ProfileSectionViewProps) {
   const { locale, setLocale, t } = useLocale();
@@ -516,7 +518,7 @@ export function ProfileSectionView({
 
             {view === "notifications" && <NotificationPrefs />}
 
-            {view === "inbox_history" && <InboxAndHistorySection />}
+            {view === "inbox_history" && <InboxAndHistorySection onResumePayment={onResumePayment} />}
 
             {(view === "account" || view === "privacy") && (
               <div className="space-y-4">

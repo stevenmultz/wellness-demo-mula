@@ -22,6 +22,7 @@ export interface NotificationsPayload {
 export interface PaymentHistoryItem {
   enrollmentId: string;
   itemType?: "PROGRAM_ENROLLMENT" | "TRACKING_PASS";
+  programId?: string;
   programTitle: string;
   amount: number;
   isFree: boolean;
@@ -163,6 +164,7 @@ export async function wellnessGetHistory(): Promise<WellnessActionResult<History
     payments.push({
       enrollmentId: e.id,
       itemType: "PROGRAM_ENROLLMENT",
+      programId: e.programId,
       programTitle: e.program.title,
       amount: immutableAmount,
       isFree: immutableAmount <= 0,

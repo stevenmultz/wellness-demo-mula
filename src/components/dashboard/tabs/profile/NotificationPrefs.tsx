@@ -200,7 +200,11 @@ export function NotificationPrefs() {
   );
 }
 
-export function InboxAndHistorySection() {
+export function InboxAndHistorySection({
+  onResumePayment,
+}: {
+  onResumePayment?: (programId: string) => void;
+}) {
   const { locale } = useLocale();
   const isId = locale === "id";
   const [loading, setLoading] = useState(true);
@@ -244,21 +248,39 @@ export function InboxAndHistorySection() {
 
   return (
     <div className="bg-[#ececea] dark:bg-white/[0.04] border border-zinc-200/60 dark:border-white/10 divide-y divide-zinc-200/60 dark:divide-white/10 overflow-hidden">
-      {payments.map((p) => (
-        <div key={p.enrollmentId} className="p-4 flex items-center justify-between gap-3">
-          <div className="min-w-0 space-y-0.5">
-            <p className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
-              {p.programTitle}
-            </p>
-            <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-              {formatDateTimeWib(p.transactionDate)} · {p.statusLabel}
-            </p>
+      {payments.map((p) => {
+        const canResume =
+          p.status === "PENDING" &&
+          p.itemType === "PROGRAM_ENROLLMENT" &&
+          Boolean(p.programId) &&
+          Boolean(onResumePayment);
+        return (
+          <div key={p.enrollmentId} className="p-4 flex items-center justify-between gap-3">
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 dark:text-white truncate">
+                {p.programTitle}
+              </p>
+              <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                {formatDateTimeWib(p.transactionDate)} · {p.statusLabel}
+              </p>
+            </div>
+            <div className="flex items-center gap-2.5 shrink-0">
+              <span className="text-xs font-mono font-semibold text-zinc-950 dark:text-white">
+                {p.isFree ? (isId ? "Gratis" : "Free") : formatIdr(p.amount)}
+              </span>
+              {canResume && (
+                <button
+                  type="button"
+                  onClick={() => onResumePayment?.(p.programId!)}
+                  className="px-2.5 py-1.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[10px] font-mono font-semibold uppercase tracking-wider active:scale-95 transition cursor-pointer"
+                >
+                  {isId ? "Bayar" : "Pay Now"}
+                </button>
+              )}
+            </div>
           </div>
-          <span className="text-xs font-mono font-semibold text-zinc-950 dark:text-white shrink-0">
-            {p.isFree ? (isId ? "Gratis" : "Free") : formatIdr(p.amount)}
-          </span>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
