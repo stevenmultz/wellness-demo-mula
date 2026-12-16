@@ -30,6 +30,7 @@ export function DashboardTopHeaderAndDock({
   exploreView,
   profileSubViewActive,
   isHeaderVisible,
+  solidHeader = false,
   reloadingTabKey,
   isPendingRefresh,
   allActiveEnrollments,
@@ -53,6 +54,7 @@ export function DashboardTopHeaderAndDock({
   exploreView: ExploreViewMode;
   profileSubViewActive: boolean;
   isHeaderVisible: boolean;
+  solidHeader?: boolean;
   reloadingTabKey: "my_plan" |"all_plan" |"my_programs" |"profile" | null;
   isPendingRefresh: boolean;
   allActiveEnrollments: EnrollmentItem[];
@@ -87,7 +89,7 @@ export function DashboardTopHeaderAndDock({
 
   return (
     <>
-      <FloatingHeader visible={isHeaderVisible}>
+      <FloatingHeader visible={isHeaderVisible} solid={solidHeader}>
         <BrandWordmark light={isDark} />
         <HeaderNotificationButton light={isDark} />
       </FloatingHeader>
@@ -168,16 +170,20 @@ export function DashboardTopHeaderAndDock({
 export function DashboardMainNotices({
   activeTab,
   myProgramsView,
+  hasOverlayOpen = false,
   dashboardPullDistance,
   isTabRefreshing,
   actionNotice,
 }: {
   activeTab: "my_plan" |"all_plan" |"my_programs" |"profile";
   myProgramsView: "list" |"detail";
+  hasOverlayOpen?: boolean;
   dashboardPullDistance: number;
   isTabRefreshing: boolean;
   actionNotice: ActionNotice | null;
 }) {
+  const isDetailFloatingToast =
+    hasOverlayOpen || (activeTab === "my_programs" && myProgramsView === "detail");
   return (
     <>
       {activeTab !== "all_plan" && (
@@ -189,13 +195,12 @@ export function DashboardMainNotices({
       {actionNotice && (
         <div
           style={{
-            top:
-              activeTab === "my_programs" && myProgramsView === "detail"
-                ? "calc(4.25rem + env(safe-area-inset-top))"
-                : undefined,
+            top: isDetailFloatingToast
+              ? "calc(4.25rem + env(safe-area-inset-top))"
+              : undefined,
           }}
           className={`${
-            activeTab === "my_programs" && myProgramsView === "detail"
+            isDetailFloatingToast
               ? "fixed left-1/2 -translate-x-1/2 z-[75] w-[calc(100%-2rem)] max-w-md shadow-xl"
               : "mb-4"
           } bg-zinc-200/80 dark:bg-white/10 p-4 text-xs font-medium flex items-center gap-2.5 animate-in fade-in font-mono ${

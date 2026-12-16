@@ -262,6 +262,11 @@ export function DashboardClient({
           actions.isProgramDetailLoading ||
           Boolean(actions.qrisInvoice)
         }
+        solidHeader={
+          Boolean(actions.detailedProgram) ||
+          actions.isProgramDetailLoading ||
+          Boolean(actions.qrisInvoice)
+        }
         reloadingTabKey={loader.reloadingTabKey}
         isPendingRefresh={loader.isPendingRefresh}
         allActiveEnrollments={enrollment.allActiveEnrollments}
@@ -288,6 +293,11 @@ export function DashboardClient({
         <DashboardMainNotices
           activeTab={activeTab}
           myProgramsView={myProgramsView}
+          hasOverlayOpen={
+            Boolean(actions.detailedProgram) ||
+            actions.isProgramDetailLoading ||
+            Boolean(actions.qrisInvoice)
+          }
           dashboardPullDistance={loader.dashboardPullDistance}
           isTabRefreshing={loader.isTabRefreshing}
           actionNotice={actions.actionNotice}

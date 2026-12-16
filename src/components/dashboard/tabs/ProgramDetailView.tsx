@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
 import { Loader2, MapPin } from "lucide-react";
 import { resolvePublicBadge } from "@/wellness/utils/timeline";
@@ -127,22 +127,60 @@ export function ProgramDetailView({
         : 0;
   const seatsLeft = Math.max(0, program.maxQuota - (program.enrolledCount || 0));
 
-  const relevantDays = useMemo(() => {
-    const sorted = [...program.days].sort((a, b) => a.dayNumber - b.dayNumber);
-    if (isOnline) return sorted;
-    return sorted.filter(
-      (d) =>
-        d.dayType === "MEETUP_DAY" ||
-        d.dayType === "CONNECTION_DAY" ||
-        Boolean(d.onsiteVenue) ||
-        Boolean(d.onsiteSchedule) ||
-        Boolean(d.meetupLink) ||
-        Boolean(d.eventTitle)
-    );
-  }, [program.days, isOnline]);
+  const sortedDays = useMemo(
+    () => [...program.days].sort((a, b) => a.dayNumber - b.dayNumber),
+    [program.days]
+  );
 
-  const hasMoreDays = relevantDays.length > 5;
-  const previewDays = hasMoreDays ? relevantDays.slice(0, 6) : relevantDays;
+  type RoadmapEntry =
+    | { type: "day"; day: DetailDay }
+    | { type: "gap"; key: string; count: number };
+
+  const roadmapEntries = useMemo<RoadmapEntry[]>(() => {
+    if (sortedDays.length === 0) return [];
+
+    if (isOnline) {
+      if (sortedDays.length <= 4) {
+        return sortedDays.map((day) => ({ type: "day", day }));
+      }
+      const head = sortedDays.slice(0, 3).map((day): RoadmapEntry => ({ type: "day", day }));
+      const tail = sortedDays[sortedDays.length - 1];
+      return [
+        ...head,
+        { type: "gap", key: "online-gap", count: sortedDays.length - 4 },
+        { type: "day", day: tail },
+      ];
+    }
+
+    const isMeetupDay = (d: DetailDay) =>
+      d.dayType === "MEETUP_DAY" ||
+      d.dayType === "CONNECTION_DAY" ||
+      Boolean(d.onsiteVenue) ||
+      Boolean(d.onsiteSchedule) ||
+      Boolean(d.meetupLink) ||
+      Boolean(d.eventTitle);
+
+    const selectedIndices: number[] = [];
+    sortedDays.forEach((d, idx) => {
+      if (idx === 0 || idx === sortedDays.length - 1 || isMeetupDay(d)) {
+        selectedIndices.push(idx);
+      }
+    });
+
+    const entries: RoadmapEntry[] = [];
+    for (let i = 0; i < selectedIndices.length; i++) {
+      const currIdx = selectedIndices[i];
+      if (i > 0) {
+        const prevIdx = selectedIndices[i - 1];
+        const gap = currIdx - prevIdx - 1;
+        if (gap > 0) {
+          entries.push({ type: "gap", key: `gap-${prevIdx}-${currIdx}`, count: gap });
+        }
+      }
+      entries.push({ type: "day", day: sortedDays[currIdx] });
+    }
+    return entries;
+  }, [sortedDays, isOnline]);
 
   const renderPrimaryAction = () => {
     if (enrolled) {
@@ -200,31 +238,14 @@ export function ProgramDetailView({
     );
   };
 
-  const [scrolledDown, setScrolledDown] = useState(false);
-
-  const handleScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const next = e.currentTarget.scrollTop > 10;
-    setScrolledDown((prev) => (prev === next ? prev : next));
-  };
-
   const view = (
     <SwipeableDetailPage
       onClose={onClose}
-      onScroll={handleScroll}
+      style={{ paddingTop: "calc(3.75rem + env(safe-area-inset-top))" }}
       className="profile-detail-scope fixed inset-0 z-[60] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
       {() => (
         <div className="min-h-full flex flex-col">
-          {/* Top backdrop under global FloatingHeader (z-90) so header stays readable over hero */}
-          <div
-            aria-hidden="true"
-            style={{ height: "calc(4.5rem + env(safe-area-inset-top))" }}
-            className={`fixed top-0 inset-x-0 z-[65] pointer-events-none transition-colors duration-200 ${
-              scrolledDown
-                ? "bg-[#FAFAFA]/95 dark:bg-[#08090b]/95 backdrop-blur-md"
-                : "bg-gradient-to-b from-[#FAFAFA]/95 via-[#FAFAFA]/75 to-transparent dark:from-[#08090b]/95 dark:via-[#08090b]/75"
-            }`}
-          />
 
           {/* FULL-SCREEN / FULL-BLEED HERO BANNER WITH OVERLAID LABELS & TITLE */}
           <section className="relative w-full h-[54vh] min-h-[360px] max-h-[520px] shrink-0 overflow-hidden bg-zinc-900">
@@ -264,91 +285,76 @@ export function ProgramDetailView({
             </div>
           </section>
 
-          {/* DAY SCHEDULE PREVIEW (5 DAYS + FADE, MEETUP DAYS FOR HYBRID) */}
+          {/* DAY SCHEDULE PREVIEW */}
           <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 py-6 flex-1">
             <section className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="section-title text-zinc-950 dark:text-white">
-                  {isOnline
-                    ? isId
-                      ? "Rencana Harian"
-                      : "Daily Roadmap"
-                    : isId
-                      ? "Jadwal Meetup"
-                      : "Meetup Schedule"}
+                  {isId ? "Rencana Harian" : "Daily Roadmap"}
                 </h2>
                 <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 tabular-nums">
-                  {relevantDays.length} {isId ? "hari" : "days"}
+                  {sortedDays.length || totalDays} {isId ? "hari" : "days"}
                 </span>
               </div>
 
-              {previewDays.length === 0 ? (
+              {roadmapEntries.length === 0 ? (
                 <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 py-2">
-                  {isOnline
-                    ? isId
-                      ? "Detail aktivitas harian akan segera tersedia."
-                      : "Daily activity details will be available soon."
-                    : isId
-                      ? "Jadwal meetup tatap muka akan diumumkan setelah pendaftaran."
-                      : "Meetup schedule details will be announced upon enrollment."}
+                  {isId
+                    ? "Detail aktivitas harian akan segera tersedia."
+                    : "Daily activity details will be available soon."}
                 </p>
               ) : (
-                <div className="relative">
-                  <ol className="divide-y divide-zinc-200/70 dark:divide-white/10">
-                    {previewDays.map((d, idx) => {
-                      const venue =
-                        d.onsiteVenue || (!isOnline ? program.venueAddress || program.city : null);
-                      const isFadeTeaser = hasMoreDays && idx === 5;
+                <ol className="divide-y divide-zinc-200/70 dark:divide-white/10">
+                  {roadmapEntries.map((entry) => {
+                    if (entry.type === "gap") {
                       return (
                         <li
-                          key={d.dayNumber}
-                          className={`py-3.5 first:pt-1 space-y-1.5 ${
-                            isFadeTeaser ? "opacity-35 select-none pointer-events-none" : ""
-                          }`}
+                          key={entry.key}
+                          className="py-3 flex items-center justify-center text-xs font-mono text-zinc-500 dark:text-zinc-400"
                         >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                              {isId ? `Hari ${d.dayNumber}` : `Day ${d.dayNumber}`}
-                            </span>
-                            <span className="px-2 py-0.5 bg-zinc-200/70 dark:bg-white/10 text-[10px] font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
-                              {dayLabel(d.dayType, isId)}
-                            </span>
-                          </div>
-
-                          <p className="card-title text-zinc-950 dark:text-white">
-                            {d.eventTitle || d.title}
-                          </p>
-
-                          {(d.eventDetails || d.onsiteSchedule || venue) && (
-                            <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                              {d.eventDetails && <p>{d.eventDetails}</p>}
-                              {d.onsiteSchedule && <p className="font-mono">{d.onsiteSchedule}</p>}
-                              {venue && (
-                                <p className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
-                                  <MapPin className="w-3 h-3 shrink-0" />
-                                  <span>{venue}</span>
-                                </p>
-                              )}
-                            </div>
-                          )}
+                          +{entry.count}{" "}
+                          {isId
+                            ? "hari lainnya"
+                            : entry.count === 1
+                              ? "more day"
+                              : "more days"}
                         </li>
                       );
-                    })}
-                  </ol>
+                    }
+                    const d = entry.day;
+                    const venue =
+                      d.onsiteVenue || (!isOnline ? program.venueAddress || program.city : null);
+                    return (
+                      <li key={d.dayNumber} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                            {isId ? `Hari ${d.dayNumber}` : `Day ${d.dayNumber}`}
+                          </span>
+                          <span className="px-2 py-0.5 bg-zinc-200/70 dark:bg-white/10 text-[10px] font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                            {dayLabel(d.dayType, isId)}
+                          </span>
+                        </div>
 
-                  {hasMoreDays && (
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/85 to-transparent dark:from-[#08090b] dark:via-[#08090b]/85 flex items-end justify-center pb-1">
-                      <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                        +{relevantDays.length - 5}{" "}
-                        {isId
-                          ? "hari lainnya"
-                          : relevantDays.length - 5 === 1
-                            ? "more day"
-                            : "more days"}
-                      </span>
-                    </div>
-                  )}
-                </div>
+                        <p className="card-title text-zinc-950 dark:text-white">
+                          {d.eventTitle || d.title}
+                        </p>
+
+                        {(d.eventDetails || d.onsiteSchedule || venue) && (
+                          <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                            {d.eventDetails && <p>{d.eventDetails}</p>}
+                            {d.onsiteSchedule && <p className="font-mono">{d.onsiteSchedule}</p>}
+                            {venue && (
+                              <p className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+                                <MapPin className="w-3 h-3 shrink-0" />
+                                <span>{venue}</span>
+                              </p>
+                            )}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
               )}
             </section>
           </div>

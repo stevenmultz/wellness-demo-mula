@@ -1,16 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { QrisCheckoutModal, type QrisInvoiceData } from "@/components/checkout/QrisCheckoutModal";
 import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
-import type { QrisInvoiceData } from "@/components/checkout/QrisCheckoutModal";
 import type { TrackingPassPlanDTO } from "@/wellness/actions/tracking-pass";
 import type { TrackingAccessStatusDTO } from "@/wellness/services/tracking-entitlement";
 import type { ActionNotice, EnrollmentItem, ProgramItem, UserProfile } from "../types";
 
-const QrisCheckoutModal = dynamic(
-  () => import("@/components/checkout/QrisCheckoutModal").then((m) => m.QrisCheckoutModal),
-  { ssr: false }
-);
 const GrowthAnalyticsView = dynamic(
   () => import("../tabs/GrowthAnalyticsView").then((m) => m.GrowthAnalyticsView),
   { ssr: false }
