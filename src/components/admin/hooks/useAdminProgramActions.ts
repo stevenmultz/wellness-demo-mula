@@ -170,10 +170,7 @@ export function useAdminProgramActions({
       minQuota: prog.minQuota ?? 1,
       maxQuota: prog.maxQuota,
       communityLink: prog.communityLink || "",
-      locationType:
-        prog.locationType === "HYBRID" || prog.locationType === "ONSITE"
-          ? "HYBRID"
-          : "ONLINE",
+      locationType: prog.locationType === "HYBRID" ? "HYBRID" : "ONLINE",
       city: prog.locationType === "ONLINE" ? "" : prog.city || "Jakarta",
       venueAddress: prog.locationType === "ONLINE" ? "" : prog.venueAddress || "",
       customTerms: prog.customTerms || serializeTermsChapters(resolvedChapters),

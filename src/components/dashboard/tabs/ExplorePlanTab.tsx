@@ -284,13 +284,9 @@ export function ExplorePlanTab({
     () => catalog.filter((p) => p.locationType === "HYBRID"),
     [catalog]
   );
-  const onsitePrograms = useMemo(
-    () => catalog.filter((p) => p.locationType === "ONSITE"),
-    [catalog]
-  );
   const hybridCities = useMemo(() => {
     const cityMap = new Map<string, { name: string; count: number }>();
-    for (const p of [...hybridPrograms, ...onsitePrograms]) {
+    for (const p of hybridPrograms) {
       const rawCity = (p.city ||"").trim();
       if (!rawCity) continue;
       const key = rawCity.toLowerCase();
@@ -304,7 +300,7 @@ export function ExplorePlanTab({
     return Array.from(cityMap.values()).sort(
       (a, b) => b.count - a.count || a.name.localeCompare(b.name)
     );
-  }, [hybridPrograms, onsitePrograms]);
+  }, [hybridPrograms]);
   const isIntroLoading = state.status === "loading";
   const isOnlineTypeSelected =
     applied.format.length === 1 && applied.format[0] === "ONLINE";
@@ -806,103 +802,6 @@ export function ExplorePlanTab({
                 </section>
 
                 {/* =============================================================== */}
-                {/* SECTION 3B: ONSITE COACHING — WIDE BANNER CARDS */}
-                {/* =============================================================== */}
-                <section aria-labelledby="explore-onsite-heading" className="space-y-3.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      openCatalogWith({ filters: { ...EMPTY, format: ["ONSITE"] } })
-                    }
-                    className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
-                  >
-                    <h2
-                      id="explore-onsite-heading"
-                      className="section-title text-zinc-950"
-                    >
-                      Onsite Coaching
-                    </h2>
-                    <span className="shrink-0 w-8 h-8 text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
-                      <ArrowUpRight className="w-4 h-4" />
-                    </span>
-                  </button>
-
-                  <div
-                    className="flex items-stretch gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 scroll-px-4 sm:scroll-px-0 scroll-smooth"
-                    style={{ scrollbarWidth: "none" }}
-                  >
-                    {isIntroLoading ? (
-                      <>
-                        {Array.from({ length: 5 }).map((_, idx) => (
-                          <div
-                            key={idx}
-                            aria-hidden="true"
-                            className="w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start skeleton-block p-4 flex flex-col justify-end gap-2"
-                          >
-                            <div className="h-4 w-3/4 bg-zinc-300/70" />
-                            <div className="h-3.5 w-1/3 bg-zinc-300/60" />
-                          </div>
-                        ))}
-                      </>
-                    ) : onsitePrograms.length > 0 ? (
-                      <>
-                        {onsitePrograms.slice(0, 5).map((p) => (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => onViewDetails(p.id)}
-                            className="group relative w-[300px] sm:w-[344px] h-[168px] sm:h-[186px] shrink-0 snap-start overflow-hidden bg-zinc-200 text-left active:scale-[0.98] transition cursor-pointer"
-                          >
-                            <Image
-                              src={p.coverImage ||"/programs/pilates.webp"}
-                              alt={p.title}
-                              fill
-                              sizes="(max-width: 640px) 300px, 344px"
-                              unoptimized={!!p.coverImage && /^https?:/i.test(p.coverImage)}
-                              className="object-cover transition-transform duration-500 group-hover:scale-105"
-                            />
-                            <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
-
-                            <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
-                              <span className="px-2 py-0.5 card-badge uppercase bg-white text-zinc-950 shadow-xs">
-                                Onsite
-                              </span>
-                              {p.category && (
-                                <span className="px-2 py-0.5 card-badge bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">
-                                  {p.category}
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4 flex flex-col justify-end gap-0.5">
-                              <h3 className="card-title text-white line-clamp-1">
-                                {p.title}
-                              </h3>
-                              <span className="card-meta text-white/90">
-                                {p.price > 0 ? formatIdr(p.price) : t.common.free}
-                              </span>
-                            </div>
-                          </button>
-                        ))}
-                      </>
-                    ) : (
-                      <div className="w-full min-h-[104px] glass-widget p-4 flex items-center justify-between gap-3 text-left">
-                        <div className="space-y-1">
-                          <p className="text-xs font-geometric font-semibold uppercase tracking-[0.08em] text-zinc-950 dark:text-white">
-                            {isId ? "Segera Hadir" : "Coming Soon"}
-                          </p>
-                          <p className="text-xs text-[var(--ink-muted)]">
-                            {isId
-                              ? "Belum ada sesi Onsite Coaching yang tersedia saat ini."
-                              : "No Onsite Coaching sessions available yet."}
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </section>
-
-                {/* =============================================================== */}
                 {/* SECTION 4: HYBRID PROGRAMS AVAILABLE CITIES */}
                 {/* =============================================================== */}
                 {(isIntroLoading || hybridCities.length > 0) && (
@@ -1041,11 +940,9 @@ export function ExplorePlanTab({
                   ? "Online"
                   : applied.format[0] === "HYBRID"
                     ? "Hybrid"
-                    : applied.format[0] === "ONSITE"
-                      ? "Onsite"
-                      : isId
-                        ? "Tipe"
-                        : "Type"}
+                    : isId
+                      ? "Tipe"
+                      : "Type"}
               </span>
               <ChevronDown
                 className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
@@ -1065,7 +962,6 @@ export function ExplorePlanTab({
                     { id: "ALL", label: isId ? "Semua Tipe" : "All Types" },
                     { id: "ONLINE", label: "Online" },
                     { id: "HYBRID", label: "Hybrid" },
-                    { id: "ONSITE", label: "Onsite" },
                   ] as const
                 ).map((opt) => {
                   const active =
@@ -1485,11 +1381,7 @@ export function ExplorePlanTab({
                     {/* Top Badges: Online / Hybrid + Sport Category */}
                     <div className="absolute top-3 inset-x-3.5 flex flex-wrap items-center gap-1.5 z-10">
                       <span className="px-2 py-0.5 card-badge uppercase bg-white text-zinc-950 shadow-xs">
-                        {p.locationType === "ONLINE"
-                          ? "Online"
-                          : p.locationType === "ONSITE"
-                            ? "Onsite"
-                            : "Hybrid"}
+                        {p.locationType === "ONLINE" ? "Online" : "Hybrid"}
                       </span>
                       {p.category && (
                         <span className="px-2 py-0.5 card-badge bg-black/60 backdrop-blur-md text-white border border-white/20 shadow-2xs">

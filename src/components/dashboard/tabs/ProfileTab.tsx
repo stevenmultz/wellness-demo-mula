@@ -92,10 +92,34 @@ export function ProfileTab({
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [msg, setMsg] = useState<Msg>(null);
   const quickAvatarRef = useRef<HTMLInputElement>(null);
+  const pushedHistoryRef = useRef(false);
 
   useEffect(() => {
     onSubViewChange?.(Boolean(view));
   }, [view, onSubViewChange]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (view && !pushedHistoryRef.current) {
+      window.history.pushState({ zeraProfileView: view }, "");
+      pushedHistoryRef.current = true;
+    } else if (!view) {
+      pushedHistoryRef.current = false;
+    }
+  }, [view]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onPopState = () => {
+      if (pushedHistoryRef.current) {
+        pushedHistoryRef.current = false;
+        setView(null);
+        setMsg(null);
+      }
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
 
   useEffect(() => {
     if (resetNonce && resetNonce > 0) {
@@ -459,6 +483,10 @@ export function ProfileTab({
         <ProfileSectionView
           view={view}
           onBack={() => {
+            if (typeof window !== "undefined" && pushedHistoryRef.current) {
+              pushedHistoryRef.current = false;
+              window.history.back();
+            }
             setView(null);
             setMsg(null);
           }}

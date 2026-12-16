@@ -184,13 +184,13 @@ export function AuthGatewayCard({
     const isStaffRole = isAdminRole(role);
 
     if (target === "admin" && isStaffRole) {
-      router.push("/admin");
+      router.replace("/admin");
     } else if (isStaffRole) {
-      router.push("/admin");
+      router.replace("/admin");
     } else if (needsOnboarding) {
-      router.push("/onboarding");
+      router.replace("/onboarding");
     } else {
-      router.push("/dashboard");
+      router.replace("/dashboard");
     }
   };
 

@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 
 const {
   mockPush,
+  mockReplace,
   mockRefresh,
   mockRequestEmailSignIn,
   mockVerifyEmailOtp,
@@ -13,6 +14,7 @@ const {
   mockResendVerify,
 } = vi.hoisted(() => ({
   mockPush: vi.fn(),
+  mockReplace: vi.fn(),
   mockRefresh: vi.fn(),
   mockRequestEmailSignIn: vi.fn(),
   mockVerifyEmailOtp: vi.fn(),
@@ -22,7 +24,7 @@ const {
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: mockPush, refresh: mockRefresh }),
+  useRouter: () => ({ push: mockPush, replace: mockReplace, refresh: mockRefresh }),
 }));
 
 vi.mock("@/wellness/actions/locale", () => ({
@@ -124,7 +126,7 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
     await waitFor(
       () => {
         expect(onClose).toHaveBeenCalled();
-        expect(mockPush).toHaveBeenCalledWith("/onboarding");
+        expect(mockReplace).toHaveBeenCalledWith("/onboarding");
         expect(mockRefresh).not.toHaveBeenCalled();
       },
       { timeout: 3000 }
@@ -166,7 +168,7 @@ describe("UI Component: AuthGatewayCard (Password Sign-In + Email OTP + Google)"
     await waitFor(
       () => {
         expect(onClose).toHaveBeenCalled();
-        expect(mockPush).toHaveBeenCalledWith("/admin");
+        expect(mockReplace).toHaveBeenCalledWith("/admin");
         expect(mockRefresh).not.toHaveBeenCalled();
       },
       { timeout: 3000 }

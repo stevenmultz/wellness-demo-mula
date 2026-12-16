@@ -92,8 +92,7 @@ function difficultyLabel(level: string | undefined, isId: boolean) {
 
 function formatLabel(type: string | undefined, isId: boolean) {
   const normalized = (type || "ONLINE").toUpperCase();
-  if (normalized === "HYBRID") return isId ? "Hybrid (Onsite + Online)" : "Hybrid (Onsite + Online)";
-  if (normalized === "ONSITE") return isId ? "Onsite (Tatap Muka)" : "Onsite (In-Person)";
+  if (normalized === "HYBRID") return "Hybrid (Onsite + Online)";
   return isId ? "Online (Fleksibel)" : "Online (Anytime)";
 }
 

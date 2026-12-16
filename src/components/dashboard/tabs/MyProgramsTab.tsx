@@ -11,7 +11,7 @@ import {
 import type { MyPlanIndexItem } from "./my-plan/myPlanUtils";
 
 type CoachingStatusFilter = "all" | "active" | "completed";
-type CoachingFormatTab = "online" | "hybrid" | "onsite";
+type CoachingFormatTab = "online" | "hybrid";
 
 export function MyProgramsTab({
   headerVisible: _headerVisible,
@@ -58,22 +58,18 @@ export function MyProgramsTab({
   const tabCounts = useMemo(() => {
     let online = 0;
     let hybrid = 0;
-    let onsite = 0;
     for (const p of statusFilteredPrograms) {
       const loc = (p.locationType || "ONLINE").toUpperCase();
       if (loc === "HYBRID") hybrid += 1;
-      else if (loc === "ONSITE") onsite += 1;
       else online += 1;
     }
-    return { online, hybrid, onsite };
+    return { online, hybrid };
   }, [statusFilteredPrograms]);
 
   const filteredPrograms = useMemo(() => {
     return statusFilteredPrograms.filter((prog) => {
       const loc = (prog.locationType || "ONLINE").toUpperCase();
-      if (formatTab === "online") return loc === "ONLINE";
-      if (formatTab === "hybrid") return loc === "HYBRID";
-      return loc === "ONSITE";
+      return formatTab === "online" ? loc === "ONLINE" : loc === "HYBRID";
     });
   }, [statusFilteredPrograms, formatTab]);
 
@@ -146,13 +142,12 @@ export function MyProgramsTab({
             </div>
           </div>
 
-          {/* 3 Coaching Format Tabs Only: Online | Hybrid | Onsite */}
-          <div className="grid grid-cols-3 gap-2">
+          {/* 2 Coaching Format Tabs: Online | Hybrid */}
+          <div className="grid grid-cols-2 gap-2">
             {(
               [
                 { key: "online", label: "Online", count: tabCounts.online },
                 { key: "hybrid", label: "Hybrid", count: tabCounts.hybrid },
-                { key: "onsite", label: "Onsite", count: tabCounts.onsite },
               ] as const
             ).map((tab) => {
               const active = formatTab === tab.key;
@@ -231,9 +226,7 @@ export function MyProgramsTab({
               const locLabel =
                 (prog.locationType ||"ONLINE").toUpperCase() === "HYBRID"
                   ? "Hybrid"
-                  : (prog.locationType ||"").toUpperCase() === "ONSITE"
-                    ? "Onsite"
-                    : "Online";
+                  : "Online";
               const orgLabel = prog.organizationName || prog.coachName ||"Community";
               const totalDays = Math.max(
                 prog.totalDays || prog.dayCount || 1,
