@@ -23,13 +23,11 @@ export function BrandWordmark({ light = false }: { light?: boolean }) {
 export function FloatingHeader({
   visible = true,
   transparent = false,
-  solid = false,
   fullWidth = false,
   children,
 }: {
   visible?: boolean;
   transparent?: boolean;
-  solid?: boolean;
   fullWidth?: boolean;
   children: ReactNode;
 }) {
@@ -45,7 +43,7 @@ export function FloatingHeader({
     return () => window.removeEventListener("scroll", syncScroll);
   }, []);
 
-  const useGlassBackdrop = !transparent && (solid || scrolled);
+  const useGlassBackdrop = !transparent && scrolled;
 
   return (
     <header

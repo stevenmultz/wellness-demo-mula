@@ -30,7 +30,6 @@ export function DashboardTopHeaderAndDock({
   exploreView,
   profileSubViewActive,
   isHeaderVisible,
-  solidHeader = false,
   reloadingTabKey,
   isPendingRefresh,
   allActiveEnrollments,
@@ -54,7 +53,6 @@ export function DashboardTopHeaderAndDock({
   exploreView: ExploreViewMode;
   profileSubViewActive: boolean;
   isHeaderVisible: boolean;
-  solidHeader?: boolean;
   reloadingTabKey: "my_plan" |"all_plan" |"my_programs" |"profile" | null;
   isPendingRefresh: boolean;
   allActiveEnrollments: EnrollmentItem[];
@@ -89,7 +87,7 @@ export function DashboardTopHeaderAndDock({
 
   return (
     <>
-      <FloatingHeader visible={isHeaderVisible} solid={solidHeader}>
+      <FloatingHeader visible={isHeaderVisible}>
         <BrandWordmark light={isDark} />
         <HeaderNotificationButton light={isDark} />
       </FloatingHeader>

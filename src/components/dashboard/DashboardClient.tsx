@@ -262,11 +262,6 @@ export function DashboardClient({
           actions.isProgramDetailLoading ||
           Boolean(actions.qrisInvoice)
         }
-        solidHeader={
-          Boolean(actions.detailedProgram) ||
-          actions.isProgramDetailLoading ||
-          Boolean(actions.qrisInvoice)
-        }
         reloadingTabKey={loader.reloadingTabKey}
         isPendingRefresh={loader.isPendingRefresh}
         allActiveEnrollments={enrollment.allActiveEnrollments}

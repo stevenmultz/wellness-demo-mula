@@ -240,7 +240,7 @@ export function QrisCheckoutModal({
       role="dialog"
       ariaModal
       ariaLabel={isId ? "Pembayaran QRIS" : "QRIS Checkout"}
-      style={{ paddingTop: "calc(4.75rem + env(safe-area-inset-top))" }}
+      style={{ paddingTop: "calc(4.5rem + env(safe-area-inset-top))" }}
       className="profile-detail-scope fixed inset-0 z-[60] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
       {({ close }) => (
