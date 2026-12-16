@@ -191,7 +191,7 @@ export function QrisCheckoutModal({
     (programLocationType === "HYBRID" || currentInvoice.locationType === "HYBRID");
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 dark:bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div
         data-lenis-prevent
         className="w-full max-w-md glass-panel rounded-[2px] overflow-hidden shadow-2xl max-h-[92vh] flex flex-col border border-zinc-200/70 dark:border-white/10"

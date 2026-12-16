@@ -48,6 +48,7 @@ export function DashboardModalsSection({
   onOpenRenewalHome,
   detailedProgram,
   isProgramDetailLoading = false,
+  enrollingProgramId = null,
   onCloseDetailedProgram,
   onOpenDetailedPlan,
   onEnrollDetailedProgram,
@@ -73,6 +74,7 @@ export function DashboardModalsSection({
   onOpenRenewalHome: () => void;
   detailedProgram: ProgramItem | null;
   isProgramDetailLoading?: boolean;
+  enrollingProgramId?: string | null;
   onCloseDetailedProgram: () => void;
   onOpenDetailedPlan: (programId: string) => void;
   onEnrollDetailedProgram: (programId: string) => void;
@@ -129,7 +131,9 @@ export function DashboardModalsSection({
                     : undefined;
                 })()
               : qrisInvoice?.programId
-                ? programById.get(qrisInvoice.programId)?.termsList
+                ? (detailedProgram?.id === qrisInvoice.programId
+                    ? detailedProgram.termsList
+                    : undefined) ?? programById.get(qrisInvoice.programId)?.termsList
                 : undefined
           }
         />
@@ -168,6 +172,7 @@ export function DashboardModalsSection({
         <ProgramDetailView
           program={detailedProgram}
           hideHeaderAction={activeTab === "all_plan"}
+          isEnrolling={enrollingProgramId === detailedProgram.id}
           enrollmentStatus={(() => {
             const enrolled = myPrograms.find((e) => e.programId === detailedProgram.id);
             return enrolled?.status === "ACTIVE" || enrolled?.status === "PENDING"

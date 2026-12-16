@@ -410,14 +410,15 @@ export function DashboardClient({
         onOpenRenewalHome={() => openHomeIntro(true)}
         detailedProgram={actions.detailedProgram}
         isProgramDetailLoading={actions.isProgramDetailLoading}
+        enrollingProgramId={actions.enrollingId}
         onCloseDetailedProgram={actions.closeProgramDetail}
         onOpenDetailedPlan={(id) => {
           actions.setDetailedProgram(null);
           openProgramDetail(id, false);
         }}
-        onEnrollDetailedProgram={(id) => {
-          actions.setDetailedProgram(null);
-          actions.handleOpenQrisCheckout(id);
+        onEnrollDetailedProgram={async (id) => {
+          const opened = await actions.handleOpenQrisCheckout(id);
+          if (opened) actions.setDetailedProgram(null);
         }}
       />
     </div>

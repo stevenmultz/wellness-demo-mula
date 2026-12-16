@@ -1,9 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
-import { MapPin } from "lucide-react";
+import { Loader2, MapPin } from "lucide-react";
 import { resolvePublicBadge } from "@/wellness/utils/timeline";
 import { buildConciergeWhatsAppUrl } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
@@ -84,6 +83,7 @@ export function ProgramDetailView({
   program,
   enrollmentStatus,
   hideHeaderAction: _hideHeaderAction,
+  isEnrolling = false,
   onClose,
   onOpenPlan,
   onEnroll,
@@ -91,6 +91,7 @@ export function ProgramDetailView({
   program: DetailProgram;
   enrollmentStatus: "ACTIVE" | "PENDING" | null;
   hideHeaderAction?: boolean;
+  isEnrolling?: boolean;
   onClose: () => void;
   onOpenPlan: () => void;
   onEnroll: () => void;
@@ -160,8 +161,10 @@ export function ProgramDetailView({
         <button
           type="button"
           onClick={onEnroll}
-          className="h-11 px-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
+          disabled={isEnrolling}
+          className="h-11 px-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-60 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer"
         >
+          {isEnrolling && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
           {enrollmentStatus === "PENDING"
             ? isId
               ? "Selesaikan Pembayaran"
@@ -388,5 +391,5 @@ export function ProgramDetailView({
     </SwipeableDetailPage>
   );
 
-  return typeof document !== "undefined" ? createPortal(view, document.body) : null;
+  return view;
 }

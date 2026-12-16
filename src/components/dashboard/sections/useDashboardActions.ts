@@ -207,7 +207,7 @@ export function useDashboardActions({
   const handleOpenQrisCheckout = async (
     programId: string,
     attendanceMode?: "IN_PERSON" | "VIRTUAL"
-  ) => {
+  ): Promise<boolean> => {
     const existing = myPrograms.find(
       (e) => e.programId === programId && e.status === "PENDING" && e.qrStringOrUrl
     );
@@ -222,7 +222,7 @@ export function useDashboardActions({
         qrStringOrUrl: existing.qrStringOrUrl,
         invoiceExpiresAt: existing.invoiceExpiresAt,
       });
-      return;
+      return true;
     }
 
     setEnrollingId(programId);
@@ -239,14 +239,17 @@ export function useDashboardActions({
           setMyProgramsView("detail");
           selectTab("my_programs");
           triggerDashboardRefresh(false);
-          return;
+          return true;
         }
         setQrisInvoice(res.data);
+        return true;
       } else {
         setActionNotice({ type: "error", text: res.message || "Enrollment failed." }, 4000);
+        return false;
       }
     } catch {
       setActionNotice({ type: "error", text: "Connection interrupted. Please try again." }, 4000);
+      return false;
     } finally {
       setEnrollingId(null);
     }
