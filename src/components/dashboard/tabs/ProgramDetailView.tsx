@@ -3,12 +3,12 @@
 import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
-import { ExternalLink, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { resolvePublicBadge } from "@/wellness/utils/timeline";
 import { buildConciergeWhatsAppUrl } from "@/wellness/brand";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import type { ProgramTermChapter } from "@/wellness/utils/json";
-import { HeaderBackButton, formatIdr, safeHttpUrl } from "./shared";
+import { formatIdr } from "./shared";
 
 export interface DetailDay {
   dayNumber: number;
@@ -77,13 +77,13 @@ function formatLabel(type: string | undefined) {
 function dayLabel(type: string, isId: boolean) {
   if (type === "REST_DAY") return isId ? "Istirahat" : "Rest";
   if (type === "TRAINING_DAY") return isId ? "Latihan" : "Training";
-  return isId ? "Pertemuan" : "Connect";
+  return isId ? "Meetup" : "Meetup";
 }
 
 export function ProgramDetailView({
   program,
   enrollmentStatus,
-  hideHeaderAction,
+  hideHeaderAction: _hideHeaderAction,
   onClose,
   onOpenPlan,
   onEnroll,
@@ -95,6 +95,7 @@ export function ProgramDetailView({
   onOpenPlan: () => void;
   onEnroll: () => void;
 }) {
+  void _hideHeaderAction;
   const { locale } = useLocale();
   const isId = locale === "id";
   const isOnline = (program.locationType || "ONLINE").toUpperCase() === "ONLINE";
@@ -112,7 +113,6 @@ export function ProgramDetailView({
     }) || "Open Registration";
 
   const totalDays = program.durationDays || program.dayCount || program.days.length;
-  const community = safeHttpUrl(program.communityLink);
   const enrolled = enrollmentStatus === "ACTIVE";
   const actualPrice =
     program.actualPrice && program.actualPrice > program.price
@@ -126,10 +126,22 @@ export function ProgramDetailView({
         : 0;
   const seatsLeft = Math.max(0, program.maxQuota - (program.enrolledCount || 0));
 
-  const orderedDays = useMemo(
-    () => [...program.days].sort((a, b) => a.dayNumber - b.dayNumber),
-    [program.days]
-  );
+  const relevantDays = useMemo(() => {
+    const sorted = [...program.days].sort((a, b) => a.dayNumber - b.dayNumber);
+    if (isOnline) return sorted;
+    return sorted.filter(
+      (d) =>
+        d.dayType === "MEETUP_DAY" ||
+        d.dayType === "CONNECTION_DAY" ||
+        Boolean(d.onsiteVenue) ||
+        Boolean(d.onsiteSchedule) ||
+        Boolean(d.meetupLink) ||
+        Boolean(d.eventTitle)
+    );
+  }, [program.days, isOnline]);
+
+  const hasMoreDays = relevantDays.length > 5;
+  const previewDays = hasMoreDays ? relevantDays.slice(0, 6) : relevantDays;
 
   const renderPrimaryAction = () => {
     if (enrolled) {
@@ -137,7 +149,7 @@ export function ProgramDetailView({
         <button
           type="button"
           onClick={onOpenPlan}
-          className="w-full justify-center h-11 px-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center active:scale-[0.98] transition cursor-pointer"
+          className="h-11 px-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
         >
           {isId ? "Buka Program" : "Open Program"}
         </button>
@@ -148,7 +160,7 @@ export function ProgramDetailView({
         <button
           type="button"
           onClick={onEnroll}
-          className="w-full justify-center h-11 px-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center active:scale-[0.98] transition cursor-pointer"
+          className="h-11 px-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
         >
           {enrollmentStatus === "PENDING"
             ? isId
@@ -156,8 +168,8 @@ export function ProgramDetailView({
               : "Complete Payment"
             : program.price > 0
               ? isId
-                ? "Daftar Sekarang"
-                : "Enroll Now"
+                ? "Beli Sekarang"
+                : "Buy Now"
               : isId
                 ? "Gabung Program"
                 : "Join Program"}
@@ -172,7 +184,7 @@ export function ProgramDetailView({
           )}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full justify-center h-11 px-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 active:scale-[0.98] transition"
+          className="h-11 px-5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-xs font-semibold uppercase tracking-wider inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition"
         >
           {isId ? "Daftar Waitlist" : "Join Waitlist"}
         </a>
@@ -192,19 +204,15 @@ export function ProgramDetailView({
     setScrolledDown((prev) => (prev === next ? prev : next));
   };
 
-  const conciergeUrl = community
-    ? community
-    : buildConciergeWhatsAppUrl(`Hello Concierge, I have a question about program: ${program.title}`);
-
   const view = (
     <SwipeableDetailPage
       onClose={onClose}
       onScroll={handleScroll}
-      style={{ paddingTop: "calc(4.75rem + env(safe-area-inset-top))" }}
       className="fixed inset-0 z-[60] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
-      {({ close }) => (
-        <>
+      {() => (
+        <div className="min-h-full flex flex-col">
+          {/* Frosted backdrop under global FloatingHeader (z-90) when scrolled */}
           <div
             aria-hidden="true"
             style={{ height: "calc(4.25rem + env(safe-area-inset-top))" }}
@@ -215,149 +223,163 @@ export function ProgramDetailView({
             }`}
           />
 
-          <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 pt-1 pb-16 flex-1 space-y-6">
-            {/* TOP NAVIGATION ROW */}
-            <div className="flex items-center justify-between gap-3">
-              <HeaderBackButton onClick={close} />
+          {/* FULL-SCREEN / FULL-BLEED HERO BANNER WITH OVERLAID LABELS & TITLE */}
+          <section className="relative w-full h-[54vh] min-h-[360px] max-h-[520px] shrink-0 overflow-hidden bg-zinc-900">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={program.coverImage || "/programs/pilates.webp"}
+              alt={program.title}
+              className="w-full h-full object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/20" />
 
-              {!hideHeaderAction && (
-                <a
-                  href={conciergeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-950 dark:text-zinc-300 dark:hover:text-white active:scale-95 transition inline-flex items-center gap-1"
-                >
-                  <span>{community ? (isId ? "Komunitas" : "Community") : "Concierge"}</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              )}
+            <div className="absolute inset-x-0 bottom-0 max-w-2xl mx-auto px-5 sm:px-8 pb-6 sm:pb-8 space-y-2.5">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="inline-block px-2.5 py-0.5 bg-white text-zinc-950 text-[10px] font-mono font-semibold uppercase tracking-wider">
+                  {formatLabel(program.locationType)}
+                </span>
+                <span className="inline-block px-2.5 py-0.5 bg-black/60 backdrop-blur-md text-white border border-white/20 text-[10px] font-mono font-semibold uppercase tracking-wider">
+                  {enrolled ? (isId ? "Terdaftar" : "Enrolled") : badge}
+                </span>
+                {program.category && (
+                  <span className="inline-block px-2.5 py-0.5 bg-black/60 backdrop-blur-md text-white border border-white/20 text-[10px] font-mono font-semibold uppercase tracking-wider">
+                    {program.category}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="page-title text-white">
+                {program.title}
+              </h1>
+
+              <p className="text-xs sm:text-sm text-white/80">
+                Coach {program.coachName} ·{" "}
+                {isOnline
+                  ? `${totalDays} ${isId ? "modul" : "modules"}`
+                  : `${totalDays} ${isId ? "hari" : "days"}`}
+              </p>
             </div>
+          </section>
 
-            {/* HERO IMAGE */}
-            <div className="w-full h-52 sm:h-64 overflow-hidden bg-zinc-200 dark:bg-zinc-900 border border-zinc-200/70 dark:border-white/10">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={program.coverImage || "/programs/pilates.webp"}
-                alt={program.title}
-                className="w-full h-full object-cover"
-              />
-            </div>
-
-            {/* HEADER + INLINE PRICE & ENROLL */}
+          {/* DAY SCHEDULE PREVIEW (5 DAYS + FADE, MEETUP DAYS FOR HYBRID) */}
+          <div className="max-w-2xl mx-auto w-full px-5 sm:px-8 py-6 flex-1">
             <section className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="inline-block px-2.5 py-0.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[10px] font-mono font-semibold uppercase tracking-wider">
-                    {formatLabel(program.locationType)}
-                  </span>
-                  <span className="inline-block px-2.5 py-0.5 bg-zinc-200/80 dark:bg-white/10 text-[10px] font-mono font-semibold uppercase tracking-wider text-zinc-800 dark:text-zinc-200">
-                    {enrolled ? (isId ? "Terdaftar" : "Enrolled") : badge}
-                  </span>
-                </div>
-
-                <h1 className="page-title text-zinc-950 dark:text-white">
-                  {program.title}
-                </h1>
-
-                <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400">
-                  Coach {program.coachName} ·{" "}
-                  {isOnline
-                    ? `${totalDays} ${isId ? "modul" : "modules"}`
-                    : `${totalDays} ${isId ? "hari" : "days"}`}
-                </p>
-              </div>
-
-              <div className="bg-white dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/10 p-4 sm:p-5 space-y-4">
-                <div className="flex items-end justify-between gap-4 flex-wrap">
-                  <div className="flex items-baseline gap-2.5 flex-wrap">
-                    <span className="text-2xl sm:text-[28px] font-geometric font-semibold tracking-tight text-zinc-950 dark:text-white tabular-nums">
-                      {program.price > 0
-                        ? formatIdr(program.price)
-                        : isId
-                          ? "Gratis"
-                          : "Free"}
-                    </span>
-                    {discountPct > 0 && !enrolled && (
-                      <>
-                        <span className="text-xs font-mono text-zinc-400 line-through tabular-nums">
-                          {formatIdr(actualPrice)}
-                        </span>
-                        <span className="px-1.5 py-0.5 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 text-[10px] font-mono font-semibold">
-                          -{discountPct}%
-                        </span>
-                      </>
-                    )}
-                  </div>
-
-                  <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 tabular-nums">
-                    {enrolled
-                      ? isId
-                        ? "Akses Aktif"
-                        : "Active Access"
-                      : `${seatsLeft} ${isId ? "slot tersisa" : "slots left"}`}
-                  </span>
-                </div>
-
-                {renderPrimaryAction()}
-              </div>
-            </section>
-
-            {/* DAY 1 TO FINAL DAY SCHEDULE */}
-            <section className="bg-white dark:bg-white/[0.04] border border-zinc-200/80 dark:border-white/10 p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <h2 className="section-title text-zinc-950 dark:text-white">
-                  {isId ? "Rencana Harian" : "Daily Roadmap"}
+                  {isOnline
+                    ? isId
+                      ? "Rencana Harian"
+                      : "Daily Roadmap"
+                    : isId
+                      ? "Jadwal Meetup"
+                      : "Meetup Schedule"}
                 </h2>
                 <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400 tabular-nums">
-                  {isId ? `Hari 1 – ${orderedDays.length || totalDays}` : `Day 1 – ${orderedDays.length || totalDays}`}
+                  {relevantDays.length} {isId ? "hari" : "days"}
                 </span>
               </div>
 
-              {orderedDays.length === 0 ? (
+              {previewDays.length === 0 ? (
                 <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 py-2">
-                  {isId
-                    ? "Detail aktivitas harian akan segera tersedia."
-                    : "Daily activity details will be available soon."}
+                  {isOnline
+                    ? isId
+                      ? "Detail aktivitas harian akan segera tersedia."
+                      : "Daily activity details will be available soon."
+                    : isId
+                      ? "Jadwal meetup tatap muka akan diumumkan setelah pendaftaran."
+                      : "Meetup schedule details will be announced upon enrollment."}
                 </p>
               ) : (
-                <ol className="divide-y divide-zinc-200/70 dark:divide-white/10">
-                  {orderedDays.map((d) => {
-                    const venue = d.onsiteVenue || (!isOnline ? program.venueAddress || program.city : null);
-                    return (
-                      <li key={d.dayNumber} className="py-3.5 first:pt-1 last:pb-1 space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                            {isId ? `Hari ${d.dayNumber}` : `Day ${d.dayNumber}`}
-                          </span>
-                          <span className="px-2 py-0.5 bg-zinc-100 dark:bg-white/10 text-[10px] font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
-                            {dayLabel(d.dayType, isId)}
-                          </span>
-                        </div>
-
-                        <p className="card-title text-zinc-950 dark:text-white">
-                          {d.eventTitle || d.title}
-                        </p>
-
-                        {(d.eventDetails || d.onsiteSchedule || venue) && (
-                          <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                            {d.eventDetails && <p>{d.eventDetails}</p>}
-                            {d.onsiteSchedule && <p className="font-mono">{d.onsiteSchedule}</p>}
-                            {venue && (
-                              <p className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
-                                <MapPin className="w-3 h-3 shrink-0" />
-                                <span>{venue}</span>
-                              </p>
-                            )}
+                <div className="relative">
+                  <ol className="divide-y divide-zinc-200/70 dark:divide-white/10">
+                    {previewDays.map((d, idx) => {
+                      const venue =
+                        d.onsiteVenue || (!isOnline ? program.venueAddress || program.city : null);
+                      const isFadeTeaser = hasMoreDays && idx === 5;
+                      return (
+                        <li
+                          key={d.dayNumber}
+                          className={`py-3.5 first:pt-1 space-y-1.5 ${
+                            isFadeTeaser ? "opacity-35 select-none pointer-events-none" : ""
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-xs font-mono font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                              {isId ? `Hari ${d.dayNumber}` : `Day ${d.dayNumber}`}
+                            </span>
+                            <span className="px-2 py-0.5 bg-zinc-200/70 dark:bg-white/10 text-[10px] font-mono uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
+                              {dayLabel(d.dayType, isId)}
+                            </span>
                           </div>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ol>
+
+                          <p className="card-title text-zinc-950 dark:text-white">
+                            {d.eventTitle || d.title}
+                          </p>
+
+                          {(d.eventDetails || d.onsiteSchedule || venue) && (
+                            <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                              {d.eventDetails && <p>{d.eventDetails}</p>}
+                              {d.onsiteSchedule && <p className="font-mono">{d.onsiteSchedule}</p>}
+                              {venue && (
+                                <p className="inline-flex items-center gap-1 text-zinc-500 dark:text-zinc-400">
+                                  <MapPin className="w-3 h-3 shrink-0" />
+                                  <span>{venue}</span>
+                                </p>
+                              )}
+                            </div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+
+                  {hasMoreDays && (
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/85 to-transparent dark:from-[#08090b] dark:via-[#08090b]/85 flex items-end justify-center pb-1">
+                      <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                        +{relevantDays.length - 5}{" "}
+                        {isId ? "hari lainnya" : "more days"}
+                      </span>
+                    </div>
+                  )}
+                </div>
               )}
             </section>
           </div>
-        </>
+
+          {/* STICKY FOOTER: PRICE & BUY NOW */}
+          <footer
+            style={{ paddingBottom: "calc(0.875rem + env(safe-area-inset-bottom))" }}
+            className="sticky bottom-0 z-[70] mt-auto w-full bg-[#FAFAFA]/95 dark:bg-[#08090b]/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-white/10 px-5 sm:px-8 pt-3"
+          >
+            <div className="max-w-2xl mx-auto flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate">
+                  {enrolled
+                    ? isId
+                      ? "Akses Aktif"
+                      : "Active Access"
+                    : `${seatsLeft} ${isId ? "slot tersisa" : "slots left"}`}
+                </p>
+                <div className="flex items-baseline gap-2 flex-wrap">
+                  <span className="text-lg sm:text-xl font-geometric font-semibold text-zinc-950 dark:text-white tabular-nums whitespace-nowrap">
+                    {program.price > 0
+                      ? formatIdr(program.price)
+                      : isId
+                        ? "Gratis"
+                        : "Free"}
+                  </span>
+                  {discountPct > 0 && !enrolled && (
+                    <span className="text-xs font-mono text-zinc-400 line-through tabular-nums whitespace-nowrap">
+                      {formatIdr(actualPrice)}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="shrink-0">{renderPrimaryAction()}</div>
+            </div>
+          </footer>
+        </div>
       )}
     </SwipeableDetailPage>
   );

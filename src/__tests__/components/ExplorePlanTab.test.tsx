@@ -98,7 +98,7 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
       </LocaleProvider>
     );
 
-    expect(container.querySelectorAll(".skeleton-block").length).toBeGreaterThanOrEqual(17);
+    expect(container.querySelectorAll(".skeleton-block").length).toBeGreaterThanOrEqual(19);
     expect(screen.queryByText("See all sports category")).toBeNull();
     expect(screen.queryByText("See all full online")).toBeNull();
   });
@@ -173,7 +173,7 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     await waitFor(() => {
       expect(screen.getByRole("searchbox")).toBeDefined();
       expect(screen.getByRole("button", { name: /Sort by/i })).toBeDefined();
-      expect(screen.getByRole("button", { name: /^Explore All Coaching$/i })).toBeDefined();
+      expect(screen.queryByRole("button", { name: /^Explore All Coaching$/i })).toBeNull();
       expect(screen.getByRole("button", { name: /^Online Coaching$/i })).toBeDefined();
       expect(screen.getByRole("button", { name: /^Hybrid Coaching$/i })).toBeDefined();
       expect(screen.getByRole("button", { name: /^Hybrid Coaching Available In$/i })).toBeDefined();

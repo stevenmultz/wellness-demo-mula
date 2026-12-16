@@ -558,25 +558,9 @@ export function ExplorePlanTab({
             ) : (
               <>
                 {/* =============================================================== */}
-                {/* SECTION 1: EXPLORE ALL PROGRAMS + COMPACT SPORTS CATEGORY SWIPE */}
+                {/* SECTION 1: COMPACT SPORTS CATEGORY SWIPE                        */}
                 {/* =============================================================== */}
-                <section aria-labelledby="explore-all-heading" className="space-y-3.5">
-                  <button
-                    type="button"
-                    onClick={() => openCatalogWith()}
-                    className="group w-full flex items-center justify-between gap-3 py-1 text-left active:opacity-80 transition cursor-pointer"
-                  >
-                    <h1
-                      id="explore-all-heading"
-                      className="page-title text-zinc-950"
-                    >
-                      Explore All Coaching
-                    </h1>
-                    <span className="shrink-0 w-8 h-8 text-zinc-500 group-hover:text-zinc-950 inline-flex items-center justify-center transition">
-                      <ArrowUpRight className="w-4 h-4" />
-                    </span>
-                  </button>
-
+                <section aria-label={isId ? "Kategori Olahraga" : "Sports Categories"} className="space-y-3.5">
                   {/* Horizontal Swipe: Compact Sports Categories + More */}
                   <div
                     role={isIntroLoading ? "status" : undefined}
@@ -586,7 +570,7 @@ export function ExplorePlanTab({
                   >
                     {isIntroLoading ? (
                       <>
-                        {Array.from({ length: 3 }).map((_, idx) => (
+                        {Array.from({ length: 5 }).map((_, idx) => (
                           <div
                             key={idx}
                             aria-hidden="true"
@@ -596,7 +580,7 @@ export function ExplorePlanTab({
                       </>
                     ) : (
                       <>
-                        {sportsCategoriesWithCounts.slice(0, 3).map((cat) => (
+                        {sportsCategoriesWithCounts.slice(0, 5).map((cat) => (
                           <button
                             key={cat.name}
                             type="button"
@@ -836,7 +820,7 @@ export function ExplorePlanTab({
                         </>
                       ) : (
                         <>
-                          {hybridCities.slice(0, 3).map((city) => (
+                          {hybridCities.slice(0, 5).map((city) => (
                             <button
                               key={city.name}
                               type="button"
@@ -853,7 +837,7 @@ export function ExplorePlanTab({
                               </span>
                             </button>
                           ))}
-                          {hybridCities.length > 3 && (
+                          {hybridCities.length > 5 && (
                             <button
                               type="button"
                               onClick={() =>
