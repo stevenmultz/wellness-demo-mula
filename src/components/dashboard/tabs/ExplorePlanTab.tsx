@@ -38,7 +38,6 @@ import {
 import { ExploreCoachesView } from "./explore/ExploreCoachesView";
 import {
   buildExploreCommunities,
-  communityMonogram,
   ExploreCommunitiesView,
 } from "./explore/ExploreCommunitiesView";
 import {
@@ -108,7 +107,7 @@ export function ExplorePlanTab({
   const [selectedCommunity, setSelectedCommunity] = useState<string | null>(null);
   const [selectedCity, setSelectedCity] = useState<string | null>(null);
   const [openFilterMenu, setOpenFilterMenu] = useState<
-   "type" |"sports" |"community" |"city" | null
+   "type" |"sports" |"city" | null
   >(null);
   const filterBarRef = useRef<HTMLDivElement>(null);
   const [sortBy, setSortBy] = useState<ExploreSortBy>("recommended");
@@ -305,27 +304,6 @@ export function ExplorePlanTab({
   const isOnlineTypeSelected =
     applied.format.length === 1 && applied.format[0] === "ONLINE";
 
-  const availableCommunitiesForFilter = useMemo(() => {
-    const scopedPrograms = catalog.filter((p) => {
-      if (applied.format.length > 0 && !applied.format.includes(p.locationType)) {
-        return false;
-      }
-      if (applied.category.length > 0) {
-        const selectedCatLower = applied.category.map((c) => c.toLowerCase());
-        if (!categoriesOf(p).some((c) => selectedCatLower.includes(c.toLowerCase()))) {
-          return false;
-        }
-      }
-      if (!isOnlineTypeSelected && selectedCity) {
-        if ((p.city ||"").trim().toLowerCase() !== selectedCity.trim().toLowerCase()) {
-          return false;
-        }
-      }
-      return true;
-    });
-    return buildExploreCommunities(scopedPrograms);
-  }, [catalog, applied.category, applied.format, isOnlineTypeSelected, selectedCity]);
-
   const availableCitiesForFilter = useMemo(() => {
     const cityMap = new Map<string, string>();
     for (const p of catalog) {
@@ -428,8 +406,14 @@ export function ExplorePlanTab({
 
   return (
     <>
-      {mode !== "intro" && (
-        <div className="w-full mb-4 flex items-center gap-2">
+      <div
+        className={`w-full flex items-center gap-2 ${
+          mode === "intro"
+            ? "mt-[calc(5.25rem+env(safe-area-inset-top))] mb-5"
+            : "mb-4"
+        }`}
+      >
+        {mode !== "intro" && mode !== "catalog" && (
           <button
             type="button"
             onClick={() => setMode("intro")}
@@ -438,116 +422,123 @@ export function ExplorePlanTab({
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <div className="flex-1 flex items-center gap-2 bg-white/[0.08] border border-white/10 px-3 h-10">
-            <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-            <input
-              type="search"
-              inputMode="search"
-              value={
-                mode === "categories"
-                  ? categorySearch
-                  : mode === "communities"
-                    ? communitySearch
-                    : mode === "coaches"
-                      ? coachSearch
-                      : search
+        )}
+        <div className="flex-1 flex items-center gap-2 bg-white dark:bg-white/[0.08] border border-zinc-200/90 dark:border-white/10 px-3 h-10">
+          <Search className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+          <input
+            type="search"
+            inputMode="search"
+            value={
+              mode === "categories"
+                ? categorySearch
+                : mode === "communities"
+                  ? communitySearch
+                  : mode === "coaches"
+                    ? coachSearch
+                    : search
+            }
+            onChange={(e) => {
+              const v = e.target.value;
+              if (mode === "categories") setCategorySearch(v);
+              else if (mode === "communities") setCommunitySearch(v);
+              else if (mode === "coaches") {
+                setCoachSearch(v);
+                setCoachPage(1);
+              } else {
+                setSearch(v);
+                if (mode === "intro" && v.trim()) {
+                  setPage(1);
+                  setMode("catalog");
+                }
               }
-              onChange={(e) => {
-                const v = e.target.value;
-                if (mode === "categories") setCategorySearch(v);
-                else if (mode === "communities") setCommunitySearch(v);
-                else if (mode === "coaches") {
-                  setCoachSearch(v);
-                  setCoachPage(1);
-                } else setSearch(v);
-              }}
-              placeholder={
-                mode === "categories"
+            }}
+            placeholder={
+              mode === "categories"
+                ? isId
+                  ? "Cari cabang olahraga..."
+                  : "Search sports category..."
+                : mode === "communities"
                   ? isId
-                    ? "Cari cabang olahraga..."
-                    : "Search sports category..."
-                  : mode === "communities"
-                    ? isId
-                      ? "Cari komunitas atau kota..."
-                      : "Search community or city..."
-                    : mode === "coaches"
-                      ? t.explore.searchCoachPlaceholder
-                      : t.explore.searchPlanPlaceholder
-              }
-              aria-label={
-                mode === "categories"
+                    ? "Cari komunitas atau kota..."
+                    : "Search community or city..."
+                  : mode === "coaches"
+                    ? t.explore.searchCoachPlaceholder
+                    : t.explore.searchPlanPlaceholder
+            }
+            aria-label={
+              mode === "categories"
+                ? isId
+                  ? "Cari cabang olahraga"
+                  : "Search sports category"
+                : mode === "communities"
                   ? isId
-                    ? "Cari cabang olahraga"
-                    : "Search sports category"
-                  : mode === "communities"
-                    ? isId
-                      ? "Cari komunitas atau kota"
-                      : "Search community or city"
-                    : mode === "coaches"
-                      ? t.explore.searchCoachPlaceholder
-                      : t.explore.searchPlanPlaceholder
-              }
-              maxLength={100}
-              className="w-full bg-transparent outline-none text-xs sm:text-sm text-white placeholder:text-xs placeholder:text-zinc-400"
-            />
-          </div>
-          {mode === "catalog" && (
-            <div ref={sortMenuRef} className="relative shrink-0">
-              <button
-                type="button"
-                onClick={() => setSortOpen((prev) => !prev)}
-                aria-haspopup="menu"
-                aria-expanded={sortOpen}
-                className={`shrink-0 h-10 px-3.5 border text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition ${
-                  sortBy !== "recommended"
-                    ? "border-white bg-white text-zinc-950"
-                    : "border-white/15 bg-white/[0.08] text-white hover:bg-white/[0.12]"
-                }`}
-              >
-                <ArrowUpDown className="w-3.5 h-3.5" />
-                <span>{isId ? "Urutkan" : "Sort by"}</span>
-              </button>
-
-              {sortOpen && (
-                <div
-                  role="menu"
-                  aria-label={isId ? "Urutkan program" : "Sort programs"}
-                  className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-52 bg-[#18191e] border border-white/15 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
-                >
-                  {sortOptions.map((opt) => {
-                    const active = sortBy === opt.id;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        role="menuitemradio"
-                        aria-checked={active}
-                        onClick={() => {
-                          setSortBy(opt.id);
-                          setSortOpen(false);
-                          setPage(1);
-                        }}
-                        className={`w-full px-3.5 py-2 text-left text-xs font-geometric flex items-center justify-between gap-2 transition ${
-                          active
-                            ? "font-semibold text-white bg-white/10"
-                            : "font-medium text-zinc-300 hover:bg-white/5"
-                        }`}
-                      >
-                        <span>{opt.label}</span>
-                        {active && <Check className="w-3.5 h-3.5 text-white shrink-0" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          )}
+                    ? "Cari komunitas atau kota"
+                    : "Search community or city"
+                  : mode === "coaches"
+                    ? t.explore.searchCoachPlaceholder
+                    : t.explore.searchPlanPlaceholder
+            }
+            maxLength={100}
+            className="w-full bg-transparent outline-none text-xs sm:text-sm text-zinc-900 dark:text-white placeholder:text-xs placeholder:text-zinc-400"
+          />
         </div>
-      )}
+        {(mode === "intro" || mode === "catalog") && (
+          <div ref={sortMenuRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => setSortOpen((prev) => !prev)}
+              aria-haspopup="menu"
+              aria-expanded={sortOpen}
+              className={`shrink-0 h-10 px-3.5 border text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer ${
+                sortBy !== "recommended"
+                  ? "border-zinc-950 bg-zinc-950 text-white dark:border-white dark:bg-white dark:text-zinc-950"
+                  : "border-zinc-200/90 bg-white text-zinc-700 hover:border-zinc-400 dark:border-white/15 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.12]"
+              }`}
+            >
+              <ArrowUpDown className="w-3.5 h-3.5" />
+              <span>{isId ? "Urutkan" : "Sort by"}</span>
+            </button>
+
+            {sortOpen && (
+              <div
+                role="menu"
+                aria-label={isId ? "Urutkan program" : "Sort programs"}
+                className="dashboard-nav-boxed absolute right-0 top-[calc(100%+0.5rem)] w-52 bg-white dark:bg-[#18191e] border border-zinc-200/90 dark:border-white/15 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
+              >
+                {sortOptions.map((opt) => {
+                  const active = sortBy === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={active}
+                      onClick={() => {
+                        setSortBy(opt.id);
+                        setSortOpen(false);
+                        setPage(1);
+                        if (mode === "intro") setMode("catalog");
+                      }}
+                      className={`w-full px-3.5 py-2 text-left text-xs font-geometric flex items-center justify-between gap-2 transition ${
+                        active
+                          ? "font-semibold text-zinc-950 bg-zinc-100/80 dark:text-white dark:bg-white/10"
+                          : "font-medium text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-white/5"
+                      }`}
+                    >
+                      <span>{opt.label}</span>
+                      {active && <Check className="w-3.5 h-3.5 text-zinc-950 dark:text-white shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {mode === "intro" ? (
         <div className="relative flex-1 flex flex-col" aria-busy={isIntroLoading}>
-          <div className="relative z-10 w-full flex-1 flex flex-col gap-8 pt-[calc(5.25rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))]">
+          <div className="relative z-10 w-full flex-1 flex flex-col gap-8 pt-1 pb-[calc(6rem+env(safe-area-inset-bottom))]">
             <PullToRefreshBanner
               pullDistance={pullDistance}
               refreshing={isRefreshSpinning}
@@ -913,7 +904,7 @@ export function ExplorePlanTab({
           refreshing={refreshing && state.status === "ready"}
         />
 
-        {/* COMPACT DROPDOWN FILTER BAR: TYPE, SPORTS, CITY (IF NOT ONLINE), COMMUNITY */}
+        {/* COMPACT DROPDOWN FILTER BAR: TYPE, SPORTS, CITY (IF NOT ONLINE) */}
         <div
           ref={filterBarRef}
           role="group"
@@ -1172,102 +1163,6 @@ export function ExplorePlanTab({
               )}
             </div>
           )}
-
-          {/* 4. BY COMMUNITY DROPDOWN */}
-          <div className="relative">
-            <button
-              type="button"
-              onClick={() =>
-                setOpenFilterMenu((prev) =>
-                  prev === "community" ? null : "community"
-                )
-              }
-              aria-haspopup="menu"
-              aria-expanded={openFilterMenu === "community"}
-              className={`h-8 px-3 border text-xs font-geometric font-medium inline-flex items-center gap-1.5 transition active:scale-95 ${
-                selectedCommunity
-                  ? "bg-zinc-950 text-white border-zinc-950"
-                  : "bg-white text-zinc-700 border-zinc-200/90 hover:border-zinc-400"
-              }`}
-            >
-              <span className="max-w-[130px] truncate">
-                {selectedCommunity || (isId ? "Komunitas" : "Community")}
-              </span>
-              <ChevronDown
-                className={`w-3.5 h-3.5 opacity-70 transition-transform duration-150 ${
-                  openFilterMenu === "community" ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {openFilterMenu === "community" && (
-              <div
-                role="menu"
-                aria-label={isId ? "Filter berdasarkan komunitas" : "Filter by community"}
-                className="dashboard-nav-boxed absolute right-0 sm:left-0 sm:right-auto top-[calc(100%+0.4rem)] min-w-[208px] max-w-[250px] max-h-64 overflow-y-auto bg-white border border-zinc-200/90 shadow-xl py-1.5 z-[70] animate-in fade-in zoom-in-95 duration-150"
-              >
-                <button
-                  type="button"
-                  role="menuitemradio"
-                  aria-checked={!selectedCommunity}
-                  onClick={() => {
-                    setSelectedCommunity(null);
-                    setOpenFilterMenu(null);
-                    setPage(1);
-                  }}
-                  className={`w-full px-3.5 py-2 text-left text-xs font-geometric flex items-center justify-between gap-2 transition ${
-                    !selectedCommunity
-                      ? "font-semibold text-zinc-950 bg-zinc-100/80"
-                      : "font-medium text-zinc-700 hover:bg-zinc-50"
-                  }`}
-                >
-                  <span>{isId ? "Semua Komunitas" : "All Communities"}</span>
-                  {!selectedCommunity && (
-                    <Check className="w-3.5 h-3.5 text-zinc-950 shrink-0" />
-                  )}
-                </button>
-                {availableCommunitiesForFilter.map((comm) => {
-                  const active =
-                    selectedCommunity?.toLowerCase() === comm.name.toLowerCase();
-                  return (
-                    <button
-                      key={comm.name}
-                      type="button"
-                      role="menuitemradio"
-                      aria-checked={active}
-                      onClick={() => {
-                        setSelectedCommunity(comm.name);
-                        setOpenFilterMenu(null);
-                        setPage(1);
-                      }}
-                      className={`w-full px-3.5 py-2 text-left text-xs font-geometric flex items-center justify-between gap-2 transition ${
-                        active
-                          ? "font-semibold text-zinc-950 bg-zinc-100/80"
-                          : "font-medium text-zinc-700 hover:bg-zinc-50"
-                      }`}
-                    >
-                      <span className="inline-flex items-center gap-2 min-w-0">
-                        {comm.logo ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={comm.logo}
-                            alt=""
-                            className="w-4 h-4 object-cover shrink-0 bg-zinc-100"
-                          />
-                        ) : (
-                          <span className="w-4 h-4 bg-zinc-200 text-zinc-700 text-[9px] font-bold flex items-center justify-center shrink-0">
-                            {communityMonogram(comm.name)}
-                          </span>
-                        )}
-                        <span className="truncate">{comm.name}</span>
-                      </span>
-                      {active && <Check className="w-3.5 h-3.5 text-zinc-950 shrink-0" />}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
 
           {hasAnyCatalogFilter && (
             <button

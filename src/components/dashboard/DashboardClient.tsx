@@ -256,7 +256,11 @@ export function DashboardClient({
         myProgramsView={myProgramsView}
         exploreView={exploreView}
         profileSubViewActive={profileSubViewActive}
-        isHeaderVisible={loader.isHeaderVisible}
+        isHeaderVisible={
+          loader.isHeaderVisible ||
+          Boolean(actions.detailedProgram) ||
+          actions.isProgramDetailLoading
+        }
         reloadingTabKey={loader.reloadingTabKey}
         isPendingRefresh={loader.isPendingRefresh}
         allActiveEnrollments={enrollment.allActiveEnrollments}
@@ -316,7 +320,11 @@ export function DashboardClient({
         <DashboardExploreSection
           visitedOrActive={Boolean(visitedTabs.all_plan || activeTab === "all_plan")}
           isActive={activeTab === "all_plan"}
-          isHeaderVisible={loader.isHeaderVisible}
+          isHeaderVisible={
+          loader.isHeaderVisible ||
+          Boolean(actions.detailedProgram) ||
+          actions.isProgramDetailLoading
+        }
           exploreRefreshSignal={loader.exploreRefreshSignal}
           exploreView={exploreView}
           onChangeViewMode={setExploreView}
@@ -333,7 +341,11 @@ export function DashboardClient({
           visitedOrActive={Boolean(visitedTabs.my_programs || activeTab === "my_programs")}
           isActive={activeTab === "my_programs"}
           myProgramsView={myProgramsView}
-          isHeaderVisible={loader.isHeaderVisible}
+          isHeaderVisible={
+          loader.isHeaderVisible ||
+          Boolean(actions.detailedProgram) ||
+          actions.isProgramDetailLoading
+        }
           isProgramsLoading={loader.isProgramsLoading}
           myPlanIndexItems={metrics.myPlanIndexItems}
           user={user}
@@ -353,7 +365,11 @@ export function DashboardClient({
           visitedOrActive={Boolean(visitedTabs.profile || activeTab === "profile")}
           isActive={activeTab === "profile"}
           user={user}
-          isHeaderVisible={loader.isHeaderVisible}
+          isHeaderVisible={
+          loader.isHeaderVisible ||
+          Boolean(actions.detailedProgram) ||
+          actions.isProgramDetailLoading
+        }
           profileViewMode={profileViewMode}
           onChangeViewMode={setProfileViewMode}
           profileResetNonce={profileResetNonce}

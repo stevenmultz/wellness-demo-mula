@@ -171,6 +171,8 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     expect(screen.queryByText("Kids Active Play")).toBeNull();
     // Full-width section buttons use Coaching naming
     await waitFor(() => {
+      expect(screen.getByRole("searchbox")).toBeDefined();
+      expect(screen.getByRole("button", { name: /Sort by/i })).toBeDefined();
       expect(screen.getByRole("button", { name: /^Explore All Coaching$/i })).toBeDefined();
       expect(screen.getByRole("button", { name: /^Online Coaching$/i })).toBeDefined();
       expect(screen.getByRole("button", { name: /^Hybrid Coaching$/i })).toBeDefined();
@@ -178,7 +180,7 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     });
   });
 
-  it("supports Sort by dropdown and Type, Sports, City (hidden for Online), and Community filter dropdowns in catalog mode", async () => {
+  it("supports Sort by dropdown and Type, Sports, City (hidden for Online) filter dropdowns without Back button or Community filter in catalog mode", async () => {
     window.scrollTo = vi.fn();
     vi.spyOn(global, "fetch").mockResolvedValue({
       ok: true,
@@ -216,9 +218,10 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     // Open catalog via full-width Online Coaching button
     fireEvent.click(screen.getByRole("button", { name: /^Online Coaching$/i }));
 
-    // Header has "Sort by" button instead of "Filters"
+    // Header has "Sort by" button instead of "Filters" and no Back button in catalog mode
     const sortBtn = await screen.findByRole("button", { name: /Sort by/i });
     expect(screen.queryByRole("button", { name: /^Filters$/i })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Back$/i })).toBeNull();
 
     // Type dropdown is pre-set to "Online" and City filter is hidden for Online type
     const typeDropdownBtn = screen.getByRole("button", { name: /^Online$/i });
@@ -226,7 +229,7 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     expect(screen.getByRole("heading", { name: "Morning Pilates Reset" })).toBeDefined();
     expect(screen.queryByRole("heading", { name: "Senopati Padel Cohort" })).toBeNull();
 
-    // Switch Type dropdown to Hybrid -> City filter appears in order: Type, Sports, City, Community
+    // Switch Type dropdown to Hybrid -> City filter appears in order: Type, Sports, City (Community filter removed)
     fireEvent.click(typeDropdownBtn);
     fireEvent.click(screen.getByRole("menuitemradio", { name: /^Hybrid$/i }));
     expect(screen.getByRole("heading", { name: "Senopati Padel Cohort" })).toBeDefined();
@@ -236,7 +239,8 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     const filterButtons = Array.from(filterGroup.querySelectorAll("button")).map((b) =>
       b.textContent?.trim()
     );
-    expect(filterButtons.slice(0, 4)).toEqual(["Hybrid", "Sports", "City", "Community"]);
+    expect(filterButtons.slice(0, 3)).toEqual(["Hybrid", "Sports", "City"]);
+    expect(screen.queryByRole("button", { name: /^Community$/i })).toBeNull();
 
     // Filter by City dropdown
     fireEvent.click(screen.getByRole("button", { name: /^City$/i }));
@@ -250,11 +254,9 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     const headingsDesc = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(headingsDesc).toEqual(["Senopati Padel Cohort", "Morning Pilates Reset"]);
 
-    // Filter by Sports dropdown -> Pilates, then Community dropdown -> ZERA Sanctuary
+    // Filter by Sports dropdown -> Pilates
     fireEvent.click(screen.getByRole("button", { name: /^Sports$/i }));
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Pilates" }));
-    fireEvent.click(screen.getByRole("button", { name: /^Community$/i }));
-    fireEvent.click(screen.getByRole("menuitemradio", { name: /ZERA Sanctuary/i }));
     expect(screen.getByRole("heading", { name: "Morning Pilates Reset" })).toBeDefined();
     expect(screen.queryByRole("heading", { name: "Senopati Padel Cohort" })).toBeNull();
   });
