@@ -98,7 +98,6 @@ export function ExplorePlanTab({
     window.scrollTo({ top: 0 });
   };
   const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [coachSearch, setCoachSearch] = useState("");
   const [categorySearch, setCategorySearch] = useState("");
   const [communitySearch, setCommunitySearch] = useState("");
@@ -143,14 +142,11 @@ export function ExplorePlanTab({
     }
   }, [refreshSignal, triggerManualReload]);
 
-  useEffect(() => {
-    const t = setTimeout(() => setDebouncedSearch(search.trim()), 300);
-    return () => clearTimeout(t);
-  }, [search]);
+  const trimmedSearch = search.trim();
 
   useEffect(() => {
     setPage(1);
-  }, [debouncedSearch, applied, selectedCoach, selectedCommunity, selectedCity, sortBy]);
+  }, [trimmedSearch, applied, selectedCoach, selectedCommunity, selectedCity, sortBy]);
 
   useEffect(() => {
     if (!sortOpen && !openFilterMenu) return;
@@ -188,8 +184,7 @@ export function ExplorePlanTab({
     }
     try {
       const params = new URLSearchParams();
-      params.set("limit","100");
-      if (debouncedSearch) params.set("q", debouncedSearch);
+      params.set("limit", "100");
       const res = await fetch(`/api/explore/programs?${params.toString()}`, { signal, cache: "no-store" });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success) throw new Error(json?.message ||"Failed to load programs.");
@@ -207,7 +202,7 @@ export function ExplorePlanTab({
     } finally {
       if (!signal.aborted) setRefreshing(false);
     }
-  }, [debouncedSearch]);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -349,7 +344,18 @@ export function ExplorePlanTab({
   }, [catalog, selectedCoach, selectedCommunity, selectedCity]);
 
   const filtered = useMemo(() => {
-    const list = coachScopedCatalog.filter((p) => matches(p, applied));
+    const qLower = trimmedSearch.toLowerCase();
+    const list = coachScopedCatalog.filter((p) => {
+      if (!matches(p, applied)) return false;
+      if (!qLower) return true;
+      return (
+        p.title.toLowerCase().includes(qLower) ||
+        (p.category || "").toLowerCase().includes(qLower) ||
+        (p.coachName || "").toLowerCase().includes(qLower) ||
+        (p.city || "").toLowerCase().includes(qLower) ||
+        (p.organizationName || "").toLowerCase().includes(qLower)
+      );
+    });
     if (sortBy === "recommended") return list;
     const sorted = [...list];
     if (sortBy === "price_asc") {
@@ -364,7 +370,7 @@ export function ExplorePlanTab({
       sorted.sort((a, b) => a.title.localeCompare(b.title));
     }
     return sorted;
-  }, [coachScopedCatalog, applied, sortBy]);
+  }, [coachScopedCatalog, applied, trimmedSearch, sortBy]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const safePage = Math.min(page, pages);
@@ -409,7 +415,7 @@ export function ExplorePlanTab({
       <div
         className={`w-full flex items-center gap-2 ${
           mode === "intro"
-            ? "mt-[calc(5.25rem+env(safe-area-inset-top))] mb-5"
+            ? "mt-[calc(4.5rem+env(safe-area-inset-top))] mb-4"
             : "mb-4"
         }`}
       >
@@ -580,7 +586,7 @@ export function ExplorePlanTab({
                   >
                     {isIntroLoading ? (
                       <>
-                        {Array.from({ length: 5 }).map((_, idx) => (
+                        {Array.from({ length: 3 }).map((_, idx) => (
                           <div
                             key={idx}
                             aria-hidden="true"
@@ -590,7 +596,7 @@ export function ExplorePlanTab({
                       </>
                     ) : (
                       <>
-                        {sportsCategoriesWithCounts.slice(0, 5).map((cat) => (
+                        {sportsCategoriesWithCounts.slice(0, 3).map((cat) => (
                           <button
                             key={cat.name}
                             type="button"
@@ -829,23 +835,39 @@ export function ExplorePlanTab({
                           ))}
                         </>
                       ) : (
-                        hybridCities.map((city) => (
-                          <button
-                            key={city.name}
-                            type="button"
-                            onClick={() =>
-                              openCatalogWith({
-                                filters: { ...EMPTY, format: ["HYBRID"] },
-                                city: city.name,
-                              })
-                            }
-                            className="h-10 px-4 shrink-0 snap-start bg-white hover:bg-zinc-100 border border-zinc-200/80 inline-flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
-                          >
-                            <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 whitespace-nowrap">
-                              {city.name}
-                            </span>
-                          </button>
-                        ))
+                        <>
+                          {hybridCities.slice(0, 3).map((city) => (
+                            <button
+                              key={city.name}
+                              type="button"
+                              onClick={() =>
+                                openCatalogWith({
+                                  filters: { ...EMPTY, format: ["HYBRID"] },
+                                  city: city.name,
+                                })
+                              }
+                              className="h-10 px-4 shrink-0 snap-start bg-white hover:bg-zinc-100 border border-zinc-200/80 inline-flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
+                            >
+                              <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 whitespace-nowrap">
+                                {city.name}
+                              </span>
+                            </button>
+                          ))}
+                          {hybridCities.length > 3 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openCatalogWith({ filters: { ...EMPTY, format: ["HYBRID"] } })
+                              }
+                              className="h-10 px-4 shrink-0 snap-start bg-white hover:bg-zinc-100 border border-zinc-200/80 inline-flex items-center justify-center gap-1 text-center active:scale-[0.98] transition cursor-pointer"
+                            >
+                              <span className="text-xs sm:text-sm font-geometric font-semibold text-zinc-950 whitespace-nowrap">
+                                More
+                              </span>
+                              <ArrowUpRight className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+                            </button>
+                          )}
+                        </>
                       )}
                     </div>
                   </section>
@@ -899,11 +921,6 @@ export function ExplorePlanTab({
       ) : (
         <>
       <div className="w-full space-y-3.5">
-        <PullToRefreshBanner
-          pullDistance={pullDistance}
-          refreshing={refreshing && state.status === "ready"}
-        />
-
         {/* COMPACT DROPDOWN FILTER BAR: TYPE, SPORTS, CITY (IF NOT ONLINE) */}
         <div
           ref={filterBarRef}
@@ -1163,25 +1180,12 @@ export function ExplorePlanTab({
               )}
             </div>
           )}
-
-          {hasAnyCatalogFilter && (
-            <button
-              type="button"
-              onClick={() => {
-                setApplied(EMPTY);
-                setSelectedCommunity(null);
-                setSelectedCity(null);
-                setSelectedCoach(null);
-                setOpenFilterMenu(null);
-                setPage(1);
-              }}
-              className="h-8 px-2.5 text-xs font-geometric font-medium text-zinc-500 hover:text-zinc-950 inline-flex items-center gap-1 transition"
-            >
-              <X className="w-3 h-3" />
-              <span>{t.common.reset}</span>
-            </button>
-          )}
         </div>
+
+        <PullToRefreshBanner
+          pullDistance={pullDistance}
+          refreshing={refreshing && state.status === "ready"}
+        />
 
         {selectedCoach && (
           <div className="flex flex-wrap gap-2">
@@ -1220,17 +1224,17 @@ export function ExplorePlanTab({
         {state.status === "ready" && filtered.length === 0 && (
           <EmptyState
             title={
-              debouncedSearch || hasAnyCatalogFilter
+              trimmedSearch || hasAnyCatalogFilter
                 ? t.explore.noPlansMatch
                 : t.explore.noPlansYet
             }
             description={
-              debouncedSearch || hasAnyCatalogFilter
+              trimmedSearch || hasAnyCatalogFilter
                 ? t.explore.noPlansMatchDesc
                 : t.explore.noPlansYetDesc
             }
             action={
-              hasAnyCatalogFilter || debouncedSearch ? (
+              hasAnyCatalogFilter || trimmedSearch ? (
                 <button
                   type="button"
                   onClick={() => {

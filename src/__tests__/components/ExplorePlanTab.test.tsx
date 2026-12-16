@@ -98,7 +98,7 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
       </LocaleProvider>
     );
 
-    expect(container.querySelectorAll(".skeleton-block").length).toBeGreaterThanOrEqual(19);
+    expect(container.querySelectorAll(".skeleton-block").length).toBeGreaterThanOrEqual(17);
     expect(screen.queryByText("See all sports category")).toBeNull();
     expect(screen.queryByText("See all full online")).toBeNull();
   });
@@ -247,8 +247,12 @@ describe("ExplorePlanTab bone structure & minimalist cards", () => {
     fireEvent.click(screen.getByRole("menuitemradio", { name: "Jakarta Selatan" }));
     expect(screen.getByRole("heading", { name: "Senopati Padel Cohort" })).toBeDefined();
 
-    // Reset all filters and sort by Price: High to Low
-    fireEvent.click(screen.getByRole("button", { name: /Reset/i }));
+    // Reset button is removed from filter bar; clear filters via dropdowns and sort by Price: High to Low
+    expect(screen.queryByRole("button", { name: /^Reset$/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Jakarta Selatan$/i }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: /All Cities/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Hybrid$/i }));
+    fireEvent.click(screen.getByRole("menuitemradio", { name: /All Types/i }));
     fireEvent.click(sortBtn);
     fireEvent.click(screen.getByRole("menuitemradio", { name: /Price: High to Low/i }));
     const headingsDesc = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
