@@ -168,8 +168,8 @@ export function ProgramDetailView({
               : "Complete Payment"
             : program.price > 0
               ? isId
-                ? "Beli Sekarang"
-                : "Buy Now"
+                ? "Gabung Sekarang"
+                : "Join Now"
               : isId
                 ? "Gabung Program"
                 : "Join Program"}
@@ -212,14 +212,14 @@ export function ProgramDetailView({
     >
       {() => (
         <div className="min-h-full flex flex-col">
-          {/* Frosted backdrop under global FloatingHeader (z-90) when scrolled */}
+          {/* Top backdrop under global FloatingHeader (z-90) so header stays readable over hero */}
           <div
             aria-hidden="true"
-            style={{ height: "calc(4.25rem + env(safe-area-inset-top))" }}
+            style={{ height: "calc(4.5rem + env(safe-area-inset-top))" }}
             className={`fixed top-0 inset-x-0 z-[65] pointer-events-none transition-colors duration-200 ${
               scrolledDown
                 ? "bg-[#FAFAFA]/95 dark:bg-[#08090b]/95 backdrop-blur-md"
-                : "bg-transparent"
+                : "bg-gradient-to-b from-[#FAFAFA]/95 via-[#FAFAFA]/75 to-transparent dark:from-[#08090b]/95 dark:via-[#08090b]/75"
             }`}
           />
 
@@ -337,7 +337,11 @@ export function ProgramDetailView({
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#FAFAFA] via-[#FAFAFA]/85 to-transparent dark:from-[#08090b] dark:via-[#08090b]/85 flex items-end justify-center pb-1">
                       <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                         +{relevantDays.length - 5}{" "}
-                        {isId ? "hari lainnya" : "more days"}
+                        {isId
+                          ? "hari lainnya"
+                          : relevantDays.length - 5 === 1
+                            ? "more day"
+                            : "more days"}
                       </span>
                     </div>
                   )}
