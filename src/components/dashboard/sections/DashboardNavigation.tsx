@@ -196,7 +196,7 @@ export function DashboardMainNotices({
           }}
           className={`${
             activeTab === "my_programs" && myProgramsView === "detail"
-              ? "fixed left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-2rem)] max-w-md shadow-xl"
+              ? "fixed left-1/2 -translate-x-1/2 z-[75] w-[calc(100%-2rem)] max-w-md shadow-xl"
               : "mb-4"
           } bg-zinc-200/80 dark:bg-white/10 p-4 text-xs font-medium flex items-center gap-2.5 animate-in fade-in font-mono ${
             actionNotice.type === "error"

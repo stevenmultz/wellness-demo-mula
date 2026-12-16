@@ -103,7 +103,7 @@ export default async function RootLayout({
           <LocaleProvider initialLocale={locale}>
             <ServiceWorkerRegister />
             <SmoothScroll>
-              <div className="relative z-10">{children}</div>
+              <div>{children}</div>
             </SmoothScroll>
             <div id="zera-modal-root" />
           </LocaleProvider>

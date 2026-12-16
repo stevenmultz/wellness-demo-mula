@@ -259,7 +259,8 @@ export function DashboardClient({
         isHeaderVisible={
           loader.isHeaderVisible ||
           Boolean(actions.detailedProgram) ||
-          actions.isProgramDetailLoading
+          actions.isProgramDetailLoading ||
+          Boolean(actions.qrisInvoice)
         }
         reloadingTabKey={loader.reloadingTabKey}
         isPendingRefresh={loader.isPendingRefresh}
@@ -323,7 +324,8 @@ export function DashboardClient({
           isHeaderVisible={
           loader.isHeaderVisible ||
           Boolean(actions.detailedProgram) ||
-          actions.isProgramDetailLoading
+          actions.isProgramDetailLoading ||
+          Boolean(actions.qrisInvoice)
         }
           exploreRefreshSignal={loader.exploreRefreshSignal}
           exploreView={exploreView}
@@ -344,7 +346,8 @@ export function DashboardClient({
           isHeaderVisible={
           loader.isHeaderVisible ||
           Boolean(actions.detailedProgram) ||
-          actions.isProgramDetailLoading
+          actions.isProgramDetailLoading ||
+          Boolean(actions.qrisInvoice)
         }
           isProgramsLoading={loader.isProgramsLoading}
           myPlanIndexItems={metrics.myPlanIndexItems}
@@ -368,7 +371,8 @@ export function DashboardClient({
           isHeaderVisible={
           loader.isHeaderVisible ||
           Boolean(actions.detailedProgram) ||
-          actions.isProgramDetailLoading
+          actions.isProgramDetailLoading ||
+          Boolean(actions.qrisInvoice)
         }
           profileViewMode={profileViewMode}
           onChangeViewMode={setProfileViewMode}

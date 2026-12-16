@@ -211,7 +211,7 @@ export function ProgramDetailView({
     <SwipeableDetailPage
       onClose={onClose}
       onScroll={handleScroll}
-      className="fixed inset-0 z-[60] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
+      className="profile-detail-scope fixed inset-0 z-[60] bg-[#FAFAFA] dark:bg-[#08090b] text-zinc-950 dark:text-zinc-100 flex flex-col overflow-y-auto"
     >
       {() => (
         <div className="min-h-full flex flex-col">
