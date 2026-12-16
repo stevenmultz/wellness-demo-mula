@@ -34,13 +34,16 @@ export function FloatingHeader({
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const syncScroll = () => {
-      const next = window.scrollY > 10;
+    const syncScroll = (e?: Event) => {
+      const target = e?.target;
+      const targetScrollTop =
+        target instanceof HTMLElement ? target.scrollTop : 0;
+      const next = window.scrollY > 10 || targetScrollTop > 10;
       setScrolled((prev) => (prev === next ? prev : next));
     };
     syncScroll();
-    window.addEventListener("scroll", syncScroll, { passive: true });
-    return () => window.removeEventListener("scroll", syncScroll);
+    window.addEventListener("scroll", syncScroll, { passive: true, capture: true });
+    return () => window.removeEventListener("scroll", syncScroll, { capture: true });
   }, []);
 
   const useGlassBackdrop = !transparent && scrolled;

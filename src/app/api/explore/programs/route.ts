@@ -186,6 +186,11 @@ export async function GET(req: NextRequest) {
         };
       });
 
+    // Only return programs that are still open/joinable (or have a pending invoice to complete).
+    items = items.filter(
+      (i) => i.canEnroll || i.enrollmentStatus === "PENDING"
+    );
+
     if (wantComingSoon || wantOpen) {
       items = items.filter(
         (i) =>
