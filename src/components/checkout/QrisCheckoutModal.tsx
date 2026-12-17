@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { SwipeableDetailPage } from "@/components/common/SwipeableDetailPage";
-import { HeaderBackButton, formatIdr } from "@/components/dashboard/tabs/shared";
+import { formatIdr } from "@/components/dashboard/tabs/shared";
 import { useLocale } from "@/wellness/i18n/LocaleContext";
 import { wellnessConfirmQrisPayment, wellnessEnrollProgram } from "@/wellness/actions/account";
 import {
@@ -200,9 +200,17 @@ export function QrisCheckoutModal({
         <div className="min-h-full flex flex-col">
 
           <div className="max-w-xl mx-auto w-full px-5 sm:px-8 pt-1 pb-8 flex-1 space-y-5">
-            {/* Top Bar: Back + Payment Timer */}
+            {/* Payment Timer */}
             <div className="flex items-center justify-between gap-3">
-              <HeaderBackButton onClick={close} />
+              <span className="eyebrow-label text-zinc-500 dark:text-zinc-400">
+                {isTrackingPass
+                  ? isId
+                    ? "Pembayaran Tracking Pass"
+                    : "Tracking Pass Settlement"
+                  : isId
+                    ? "Pembayaran Coaching"
+                    : "Coaching Checkout"}
+              </span>
               <span
                 className={`inline-flex items-center gap-1.5 text-xs font-mono font-semibold ${
                   isExpired
@@ -216,15 +224,6 @@ export function QrisCheckoutModal({
             </div>
 
             <div className="space-y-1">
-              <span className="eyebrow-label text-zinc-500 dark:text-zinc-400 block">
-                {isTrackingPass
-                  ? isId
-                    ? "Pembayaran Tracking Pass"
-                    : "Tracking Pass Settlement"
-                  : isId
-                    ? "Pembayaran Coaching"
-                    : "Coaching Checkout"}
-              </span>
               <h1 className="page-title text-zinc-950 dark:text-white">
                 {currentInvoice.programTitle}
               </h1>
@@ -379,29 +378,36 @@ export function QrisCheckoutModal({
             )}
           </div>
 
-          {/* Sticky Bottom Confirm Bar */}
+          {/* Sticky Bottom Back (1/3) + Confirm (2/3) Bar */}
           {!paidSuccess && (
             <footer
               style={{ paddingBottom: "calc(0.875rem + env(safe-area-inset-bottom))" }}
               className="sticky bottom-0 z-[70] mt-auto w-full bg-[#FAFAFA]/95 dark:bg-[#08090b]/95 backdrop-blur-md border-t border-zinc-200/80 dark:border-white/10 px-5 sm:px-8 pt-3"
             >
-              <div className="max-w-xl mx-auto">
+              <div className="max-w-xl mx-auto flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={close}
+                  className="w-1/3 h-11 border border-zinc-300 dark:border-white/20 text-zinc-950 dark:text-white hover:bg-zinc-100 dark:hover:bg-white/10 text-xs font-semibold uppercase tracking-wider flex items-center justify-center active:scale-[0.98] transition cursor-pointer"
+                >
+                  {isId ? "Kembali" : "Back"}
+                </button>
                 <button
                   type="button"
                   onClick={handleVerifyPayment}
                   disabled={isProcessing || isExpired}
-                  className="w-full h-11 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-50 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer"
+                  className="w-2/3 h-11 bg-zinc-950 text-white dark:bg-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:opacity-50 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 active:scale-[0.98] transition cursor-pointer"
                 >
                   {isProcessing ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>{isId ? "Memverifikasi..." : "Confirming Payment..."}</span>
+                      <span>{isId ? "Memverifikasi..." : "Confirming..."}</span>
                     </>
                   ) : (
                     <>
                       <ShieldCheck className="w-4 h-4" />
                       <span>
-                        {isId ? "Konfirmasi Pembayaran QRIS" : "Confirm QRIS Payment"}
+                        {isId ? "Konfirmasi Pembayaran" : "Confirm Payment"}
                       </span>
                     </>
                   )}
